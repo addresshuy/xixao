@@ -9,7 +9,7 @@ Web app mobile-first (PWA): Next.js 16 + Supabase + Tailwind CSS 4.
 | Sprint | Nội dung | User story | Trạng thái |
 |---|---|---|---|
 | 1 | Đăng nhập SĐT, chọn vai trò, hồ sơ | US-01, US-02, US-03 | ✅ Đã có code |
-| 2 | Đăng việc, đánh dấu "Đã đủ người" | US-04, US-05 | ⏳ |
+| 2 | Đăng việc, đánh dấu "Đã đủ người" | US-04, US-05 | ✅ Đã có code |
 | 3 | Việc gần tôi, nút Gọi / Nhắn Zalo | US-06, US-07, US-08 | ⏳ |
 | 4 | Đánh giá, báo cáo, trang admin | US-09, US-10 | ⏳ |
 
@@ -39,7 +39,9 @@ src/
     dang-nhap/          Đăng nhập bằng SĐT + mã OTP (US-01)
     chon-vai-tro/       Chủ ruộng / Người lao động / Đội dịch vụ (US-01)
     ho-so/              Hồ sơ theo vai trò (US-02, US-03)
-    trang-chu/          Màn hình chính (sẽ có danh sách việc ở Sprint 2–3)
+    trang-chu/          Màn hình chính theo vai trò
+    dang-viec/          Chủ ruộng đăng việc, ghi chú bằng giọng nói (US-04)
+    viec-cua-toi/       Tin đã đăng, nút "Đã đủ người" / "Đã làm xong" (US-05)
     manifest.ts         PWA manifest
   lib/
     constants.ts        Vai trò, kỹ năng, loại máy, chuẩn hoá SĐT

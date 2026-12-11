@@ -26,12 +26,24 @@ async function HomeFeedContent() {
         </Link>
       </header>
 
-      <section className="rounded-2xl border-2 border-dashed border-stone-300 bg-white p-6 text-center">
-        <p className="text-lg font-semibold">
-          {profile!.role === "farmer" ? "Đăng việc cần người" : "Danh sách việc gần bạn"}
-        </p>
-        <p className="mt-2 text-stone-600">Sắp có trong bản tiếp theo.</p>
-      </section>
+      {profile!.role === "farmer" ? (
+        <section className="flex flex-col gap-3">
+          <Link href="/dang-viec" className="btn-primary text-center">
+            + Đăng việc cần người
+          </Link>
+          <Link
+            href="/viec-cua-toi"
+            className="rounded-2xl bg-white px-5 py-4 text-center text-lg font-semibold shadow-sm"
+          >
+            📋 Việc tôi đã đăng
+          </Link>
+        </section>
+      ) : (
+        <section className="rounded-2xl border-2 border-dashed border-stone-300 bg-white p-6 text-center">
+          <p className="text-lg font-semibold">Danh sách việc gần bạn</p>
+          <p className="mt-2 text-stone-600">Sắp có trong bản tiếp theo.</p>
+        </section>
+      )}
 
       <form action={signOut} className="mt-auto">
         <button className="w-full py-3 text-stone-600 underline">Đăng xuất</button>

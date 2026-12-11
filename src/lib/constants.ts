@@ -43,3 +43,28 @@ export function nextStepFor(profile: { role: Role | null; full_name: string | nu
   if (!profile.full_name) return "/ho-so";
   return "/trang-chu";
 }
+
+export const JOB_STATUS_LABEL: Record<string, string> = {
+  open: "Đang tìm người",
+  filled: "Đã đủ người",
+  done: "Đã xong",
+  hidden: "Đã ẩn",
+};
+
+export function skillLabel(value: string) {
+  const s = SKILLS.find((x) => x.value === value);
+  return s ? `${s.icon} ${s.label}` : value;
+}
+
+/** Ngày hôm nay theo giờ Việt Nam, dạng YYYY-MM-DD. */
+export function todayVN(offsetDays = 0) {
+  const d = new Date(Date.now() + offsetDays * 86_400_000);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(d);
+}
+
+export function formatDateVN(iso: string) {
+  const [y, m, d] = iso.split("-");
+  if (iso === todayVN()) return "Hôm nay";
+  if (iso === todayVN(1)) return "Ngày mai";
+  return `${d}/${m}/${y}`;
+}
