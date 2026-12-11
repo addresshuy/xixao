@@ -42,12 +42,12 @@ export function PriceCard(p: Props) {
             <input
               name="price"
               inputMode="decimal"
-              className="input w-32 text-center text-2xl font-bold"
+              className="input min-w-0 flex-1 text-center text-2xl font-bold"
               placeholder="10"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
             />
-            <span className="text-lg">ngàn đồng / ký</span>
+            <span className="shrink-0 whitespace-nowrap text-lg">ngàn đồng / ký</span>
           </span>
           {p.priceDateLabel && <span className="mt-1 block text-sm text-stone-600">Giá cập nhật {p.priceDateLabel}</span>}
         </label>
@@ -57,12 +57,12 @@ export function PriceCard(p: Props) {
             <input
               name="kg"
               inputMode="decimal"
-              className="input w-32 text-center text-2xl font-bold"
+              className="input min-w-0 flex-1 text-center text-2xl font-bold"
               placeholder={p.estimatedKg ? String(p.estimatedKg) : "500"}
               value={kg}
               onChange={(e) => setKg(e.target.value)}
             />
-            <span className="text-lg">ký (kg)</span>
+            <span className="shrink-0 whitespace-nowrap text-lg">ký (kg)</span>
           </span>
           {p.estimatedKg != null && (
             <span className="mt-1 block text-sm text-stone-600">
