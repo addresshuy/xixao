@@ -42,7 +42,7 @@ export const CROPS: Crop[] = [
       { key: "bon1", day: 8, title: "Bón phân đợt 1" },
       { key: "dam", day: 12, title: "Dặm lúa chỗ thưa", job: "cay_lua", workers: 2 },
       { key: "bon2", day: 20, title: "Bón phân đợt 2" },
-      { key: "bon_dong", day: 42, title: "Bón phân đón đòng" },
+      { key: "bon_dong", day: 42, title: "Bón phân đón đòng cho cây lúa" },
       { key: "phun_ray", day: 50, title: "Thăm đồng, phun phòng rầy, đạo ôn", job: "phun_thuoc", workers: 1 },
       { key: "phun_tro", day: 65, title: "Phun bảo vệ lúa trổ", job: "phun_thuoc", workers: 1 },
       { key: "gat", day: 95, title: "Thu hoạch: gặt lúa, thuê máy gặt", job: "gat_lua", workers: 4 },
