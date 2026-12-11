@@ -3,6 +3,7 @@
 import { startTransition, useActionState } from "react";
 import { LocationPicker } from "@/components/location-picker";
 import { MACHINES, SKILLS, type Role } from "@/lib/constants";
+import { SPECIALTY_PRESETS } from "@/lib/specialties";
 import { saveProfile, type ProfileFormState } from "./actions";
 
 type Profile = {
@@ -14,6 +15,8 @@ type Profile = {
   lng: number | null;
   skills: string[];
   has_tools: boolean | null;
+  experience_years?: number | null;
+  specialties?: string[];
   machine_types: string[];
   machine_count: number | null;
   service_radius_km: number | null;
@@ -46,6 +49,8 @@ function Chip({
 export function ProfileForm({ profile }: { profile: Profile }) {
   const [state, action, pending] = useActionState<ProfileFormState, FormData>(saveProfile, null);
   const { role } = profile;
+  const mine = profile.specialties ?? [];
+  const extra = mine.filter((s) => !SPECIALTY_PRESETS.some((p) => p.label === s));
 
   return (
     <form
@@ -118,6 +123,42 @@ export function ProfileForm({ profile }: { profile: Profile }) {
                 </label>
               ))}
             </div>
+          </fieldset>
+          <div>
+            <label className="label" htmlFor="experience_years">Bạn làm nghề nông bao nhiêu năm rồi?</label>
+            <div className="flex items-center gap-2">
+              <input
+                id="experience_years"
+                name="experience_years"
+                type="number"
+                min={0}
+                max={70}
+                inputMode="numeric"
+                className="input w-28 text-center text-2xl font-bold"
+                defaultValue={profile.experience_years ?? ""}
+                placeholder="5"
+              />
+              <span className="text-lg">năm</span>
+            </div>
+            <p className="mt-1 text-stone-600">Mới vào nghề thì nhập 0.</p>
+          </div>
+          <fieldset>
+            <legend className="label">Sở trường của bạn (chọn mấy cái cũng được)</legend>
+            <div className="flex flex-wrap gap-2">
+              {SPECIALTY_PRESETS.map((s) => (
+                <label
+                  key={s.label}
+                  className="cursor-pointer rounded-full border-2 border-stone-200 bg-white px-4 py-2 font-semibold has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50"
+                >
+                  <input type="checkbox" name="specialties" value={s.label} defaultChecked={mine.includes(s.label)} className="sr-only" />
+                  {s.icon} {s.label}
+                </label>
+              ))}
+            </div>
+            <label className="mt-3 block">
+              <span className="text-stone-600">Sở trường khác (cách nhau dấu phẩy)</span>
+              <input name="specialties_extra" className="input mt-1" defaultValue={extra.join(", ")} placeholder="Ví dụ: Ghép cây giỏi, Bắt ốc bươu vàng" />
+            </label>
           </fieldset>
         </>
       )}

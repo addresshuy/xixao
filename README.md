@@ -11,10 +11,11 @@ Web app mobile-first (PWA): Next.js 16 + Supabase + Tailwind CSS 4.
 | 1 | Đăng nhập SĐT, chọn vai trò, hồ sơ | US-01, US-02, US-03 | ✅ Đã có code |
 | 2 | Đăng việc, đánh dấu "Đã đủ người" | US-04, US-05 | ✅ Đã có code |
 | 3 | Việc gần tôi, nút Gọi / Nhắn Zalo, tìm đội máy | US-06, US-07, US-08 | ✅ Đã có code |
-| 4 | Đánh giá, báo cáo, trang admin | US-09, US-10 | ⏳ |
+| 4 | Đánh giá sao (đã có: chủ ruộng chấm người đã gọi về tin); báo cáo, trang admin | US-09, US-10 | 🟡 Một phần |
 | + | Ruộng của tôi: thửa, loại cây, ngày thu hoạch, kế hoạch mùa vụ, cảnh nông trại | thêm theo yêu cầu | ✅ Đã có code |
 | + | Giá hôm nay, sản lượng dự kiến, tổng tiền; trạng thái nhà nông (tự ẩn sau 24 giờ) | thêm theo yêu cầu | ✅ Đã có code |
 | + | Chi phí từng thửa (thuê người, giống, phân, thuốc, xăng bơm nước, công nhà) và tiền lời; 2 nhân vật nông dân | thêm theo yêu cầu | ✅ Đã có code |
+| + | Người lao động: trạng thái tìm việc vui (tự ẩn 24 giờ), số năm kinh nghiệm, sở trường; chủ ruộng tìm "Người làm gần tôi" (đang rảnh lên trước) | thêm theo yêu cầu | ✅ Đã có code |
 | + | Giống cây; danh sách việc có ô tích; gộp nhiều việc vào 1 tin; thời tiết và lời nhắc tưới, che chắn | thêm theo yêu cầu | ✅ Đã có code |
 
 Database schema cho cả Phase 1 đã có sẵn trong `supabase/migrations/0001_init.sql`.
@@ -69,6 +70,7 @@ src/
     money.ts            Định dạng tiền, ước tính số ký, đọc giá kiểu "10 ngàn"
     moods.ts            Danh sách trạng thái nhà nông
     costs.ts            Loại chi phí, tổng chi, tách công nhà
+    specialties.ts      Sở trường người làm, nhãn sao và kinh nghiệm
     variety.ts          Giống cây của thửa
     weather.ts          Thời tiết Open-Meteo và lời nhắc (gói miễn phí chỉ dùng phi thương mại)
     geo.ts              Khoảng cách, xếp việc theo độ gần

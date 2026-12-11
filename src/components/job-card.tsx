@@ -74,7 +74,7 @@ export function JobCard({
         {job.wage_note && <li>💰 {job.wage_note}</li>}
       </ul>
       {job.note && <p className="mt-2 whitespace-pre-line rounded-xl bg-stone-50 p-3">{job.note}</p>}
-      {children && <div className="mt-3 flex gap-2">{children}</div>}
+      {children && <div className="mt-3 flex flex-wrap gap-2">{children}</div>}
     </article>
   );
 }

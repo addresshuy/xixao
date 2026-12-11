@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { MACHINES, SKILLS, type Role } from "@/lib/constants";
 import { readLatLng } from "@/lib/geo";
+import { readSpecialties } from "@/lib/specialties";
 
 export type ProfileFormState = { error?: string } | null;
 
@@ -55,6 +56,10 @@ export async function saveProfile(
     update.skills = skills;
     const tools = formData.get("has_tools");
     update.has_tools = tools === "yes" ? true : tools === "no" ? false : null;
+    const years = toInt(formData.get("experience_years"));
+    if (years != null && years > 70) return { error: "Số năm kinh nghiệm chưa đúng, bạn xem lại nhé." };
+    update.experience_years = years;
+    update.specialties = readSpecialties(formData.getAll("specialties").map(String), text(formData.get("specialties_extra"), 300));
   }
 
   if (role === "service") {

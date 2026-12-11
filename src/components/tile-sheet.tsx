@@ -78,6 +78,10 @@ export function TileSheet({
       <dialog
         ref={ref}
         onClose={() => setOpen(false)}
+        // Form có data-close-sheet (ví dụ chọn trạng thái): gửi xong thì đóng bảng
+        onSubmit={(e) => {
+          if ((e.target as HTMLElement).closest("[data-close-sheet]")) setOpen(false);
+        }}
         onClick={(e) => {
           if (e.target === ref.current) setOpen(false);
           // Bấm link bên trong: đóng bảng trước khi chuyển trang

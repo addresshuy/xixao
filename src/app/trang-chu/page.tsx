@@ -6,6 +6,8 @@ import { getCurrentProfile } from "@/lib/supabase/server";
 import { nextStepFor, SKILLS } from "@/lib/constants";
 import { JobFeed } from "./job-feed";
 import { FarmerOverview } from "./farmer-overview";
+import { WorkerOverview } from "./worker-overview";
+import type { Worker } from "@/components/worker-card";
 import { signOut } from "./actions";
 import { activeMood } from "@/lib/moods";
 
@@ -53,6 +55,12 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
             📋 Việc tôi đã đăng
           </Link>
           <Link
+            href="/nguoi-lam"
+            className="rounded-2xl bg-white px-5 py-4 text-center text-lg font-semibold shadow-sm"
+          >
+            🧑‍🌾 Tìm người làm gần tôi
+          </Link>
+          <Link
             href="/doi-dich-vu"
             className="rounded-2xl bg-white px-5 py-4 text-center text-lg font-semibold shadow-sm"
           >
@@ -60,7 +68,10 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
           </Link>
         </section>
       ) : (
-        <JobFeed supabase={supabase} viewer={profile!} skill={skill} />
+        <section className="flex flex-col gap-4">
+          {profile!.role === "worker" && <WorkerOverview supabase={supabase} me={profile as unknown as Worker} mood={mood} />}
+          <JobFeed supabase={supabase} viewer={profile!} skill={skill} />
+        </section>
       )}
 
       <form action={signOut} className="mt-auto">

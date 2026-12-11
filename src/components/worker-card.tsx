@@ -1,0 +1,76 @@
+import { ContactButtons } from "@/components/contact-buttons";
+import { skillLabel } from "@/lib/constants";
+import { activeMood, isLooking } from "@/lib/moods";
+import { experienceLabel, formatRating, specialtyIcon } from "@/lib/specialties";
+
+export type Worker = {
+  id: string;
+  full_name: string | null;
+  phone?: string | null;
+  commune: string | null;
+  district: string | null;
+  lat: number | null;
+  lng: number | null;
+  skills: string[];
+  specialties: string[];
+  experience_years: number | null;
+  has_tools: boolean | null;
+  price_note: string | null;
+  bio: string | null;
+  rating_avg: number | null;
+  rating_count: number;
+  mood: string | null;
+  mood_note: string | null;
+  mood_at: string | null;
+};
+
+export const WORKER_COLUMNS =
+  "id, full_name, phone, commune, district, lat, lng, skills, specialties, experience_years, has_tools, price_note, bio, rating_avg, rating_count, mood, mood_note, mood_at";
+
+/** Thẻ người lao động: trạng thái tìm việc, sao, kinh nghiệm, sở trường, nút gọi. */
+export function WorkerCard({ worker: w, distance, contact = true }: { worker: Worker; distance?: string | null; contact?: boolean }) {
+  const mood = activeMood(w);
+  const looking = isLooking(mood);
+  const rating = formatRating(w.rating_avg, w.rating_count);
+  const exp = experienceLabel(w.experience_years);
+  return (
+    <article className="rounded-2xl bg-white p-4 shadow-sm">
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="min-w-0 text-xl font-bold">{w.full_name}</h3>
+        <span className="shrink-0 font-semibold text-amber-700">{rating ?? "Chưa có sao"}</span>
+      </div>
+      {mood && (
+        <p className={`mt-2 rounded-2xl px-3 py-2 font-semibold ${looking ? "bg-green-50 text-green-900" : "bg-stone-100 text-stone-700"}`}>
+          <span aria-hidden>{mood.icon}</span> “{mood.label}”
+          {mood.note && <span className="block font-normal">{mood.note}</span>}
+        </p>
+      )}
+      <ul className="mt-2 space-y-1 text-stone-700">
+        {exp && <li>🧰 {exp}</li>}
+        <li>
+          📍 {w.commune}
+          {w.district ? `, ${w.district}` : ""}
+          {distance && <b className="text-green-800"> · {distance}</b>}
+        </li>
+        {w.skills.length > 0 && <li>{w.skills.map(skillLabel).join(" · ")}</li>}
+        {w.has_tools && <li>✅ Có dụng cụ riêng</li>}
+        {w.price_note && <li>💰 {w.price_note}</li>}
+      </ul>
+      {w.specialties.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Sở trường">
+          {w.specialties.map((s) => (
+            <li key={s} className="rounded-full bg-amber-50 px-3 py-1 text-sm font-semibold text-amber-900">
+              {specialtyIcon(s)} {s}
+            </li>
+          ))}
+        </ul>
+      )}
+      {w.bio && <p className="mt-2 rounded-xl bg-stone-50 p-3">{w.bio}</p>}
+      {contact && (
+        <div className="mt-3 flex gap-2">
+          <ContactButtons toId={w.id} phone={w.phone ?? null} />
+        </div>
+      )}
+    </article>
+  );
+}

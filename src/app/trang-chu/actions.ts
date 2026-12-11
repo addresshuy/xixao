@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { findMood } from "@/lib/moods";
+import { moodsFor } from "@/lib/moods";
 
 export async function signOut() {
   const supabase = await createClient();
@@ -22,7 +22,8 @@ export async function setMood(formData: FormData) {
   if (mood === "") {
     await supabase.from("profiles").update({ mood: null, mood_note: null, mood_at: null }).eq("id", userId);
   } else {
-    if (!findMood(mood)) return;
+    const { data: me } = await supabase.from("profiles").select("role").eq("id", userId).single();
+    if (!moodsFor(me?.role).some((m) => m.value === mood)) return;
     await supabase.from("profiles").update({ mood, mood_note: note, mood_at: new Date().toISOString() }).eq("id", userId);
   }
   refresh();
