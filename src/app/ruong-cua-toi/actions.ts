@@ -6,7 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { addDays, buildPlan, findCrop } from "@/lib/crops";
 import { todayVN } from "@/lib/constants";
 import { readLatLng } from "@/lib/geo";
-import { estimateKg, parsePriceInput } from "@/lib/money";
+import { estimateKg, parseMoneyInput, parsePriceInput } from "@/lib/money";
+import { findCostKind } from "@/lib/costs";
 import { splitList, type Variety } from "@/lib/variety";
 
 export type PlotFormState = { error?: string } | null;
@@ -132,6 +133,45 @@ export async function updateVariety(formData: FormData) {
     };
   }
   await supabase.from("plots").update({ variety }).eq("id", id).eq("owner_id", userId);
+  refresh();
+}
+
+export type CostFormState = { error?: string; ok?: number } | null;
+
+/** Ghi một khoản chi. Công nhà: số ngày công × tiền 1 ngày công. */
+export async function addCost(_prev: CostFormState, formData: FormData): Promise<CostFormState> {
+  const { supabase, userId } = await requireFarmer();
+  const plotId = String(formData.get("plot_id") ?? "");
+  const kind = findCostKind(String(formData.get("kind") ?? ""));
+  if (!kind) return { error: "Bạn chọn loại chi phí giúp mình nhé." };
+  let amount: number | null | "invalid";
+  if (kind.value === "cong_nha" && String(formData.get("days") ?? "").trim() !== "") {
+    const days = Number(String(formData.get("days")).replace(",", "."));
+    const perDay = parseMoneyInput(String(formData.get("per_day") ?? ""));
+    if (!Number.isFinite(days) || days <= 0 || days > 1000) return { error: "Số ngày công chưa đúng." };
+    if (typeof perDay !== "number") return { error: "Tiền 1 ngày công chưa đúng. Ví dụ: 300 (là 300 ngàn)." };
+    amount = Math.round(days * perDay);
+  } else {
+    amount = parseMoneyInput(String(formData.get("amount") ?? ""));
+  }
+  if (amount == null || amount === "invalid" || amount <= 0) return { error: "Số tiền chưa đúng. Ví dụ: 500 (là 500 ngàn) hoặc 1,5tr." };
+  const date = String(formData.get("spent_on") ?? "");
+  const { error } = await supabase.from("plot_costs").insert({
+    plot_id: plotId,
+    owner_id: userId,
+    kind: kind.value,
+    amount,
+    note: String(formData.get("note") ?? "").trim().slice(0, 120) || null,
+    spent_on: isDate(date) ? date : todayVN(),
+  });
+  if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
+  refresh();
+  return { ok: Date.now() };
+}
+
+export async function deleteCost(formData: FormData) {
+  const { supabase, userId } = await requireFarmer();
+  await supabase.from("plot_costs").delete().eq("id", String(formData.get("id") ?? "")).eq("owner_id", userId);
   refresh();
 }
 

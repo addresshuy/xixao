@@ -33,10 +33,24 @@ export function FarmScene({ plots, mood }: { plots: Plot[]; mood?: ReturnType<ty
     <div className="relative">
       {/* SVG chỉ chứa hình, không có chữ người dùng nhập */}
       <div className="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
+      {/* Hai bác nông dân đứng ở sân; bong bóng trạng thái trên đầu bác trai */}
+      {[
+        { src: "/nhan-vat/nong-dan-nu.webp", dx: -24, alt: "Bác nông dân nữ" },
+        { src: "/nhan-vat/nong-dan-nam.webp", dx: 8, alt: "Bác nông dân nam" },
+      ].map((c) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={c.src}
+          src={c.src}
+          alt={c.alt}
+          className="pointer-events-none absolute -translate-x-1/2 -translate-y-full drop-shadow-[0_3px_2px_rgba(0,0,0,0.25)]"
+          style={{ left: `${farmer.x + c.dx * farmer.ux}%`, top: `${farmer.y}%`, height: `${118 * farmer.uy}%` }}
+        />
+      ))}
       {mood && (
         <div
           className="pointer-events-none absolute -translate-x-1/2 -translate-y-full"
-          style={{ left: `${farmer[0]}%`, top: `${farmer[1]}%` }}
+          style={{ left: `${farmer.x + 8 * farmer.ux}%`, top: `${farmer.y - 122 * farmer.uy}%` }}
           role="img"
           aria-label={`Trạng thái: ${mood.label}`}
         >

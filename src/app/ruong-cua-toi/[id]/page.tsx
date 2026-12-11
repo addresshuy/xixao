@@ -10,6 +10,9 @@ import { estimateKg } from "@/lib/money";
 import { PriceCard } from "./price-card";
 import { TaskList } from "./task-list";
 import { VarietyCard } from "./variety-card";
+import { CostCard } from "./cost-card";
+import { COST_COLUMNS, type Cost } from "@/lib/costs";
+import { plotValue } from "@/lib/money";
 import { WeatherCard } from "@/components/weather-card";
 import { readVariety } from "@/lib/variety";
 import { deletePlot, setPlotStatus, updateHarvest } from "../actions";
@@ -24,6 +27,8 @@ async function PlotDetail({ params }: { params: Promise<{ id: string }> }) {
   const { data } = await supabase.from("plots").select(PLOT_COLUMNS).eq("id", id).maybeSingle();
   if (!data) notFound();
   const plot = data as Plot;
+  const { data: costRows } = await supabase.from("plot_costs").select(COST_COLUMNS).eq("plot_id", plot.id).order("spent_on", { ascending: false });
+  const costs = (costRows ?? []) as Cost[];
   const crop = findCrop(plot.crop);
   const plan = planOf(plot);
   const today = todayVN();
@@ -74,6 +79,13 @@ async function PlotDetail({ params }: { params: Promise<{ id: string }> }) {
         estimatedKg={estimateKg(plot.crop, plot.area, plot.area_unit)}
       />
 
+      <CostCard
+        plotId={plot.id}
+        costs={costs}
+        revenue={plotValue(plot)}
+        today={today}
+        seedHint={readVariety(plot.variety)?.seed_price ? String((readVariety(plot.variety)!.seed_price as number) / 1000) : null}
+      />
       {crop && <VarietyCard plotId={plot.id} crop={crop} variety={readVariety(plot.variety)} />}
 
       <TaskList

@@ -8,6 +8,7 @@ import { WeatherCard } from "@/components/weather-card";
 import { daysBetween } from "@/lib/crops";
 import { todayVN } from "@/lib/constants";
 import { planOf } from "@/lib/plots";
+import { sumCosts } from "@/lib/costs";
 import type { activeMood } from "@/lib/moods";
 import type { createClient } from "@/lib/supabase/server";
 
@@ -34,6 +35,10 @@ export async function FarmerOverview({
     .eq("status", "growing")
     .order("harvest_date", { ascending: true });
   const plots = (data ?? []) as Plot[];
+  const { data: costRows } = plots.length
+    ? await supabase.from("plot_costs").select("plot_id, kind, amount").in("plot_id", plots.map((p) => p.id))
+    : { data: [] };
+  const costs = (costRows ?? []) as { plot_id: string; kind: string; amount: number }[];
   const tasks = upcomingTasks(plots, 14).slice(0, 6);
   const nextHarvest = plots[0];
 
@@ -68,10 +73,19 @@ export async function FarmerOverview({
             </Link>
           );
         const total = priced.reduce((s, p) => s + plotValue(p)!, 0);
+        const spent = sumCosts(costs.filter((c) => priced.some((p) => p.id === c.plot_id))).cash;
         return (
           <div className="rounded-2xl bg-white p-4 shadow-sm">
             <p className="text-stone-600">💰 Tổng tiền dự kiến mùa này</p>
             <p className="text-3xl font-bold text-amber-800">{formatMoneyShort(total)}</p>
+            {spent > 0 && (
+              <p className="text-lg">
+                Chi {formatMoneyShort(spent)} ·{" "}
+                <b className={total - spent >= 0 ? "text-green-800" : "text-red-700"}>
+                  {total - spent >= 0 ? "lời" : "lỗ"} {formatMoneyShort(Math.abs(total - spent))}
+                </b>
+              </p>
+            )}
             <ul className="mt-2 divide-y divide-stone-100">
               {priced.map((p) => (
                 <li key={p.id}>

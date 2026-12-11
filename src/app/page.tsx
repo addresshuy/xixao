@@ -12,8 +12,13 @@ async function HomeContent() {
   return (
     <div className="flex flex-1 flex-col justify-between gap-8">
       <div className="pt-10">
-        <div className="mb-6 text-6xl">🌾</div>
-        <h1 className="text-4xl font-bold text-green-800">Xì Xào</h1>
+        <div className="mb-4 flex items-end justify-center gap-2 rounded-3xl bg-gradient-to-b from-sky-100 to-green-100 px-4 pt-4" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/nhan-vat/nong-dan-nam.webp" alt="" className="h-44 w-auto" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/nhan-vat/nong-dan-nu.webp" alt="" className="h-44 w-auto" />
+        </div>
+        <h1 className="text-4xl font-bold text-green-800">🌾 Xì Xào</h1>
         <p className="mt-3 text-xl">
           Tìm người làm và đội máy <b>gần nhà</b>, kịp mùa vụ.
         </p>

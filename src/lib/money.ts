@@ -46,3 +46,23 @@ export function plotValue(p: { price_per_kg: number | null; expected_kg: number 
   if (p.price_per_kg == null || p.expected_kg == null) return null;
   return p.price_per_kg * Number(p.expected_kg);
 }
+
+/**
+ * Số tiền người dùng gõ, theo cách nói quen: "500" = 500 ngàn, "1,5tr" / "1,5 triệu" = 1.500.000đ,
+ * gõ đủ số ("350000", "350.000") thì hiểu là đồng.
+ */
+export function parseMoneyInput(raw: string): number | null | "invalid" {
+  const s = raw.trim().toLowerCase();
+  if (s === "") return null;
+  const m = s.match(/^([\d.,\s]+)\s*(tr|triệu|trieu|t|k|ngàn|ngan|nghìn|đ|d)?$/);
+  if (!m) return "invalid";
+  const unit = m[2] ?? "";
+  const digits = m[1].replace(/\s/g, "");
+  if (unit === "đ" || unit === "d" || (!unit && /^\d{1,3}([.]\d{3})+$/.test(digits)) || (!unit && /^\d{4,}$/.test(digits)))
+    return Number(digits.replace(/[.,]/g, ""));
+  const n = Number(digits.replace(",", "."));
+  if (!Number.isFinite(n) || n < 0) return "invalid";
+  const mul = ["tr", "triệu", "trieu", "t"].includes(unit) ? 1e6 : 1e3;
+  const v = Math.round(n * mul);
+  return v > 1e11 ? "invalid" : v;
+}

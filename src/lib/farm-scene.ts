@@ -116,22 +116,8 @@ function banana(i: number, j: number): Thing {
   };
 }
 
-/** Bác nông dân đội nón lá, áo bà ba, đứng ở sân. */
-const FARMER: [number, number] = [4.75, 0.02];
-function farmer(i: number, j: number): Thing {
-  const [x, y] = iso(i, j);
-  return {
-    depth: i + j + 0.01,
-    svg:
-      `<ellipse cx="${x}" cy="${y + 1}" rx="10" ry="4" fill="#00000026"/>` +
-      `<rect x="${x - 5}" y="${y - 14}" width="4" height="14" rx="2" fill="#3b3b3b"/><rect x="${x + 1}" y="${y - 14}" width="4" height="14" rx="2" fill="#3b3b3b"/>` +
-      `<path d="M${x - 8},${y - 13} Q${x},${y - 11} ${x + 8},${y - 13} L${x + 7},${y - 30} Q${x},${y - 33} ${x - 7},${y - 30} Z" fill="#2f6db3"/>` +
-      `<rect x="${x - 11}" y="${y - 29}" width="4" height="13" rx="2" fill="#2f6db3" transform="rotate(14 ${x - 9} ${y - 29})"/>` +
-      `<rect x="${x + 7}" y="${y - 29}" width="4" height="13" rx="2" fill="#2f6db3" transform="rotate(-14 ${x + 9} ${y - 29})"/>` +
-      `<circle cx="${x}" cy="${y - 37}" r="6.5" fill="#e2a878"/>` +
-      `<path d="M${x - 15},${y - 38} L${x},${y - 56} L${x + 15},${y - 38} Q${x},${y - 34} ${x - 15},${y - 38} Z" fill="#f1d58a" stroke="#c9a54e" stroke-width="1.2"/>`,
-  };
-}
+/** Chỗ hai bác nông dân (ảnh nhân vật) đứng ở sân. */
+const FARMER: [number, number] = [4.55, 0.1];
 
 function house(i: number, j: number): Thing {
   // Nhà miền Tây: tường vàng kem, mái tôn đỏ, hiên trước, cửa sổ xanh
@@ -280,8 +266,8 @@ export function farmScene(plots: ScenePlot[]): {
   svg: string;
   labels: SceneLabel[];
   viewBox: [number, number];
-  /** Đỉnh nón lá của bác nông dân, theo % khung hình: chỗ đặt bong bóng trạng thái. */
-  farmer: [number, number];
+  /** Chỗ hai bác nông dân đứng (chân), theo % khung hình, và % của 1 đơn vị SVG theo chiều ngang / dọc. */
+  farmer: { x: number; y: number; ux: number; uy: number };
 } {
   const shown = plots.slice(0, SLOTS.length);
   let flat = "";
@@ -318,7 +304,6 @@ export function farmScene(plots: ScenePlot[]): {
   });
 
   things.push(house(5.0, J0 + 0.15));
-  things.push(farmer(...FARMER));
   things.push(coconut(4.2, -0.6, 0.9), coconut(7.0, -0.3, 1), coconut(-0.2, 4.9, 0.85), coconut(-0.15, -0.2, 0.8));
   things.push(tree(2.9, -1.0, 0.85, "#f6b833"), tree(3.6, -0.6, 0.75, "#f6b833"), tree(-0.1, -1.2, 0.75, null));
   things.push(banana(-0.15, 2.5), banana(7.05, 2.5));
@@ -343,5 +328,5 @@ export function farmScene(plots: ScenePlot[]): {
     labels.push({ id: shown[k]?.id ?? null, x: lx, y: ly, hit, slot: k });
   });
   const [fx, fy] = iso(...FARMER);
-  return { svg, labels, viewBox: [VW, VH], farmer: [(fx / VW) * 100, ((fy - 56 - VY) / VH) * 100] };
+  return { svg, labels, viewBox: [VW, VH], farmer: { x: (fx / VW) * 100, y: ((fy - VY) / VH) * 100, ux: 100 / VW, uy: 100 / VH } };
 }
