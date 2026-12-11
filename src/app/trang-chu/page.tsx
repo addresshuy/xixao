@@ -26,11 +26,6 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
           <p className="text-stone-600">Xin chào</p>
           <h1 className="text-2xl font-bold">
             {profile!.full_name}
-            {mood && (
-              <span className="ml-2 align-middle text-2xl" title={mood.label} aria-label={mood.label}>
-                {mood.icon}
-              </span>
-            )}
           </h1>
         </div>
         <Link href="/ho-so" className="block h-16 w-16 shrink-0 overflow-hidden rounded-full border-4 border-white bg-green-100 shadow-md" aria-label="Hồ sơ">

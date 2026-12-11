@@ -15,6 +15,7 @@ export function TileSheet({
   title,
   children,
   defaultOpen = false,
+  variant = "tile",
 }: {
   icon: React.ReactNode;
   label: string;
@@ -24,6 +25,8 @@ export function TileSheet({
   title: string;
   children: React.ReactNode;
   defaultOpen?: boolean;
+  /** "nav": nút nhỏ trên thanh dính đầu trang (icon, số, nhãn). */
+  variant?: "tile" | "nav";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(defaultOpen);
@@ -43,7 +46,22 @@ export function TileSheet({
 
   return (
     <>
-      <button
+      {variant === "nav" ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-haspopup="dialog"
+          aria-label={label}
+          className={`flex min-h-16 min-w-0 flex-col items-center justify-center rounded-2xl px-0.5 py-1.5 text-center shadow-sm ring-1 ring-black/5 active:scale-95 ${tone}`}
+        >
+          <span className="text-2xl leading-none" aria-hidden>
+            {icon}
+          </span>
+          {value != null && <span className="max-w-full truncate text-sm font-bold leading-tight">{value}</span>}
+          <span className="max-w-full truncate text-xs font-semibold leading-tight text-stone-600">{sub ?? label}</span>
+        </button>
+      ) : (
+        <button
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
@@ -55,7 +73,8 @@ export function TileSheet({
         <span className="text-sm font-semibold text-stone-700">{label}</span>
         {value != null && <span className="text-lg font-bold leading-tight">{value}</span>}
         {sub != null && <span className="text-xs leading-tight text-stone-600">{sub}</span>}
-      </button>
+        </button>
+      )}
       <dialog
         ref={ref}
         onClose={() => setOpen(false)}

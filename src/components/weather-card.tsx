@@ -54,7 +54,7 @@ function useWeather(lat: number | null, lng: number | null) {
 const TILE_TONE = { rain: "bg-sky-50", storm: "bg-red-50", hot: "bg-orange-50", ok: "bg-green-50" } as const;
 
 /** Ô thời tiết: icon + nhiệt độ; chạm vào xem lời nhắc tưới / che chắn / hoãn phun thuốc. */
-export function WeatherTile({ lat, lng, crops, sprayDays }: { lat: number | null; lng: number | null; crops: string[]; sprayDays: number[] }) {
+export function WeatherTile({ lat, lng, crops, sprayDays, variant }: { lat: number | null; lng: number | null; crops: string[]; sprayDays: number[]; variant?: "tile" | "nav" }) {
   const { w, failed } = useWeather(lat, lng);
   const d = w ? describe(w.code) : null;
   const a = w ? adviceFor(w, { crops, sprayDays }) : null;
@@ -66,6 +66,7 @@ export function WeatherTile({ lat, lng, crops, sprayDays }: { lat: number | null
       sub={a ? (a.tone === "rain" ? "Sắp mưa" : a.tone === "storm" ? "Giông" : a.tone === "hot" ? "Nắng nóng" : d!.label) : null}
       tone={a ? TILE_TONE[a.tone] : "bg-white"}
       title="Thời tiết tại ruộng"
+      variant={variant}
     >
       {lat == null || lng == null ? (
         <p className="rounded-2xl bg-white p-4">Lưu vị trí ruộng trong hồ sơ để app báo thời tiết tại ruộng.</p>

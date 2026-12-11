@@ -44,23 +44,31 @@ export async function FarmerOverview({
   const nextHarvest = plots[0];
 
   const moodTile = (
-    <TileSheet icon={mood?.icon ?? "🙂"} label="Trạng thái" value={<span className="line-clamp-2 text-sm">{mood?.label ?? "Hôm nay sao?"}</span>} tone="bg-sky-50" title="Trạng thái của bạn">
+    <TileSheet variant="nav" icon={mood?.icon ?? "🙂"} label="Trạng thái" value={mood?.label ?? "Hôm nay?"} tone="bg-sky-50" title="Trạng thái của bạn">
       <MoodCard mood={mood} />
     </TileSheet>
+  );
+  // Thanh dính đầu trang: thời tiết, trạng thái, thu, chi luôn trong tầm tay
+  const navBar = (children: React.ReactNode) => (
+    <nav aria-label="Thời tiết, trạng thái, thu chi" className="sticky top-0 z-20 -mx-5 grid grid-cols-4 gap-1.5 border-b border-stone-200 bg-stone-50/95 px-3 py-2 backdrop-blur">
+      {children}
+    </nav>
   );
 
   if (plots.length === 0) {
     return (
       <>
+        {navBar(
+          <>
+            <WeatherTile variant="nav" lat={lat} lng={lng} crops={[]} sprayDays={[]} />
+            {moodTile}
+          </>,
+        )}
         <FarmScene plots={[]} mood={mood} />
         <Link href="/ruong-cua-toi/them" className="rounded-2xl border-2 border-dashed border-green-700 bg-white p-5 text-center">
           <p className="text-lg font-bold text-green-800">🌱 Thêm ruộng / vườn của bạn</p>
           <p className="mt-1 text-stone-600">App sẽ nhắc lịch bón phân, phun thuốc, thu hoạch và tìm người giúp bạn.</p>
         </Link>
-        <div className="grid grid-cols-3 gap-2">
-          <WeatherTile lat={lat} lng={lng} crops={[]} sprayDays={[]} />
-          {moodTile}
-        </div>
       </>
     );
   }
@@ -92,25 +100,32 @@ export async function FarmerOverview({
 
   return (
     <section className="flex flex-col gap-4">
-      <FarmScene plots={plots} mood={mood} />
-
-      <div className="grid grid-cols-3 gap-2">
-        <WeatherTile
-          lat={lat}
+      {navBar(
+        <>
+          <WeatherTile
+            variant="nav"
+            lat={lat}
           lng={lng}
           crops={plots.map((p) => p.crop)}
           sprayDays={plots.flatMap((p) => planOf(p).filter((t) => !t.done && t.job === "phun_thuoc").map((t) => daysBetween(today, t.date)))}
         />
-        <TileSheet icon="💰" label="Thu mùa này" value={priced.length ? formatMoneyShort(revenue) : "Nhập giá"} tone="bg-amber-50" title="Tiền thu dự kiến mùa này">
+          {moodTile}
+        <TileSheet variant="nav" icon="💰" label="Thu" value={priced.length ? formatMoneyShort(revenue) : "Nhập giá"} tone="bg-amber-50" title="Tiền thu dự kiến mùa này">
           <p className="text-3xl font-bold text-amber-800">{formatMoneyShort(revenue)}</p>
           {plotList((p) => rowLink(p, "thu", plotValue(p) != null ? formatMoneyShort(plotValue(p)!) : <span className="text-amber-800">Nhập giá →</span>))}
         </TileSheet>
-        <TileSheet icon="🧾" label="Chi" value={formatMoneyShort(spentAll.all)} tone="bg-red-50" title="Chi phí mùa này">
+        <TileSheet variant="nav" icon="🧾" label="Chi" value={formatMoneyShort(spentAll.all)} tone="bg-red-50" title="Chi phí mùa này">
           <p className="text-3xl font-bold text-red-800">{formatMoneyShort(spentAll.all)}</p>
           {spentAll.family > 0 && <p className="text-stone-600">Tiền mặt {formatMoneyShort(spentAll.cash)} · công nhà {formatMoneyShort(spentAll.family)}</p>}
           <p className="text-stone-600">Chạm vào thửa để ghi khoản chi.</p>
           {plotList((p) => rowLink(p, "chi", formatMoneyShort(costOf(p.id).all)))}
         </TileSheet>
+        </>,
+      )}
+
+      <FarmScene plots={plots} mood={mood} />
+
+      <div className="grid grid-cols-2 gap-2">
         <TileSheet
           icon={profit != null && profit < 0 ? "📉" : "📈"}
           label={profit != null && profit < 0 ? "Lỗ" : "Lời"}
@@ -136,7 +151,6 @@ export async function FarmerOverview({
             {plotList((p) => rowLink(p, "viec", `${formatDateVN(p.harvest_date)} · ${relativeDay(p.harvest_date)}`))}
           </TileSheet>
         )}
-        {moodTile}
       </div>
 
       <section className="rounded-3xl bg-white p-4 shadow-sm">
