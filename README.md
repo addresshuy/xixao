@@ -10,7 +10,7 @@ Web app mobile-first (PWA): Next.js 16 + Supabase + Tailwind CSS 4.
 |---|---|---|---|
 | 1 | Đăng nhập SĐT, chọn vai trò, hồ sơ | US-01, US-02, US-03 | ✅ Đã có code |
 | 2 | Đăng việc, đánh dấu "Đã đủ người" | US-04, US-05 | ✅ Đã có code |
-| 3 | Việc gần tôi, nút Gọi / Nhắn Zalo | US-06, US-07, US-08 | ⏳ |
+| 3 | Việc gần tôi, nút Gọi / Nhắn Zalo, tìm đội máy | US-06, US-07, US-08 | ✅ Đã có code |
 | 4 | Đánh giá, báo cáo, trang admin | US-09, US-10 | ⏳ |
 
 Database schema cho cả Phase 1 đã có sẵn trong `supabase/migrations/0001_init.sql`.
@@ -50,9 +50,11 @@ src/
     dang-nhap/          Đăng nhập bằng SĐT + mã OTP (US-01)
     chon-vai-tro/       Chủ ruộng / Người lao động / Đội dịch vụ (US-01)
     ho-so/              Hồ sơ theo vai trò (US-02, US-03)
-    trang-chu/          Màn hình chính theo vai trò
+    trang-chu/          Màn hình chính; người lao động và đội máy thấy việc gần mình (US-06)
     dang-viec/          Chủ ruộng đăng việc, ghi chú bằng giọng nói (US-04)
     viec-cua-toi/       Tin đã đăng, nút "Đã đủ người" / "Đã làm xong" (US-05)
+    doi-dich-vu/        Chủ ruộng tìm đội máy gần mình (US-08)
+    lien-he/            Ghi lại lượt bấm Gọi / Nhắn Zalo để đo match rate (US-07)
     manifest.ts         PWA manifest
   lib/
     constants.ts        Vai trò, kỹ năng, loại máy, chuẩn hoá SĐT

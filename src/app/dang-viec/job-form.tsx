@@ -1,16 +1,21 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { LocationPicker } from "@/components/location-picker";
 import { SKILLS } from "@/lib/constants";
 import { createJob, type JobFormState } from "./actions";
 import { VoiceTextarea } from "./voice-input";
 
 export function JobForm({
   defaultCommune,
+  defaultLat,
+  defaultLng,
   today,
   tomorrow,
 }: {
   defaultCommune: string;
+  defaultLat: number | null;
+  defaultLng: number | null;
   today: string;
   tomorrow: string;
 }) {
@@ -68,6 +73,12 @@ export function JobForm({
           <input id="wage_note" name="wage_note" className="input" placeholder="300k/ngày" />
         </div>
       </div>
+
+      <LocationPicker
+        defaultLat={defaultLat}
+        defaultLng={defaultLng}
+        hint="Mặc định là vị trí trong hồ sơ. Bấm nút nếu bạn đang đứng ở ruộng cần làm."
+      />
 
       <div>
         <span className="label">Ghi chú (bấm 🎤 để nói)</span>

@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 const ALLOWED = ["open", "filled", "done"] as const;
@@ -18,5 +18,6 @@ export async function setJobStatus(formData: FormData) {
 
   // RLS cũng chặn, nhưng lọc theo owner_id cho chắc.
   await supabase.from("jobs").update({ status }).eq("id", id).eq("owner_id", userId);
-  refresh();
+  // Về lại trang không có ?moi=1 để dòng "Đã đăng việc" không hiện mãi.
+  redirect("/viec-cua-toi");
 }

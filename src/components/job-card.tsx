@@ -12,7 +12,17 @@ export type Job = {
   status: string;
 };
 
-export function JobCard({ job, children }: { job: Job; children?: React.ReactNode }) {
+export function JobCard({
+  job,
+  children,
+  distance,
+  ownerName,
+}: {
+  job: Job;
+  children?: React.ReactNode;
+  distance?: string | null;
+  ownerName?: string | null;
+}) {
   const open = job.status === "open";
   return (
     <article className="rounded-2xl bg-white p-4 shadow-sm">
@@ -29,7 +39,12 @@ export function JobCard({ job, children }: { job: Job; children?: React.ReactNod
       <ul className="mt-2 space-y-1 text-stone-700">
         <li>📅 {formatDateVN(job.work_date)}</li>
         <li>👥 Cần {job.workers_needed} người</li>
-        <li>📍 {job.commune}{job.district ? `, ${job.district}` : ""}</li>
+        <li>
+          📍 {job.commune}
+          {job.district ? `, ${job.district}` : ""}
+          {distance && <b className="text-green-800"> · {distance}</b>}
+        </li>
+        {ownerName && <li>🧑‍🌾 {ownerName}</li>}
         {job.wage_note && <li>💰 {job.wage_note}</li>}
       </ul>
       {job.note && <p className="mt-2 rounded-xl bg-stone-50 p-3">{job.note}</p>}

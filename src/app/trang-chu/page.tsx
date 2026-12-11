@@ -3,16 +3,19 @@ import { Loading } from "@/components/loading";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/supabase/server";
-import { nextStepFor, ROLES } from "@/lib/constants";
+import { nextStepFor, ROLES, SKILLS } from "@/lib/constants";
+import { JobFeed } from "./job-feed";
 import { signOut } from "./actions";
 
-async function HomeFeedContent() {
-  const { userId, profile } = await getCurrentProfile();
+async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?: string }> }) {
+  const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
   const next = nextStepFor(profile);
   if (next !== "/trang-chu") redirect(next);
 
   const role = ROLES.find((r) => r.value === profile!.role)!;
+  const { loai } = await searchParams;
+  const skill = SKILLS.some((s) => s.value === loai) ? loai! : null;
 
   return (
     <div className="flex flex-1 flex-col gap-6 pt-4">
@@ -37,12 +40,15 @@ async function HomeFeedContent() {
           >
             📋 Việc tôi đã đăng
           </Link>
+          <Link
+            href="/doi-dich-vu"
+            className="rounded-2xl bg-white px-5 py-4 text-center text-lg font-semibold shadow-sm"
+          >
+            🚜 Tìm đội máy gần tôi
+          </Link>
         </section>
       ) : (
-        <section className="rounded-2xl border-2 border-dashed border-stone-300 bg-white p-6 text-center">
-          <p className="text-lg font-semibold">Danh sách việc gần bạn</p>
-          <p className="mt-2 text-stone-600">Sắp có trong bản tiếp theo.</p>
-        </section>
+        <JobFeed supabase={supabase} viewer={profile!} skill={skill} />
       )}
 
       <form action={signOut} className="mt-auto">
@@ -52,10 +58,10 @@ async function HomeFeedContent() {
   );
 }
 
-export default function HomeFeed() {
+export default function HomeFeed({ searchParams }: PageProps<"/trang-chu">) {
   return (
     <Suspense fallback={<Loading />}>
-      <HomeFeedContent />
+      <HomeFeedContent searchParams={searchParams as Promise<{ loai?: string }>} />
     </Suspense>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState } from "react";
+import { LocationPicker } from "@/components/location-picker";
 import { MACHINES, SKILLS, type Role } from "@/lib/constants";
 import { saveProfile, type ProfileFormState } from "./actions";
 
@@ -9,6 +10,8 @@ type Profile = {
   full_name: string | null;
   district: string | null;
   commune: string | null;
+  lat: number | null;
+  lng: number | null;
   skills: string[];
   has_tools: boolean | null;
   machine_types: string[];
@@ -72,6 +75,16 @@ export function ProfileForm({ profile }: { profile: Profile }) {
           <input id="district" name="district" className="input" defaultValue={profile.district ?? ""} />
         </div>
       </div>
+
+      <LocationPicker
+        defaultLat={profile.lat}
+        defaultLng={profile.lng}
+        hint={
+          role === "farmer"
+            ? "Để tìm người làm và đội máy gần ruộng của bạn."
+            : "Để xếp các việc gần bạn lên trước."
+        }
+      />
 
       {role === "worker" && (
         <>

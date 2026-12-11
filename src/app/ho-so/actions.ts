@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { MACHINES, SKILLS, type Role } from "@/lib/constants";
+import { readLatLng } from "@/lib/geo";
 
 export type ProfileFormState = { error?: string } | null;
 
@@ -44,6 +45,8 @@ export async function saveProfile(
     price_note: text(formData.get("price_note"), 100),
     updated_at: new Date().toISOString(),
   };
+  const pos = readLatLng(formData);
+  if (pos) Object.assign(update, pos);
 
   if (role === "worker") {
     const allowed = new Set<string>(SKILLS.map((s) => s.value));

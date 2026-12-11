@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SKILLS, todayVN } from "@/lib/constants";
+import { readLatLng } from "@/lib/geo";
 
 export type JobFormState = { error?: string } | null;
 
@@ -17,7 +18,7 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, district")
+    .select("role, district, lat, lng")
     .eq("id", userId)
     .single();
   if (profile?.role !== "farmer") return { error: "Chỉ chủ ruộng mới đăng việc được." };
@@ -43,6 +44,7 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
     workers_needed,
     commune,
     district: profile.district,
+    ...(readLatLng(formData) ?? { lat: profile.lat, lng: profile.lng }),
     wage_note: text(formData.get("wage_note"), 100),
     note: text(formData.get("note"), 500),
   });

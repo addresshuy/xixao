@@ -17,7 +17,7 @@ async function NewJobContent() {
         <Link href="/trang-chu" className="text-green-800 underline">← Quay lại</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">Đăng việc cần người</h1>
       </div>
-      <JobForm defaultCommune={profile.commune ?? ""} today={todayVN()} tomorrow={todayVN(1)} />
+      <JobForm defaultCommune={profile.commune ?? ""} defaultLat={profile.lat} defaultLng={profile.lng} today={todayVN()} tomorrow={todayVN(1)} />
     </div>
   );
 }
