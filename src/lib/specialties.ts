@@ -39,3 +39,10 @@ export function experienceLabel(years: number | null | undefined) {
   if (years === 0) return "Mới vào nghề";
   return `${years} năm kinh nghiệm`;
 }
+
+/** "Đi đúng hẹn 9/10 lần" từ số lần làm xong và số lần được chọn mà không tới. */
+export function reliabilityLabel(kept: number | null | undefined, noShow: number | null | undefined) {
+  const k = kept ?? 0, n = noShow ?? 0;
+  if (k + n === 0) return null;
+  return { text: `Đi đúng hẹn ${k}/${k + n} lần`, good: n === 0 || k / (k + n) >= 0.8 };
+}

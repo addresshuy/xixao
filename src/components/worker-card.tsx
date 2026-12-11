@@ -1,7 +1,7 @@
 import { ContactButtons } from "@/components/contact-buttons";
 import { skillLabel } from "@/lib/constants";
 import { activeMood, isLooking } from "@/lib/moods";
-import { experienceLabel, formatRating, specialtyIcon } from "@/lib/specialties";
+import { experienceLabel, formatRating, reliabilityLabel, specialtyIcon } from "@/lib/specialties";
 
 export type Worker = {
   id: string;
@@ -19,13 +19,15 @@ export type Worker = {
   bio: string | null;
   rating_avg: number | null;
   rating_count: number;
+  kept_count?: number;
+  no_show_count?: number;
   mood: string | null;
   mood_note: string | null;
   mood_at: string | null;
 };
 
 export const WORKER_COLUMNS =
-  "id, full_name, phone, commune, district, lat, lng, skills, specialties, experience_years, has_tools, price_note, bio, rating_avg, rating_count, mood, mood_note, mood_at";
+  "id, full_name, phone, commune, district, lat, lng, skills, specialties, experience_years, has_tools, price_note, bio, rating_avg, rating_count, kept_count, no_show_count, mood, mood_note, mood_at";
 
 /** Thẻ người lao động: trạng thái tìm việc, sao, kinh nghiệm, sở trường, nút gọi. */
 export function WorkerCard({ worker: w, distance, contact = true }: { worker: Worker; distance?: string | null; contact?: boolean }) {
@@ -33,6 +35,7 @@ export function WorkerCard({ worker: w, distance, contact = true }: { worker: Wo
   const looking = isLooking(mood);
   const rating = formatRating(w.rating_avg, w.rating_count);
   const exp = experienceLabel(w.experience_years);
+  const rel = reliabilityLabel(w.kept_count, w.no_show_count);
   return (
     <article className="rounded-2xl bg-white p-4 shadow-sm">
       <div className="flex items-start justify-between gap-2">
@@ -47,6 +50,7 @@ export function WorkerCard({ worker: w, distance, contact = true }: { worker: Wo
       )}
       <ul className="mt-2 space-y-1 text-stone-700">
         {exp && <li>🧰 {exp}</li>}
+        {rel && <li className={rel.good ? "font-semibold text-green-800" : "font-semibold text-red-700"}>{rel.good ? "⏰" : "⚠️"} {rel.text}</li>}
         <li>
           📍 {w.commune}
           {w.district ? `, ${w.district}` : ""}

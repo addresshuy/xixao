@@ -3,6 +3,7 @@ import { TileSheet } from "@/components/tile-sheet";
 import { WorkerCard, type Worker } from "@/components/worker-card";
 import { isLooking, type activeMood } from "@/lib/moods";
 import { formatRating } from "@/lib/specialties";
+import { todayVN } from "@/lib/constants";
 import type { createClient } from "@/lib/supabase/server";
 import { MoodCard } from "./mood-card";
 
@@ -18,6 +19,17 @@ export async function WorkerOverview({ supabase, me, mood }: { supabase: Supabas
     .limit(20);
   const list = (ratings ?? []) as unknown as { stars: number; comment: string | null; created_at: string; who: { full_name: string | null } | null }[];
   const rating = formatRating(me.rating_avg, me.rating_count);
+  const { data: appRows } = await supabase
+    .from("applications")
+    .select("status, job:jobs(status, work_date)")
+    .eq("worker_id", me.id)
+    .in("status", ["pending", "chosen"]);
+  const today = todayVN();
+  const apps = ((appRows ?? []) as unknown as { status: string; job: { status: string; work_date: string } | null }[]).filter(
+    (a) => a.job && a.job.status !== "done" && a.job.work_date >= today,
+  );
+  const chosenN = apps.filter((a) => a.status === "chosen").length;
+  const waitN = apps.filter((a) => a.status === "pending" && a.job!.status === "open").length;
   const looking = isLooking(mood);
 
   return (
@@ -61,6 +73,16 @@ export async function WorkerOverview({ supabase, me, mood }: { supabase: Supabas
           <span className="max-w-full truncate text-xs font-semibold leading-tight text-stone-600">Kinh nghiệm</span>
         </Link>
       </nav>
+
+      {chosenN > 0 ? (
+        <Link href="/viec-toi-nhan" className="rounded-2xl bg-green-700 p-4 text-center text-lg font-bold text-white shadow-sm">
+          🎉 Bạn được chọn cho {chosenN} việc · xem ngay
+        </Link>
+      ) : (
+        <Link href="/viec-toi-nhan" className="rounded-2xl bg-white px-5 py-4 text-center text-lg font-semibold shadow-sm">
+          📋 Việc tôi nhận{waitN ? ` (${waitN} đang chờ)` : ""}
+        </Link>
+      )}
 
       {!mood && (
         <p className="rounded-2xl bg-green-50 p-4 text-green-900">

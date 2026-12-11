@@ -16,6 +16,7 @@ Web app mobile-first (PWA): Next.js 16 + Supabase + Tailwind CSS 4.
 | + | Giá hôm nay, sản lượng dự kiến, tổng tiền; trạng thái nhà nông (tự ẩn sau 24 giờ) | thêm theo yêu cầu | ✅ Đã có code |
 | + | Chi phí từng thửa (thuê người, giống, phân, thuốc, xăng bơm nước, công nhà) và tiền lời; 2 nhân vật nông dân | thêm theo yêu cầu | ✅ Đã có code |
 | + | Người lao động: trạng thái tìm việc vui (tự ẩn 24 giờ), số năm kinh nghiệm, sở trường; chủ ruộng tìm "Người làm gần tôi" (đang rảnh lên trước) | thêm theo yêu cầu | ✅ Đã có code |
+| + | Nhận việc và chọn người: nút "Tôi nhận việc này", chủ ruộng thấy cả người chỉ gọi điện, Chọn / Để sau, đủ người tự đóng tin, nhắc trùng lịch, tối đa 5 việc chờ, "Không tới" và tỉ lệ đi đúng hẹn; sao chỉ cho người được chọn | thêm theo yêu cầu | ✅ Đã có code |
 | + | Giống cây; danh sách việc có ô tích; gộp nhiều việc vào 1 tin; thời tiết và lời nhắc tưới, che chắn | thêm theo yêu cầu | ✅ Đã có code |
 
 Database schema cho cả Phase 1 đã có sẵn trong `supabase/migrations/0001_init.sql`.

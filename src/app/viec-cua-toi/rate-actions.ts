@@ -26,3 +26,16 @@ export async function rateWorker(formData: FormData) {
   else await supabase.from("ratings").insert({ job_id: jobId, from_id: userId, to_id: toId, stars });
   refresh();
 }
+
+/** Chủ ruộng chọn / để sau / bỏ chọn / báo không tới. */
+export async function decideApplication(formData: FormData) {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims?.sub) redirect("/dang-nhap");
+  const jobId = String(formData.get("job_id") ?? "");
+  const workerId = String(formData.get("worker_id") ?? "");
+  const decision = String(formData.get("decision") ?? "");
+  if (!jobId || !workerId || !["chosen", "later", "pending", "no_show"].includes(decision)) return;
+  await supabase.rpc("decide_application", { p_job: jobId, p_worker: workerId, p_decision: decision });
+  refresh();
+}

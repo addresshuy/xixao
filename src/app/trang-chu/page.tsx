@@ -19,6 +19,17 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
 
   const { loai } = await searchParams;
   const mood = activeMood(profile);
+  // Số người đang chờ chủ ruộng chọn trên các tin còn mở
+  let waiting = 0;
+  if (profile!.role === "farmer") {
+    const { count } = await supabase
+      .from("applications")
+      .select("id, jobs!inner(owner_id, status)", { count: "exact", head: true })
+      .eq("jobs.owner_id", userId)
+      .eq("jobs.status", "open")
+      .eq("status", "pending");
+    waiting = count ?? 0;
+  }
   const skill = SKILLS.some((s) => s.value === loai) ? loai! : null;
 
   return (
@@ -53,6 +64,7 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
             className="rounded-2xl bg-white px-5 py-4 text-center text-lg font-semibold shadow-sm"
           >
             📋 Việc tôi đã đăng
+            {waiting > 0 && <span className="ml-2 rounded-full bg-red-600 px-2.5 py-0.5 text-base text-white">🙋 {waiting} người chờ chọn</span>}
           </Link>
           <Link
             href="/nguoi-lam"

@@ -1,3 +1,4 @@
+import { ApplyButton } from "@/components/apply-button";
 import { ContactButtons } from "@/components/contact-buttons";
 import { FilterChips } from "@/components/filter-chips";
 import { JobCard, type Job } from "@/components/job-card";
@@ -21,7 +22,7 @@ export async function JobFeed({
   skill,
 }: {
   supabase: Supabase;
-  viewer: Place & { id: string };
+  viewer: Place & { id: string; role?: string | null };
   skill: string | null;
 }) {
   let query = supabase
@@ -39,6 +40,17 @@ export async function JobFeed({
   const { data, error } = await query;
   const jobs = (data ?? []) as unknown as FeedJob[];
   const ranked = rankByProximity(viewer, jobs);
+
+  // Việc mình đã nhận: để hiện trạng thái trên tin, và nhắc trùng lịch với việc đã được chọn
+  const { data: apps } = await supabase
+    .from("applications")
+    .select("job_id, status, job:jobs(work_date, owner:profiles!jobs_owner_id_fkey(full_name))")
+    .eq("worker_id", viewer.id)
+    .in("status", ["pending", "chosen"]);
+  const mine = (apps ?? []) as unknown as { job_id: string; status: string; job: { work_date: string; owner: { full_name: string | null } | null } | null }[];
+  const statusOf = (jobId: string) => mine.find((a) => a.job_id === jobId)?.status ?? null;
+  const clashOn = (jobId: string, date: string) =>
+    mine.find((a) => a.status === "chosen" && a.job_id !== jobId && a.job?.work_date === date)?.job?.owner?.full_name ?? null;
 
   return (
     <section className="flex flex-col gap-4">
@@ -58,6 +70,7 @@ export async function JobFeed({
           ownerName={job.owner?.full_name}
           ownerMood={activeMood(job.owner)}
         >
+          {viewer.role === "worker" && <ApplyButton jobId={job.id} status={statusOf(job.id)} clash={clashOn(job.id, job.work_date)} />}
           <ContactButtons toId={job.owner_id} phone={job.owner?.phone ?? null} jobId={job.id} />
         </JobCard>
       ))}
