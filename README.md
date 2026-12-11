@@ -15,7 +15,18 @@ Web app mobile-first (PWA): Next.js 16 + Supabase + Tailwind CSS 4.
 
 Database schema cho cả Phase 1 đã có sẵn trong `supabase/migrations/0001_init.sql`.
 
-## Chạy trên máy
+## Chạy thử nhanh với Supabase cục bộ (cần Docker)
+
+```bash
+export SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN=dummy
+npx supabase start          # tự chạy migration
+cp .env.example .env.local  # điền API_URL và PUBLISHABLE_KEY mà lệnh trên in ra
+npm install && npm run dev
+```
+
+Đăng nhập bằng SĐT thử nghiệm `0912 345 678` hoặc `0987 654 321`, mã OTP là `123456` (cấu hình trong `supabase/config.jsonc`, không gửi SMS thật).
+
+## Chạy với Supabase thật
 
 1. Tạo project miễn phí tại https://supabase.com
 2. Vào **SQL Editor**, dán và chạy nội dung file `supabase/migrations/0001_init.sql`

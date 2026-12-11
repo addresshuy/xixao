@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { SKILLS } from "@/lib/constants";
 import { createJob, type JobFormState } from "./actions";
 import { VoiceTextarea } from "./voice-input";
@@ -18,7 +18,16 @@ export function JobForm({
   const [workers, setWorkers] = useState(1);
 
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <form
+      action={action}
+      onSubmit={(e) => {
+        // Gửi qua startTransition để React không xoá dữ liệu đã nhập khi server báo lỗi.
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        startTransition(() => action(formData));
+      }}
+      className="flex flex-col gap-5"
+    >
       <fieldset>
         <legend className="label">1. Cần làm việc gì?</legend>
         <div className="grid grid-cols-2 gap-3">

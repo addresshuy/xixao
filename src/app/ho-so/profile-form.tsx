@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { MACHINES, SKILLS, type Role } from "@/lib/constants";
 import { saveProfile, type ProfileFormState } from "./actions";
 
@@ -45,7 +45,16 @@ export function ProfileForm({ profile }: { profile: Profile }) {
   const { role } = profile;
 
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <form
+      action={action}
+      onSubmit={(e) => {
+        // Gửi qua startTransition để React không xoá dữ liệu đã nhập khi server báo lỗi.
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        startTransition(() => action(formData));
+      }}
+      className="flex flex-col gap-5"
+    >
       <div>
         <label className="label" htmlFor="full_name">
           {role === "service" ? "Tên đội / người liên hệ" : "Họ tên"}
