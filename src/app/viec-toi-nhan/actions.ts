@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { pushAfter } from "@/lib/push-after";
 
 export type ApplyState = { msg?: string; ok?: boolean } | null;
 
@@ -23,7 +24,10 @@ export async function applyJob(_prev: ApplyState, formData: FormData): Promise<A
   if (!jobId) return null;
   const { data: res, error } = await supabase.rpc("apply_job", { p_job: jobId });
   if (error) return { msg: "Chưa nhận được. Bạn thử lại nhé." };
-  if (res === "ok") refresh();
+  if (res === "ok") {
+    pushAfter();
+    refresh();
+  }
   return { msg: APPLY_MSG[res as string] ?? "Chưa nhận được. Bạn thử lại nhé.", ok: res === "ok" };
 }
 
@@ -35,5 +39,6 @@ export async function withdrawJob(formData: FormData) {
   const jobId = String(formData.get("job_id") ?? "");
   if (!jobId) return;
   await supabase.rpc("withdraw_job", { p_job: jobId });
+  pushAfter();
   refresh();
 }

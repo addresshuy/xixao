@@ -22,13 +22,17 @@ update profiles set is_admin = true where phone = '84xxxxxxxxx';
 
 1. Import repo `xixao` vào https://vercel.com (gói Hobby miễn phí dùng cho thử nghiệm; khi có doanh thu thì chuyển gói Pro).
 2. Thêm biến môi trường `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Supabase → Project Settings → API).
-3. Deploy. Trên điện thoại, mở link bằng Chrome hoặc Safari rồi chọn **Thêm vào màn hình chính** để dùng như app.
+3. Bật thông báo đẩy: chạy `npx web-push generate-vapid-keys`, rồi thêm 3 biến:
+   - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` và `VAPID_PRIVATE_KEY`: lấy từ lệnh trên.
+   - `SUPABASE_SECRET_KEY`: lấy ở Supabase → Project Settings → API Keys → Secret key. Khoá này chỉ dùng ở server, không bao giờ đặt tên bắt đầu bằng `NEXT_PUBLIC_`.
+   Thiếu 3 biến này thì app vẫn chạy và thông báo vẫn hiện trong chuông 🔔, chỉ không đẩy ra điện thoại.
+4. Deploy. Trên điện thoại, mở link bằng Chrome hoặc Safari rồi chọn **Thêm vào màn hình chính** để dùng như app.
 
 ## 3. Lưu ý trước khi mở rộng
 
 - **Thời tiết:** đang dùng Open-Meteo gói miễn phí, gói này chỉ cho dùng phi thương mại. Khi app có thu tiền thì phải mua gói API của họ hoặc đổi nguồn khác.
 - **Bản đồ:** đang dùng tile OpenStreetMap. Lượng người dùng lớn thì nên dùng nhà cung cấp tile riêng.
-- **Thông báo:** chưa có thông báo đẩy. Người làm phải mở app mới biết mình được chọn. Đây là việc tiếp theo nên làm (US-11).
+- **Thông báo:** Android (Chrome) nhận thông báo đẩy ngay. iPhone chỉ nhận khi đã **Thêm vào màn hình chính** và mở app từ đó (iOS 16.4 trở lên), app có hướng dẫn tại chỗ. Người không bật thông báo vẫn thấy chuông 🔔 khi mở app.
 
 ## 4. Chạy pilot (tuần 7–8)
 

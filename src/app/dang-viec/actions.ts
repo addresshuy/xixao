@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { pushAfter } from "@/lib/push-after";
 import { SKILLS, todayVN } from "@/lib/constants";
 import { readLatLng } from "@/lib/geo";
 import { buildPlan, findCrop } from "@/lib/crops";
@@ -78,5 +79,6 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
   });
   if (error) return { error: "Chưa đăng được. Bạn thử lại nhé." };
 
+  pushAfter();
   redirect("/viec-cua-toi?moi=1");
 }

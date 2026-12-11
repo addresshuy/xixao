@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { pushAfter } from "@/lib/push-after";
 
 /** Chủ ruộng chấm sao người đã liên hệ về tin của mình (1–5 sao, chấm lại được). */
 export async function rateWorker(formData: FormData) {
@@ -37,5 +38,6 @@ export async function decideApplication(formData: FormData) {
   const decision = String(formData.get("decision") ?? "");
   if (!jobId || !workerId || !["chosen", "later", "pending", "no_show"].includes(decision)) return;
   await supabase.rpc("decide_application", { p_job: jobId, p_worker: workerId, p_decision: decision });
+  pushAfter();
   refresh();
 }

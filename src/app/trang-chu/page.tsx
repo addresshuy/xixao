@@ -9,6 +9,7 @@ import { FarmerOverview } from "./farmer-overview";
 import { WorkerOverview } from "./worker-overview";
 import type { Worker } from "@/components/worker-card";
 import { signOut } from "./actions";
+import { PushToggle } from "@/components/push-toggle";
 import { activeMood } from "@/lib/moods";
 
 async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?: string }> }) {
@@ -30,6 +31,11 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
       .eq("status", "pending");
     waiting = count ?? 0;
   }
+  const { count: unread } = await supabase
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .is("read_at", null);
   const skill = SKILLS.some((s) => s.value === loai) ? loai! : null;
 
   return (
@@ -41,11 +47,21 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
             {profile!.full_name}
           </h1>
         </div>
+        <div className="flex items-center gap-2">
+        <Link href="/thong-bao" className="relative flex h-14 w-14 items-center justify-center rounded-full bg-white text-3xl shadow-sm" aria-label={unread ? `Thông báo, ${unread} chưa đọc` : "Thông báo"}>
+          <span aria-hidden>🔔</span>
+          {!!unread && (
+            <span className="absolute -right-1 -top-1 min-w-6 rounded-full bg-red-600 px-1.5 text-center text-sm font-bold text-white">{unread > 9 ? "9+" : unread}</span>
+          )}
+        </Link>
         <Link href="/ho-so" className="block h-16 w-16 shrink-0 overflow-hidden rounded-full border-4 border-white bg-green-100 shadow-md" aria-label="Hồ sơ">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/nhan-vat/avatar-nam.webp" alt="" className="h-full w-full object-cover" />
         </Link>
+        </div>
       </header>
+
+      <PushToggle compact />
 
       {profile!.role === "farmer" ? (
         <section className="flex flex-col gap-3">

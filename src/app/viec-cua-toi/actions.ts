@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { pushAfter } from "@/lib/push-after";
 
 const ALLOWED = ["open", "filled", "done"] as const;
 type Status = (typeof ALLOWED)[number];
@@ -32,6 +33,7 @@ export async function setJobStatus(formData: FormData) {
       await supabase.from("plots").update({ done_tasks: done }).eq("id", job.plot_id).eq("owner_id", userId);
     }
   }
+  pushAfter();
   // Về lại trang không có ?moi=1 để dòng "Đã đăng việc" không hiện mãi.
   redirect("/viec-cua-toi");
 }
