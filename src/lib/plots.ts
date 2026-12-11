@@ -14,10 +14,13 @@ export type Plot = {
   lng: number | null;
   note: string | null;
   status: "growing" | "harvested";
+  price_per_kg: number | null;
+  price_date: string | null;
+  expected_kg: number | null;
 };
 
 export const PLOT_COLUMNS =
-  "id, name, crop, area, area_unit, start_date, harvest_date, done_tasks, lat, lng, note, status";
+  "id, name, crop, area, area_unit, start_date, harvest_date, done_tasks, lat, lng, note, status, price_per_kg, price_date, expected_kg";
 
 export const AREA_UNITS = { cong: "công", ha: "ha", m2: "m²" } as const;
 

@@ -3,12 +3,22 @@ import { FarmScene } from "@/components/farm-scene";
 import { findCrop } from "@/lib/crops";
 import { formatDateVN } from "@/lib/constants";
 import { findWorkersHref, PLOT_COLUMNS, relativeDay, upcomingTasks, type Plot } from "@/lib/plots";
+import { formatMoneyShort, plotValue } from "@/lib/money";
+import type { activeMood } from "@/lib/moods";
 import type { createClient } from "@/lib/supabase/server";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 /** Trang chủ chủ ruộng: việc 14 ngày tới và thửa sắp thu hoạch. */
-export async function FarmerOverview({ supabase, userId }: { supabase: Supabase; userId: string }) {
+export async function FarmerOverview({
+  supabase,
+  userId,
+  mood,
+}: {
+  supabase: Supabase;
+  userId: string;
+  mood: ReturnType<typeof activeMood>;
+}) {
   const { data } = await supabase
     .from("plots")
     .select(PLOT_COLUMNS)
@@ -22,7 +32,7 @@ export async function FarmerOverview({ supabase, userId }: { supabase: Supabase;
   if (plots.length === 0) {
     return (
       <>
-      <FarmScene plots={[]} />
+      <FarmScene plots={[]} mood={mood} />
       <Link href="/ruong-cua-toi/them" className="rounded-2xl border-2 border-dashed border-green-700 bg-white p-5 text-center">
         <p className="text-lg font-bold text-green-800">🌱 Thêm ruộng / vườn của bạn</p>
         <p className="mt-1 text-stone-600">App sẽ nhắc lịch bón phân, phun thuốc, thu hoạch và tìm người giúp bạn.</p>
@@ -33,7 +43,39 @@ export async function FarmerOverview({ supabase, userId }: { supabase: Supabase;
 
   return (
     <section className="flex flex-col gap-3">
-      <FarmScene plots={plots} />
+      <FarmScene plots={plots} mood={mood} />
+      {(() => {
+        const priced = plots.filter((p) => plotValue(p) != null);
+        if (priced.length === 0)
+          return (
+            <Link href={`/ruong-cua-toi/${plots[0].id}`} className="rounded-2xl bg-white p-4 text-center shadow-sm">
+              <p className="text-lg font-bold">💰 Mùa này thu được bao nhiêu?</p>
+              <p className="text-stone-600">Nhập giá hôm nay cho từng thửa để app tính tổng tiền.</p>
+            </Link>
+          );
+        const total = priced.reduce((s, p) => s + plotValue(p)!, 0);
+        return (
+          <div className="rounded-2xl bg-white p-4 shadow-sm">
+            <p className="text-stone-600">💰 Tổng tiền dự kiến mùa này</p>
+            <p className="text-3xl font-bold text-amber-800">{formatMoneyShort(total)}</p>
+            <ul className="mt-2 divide-y divide-stone-100">
+              {priced.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/ruong-cua-toi/${p.id}`} className="flex items-center justify-between gap-2 py-2">
+                    <span className="min-w-0 truncate">
+                      {findCrop(p.crop)?.icon} {p.name}
+                    </span>
+                    <b className="shrink-0">{formatMoneyShort(plotValue(p)!)}</b>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {priced.length < plots.length && (
+              <p className="mt-1 text-sm text-stone-600">Còn {plots.length - priced.length} thửa chưa nhập giá.</p>
+            )}
+          </div>
+        );
+      })()}
       {nextHarvest && (
         <Link href={`/ruong-cua-toi/${nextHarvest.id}`} className="rounded-2xl bg-amber-50 p-4">
           <p className="text-amber-900">Sắp thu hoạch</p>

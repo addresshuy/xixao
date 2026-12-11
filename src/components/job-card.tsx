@@ -19,11 +19,13 @@ export function JobCard({
   children,
   distance,
   ownerName,
+  ownerMood,
 }: {
   job: Job;
   children?: React.ReactNode;
   distance?: string | null;
   ownerName?: string | null;
+  ownerMood?: { icon: string; label: string; note: string | null } | null;
 }) {
   const open = job.status === "open";
   return (
@@ -46,7 +48,17 @@ export function JobCard({
           {job.district ? `, ${job.district}` : ""}
           {distance && <b className="text-green-800"> · {distance}</b>}
         </li>
-        {ownerName && <li>🧑‍🌾 {ownerName}</li>}
+        {ownerName && (
+          <li>
+            🧑‍🌾 {ownerName}
+            {ownerMood && (
+              <span className="ml-1 inline-block rounded-full bg-stone-100 px-2 text-stone-800">
+                {ownerMood.icon} {ownerMood.label.toLowerCase()}
+              </span>
+            )}
+            {ownerMood?.note && <span className="block text-stone-600">“{ownerMood.note}”</span>}
+          </li>
+        )}
         {job.lat != null && job.lng != null && (
           <li>
             <a

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { findCrop } from "@/lib/crops";
 import { formatDateVN } from "@/lib/constants";
+import { formatMoneyShort, plotValue } from "@/lib/money";
 import { formatArea, planOf, plotProgress, relativeDay, type Plot } from "@/lib/plots";
 
 export function PlotCard({ plot }: { plot: Plot }) {
@@ -27,6 +28,11 @@ export function PlotCard({ plot }: { plot: Plot }) {
           <div className="mt-2 h-3 overflow-hidden rounded-full bg-stone-200" aria-label={`Đã qua ${pct}% mùa vụ`}>
             <div className="h-full rounded-full bg-green-600" style={{ width: `${pct}%` }} />
           </div>
+          {plotValue(plot) != null && (
+            <p className="mt-2 font-semibold text-amber-800">
+              💰 Dự kiến {formatMoneyShort(plotValue(plot)!)} · giá {String(plot.price_per_kg! / 1000).replace(".", ",")} ngàn/ký
+            </p>
+          )}
           {next && (
             <p className="mt-2 text-stone-700">
               Việc tiếp theo: <b>{next.title}</b> · {relativeDay(next.date)}

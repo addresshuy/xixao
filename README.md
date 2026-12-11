@@ -13,6 +13,7 @@ Web app mobile-first (PWA): Next.js 16 + Supabase + Tailwind CSS 4.
 | 3 | Việc gần tôi, nút Gọi / Nhắn Zalo, tìm đội máy | US-06, US-07, US-08 | ✅ Đã có code |
 | 4 | Đánh giá, báo cáo, trang admin | US-09, US-10 | ⏳ |
 | + | Ruộng của tôi: thửa, loại cây, ngày thu hoạch, kế hoạch mùa vụ, cảnh nông trại | thêm theo yêu cầu | ✅ Đã có code |
+| + | Giá hôm nay, sản lượng dự kiến, tổng tiền; trạng thái nhà nông (tự ẩn sau 24 giờ) | thêm theo yêu cầu | ✅ Đã có code |
 
 Database schema cho cả Phase 1 đã có sẵn trong `supabase/migrations/0001_init.sql`.
 
@@ -63,6 +64,8 @@ src/
     crops.ts            Lịch mùa vụ mẫu theo loại cây (mức tham khảo)
     plots.ts            Tiến độ thửa, việc sắp tới
     farm-scene.ts       Vẽ cảnh nông trại isometric (SVG) từ các thửa
+    money.ts            Định dạng tiền, ước tính số ký, đọc giá kiểu "10 ngàn"
+    moods.ts            Danh sách trạng thái nhà nông
     geo.ts              Khoảng cách, xếp việc theo độ gần
     supabase/           Supabase client cho browser và server
   proxy.ts              Làm mới session, chặn trang khi chưa đăng nhập

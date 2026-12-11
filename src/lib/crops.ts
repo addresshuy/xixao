@@ -18,6 +18,8 @@ export type Crop = {
   label: string;
   startLabel: string;
   harvestDays: [number, number];
+  /** Sản lượng tham khảo, kg trên 1 công (1.000 m²). */
+  yieldPerCong: number;
   tasks: CropTask[];
 };
 
@@ -28,6 +30,7 @@ export const CROPS: Crop[] = [
     label: "Lúa",
     startLabel: "Ngày sạ / cấy",
     harvestDays: [90, 105],
+    yieldPerCong: 700,
     tasks: [
       { key: "lam_dat", day: -5, title: "Cày, trục, làm đất", job: "cay_dat" },
       { key: "sa", day: 0, title: "Sạ hoặc cấy lúa", job: "cay_lua", workers: 3 },
@@ -46,6 +49,7 @@ export const CROPS: Crop[] = [
     label: "Rau muống",
     startLabel: "Ngày gieo",
     harvestDays: [25, 30],
+    yieldPerCong: 1500,
     tasks: [
       { key: "liep", day: -3, title: "Cuốc liếp, làm đất", job: "cuoc_liep", workers: 2 },
       { key: "gieo", day: 0, title: "Gieo hạt" },
@@ -60,6 +64,7 @@ export const CROPS: Crop[] = [
     label: "Cải xanh / cải ngọt",
     startLabel: "Ngày gieo",
     harvestDays: [30, 40],
+    yieldPerCong: 1800,
     tasks: [
       { key: "liep", day: -3, title: "Cuốc liếp, làm đất", job: "cuoc_liep", workers: 2 },
       { key: "gieo", day: 0, title: "Gieo hạt" },
@@ -75,6 +80,7 @@ export const CROPS: Crop[] = [
     label: "Bắp",
     startLabel: "Ngày gieo",
     harvestDays: [85, 95],
+    yieldPerCong: 800,
     tasks: [
       { key: "lam_dat", day: -5, title: "Cày, làm đất", job: "cay_dat" },
       { key: "gieo", day: 0, title: "Gieo hạt" },
@@ -91,6 +97,7 @@ export const CROPS: Crop[] = [
     label: "Khoai lang",
     startLabel: "Ngày trồng",
     harvestDays: [100, 120],
+    yieldPerCong: 2000,
     tasks: [
       { key: "liep", day: -5, title: "Lên liếp", job: "cuoc_liep", workers: 3 },
       { key: "trong", day: 0, title: "Trồng hom khoai", workers: 2 },
@@ -107,6 +114,7 @@ export const CROPS: Crop[] = [
     label: "Xoài",
     startLabel: "Ngày xử lý ra hoa",
     harvestDays: [105, 120],
+    yieldPerCong: 1000,
     tasks: [
       { key: "xu_ly", day: 0, title: "Xử lý ra hoa" },
       { key: "phun_bong", day: 15, title: "Phun phòng bệnh cho bông", job: "phun_thuoc", workers: 1 },
@@ -122,6 +130,7 @@ export const CROPS: Crop[] = [
     label: "Mít",
     startLabel: "Ngày đậu trái",
     harvestDays: [120, 150],
+    yieldPerCong: 2000,
     tasks: [
       { key: "tia", day: 25, title: "Tỉa bớt trái", workers: 1 },
       { key: "bao", day: 40, title: "Bao trái", job: "hai_trai", workers: 2 },

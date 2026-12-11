@@ -6,6 +6,8 @@ import { daysBetween, findCrop } from "@/lib/crops";
 import { formatDateVN, todayVN } from "@/lib/constants";
 import { findWorkersHref, formatArea, planOf, plotProgress, PLOT_COLUMNS, relativeDay, type Plot } from "@/lib/plots";
 import { getCurrentProfile } from "@/lib/supabase/server";
+import { estimateKg } from "@/lib/money";
+import { PriceCard } from "./price-card";
 import { deletePlot, setPlotStatus, toggleTask, updateHarvest } from "../actions";
 
 async function PlotDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -55,6 +57,16 @@ async function PlotDetail({ params }: { params: Promise<{ id: string }> }) {
         )}
         {plot.note && <p className="mt-3 rounded-xl bg-stone-50 p-3">{plot.note}</p>}
       </section>
+
+      <PriceCard
+        id={plot.id}
+        cropLabel={crop?.label ?? ""}
+        pricePerKg={plot.price_per_kg}
+        priceDate={plot.price_date}
+        priceDateLabel={plot.price_date ? formatDateVN(plot.price_date).toLowerCase().replace(/^(\d)/, "ngày $1") : null}
+        expectedKg={plot.expected_kg}
+        estimatedKg={estimateKg(plot.crop, plot.area, plot.area_unit)}
+      />
 
       <section>
         <h2 className="mb-1 text-xl font-bold">Kế hoạch mùa vụ</h2>

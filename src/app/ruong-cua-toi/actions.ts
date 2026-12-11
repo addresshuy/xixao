@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { addDays, buildPlan, findCrop } from "@/lib/crops";
 import { todayVN } from "@/lib/constants";
 import { readLatLng } from "@/lib/geo";
+import { estimateKg, parsePriceInput } from "@/lib/money";
 
 export type PlotFormState = { error?: string } | null;
 
@@ -57,6 +58,7 @@ export async function createPlot(_prev: PlotFormState, formData: FormData): Prom
       start_date: start,
       harvest_date: harvest,
       done_tasks,
+      expected_kg: estimateKg(crop.value, area, unit as "cong" | "ha" | "m2"),
       note: String(formData.get("note") ?? "").trim().slice(0, 500) || null,
       ...(readLatLng(formData) ?? { lat: profile.lat, lng: profile.lng }),
     })
@@ -88,6 +90,27 @@ export async function updateHarvest(formData: FormData) {
   // Ràng buộc harvest >= start nằm ở database.
   await supabase.from("plots").update({ harvest_date: harvest }).eq("id", id).eq("owner_id", userId);
   refresh();
+}
+
+export type PriceFormState = { error?: string; ok?: boolean } | null;
+
+/** Giá bán hôm nay (ngàn đồng/kg) và sản lượng dự kiến (kg). */
+export async function updatePrice(_prev: PriceFormState, formData: FormData): Promise<PriceFormState> {
+  const { supabase, userId } = await requireFarmer();
+  const id = String(formData.get("id") ?? "");
+  const price = parsePriceInput(String(formData.get("price") ?? ""));
+  if (price === "invalid") return { error: "Giá chưa đúng. Ví dụ: 10 (nghĩa là 10 ngàn một ký)." };
+  const kgRaw = String(formData.get("kg") ?? "").replace(/\./g, "").replace(",", ".").trim();
+  const kg = kgRaw === "" ? null : Number(kgRaw);
+  if (kg != null && (!Number.isFinite(kg) || kg < 0 || kg > 1e8)) return { error: "Số ký chưa đúng." };
+  const { error } = await supabase
+    .from("plots")
+    .update({ price_per_kg: price, price_date: price == null ? null : todayVN(), expected_kg: kg })
+    .eq("id", id)
+    .eq("owner_id", userId);
+  if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
+  refresh();
+  return { ok: true };
 }
 
 export async function setPlotStatus(formData: FormData) {

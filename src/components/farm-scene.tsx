@@ -3,6 +3,7 @@ import { daysBetween, findCrop } from "@/lib/crops";
 import { todayVN } from "@/lib/constants";
 import { farmScene } from "@/lib/farm-scene";
 import { plotProgress, type Plot } from "@/lib/plots";
+import type { activeMood } from "@/lib/moods";
 
 /** Nhãn ngắn trên thửa: số ngày tới lúc thu hoạch. */
 function shortLabel(p: Plot) {
@@ -21,8 +22,8 @@ function longLabel(p: Plot) {
  * Cảnh nông trại: mỗi thửa là một ô ruộng, cây lớn dần theo mùa vụ.
  * Chạm vào thửa (hoặc nhãn) để mở kế hoạch; ô trống để thêm thửa mới.
  */
-export function FarmScene({ plots }: { plots: Plot[] }) {
-  const { svg, labels } = farmScene(
+export function FarmScene({ plots, mood }: { plots: Plot[]; mood?: ReturnType<typeof activeMood> }) {
+  const { svg, labels, farmer } = farmScene(
     plots.map((p) => ({ id: p.id, crop: p.crop, progress: plotProgress(p), harvested: p.status === "harvested" })),
   );
   const byId = new Map(plots.map((p) => [p.id, p]));
@@ -32,6 +33,19 @@ export function FarmScene({ plots }: { plots: Plot[] }) {
     <div className="relative">
       {/* SVG chỉ chứa hình, không có chữ người dùng nhập */}
       <div className="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
+      {mood && (
+        <div
+          className="pointer-events-none absolute -translate-x-1/2 -translate-y-full"
+          style={{ left: `${farmer[0]}%`, top: `${farmer[1]}%` }}
+          role="img"
+          aria-label={`Trạng thái: ${mood.label}`}
+        >
+          <div className="relative rounded-2xl border-2 border-stone-200 bg-white px-2 py-1 text-2xl leading-none shadow-md">
+            {mood.icon}
+            <span className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-stone-200 bg-white" />
+          </div>
+        </div>
+      )}
       {labels.map((l) => {
         const plot = l.id ? byId.get(l.id) : null;
         const href = plot ? `/ruong-cua-toi/${plot.id}` : "/ruong-cua-toi/them";

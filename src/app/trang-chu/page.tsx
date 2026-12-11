@@ -7,6 +7,8 @@ import { nextStepFor, ROLES, SKILLS } from "@/lib/constants";
 import { JobFeed } from "./job-feed";
 import { FarmerOverview } from "./farmer-overview";
 import { signOut } from "./actions";
+import { MoodCard } from "./mood-card";
+import { activeMood } from "@/lib/moods";
 
 async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?: string }> }) {
   const { supabase, userId, profile } = await getCurrentProfile();
@@ -16,6 +18,7 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
 
   const role = ROLES.find((r) => r.value === profile!.role)!;
   const { loai } = await searchParams;
+  const mood = activeMood(profile);
   const skill = SKILLS.some((s) => s.value === loai) ? loai! : null;
 
   return (
@@ -23,7 +26,14 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
       <header className="flex items-center justify-between">
         <div>
           <p className="text-stone-600">Xin chào</p>
-          <h1 className="text-2xl font-bold">{profile!.full_name}</h1>
+          <h1 className="text-2xl font-bold">
+            {profile!.full_name}
+            {mood && (
+              <span className="ml-2 align-middle text-2xl" title={mood.label} aria-label={mood.label}>
+                {mood.icon}
+              </span>
+            )}
+          </h1>
         </div>
         <Link href="/ho-so" className="rounded-full bg-white p-3 text-3xl shadow-sm" aria-label="Hồ sơ">
           {role.icon}
@@ -32,7 +42,8 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
 
       {profile!.role === "farmer" ? (
         <section className="flex flex-col gap-3">
-          <FarmerOverview supabase={supabase} userId={userId} />
+          <FarmerOverview supabase={supabase} userId={userId} mood={mood} />
+          <MoodCard mood={mood} />
           <Link href="/dang-viec" className="btn-primary text-center">
             + Đăng việc cần người
           </Link>
