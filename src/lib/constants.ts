@@ -39,7 +39,8 @@ export function normalizeVnPhone(input: string): string | null {
 }
 
 /** Trang tiếp theo dựa trên mức độ hoàn thiện hồ sơ. */
-export function nextStepFor(profile: { role: Role | null; full_name: string | null } | null) {
+export function nextStepFor(profile: { role: Role | null; full_name: string | null; is_banned?: boolean | null } | null) {
+  if (profile?.is_banned) return "/bi-khoa";
   if (!profile?.role) return "/chon-vai-tro";
   if (!profile.full_name) return "/ho-so";
   return "/trang-chu";
@@ -68,4 +69,9 @@ export function formatDateVN(iso: string) {
   if (iso === todayVN()) return "Hôm nay";
   if (iso === todayVN(1)) return "Ngày mai";
   return `${d}/${m}/${y}`;
+}
+
+/** "84912345678" hoặc "+84912345678" → "0912345678" */
+export function localPhone(phone: string) {
+  return "0" + phone.replace(/^\+?84/, "");
 }

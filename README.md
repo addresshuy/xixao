@@ -11,7 +11,7 @@ Web app mobile-first (PWA): Next.js 16 + Supabase + Tailwind CSS 4.
 | 1 | Đăng nhập SĐT, chọn vai trò, hồ sơ | US-01, US-02, US-03 | ✅ Đã có code |
 | 2 | Đăng việc, đánh dấu "Đã đủ người" | US-04, US-05 | ✅ Đã có code |
 | 3 | Việc gần tôi, nút Gọi / Nhắn Zalo, tìm đội máy | US-06, US-07, US-08 | ✅ Đã có code |
-| 4 | Đánh giá sao (đã có: chủ ruộng chấm người đã gọi về tin); báo cáo, trang admin | US-09, US-10 | 🟡 Một phần |
+| 4 | Đánh giá sao, báo cáo tin / người, trang quản trị (ẩn tin, khoá tài khoản), số liệu pilot | US-09, US-10 | ✅ Đã có code |
 | + | Ruộng của tôi: thửa, loại cây, ngày thu hoạch, kế hoạch mùa vụ, cảnh nông trại | thêm theo yêu cầu | ✅ Đã có code |
 | + | Giá hôm nay, sản lượng dự kiến, tổng tiền; trạng thái nhà nông (tự ẩn sau 24 giờ) | thêm theo yêu cầu | ✅ Đã có code |
 | + | Chi phí từng thửa (thuê người, giống, phân, thuốc, xăng bơm nước, công nhà) và tiền lời; 2 nhân vật nông dân | thêm theo yêu cầu | ✅ Đã có code |
@@ -35,7 +35,7 @@ npm install && npm run dev
 ## Chạy với Supabase thật
 
 1. Tạo project miễn phí tại https://supabase.com
-2. Vào **SQL Editor**, dán và chạy nội dung file `supabase/migrations/0001_init.sql`
+2. Vào **SQL Editor**, dán và chạy lần lượt các file trong `supabase/migrations/` theo thứ tự số (hoặc `npx supabase db push`)
 3. Vào **Authentication → Sign In / Providers → Phone**, bật Phone. Khi đang phát triển, thêm **Test phone numbers** (ví dụ `84912345678=123456`) để không tốn tiền SMS
 4. Sao chép `.env.example` thành `.env.local` rồi điền URL và Publishable key (Project Settings → API)
 5. Chạy:
@@ -82,4 +82,4 @@ supabase/migrations/    Schema database và Row Level Security
 
 ## Deploy
 
-Đẩy repo lên Vercel, thêm 2 biến môi trường như trong `.env.example`, rồi deploy.
+Đẩy repo lên Vercel, thêm 2 biến môi trường như trong `.env.example`, rồi deploy. Hướng dẫn đầy đủ cho pilot (SMS thật, đặt quản trị viên, theo dõi số liệu): [docs/pilot.md](docs/pilot.md).

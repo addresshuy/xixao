@@ -86,6 +86,11 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
         </section>
       )}
 
+      {profile!.is_admin && (
+        <Link href="/quan-tri" className="text-center font-semibold text-green-800 underline">
+          🛡️ Trang quản trị
+        </Link>
+      )}
       <form action={signOut} className="mt-auto">
         <button className="w-full py-3 text-stone-600 underline">Đăng xuất</button>
       </form>

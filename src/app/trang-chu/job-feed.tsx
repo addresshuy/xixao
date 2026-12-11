@@ -1,5 +1,6 @@
 import { ApplyButton } from "@/components/apply-button";
 import { ContactButtons } from "@/components/contact-buttons";
+import { ReportButton } from "@/components/report-button";
 import { FilterChips } from "@/components/filter-chips";
 import { JobCard, type Job } from "@/components/job-card";
 import { SKILLS, todayVN } from "@/lib/constants";
@@ -72,6 +73,7 @@ export async function JobFeed({
         >
           {viewer.role === "worker" && <ApplyButton jobId={job.id} status={statusOf(job.id)} clash={clashOn(job.id, job.work_date)} />}
           <ContactButtons toId={job.owner_id} phone={job.owner?.phone ?? null} jobId={job.id} />
+          <ReportButton jobId={job.id} profileId={job.owner_id} what="tin này" />
         </JobCard>
       ))}
     </section>

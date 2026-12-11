@@ -1,4 +1,5 @@
 import { ContactButtons } from "@/components/contact-buttons";
+import { ReportButton } from "@/components/report-button";
 import type { Worker } from "@/components/worker-card";
 import { activeMood, isLooking } from "@/lib/moods";
 import { experienceLabel, formatRating, reliabilityLabel } from "@/lib/specialties";
@@ -131,6 +132,7 @@ export function Candidates({
                 <div className="flex w-full gap-2">
                   <ContactButtons toId={w.id} phone={w.phone ?? null} jobId={job.id} />
                 </div>
+                <ReportButton profileId={w.id} what="người này" />
                 {c.status === "chosen" && started && (
                   <div className="w-full">
                     <p className="font-semibold">Chấm sao cho {name}</p>

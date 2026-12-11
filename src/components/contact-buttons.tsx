@@ -1,11 +1,7 @@
 "use client";
 
 import { logContact } from "@/app/lien-he/actions";
-
-/** "84912345678" hoặc "+84912345678" → "0912345678" */
-export function localPhone(phone: string) {
-  return "0" + phone.replace(/^\+?84/, "");
-}
+import { localPhone } from "@/lib/constants";
 
 export function ContactButtons({
   toId,

@@ -1,4 +1,5 @@
 import { ContactButtons } from "@/components/contact-buttons";
+import { ReportButton } from "@/components/report-button";
 import { skillLabel } from "@/lib/constants";
 import { activeMood, isLooking } from "@/lib/moods";
 import { experienceLabel, formatRating, reliabilityLabel, specialtyIcon } from "@/lib/specialties";
@@ -73,6 +74,11 @@ export function WorkerCard({ worker: w, distance, contact = true }: { worker: Wo
       {contact && (
         <div className="mt-3 flex gap-2">
           <ContactButtons toId={w.id} phone={w.phone ?? null} />
+        </div>
+      )}
+      {contact && (
+        <div className="mt-1">
+          <ReportButton profileId={w.id} what="người này" />
         </div>
       )}
     </article>

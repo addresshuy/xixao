@@ -1,0 +1,18 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+
+/** Việc của quản trị viên: ẩn tin, khoá / mở khoá tài khoản, bỏ qua báo cáo. Quyền kiểm tra trong hàm SQL. */
+export async function adminAction(formData: FormData) {
+  const supabase = await createClient();
+  const kind = String(formData.get("kind") ?? "");
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  if (kind === "hide") await supabase.rpc("admin_hide_job", { p_job: id, p_hide: true });
+  else if (kind === "unhide") await supabase.rpc("admin_hide_job", { p_job: id, p_hide: false });
+  else if (kind === "ban") await supabase.rpc("admin_ban", { p_profile: id, p_ban: true });
+  else if (kind === "unban") await supabase.rpc("admin_ban", { p_profile: id, p_ban: false });
+  else if (kind === "dismiss") await supabase.rpc("admin_dismiss_report", { p_report: Number(id) });
+  refresh();
+}

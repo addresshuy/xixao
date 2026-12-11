@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ContactButtons } from "@/components/contact-buttons";
+import { ReportButton } from "@/components/report-button";
 import { FilterChips } from "@/components/filter-chips";
 import { Loading } from "@/components/loading";
 import { MACHINES } from "@/lib/constants";
@@ -100,6 +101,9 @@ async function ServiceTeamsContent({ searchParams }: { searchParams: Promise<{ m
             {team.bio && <p className="mt-2 rounded-xl bg-stone-50 p-3">{team.bio}</p>}
             <div className="mt-3 flex gap-2">
               <ContactButtons toId={team.id} phone={team.phone} />
+            </div>
+            <div className="mt-1">
+              <ReportButton profileId={team.id} what="đội này" />
             </div>
           </article>
         );
