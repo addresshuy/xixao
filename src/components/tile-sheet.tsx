@@ -1,0 +1,86 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+/**
+ * Ô icon gọn trên màn hình; chạm vào mở bảng thao tác trượt từ dưới lên.
+ * Dùng <dialog> nên có sẵn nút Esc, khoá cuộn nền và đọc được bằng trình đọc màn hình.
+ */
+export function TileSheet({
+  icon,
+  label,
+  value,
+  sub,
+  tone = "bg-white",
+  title,
+  children,
+  defaultOpen = false,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value?: React.ReactNode;
+  sub?: React.ReactNode;
+  tone?: string;
+  title: string;
+  children: React.ReactNode;
+  defaultOpen?: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(defaultOpen);
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+
+  // Rời trang (Next giữ trang cũ ẩn trong DOM): đóng dialog để không chặn trang mới
+  useEffect(() => {
+    const d = ref.current;
+    return () => d?.close();
+  }, []);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        className={`flex min-h-28 flex-col items-center justify-center gap-0.5 rounded-2xl p-2 text-center shadow-sm ring-1 ring-black/5 active:scale-95 ${tone}`}
+      >
+        <span className="text-3xl leading-none" aria-hidden>
+          {icon}
+        </span>
+        <span className="text-sm font-semibold text-stone-700">{label}</span>
+        {value != null && <span className="text-lg font-bold leading-tight">{value}</span>}
+        {sub != null && <span className="text-xs leading-tight text-stone-600">{sub}</span>}
+      </button>
+      <dialog
+        ref={ref}
+        onClose={() => setOpen(false)}
+        onClick={(e) => {
+          if (e.target === ref.current) setOpen(false);
+          // Bấm link bên trong: đóng bảng trước khi chuyển trang
+          else if ((e.target as HTMLElement).closest("a[href]")) setOpen(false);
+        }}
+        aria-label={title}
+        className="m-0 mt-auto max-h-[88dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-stone-50 p-0 backdrop:bg-black/40 sm:mx-auto sm:max-w-md"
+      >
+        {open && (
+          <div className="flex flex-col gap-4 p-4 pb-8">
+            <div className="sticky -top-4 z-10 -mx-4 -mt-4 flex items-center justify-between gap-2 bg-stone-50 px-4 pt-4 pb-2">
+              <h2 className="text-2xl font-bold">
+                <span aria-hidden>{icon}</span> {title}
+              </h2>
+              <button type="button" onClick={() => setOpen(false)} className="shrink-0 rounded-full bg-stone-200 px-4 py-2 font-semibold">
+                Đóng
+              </button>
+            </div>
+            {children}
+          </div>
+        )}
+      </dialog>
+    </>
+  );
+}

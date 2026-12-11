@@ -1,20 +1,20 @@
 import Link from "next/link";
 import { FarmScene } from "@/components/farm-scene";
-import { findCrop } from "@/lib/crops";
-import { formatDateVN } from "@/lib/constants";
-import { findWorkersHref, PLOT_COLUMNS, relativeDay, upcomingTasks, type Plot } from "@/lib/plots";
-import { formatMoneyShort, plotValue } from "@/lib/money";
-import { WeatherCard } from "@/components/weather-card";
-import { daysBetween } from "@/lib/crops";
-import { todayVN } from "@/lib/constants";
-import { planOf } from "@/lib/plots";
+import { TileSheet } from "@/components/tile-sheet";
+import { WeatherTile } from "@/components/weather-card";
+import { daysBetween, findCrop } from "@/lib/crops";
+import { formatDateVN, todayVN } from "@/lib/constants";
 import { sumCosts } from "@/lib/costs";
+import { formatMoneyShort, plotValue } from "@/lib/money";
 import type { activeMood } from "@/lib/moods";
+import { findWorkersHref, planOf, PLOT_COLUMNS, relativeDay, upcomingTasks, type Plot } from "@/lib/plots";
 import type { createClient } from "@/lib/supabase/server";
+import { CheckButton } from "../ruong-cua-toi/[id]/task-list";
+import { MoodCard } from "./mood-card";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-/** Trang chủ chủ ruộng: việc 14 ngày tới và thửa sắp thu hoạch. */
+/** Trang chủ chủ ruộng: cảnh nông trại, ô icon (thời tiết, thu, chi, lời...), việc cần làm. */
 export async function FarmerOverview({
   supabase,
   userId,
@@ -39,109 +39,133 @@ export async function FarmerOverview({
     ? await supabase.from("plot_costs").select("plot_id, kind, amount").in("plot_id", plots.map((p) => p.id))
     : { data: [] };
   const costs = (costRows ?? []) as { plot_id: string; kind: string; amount: number }[];
-  const tasks = upcomingTasks(plots, 14).slice(0, 6);
+  const today = todayVN();
+  const tasks = upcomingTasks(plots, 14).slice(0, 5);
   const nextHarvest = plots[0];
+
+  const moodTile = (
+    <TileSheet icon={mood?.icon ?? "🙂"} label="Trạng thái" value={<span className="line-clamp-2 text-sm">{mood?.label ?? "Hôm nay sao?"}</span>} tone="bg-sky-50" title="Trạng thái của bạn">
+      <MoodCard mood={mood} />
+    </TileSheet>
+  );
 
   if (plots.length === 0) {
     return (
       <>
-      <FarmScene plots={[]} mood={mood} />
-      <Link href="/ruong-cua-toi/them" className="rounded-2xl border-2 border-dashed border-green-700 bg-white p-5 text-center">
-        <p className="text-lg font-bold text-green-800">🌱 Thêm ruộng / vườn của bạn</p>
-        <p className="mt-1 text-stone-600">App sẽ nhắc lịch bón phân, phun thuốc, thu hoạch và tìm người giúp bạn.</p>
-      </Link>
+        <FarmScene plots={[]} mood={mood} />
+        <Link href="/ruong-cua-toi/them" className="rounded-2xl border-2 border-dashed border-green-700 bg-white p-5 text-center">
+          <p className="text-lg font-bold text-green-800">🌱 Thêm ruộng / vườn của bạn</p>
+          <p className="mt-1 text-stone-600">App sẽ nhắc lịch bón phân, phun thuốc, thu hoạch và tìm người giúp bạn.</p>
+        </Link>
+        <div className="grid grid-cols-3 gap-2">
+          <WeatherTile lat={lat} lng={lng} crops={[]} sprayDays={[]} />
+          {moodTile}
+        </div>
       </>
     );
   }
 
+  const priced = plots.filter((p) => plotValue(p) != null);
+  const revenue = priced.reduce((s, p) => s + plotValue(p)!, 0);
+  const spentAll = sumCosts(costs);
+  const spentPriced = sumCosts(costs.filter((c) => priced.some((p) => p.id === c.plot_id))).cash;
+  const profit = priced.length ? revenue - spentPriced : null;
+  const costOf = (id: string) => sumCosts(costs.filter((c) => c.plot_id === id));
+
+  const plotList = (render: (p: Plot) => React.ReactNode) => (
+    <ul className="flex flex-col gap-2">
+      {plots.map((p) => (
+        <li key={p.id}>
+          {render(p)}
+        </li>
+      ))}
+    </ul>
+  );
+  const rowLink = (p: Plot, mo: string, right: React.ReactNode) => (
+    <Link href={`/ruong-cua-toi/${p.id}?mo=${mo}`} className="flex min-h-14 items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 shadow-sm">
+      <span className="min-w-0 truncate text-lg">
+        {findCrop(p.crop)?.icon} {p.name}
+      </span>
+      <b className="shrink-0">{right}</b>
+    </Link>
+  );
+
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-4">
       <FarmScene plots={plots} mood={mood} />
-      <WeatherCard
-        lat={lat}
-        lng={lng}
-        crops={plots.map((p) => p.crop)}
-        sprayDays={plots.flatMap((p) => planOf(p).filter((t) => !t.done && t.job === "phun_thuoc").map((t) => daysBetween(todayVN(), t.date)))}
-      />
-      {(() => {
-        const priced = plots.filter((p) => plotValue(p) != null);
-        if (priced.length === 0)
-          return (
-            <Link href={`/ruong-cua-toi/${plots[0].id}`} className="rounded-2xl bg-white p-4 text-center shadow-sm">
-              <p className="text-lg font-bold">💰 Mùa này thu được bao nhiêu?</p>
-              <p className="text-stone-600">Nhập giá hôm nay cho từng thửa để app tính tổng tiền.</p>
-            </Link>
-          );
-        const total = priced.reduce((s, p) => s + plotValue(p)!, 0);
-        const spent = sumCosts(costs.filter((c) => priced.some((p) => p.id === c.plot_id))).cash;
-        return (
-          <div className="rounded-2xl bg-white p-4 shadow-sm">
-            <p className="text-stone-600">💰 Tổng tiền dự kiến mùa này</p>
-            <p className="text-3xl font-bold text-amber-800">{formatMoneyShort(total)}</p>
-            {spent > 0 && (
-              <p className="text-lg">
-                Chi {formatMoneyShort(spent)} ·{" "}
-                <b className={total - spent >= 0 ? "text-green-800" : "text-red-700"}>
-                  {total - spent >= 0 ? "lời" : "lỗ"} {formatMoneyShort(Math.abs(total - spent))}
-                </b>
-              </p>
-            )}
-            <ul className="mt-2 divide-y divide-stone-100">
-              {priced.map((p) => (
-                <li key={p.id}>
-                  <Link href={`/ruong-cua-toi/${p.id}`} className="flex items-center justify-between gap-2 py-2">
-                    <span className="min-w-0 truncate">
-                      {findCrop(p.crop)?.icon} {p.name}
-                    </span>
-                    <b className="shrink-0">{formatMoneyShort(plotValue(p)!)}</b>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {priced.length < plots.length && (
-              <p className="mt-1 text-sm text-stone-600">Còn {plots.length - priced.length} thửa chưa nhập giá.</p>
-            )}
-          </div>
-        );
-      })()}
-      {nextHarvest && (
-        <Link href={`/ruong-cua-toi/${nextHarvest.id}`} className="rounded-2xl bg-amber-50 p-4">
-          <p className="text-amber-900">Sắp thu hoạch</p>
-          <p className="text-xl font-bold">
-            {findCrop(nextHarvest.crop)?.icon} {nextHarvest.name} · {formatDateVN(nextHarvest.harvest_date)}
-          </p>
-          <p className="font-semibold text-amber-800">{relativeDay(nextHarvest.harvest_date)}</p>
-        </Link>
-      )}
-      <div className="rounded-2xl bg-white p-4 shadow-sm">
-        <h2 className="text-xl font-bold">Việc 2 tuần tới</h2>
+
+      <div className="grid grid-cols-3 gap-2">
+        <WeatherTile
+          lat={lat}
+          lng={lng}
+          crops={plots.map((p) => p.crop)}
+          sprayDays={plots.flatMap((p) => planOf(p).filter((t) => !t.done && t.job === "phun_thuoc").map((t) => daysBetween(today, t.date)))}
+        />
+        <TileSheet icon="💰" label="Thu mùa này" value={priced.length ? formatMoneyShort(revenue) : "Nhập giá"} tone="bg-amber-50" title="Tiền thu dự kiến mùa này">
+          <p className="text-3xl font-bold text-amber-800">{formatMoneyShort(revenue)}</p>
+          {plotList((p) => rowLink(p, "thu", plotValue(p) != null ? formatMoneyShort(plotValue(p)!) : <span className="text-amber-800">Nhập giá →</span>))}
+        </TileSheet>
+        <TileSheet icon="🧾" label="Chi" value={formatMoneyShort(spentAll.all)} tone="bg-red-50" title="Chi phí mùa này">
+          <p className="text-3xl font-bold text-red-800">{formatMoneyShort(spentAll.all)}</p>
+          {spentAll.family > 0 && <p className="text-stone-600">Tiền mặt {formatMoneyShort(spentAll.cash)} · công nhà {formatMoneyShort(spentAll.family)}</p>}
+          <p className="text-stone-600">Chạm vào thửa để ghi khoản chi.</p>
+          {plotList((p) => rowLink(p, "chi", formatMoneyShort(costOf(p.id).all)))}
+        </TileSheet>
+        <TileSheet
+          icon={profit != null && profit < 0 ? "📉" : "📈"}
+          label={profit != null && profit < 0 ? "Lỗ" : "Lời"}
+          value={profit != null ? formatMoneyShort(Math.abs(profit)) : "—"}
+          tone={profit == null ? "bg-white" : profit >= 0 ? "bg-green-50" : "bg-red-50"}
+          title="Lời lỗ dự kiến"
+        >
+          <section className="rounded-2xl bg-white p-4 text-lg">
+            <p className="flex justify-between"><span>💰 Thu dự kiến</span><b>{formatMoneyShort(revenue)}</b></p>
+            <p className="flex justify-between"><span>🧾 Tiền mặt đã chi</span><b>− {formatMoneyShort(spentPriced)}</b></p>
+            <hr className="my-2" />
+            <p className="flex justify-between text-2xl"><span>{profit != null && profit < 0 ? "Lỗ" : "Lời"}</span><b className={profit != null && profit < 0 ? "text-red-700" : "text-green-800"}>{profit != null ? formatMoneyShort(Math.abs(profit)) : "—"}</b></p>
+            {priced.length < plots.length && <p className="mt-2 text-base text-stone-600">Chưa tính {plots.length - priced.length} thửa chưa nhập giá.</p>}
+          </section>
+          {plotList((p) => {
+            const v = plotValue(p);
+            const pr = v != null ? v - costOf(p.id).cash : null;
+            return rowLink(p, "thu", pr != null ? <span className={pr >= 0 ? "text-green-800" : "text-red-700"}>{pr >= 0 ? "lời" : "lỗ"} {formatMoneyShort(Math.abs(pr))}</span> : "—");
+          })}
+        </TileSheet>
+        {nextHarvest && (
+          <TileSheet icon="🧺" label="Sắp thu" value={relativeDay(nextHarvest.harvest_date)} sub={nextHarvest.name} tone="bg-lime-50" title="Lịch thu hoạch">
+            {plotList((p) => rowLink(p, "viec", `${formatDateVN(p.harvest_date)} · ${relativeDay(p.harvest_date)}`))}
+          </TileSheet>
+        )}
+        {moodTile}
+      </div>
+
+      <section className="rounded-3xl bg-white p-4 shadow-sm">
+        <h2 className="text-xl font-bold">📋 Việc cần làm</h2>
+        <p className="text-stone-600">Chạm ô vuông khi làm xong, chạm 👥 để thuê người.</p>
         {tasks.length === 0 ? (
-          <p className="mt-2 text-stone-600">Không có việc gì cần làm trong 2 tuần tới.</p>
+          <p className="mt-3 text-lg">🎉 Không có việc gì trong 2 tuần tới.</p>
         ) : (
-          <ul className="mt-2 divide-y divide-stone-100">
+          <ul className="mt-3 flex flex-col gap-2">
             {tasks.map(({ plot, task }) => {
-              const label = relativeDay(task.date);
-              const late = label.startsWith("Trễ");
+              const n = daysBetween(today, task.date);
               return (
-                <li key={plot.id + task.key} className="flex items-center gap-3 py-3">
-                  <span className="text-3xl">{findCrop(plot.crop)?.icon}</span>
+                <li key={plot.id + task.key} className={`flex items-center gap-3 rounded-2xl bg-stone-50 p-3 ${n < 0 ? "border-l-8 border-red-500" : n <= 3 ? "border-l-8 border-amber-400" : ""}`}>
+                  <CheckButton plotId={plot.id} t={{ key: task.key, title: task.title, done: false }} />
                   <Link href={`/ruong-cua-toi/${plot.id}`} className="min-w-0 flex-1">
-                    <p className="font-semibold leading-tight">{task.title}</p>
+                    <p className="text-lg font-semibold leading-tight">{task.title}</p>
                     <p className="text-stone-600">
-                      {plot.name} · <span className={late ? "font-semibold text-red-700" : ""}>{label}</span>
+                      {findCrop(plot.crop)?.icon} {plot.name} · <span className={n < 0 ? "font-semibold text-red-700" : ""}>{relativeDay(task.date)}</span>
                     </p>
                   </Link>
-                  {(
-                    <Link href={findWorkersHref(plot, task)} className="shrink-0 rounded-xl bg-amber-100 px-3 py-2 font-semibold text-amber-900">
-                      👥 Tìm người
-                    </Link>
-                  )}
+                  <Link href={findWorkersHref(plot, task)} aria-label={`Thuê người: ${task.title}`} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-2xl">
+                    👥
+                  </Link>
                 </li>
               );
             })}
           </ul>
         )}
-      </div>
+      </section>
     </section>
   );
 }

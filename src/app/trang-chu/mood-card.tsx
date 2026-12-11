@@ -25,8 +25,8 @@ export function MoodCard({ mood }: { mood: ReturnType<typeof activeMood> }) {
       ) : (
         <h2 className="text-xl font-bold">Hôm nay bạn thấy sao?</h2>
       )}
-      <details className="mt-3" open={!mood}>
-        <summary className="cursor-pointer font-semibold text-green-800 underline">{mood ? "Đổi trạng thái" : "Chọn 1 cái"}</summary>
+      <div className="mt-3">
+        <p className="font-semibold">{mood ? "Đổi trạng thái:" : "Chạm 1 cái:"}</p>
         <form action={setMood} className="mt-3 flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-2">
             {MOODS.map((m) => (
@@ -55,7 +55,7 @@ export function MoodCard({ mood }: { mood: ReturnType<typeof activeMood> }) {
             </button>
           )}
         </form>
-      </details>
+      </div>
       <p className="mt-2 text-sm text-stone-600">Người làm thuê thấy trạng thái này trên tin việc của bạn. Tự ẩn sau 24 giờ.</p>
     </section>
   );

@@ -7,7 +7,6 @@ import { nextStepFor, ROLES, SKILLS } from "@/lib/constants";
 import { JobFeed } from "./job-feed";
 import { FarmerOverview } from "./farmer-overview";
 import { signOut } from "./actions";
-import { MoodCard } from "./mood-card";
 import { activeMood } from "@/lib/moods";
 
 async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?: string }> }) {
@@ -43,7 +42,6 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
       {profile!.role === "farmer" ? (
         <section className="flex flex-col gap-3">
           <FarmerOverview supabase={supabase} userId={userId} mood={mood} lat={profile!.lat} lng={profile!.lng} />
-          <MoodCard mood={mood} />
           <Link href="/dang-viec" className="btn-primary text-center">
             + Đăng việc cần người
           </Link>

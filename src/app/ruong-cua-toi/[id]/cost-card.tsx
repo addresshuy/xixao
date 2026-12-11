@@ -6,7 +6,7 @@ import { byKind, COST_KINDS, findCostKind, sumCosts, type Cost } from "@/lib/cos
 import { formatMoneyShort, formatVND, parseMoneyInput } from "@/lib/money";
 
 /** Chi phí của thửa và tiền lời: thu dự kiến − chi. Công nhà tính riêng. */
-export function CostCard({ plotId, costs, revenue, today, seedHint }: { plotId: string; costs: Cost[]; revenue: number | null; today: string; seedHint: string | null }) {
+export function CostCard({ plotId, costs, today, seedHint }: { plotId: string; costs: Cost[]; revenue?: number | null; today: string; seedHint: string | null }) {
   const [kind, setKind] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
   const [days, setDays] = useState("");
@@ -33,28 +33,12 @@ export function CostCard({ plotId, costs, revenue, today, seedHint }: { plotId: 
 
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm">
-      <h2 className="text-xl font-bold">🧾 Chi phí bỏ ra</h2>
+      <p className="text-stone-600">Tổng chi</p>
       <p className="text-3xl font-bold text-red-800">{formatMoneyShort(sum.all)}</p>
       {sum.family > 0 && (
         <p className="text-stone-600">
           Tiền mặt {formatMoneyShort(sum.cash)} · công nhà {formatMoneyShort(sum.family)}
         </p>
-      )}
-
-      {revenue != null && (
-        <div className="mt-3 rounded-2xl bg-green-50 p-3">
-          <p className="text-green-900">
-            Thu dự kiến {formatMoneyShort(revenue)} − chi {formatMoneyShort(sum.cash)}
-          </p>
-          <p className={`text-2xl font-bold ${revenue - sum.cash >= 0 ? "text-green-800" : "text-red-700"}`}>
-            {revenue - sum.cash >= 0 ? "Lời" : "Lỗ"} {formatMoneyShort(Math.abs(revenue - sum.cash))}
-          </p>
-          {sum.family > 0 && (
-            <p className="text-stone-700">
-              Nếu tính cả công nhà: {revenue - sum.all >= 0 ? "lời" : "lỗ"} {formatMoneyShort(Math.abs(revenue - sum.all))}
-            </p>
-          )}
-        </div>
       )}
 
       {groups.length > 0 && (

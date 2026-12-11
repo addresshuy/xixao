@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TileSheet } from "./tile-sheet";
 import { adviceFor, describe, parseOpenMeteo, weatherUrl, type Weather } from "@/lib/weather";
 
 const TONE = {
@@ -10,8 +11,8 @@ const TONE = {
   ok: "bg-green-50 text-green-950 border-green-300",
 } as const;
 
-/** Thời tiết tại ruộng và lời nhắc tưới / che chắn / hoãn phun thuốc. Lấy ở trình duyệt, 15 phút 1 lần. */
-export function WeatherCard({ lat, lng, crops, sprayDays }: { lat: number | null; lng: number | null; crops: string[]; sprayDays: number[] }) {
+/** Thời tiết tại ruộng, lấy ở trình duyệt, nhớ 15 phút. */
+function useWeather(lat: number | null, lng: number | null) {
   const [w, setW] = useState<Weather | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -47,33 +48,45 @@ export function WeatherCard({ lat, lng, crops, sprayDays }: { lat: number | null
     };
   }, [lat, lng]);
 
-  if (lat == null || lng == null)
-    return <p className="rounded-2xl bg-white p-4 text-stone-600 shadow-sm">🌦️ Lưu vị trí trong hồ sơ để app báo thời tiết tại ruộng.</p>;
-  if (failed) return <p className="rounded-2xl bg-white p-4 text-stone-600 shadow-sm">🌦️ Chưa lấy được thời tiết. Bạn kiểm tra mạng rồi mở lại nhé.</p>;
-  if (!w) return <div className="h-28 animate-pulse rounded-2xl bg-white shadow-sm" aria-label="Đang tải thời tiết" />;
+  return { w, failed };
+}
 
-  const d = describe(w.code);
-  const a = adviceFor(w, { crops, sprayDays });
+const TILE_TONE = { rain: "bg-sky-50", storm: "bg-red-50", hot: "bg-orange-50", ok: "bg-green-50" } as const;
+
+/** Ô thời tiết: icon + nhiệt độ; chạm vào xem lời nhắc tưới / che chắn / hoãn phun thuốc. */
+export function WeatherTile({ lat, lng, crops, sprayDays }: { lat: number | null; lng: number | null; crops: string[]; sprayDays: number[] }) {
+  const { w, failed } = useWeather(lat, lng);
+  const d = w ? describe(w.code) : null;
+  const a = w ? adviceFor(w, { crops, sprayDays }) : null;
   return (
-    <section className={`rounded-2xl border-2 p-4 ${TONE[a.tone]}`} aria-live="polite">
-      <div className="flex items-center gap-3">
-        <span className="text-5xl" aria-hidden>
-          {d.icon}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm">Thời tiết tại ruộng bây giờ</p>
-          <p className="text-xl font-bold leading-tight">
-            {d.label} · {Math.round(w.temp)}°C
+    <TileSheet
+      icon={d?.icon ?? "🌦️"}
+      label="Thời tiết"
+      value={w ? `${Math.round(w.temp)}°C` : failed || lat == null ? "—" : "..."}
+      sub={a ? (a.tone === "rain" ? "Sắp mưa" : a.tone === "storm" ? "Giông" : a.tone === "hot" ? "Nắng nóng" : d!.label) : null}
+      tone={a ? TILE_TONE[a.tone] : "bg-white"}
+      title="Thời tiết tại ruộng"
+    >
+      {lat == null || lng == null ? (
+        <p className="rounded-2xl bg-white p-4">Lưu vị trí ruộng trong hồ sơ để app báo thời tiết tại ruộng.</p>
+      ) : failed ? (
+        <p className="rounded-2xl bg-white p-4">Chưa lấy được thời tiết. Bạn kiểm tra mạng rồi mở lại nhé.</p>
+      ) : !w || !d || !a ? (
+        <p>Đang tải...</p>
+      ) : (
+        <section className={`rounded-2xl border-2 p-4 ${TONE[a.tone]}`}>
+          <p className="text-xl font-bold">
+            {d.icon} {d.label} · {Math.round(w.temp)}°C
           </p>
-          <p className="text-sm">12 giờ tới: khả năng mưa {w.rainProb12h}%</p>
-        </div>
-      </div>
-      <p className="mt-3 text-lg font-bold">{a.title}</p>
-      <ul className="mt-1 list-disc space-y-1 pl-5">
-        {a.tips.map((t) => (
-          <li key={t}>{t}</li>
-        ))}
-      </ul>
-    </section>
+          <p>12 giờ tới: khả năng mưa {w.rainProb12h}%</p>
+          <p className="mt-3 text-lg font-bold">{a.title}</p>
+          <ul className="mt-1 list-disc space-y-2 pl-5 text-lg">
+            {a.tips.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </TileSheet>
   );
 }
