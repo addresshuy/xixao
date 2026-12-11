@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { nextStepFor, ROLES, SKILLS } from "@/lib/constants";
 import { JobFeed } from "./job-feed";
+import { FarmerOverview } from "./farmer-overview";
 import { signOut } from "./actions";
 
 async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?: string }> }) {
@@ -31,8 +32,15 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
 
       {profile!.role === "farmer" ? (
         <section className="flex flex-col gap-3">
+          <FarmerOverview supabase={supabase} userId={userId} />
           <Link href="/dang-viec" className="btn-primary text-center">
             + Đăng việc cần người
+          </Link>
+          <Link
+            href="/ruong-cua-toi"
+            className="rounded-2xl bg-white px-5 py-4 text-center text-lg font-semibold shadow-sm"
+          >
+            🌾 Ruộng của tôi
           </Link>
           <Link
             href="/viec-cua-toi"

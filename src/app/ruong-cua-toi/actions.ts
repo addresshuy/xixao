@@ -1,0 +1,98 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { refresh } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { addDays, findCrop } from "@/lib/crops";
+import { readLatLng } from "@/lib/geo";
+
+export type PlotFormState = { error?: string } | null;
+
+async function requireFarmer() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (!userId) redirect("/dang-nhap");
+  return { supabase, userId };
+}
+
+const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+
+export async function createPlot(_prev: PlotFormState, formData: FormData): Promise<PlotFormState> {
+  const { supabase, userId } = await requireFarmer();
+  const { data: profile } = await supabase.from("profiles").select("role, lat, lng").eq("id", userId).single();
+  if (profile?.role !== "farmer") return { error: "Chỉ chủ ruộng mới thêm thửa được." };
+
+  const crop = findCrop(String(formData.get("crop") ?? ""));
+  if (!crop) return { error: "Bạn chọn loại cây giúp mình nhé." };
+  const name = String(formData.get("name") ?? "").trim().slice(0, 60) || `${crop.label}`;
+  const start = String(formData.get("start_date") ?? "");
+  const harvest = String(formData.get("harvest_date") ?? "");
+  if (!isDate(start)) return { error: `Bạn nhập ${crop.startLabel.toLowerCase()} giúp mình nhé.` };
+  if (!isDate(harvest) || harvest < start) return { error: "Ngày thu hoạch phải sau ngày bắt đầu." };
+  if (harvest > addDays(start, 400)) return { error: "Ngày thu hoạch xa quá, bạn kiểm tra lại nhé." };
+
+  const areaRaw = String(formData.get("area") ?? "").replace(",", ".").trim();
+  const area = areaRaw === "" ? null : Number(areaRaw);
+  if (area != null && (!Number.isFinite(area) || area <= 0 || area > 100000))
+    return { error: "Diện tích chưa đúng." };
+  const unit = String(formData.get("area_unit") ?? "cong");
+  if (!["cong", "ha", "m2"].includes(unit)) return { error: "Đơn vị diện tích chưa đúng." };
+
+  const { data: plot, error } = await supabase
+    .from("plots")
+    .insert({
+      owner_id: userId,
+      name,
+      crop: crop.value,
+      area,
+      area_unit: unit,
+      start_date: start,
+      harvest_date: harvest,
+      note: String(formData.get("note") ?? "").trim().slice(0, 500) || null,
+      ...(readLatLng(formData) ?? { lat: profile.lat, lng: profile.lng }),
+    })
+    .select("id")
+    .single();
+  if (error || !plot) return { error: "Chưa lưu được. Bạn thử lại nhé." };
+  redirect(`/ruong-cua-toi/${plot.id}`);
+}
+
+/** Đánh dấu / bỏ đánh dấu một việc trong kế hoạch. */
+export async function toggleTask(formData: FormData) {
+  const { supabase, userId } = await requireFarmer();
+  const id = String(formData.get("id") ?? "");
+  const key = String(formData.get("key") ?? "");
+  const { data: plot } = await supabase.from("plots").select("crop, done_tasks").eq("id", id).eq("owner_id", userId).single();
+  const crop = plot && findCrop(plot.crop);
+  if (!crop || !crop.tasks.some((t) => t.key === key)) return;
+  const done: string[] = plot.done_tasks ?? [];
+  const next = done.includes(key) ? done.filter((k) => k !== key) : [...done, key];
+  await supabase.from("plots").update({ done_tasks: next }).eq("id", id).eq("owner_id", userId);
+  refresh();
+}
+
+export async function updateHarvest(formData: FormData) {
+  const { supabase, userId } = await requireFarmer();
+  const id = String(formData.get("id") ?? "");
+  const harvest = String(formData.get("harvest_date") ?? "");
+  if (!isDate(harvest)) return;
+  // Ràng buộc harvest >= start nằm ở database.
+  await supabase.from("plots").update({ harvest_date: harvest }).eq("id", id).eq("owner_id", userId);
+  refresh();
+}
+
+export async function setPlotStatus(formData: FormData) {
+  const { supabase, userId } = await requireFarmer();
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (status !== "growing" && status !== "harvested") return;
+  await supabase.from("plots").update({ status }).eq("id", id).eq("owner_id", userId);
+  refresh();
+}
+
+export async function deletePlot(formData: FormData) {
+  const { supabase, userId } = await requireFarmer();
+  await supabase.from("plots").delete().eq("id", String(formData.get("id") ?? "")).eq("owner_id", userId);
+  redirect("/ruong-cua-toi");
+}

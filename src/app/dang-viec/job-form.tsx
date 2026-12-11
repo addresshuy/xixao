@@ -10,17 +10,21 @@ export function JobForm({
   defaultCommune,
   defaultLat,
   defaultLng,
+  defaultType,
+  defaultDate,
+  defaultWorkers,
   today,
-  tomorrow,
 }: {
   defaultCommune: string;
   defaultLat: number | null;
   defaultLng: number | null;
+  defaultType: string | null;
+  defaultDate: string;
+  defaultWorkers: number;
   today: string;
-  tomorrow: string;
 }) {
   const [state, action, pending] = useActionState<JobFormState, FormData>(createJob, null);
-  const [workers, setWorkers] = useState(1);
+  const [workers, setWorkers] = useState(defaultWorkers);
 
   return (
     <form
@@ -41,7 +45,7 @@ export function JobForm({
               key={s.value}
               className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-stone-200 bg-white p-3 text-center has-[:checked]:border-green-700 has-[:checked]:bg-green-50"
             >
-              <input type="radio" name="job_type" value={s.value} className="sr-only" required />
+              <input type="radio" name="job_type" value={s.value} className="sr-only" required defaultChecked={defaultType === s.value} />
               <span className="text-4xl">{s.icon}</span>
               <span className="font-semibold leading-tight">{s.label}</span>
             </label>
@@ -51,7 +55,7 @@ export function JobForm({
 
       <div>
         <label className="label" htmlFor="work_date">2. Ngày làm</label>
-        <input id="work_date" name="work_date" type="date" min={today} defaultValue={tomorrow} className="input" required />
+        <input id="work_date" name="work_date" type="date" min={today} defaultValue={defaultDate} className="input" required />
       </div>
 
       <div>
