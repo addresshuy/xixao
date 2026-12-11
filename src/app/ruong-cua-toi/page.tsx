@@ -5,6 +5,7 @@ import { Loading } from "@/components/loading";
 import { PLOT_COLUMNS, type Plot } from "@/lib/plots";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { PlotCard } from "./plot-card";
+import { FarmScene } from "@/components/farm-scene";
 
 async function MyPlotsContent() {
   const { supabase, userId, profile } = await getCurrentProfile();
@@ -26,6 +27,7 @@ async function MyPlotsContent() {
         <Link href="/trang-chu" className="text-green-800 underline">← Trang chủ</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">Ruộng của tôi</h1>
       </div>
+      <FarmScene plots={growing.length ? growing : plots} />
       <Link href="/ruong-cua-toi/them" className="btn-primary text-center">+ Thêm thửa ruộng / vườn</Link>
       {growing.length === 0 && (
         <p className="rounded-2xl bg-white p-6 text-center text-stone-600">

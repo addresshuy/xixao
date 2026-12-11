@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FarmScene } from "@/components/farm-scene";
 import { findCrop } from "@/lib/crops";
 import { formatDateVN } from "@/lib/constants";
 import { findWorkersHref, PLOT_COLUMNS, relativeDay, upcomingTasks, type Plot } from "@/lib/plots";
@@ -20,15 +21,19 @@ export async function FarmerOverview({ supabase, userId }: { supabase: Supabase;
 
   if (plots.length === 0) {
     return (
+      <>
+      <FarmScene plots={[]} />
       <Link href="/ruong-cua-toi/them" className="rounded-2xl border-2 border-dashed border-green-700 bg-white p-5 text-center">
         <p className="text-lg font-bold text-green-800">🌱 Thêm ruộng / vườn của bạn</p>
         <p className="mt-1 text-stone-600">App sẽ nhắc lịch bón phân, phun thuốc, thu hoạch và tìm người giúp bạn.</p>
       </Link>
+      </>
     );
   }
 
   return (
     <section className="flex flex-col gap-3">
+      <FarmScene plots={plots} />
       {nextHarvest && (
         <Link href={`/ruong-cua-toi/${nextHarvest.id}`} className="rounded-2xl bg-amber-50 p-4">
           <p className="text-amber-900">Sắp thu hoạch</p>

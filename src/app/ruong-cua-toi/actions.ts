@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { addDays, findCrop } from "@/lib/crops";
+import { addDays, buildPlan, findCrop } from "@/lib/crops";
+import { todayVN } from "@/lib/constants";
 import { readLatLng } from "@/lib/geo";
 
 export type PlotFormState = { error?: string } | null;
@@ -39,6 +40,12 @@ export async function createPlot(_prev: PlotFormState, formData: FormData): Prom
   const unit = String(formData.get("area_unit") ?? "cong");
   if (!["cong", "ha", "m2"].includes(unit)) return { error: "Đơn vị diện tích chưa đúng." };
 
+  // Thêm thửa giữa mùa: coi như các việc đã qua ngày là đã làm, để không báo trễ hàng loạt.
+  const today = todayVN();
+  const done_tasks = buildPlan(crop, start, harvest, [])
+    .filter((t) => t.date < today)
+    .map((t) => t.key);
+
   const { data: plot, error } = await supabase
     .from("plots")
     .insert({
@@ -49,6 +56,7 @@ export async function createPlot(_prev: PlotFormState, formData: FormData): Prom
       area_unit: unit,
       start_date: start,
       harvest_date: harvest,
+      done_tasks,
       note: String(formData.get("note") ?? "").trim().slice(0, 500) || null,
       ...(readLatLng(formData) ?? { lat: profile.lat, lng: profile.lng }),
     })

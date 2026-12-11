@@ -22,7 +22,7 @@ export function PlotCard({ plot }: { plot: Plot }) {
         <>
           <p className="mt-1">
             🧺 Thu hoạch {formatDateVN(plot.harvest_date)} ·{" "}
-            <b className="text-green-800">{relativeDay(plot.harvest_date)}</b>
+            <b className="whitespace-nowrap text-green-800">{relativeDay(plot.harvest_date)}</b>
           </p>
           <div className="mt-2 h-3 overflow-hidden rounded-full bg-stone-200" aria-label={`Đã qua ${pct}% mùa vụ`}>
             <div className="h-full rounded-full bg-green-600" style={{ width: `${pct}%` }} />

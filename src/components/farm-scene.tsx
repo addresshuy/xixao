@@ -1,0 +1,75 @@
+import Link from "next/link";
+import { daysBetween, findCrop } from "@/lib/crops";
+import { todayVN } from "@/lib/constants";
+import { farmScene } from "@/lib/farm-scene";
+import { plotProgress, type Plot } from "@/lib/plots";
+
+/** Nhãn ngắn trên thửa: số ngày tới lúc thu hoạch. */
+function shortLabel(p: Plot) {
+  if (p.status === "harvested") return "✓";
+  const n = daysBetween(todayVN(), p.harvest_date);
+  return n <= 0 ? "Gặt!" : String(n);
+}
+
+function longLabel(p: Plot) {
+  if (p.status === "harvested") return "đã thu hoạch";
+  const n = daysBetween(todayVN(), p.harvest_date);
+  return n <= 0 ? "tới ngày thu hoạch" : `còn ${n} ngày tới thu hoạch`;
+}
+
+/**
+ * Cảnh nông trại: mỗi thửa là một ô ruộng, cây lớn dần theo mùa vụ.
+ * Chạm vào thửa (hoặc nhãn) để mở kế hoạch; ô trống để thêm thửa mới.
+ */
+export function FarmScene({ plots }: { plots: Plot[] }) {
+  const { svg, labels } = farmScene(
+    plots.map((p) => ({ id: p.id, crop: p.crop, progress: plotProgress(p), harvested: p.status === "harvested" })),
+  );
+  const byId = new Map(plots.map((p) => [p.id, p]));
+
+  return (
+    <figure className="-mx-4 select-none">
+    <div className="relative">
+      {/* SVG chỉ chứa hình, không có chữ người dùng nhập */}
+      <div className="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
+      {labels.map((l) => {
+        const plot = l.id ? byId.get(l.id) : null;
+        const href = plot ? `/ruong-cua-toi/${plot.id}` : "/ruong-cua-toi/them";
+        const name = plot ? `${plot.name}, ${longLabel(plot)}` : "Thêm thửa mới";
+        return (
+          <div key={l.slot}>
+            {/* vùng chạm hình thoi đúng bằng thửa */}
+            <Link
+              href={href}
+              aria-label={name}
+              tabIndex={-1}
+              className="absolute inset-0"
+              style={{ clipPath: `polygon(${l.hit.map(([x, y]) => `${x}% ${y}%`).join(",")})` }}
+            />
+            <Link
+              href={href}
+              className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-1 whitespace-nowrap rounded-full font-bold shadow-md ring-2 ring-white ${
+                plot ? "min-h-9 bg-white px-2 text-[16px] text-stone-900" : "h-11 w-11 bg-green-700 text-3xl leading-none text-white"
+              }`}
+              style={{ left: `${l.x}%`, top: `${l.y}%` }}
+              aria-label={name}
+            >
+              {plot ? (
+                <>
+                  <span aria-hidden>{findCrop(plot.crop)?.icon ?? "🌱"}</span>
+                  {shortLabel(plot)}
+                </>
+              ) : (
+                "+"
+              )}
+            </Link>
+          </div>
+        );
+      })}
+    </div>
+      <figcaption className="mt-1 px-4 text-center text-stone-600">
+        Số trên mỗi thửa là <b>số ngày còn lại tới thu hoạch</b>. Chạm vào thửa để xem kế hoạch, chạm <b className="text-green-800">+</b> để thêm thửa.
+      </figcaption>
+    </figure>
+  );
+}
