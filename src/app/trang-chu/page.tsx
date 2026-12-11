@@ -3,7 +3,7 @@ import { Loading } from "@/components/loading";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/supabase/server";
-import { nextStepFor, ROLES, SKILLS } from "@/lib/constants";
+import { nextStepFor, SKILLS } from "@/lib/constants";
 import { JobFeed } from "./job-feed";
 import { FarmerOverview } from "./farmer-overview";
 import { signOut } from "./actions";
@@ -15,7 +15,6 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
   const next = nextStepFor(profile);
   if (next !== "/trang-chu") redirect(next);
 
-  const role = ROLES.find((r) => r.value === profile!.role)!;
   const { loai } = await searchParams;
   const mood = activeMood(profile);
   const skill = SKILLS.some((s) => s.value === loai) ? loai! : null;
@@ -34,8 +33,9 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
             )}
           </h1>
         </div>
-        <Link href="/ho-so" className="rounded-full bg-white p-3 text-3xl shadow-sm" aria-label="Hồ sơ">
-          {role.icon}
+        <Link href="/ho-so" className="block h-16 w-16 shrink-0 overflow-hidden rounded-full border-4 border-white bg-green-100 shadow-md" aria-label="Hồ sơ">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/nhan-vat/avatar-nam.webp" alt="" className="h-full w-full object-cover" />
         </Link>
       </header>
 
