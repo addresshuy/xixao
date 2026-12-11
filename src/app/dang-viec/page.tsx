@@ -5,8 +5,10 @@ import { Loading } from "@/components/loading";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { SKILLS, todayVN } from "@/lib/constants";
 import { JobForm } from "./job-form";
+import { jobFromTasks, planOf, PLOT_COLUMNS, type Plot } from "@/lib/plots";
+import { formatDateVN } from "@/lib/constants";
 
-type Prefill = { loai?: string; ngay?: string; so?: string; thua?: string };
+type Prefill = { loai?: string; ngay?: string; so?: string; thua?: string; viec?: string };
 
 async function NewJobContent({ searchParams }: { searchParams: Promise<Prefill> }) {
   const { supabase, userId, profile } = await getCurrentProfile();
@@ -16,17 +18,28 @@ async function NewJobContent({ searchParams }: { searchParams: Promise<Prefill> 
   // Điền sẵn khi bấm "Tìm người" từ kế hoạch mùa vụ
   const q = await searchParams;
   const today = todayVN();
-  const type = SKILLS.some((s) => s.value === q.loai) ? q.loai! : null;
-  const date = q.ngay && /^\d{4}-\d{2}-\d{2}$/.test(q.ngay) && q.ngay >= today ? q.ngay : todayVN(1);
-  const workers = Math.min(100, Math.max(1, Number.parseInt(q.so ?? "1", 10) || 1));
+  let type = SKILLS.some((s) => s.value === q.loai) ? q.loai! : null;
+  let date = q.ngay && /^\d{4}-\d{2}-\d{2}$/.test(q.ngay) && q.ngay >= today ? q.ngay : todayVN(1);
+  let workers = Math.min(100, Math.max(1, Number.parseInt(q.so ?? "1", 10) || 1));
+  let tasks: { key: string; title: string; dateLabel: string }[] = [];
+  let plotId: string | null = null;
   let lat = profile.lat as number | null;
   let lng = profile.lng as number | null;
   let plotName: string | null = null;
   if (q.thua && /^[0-9a-f-]{36}$/.test(q.thua)) {
-    const { data: plot } = await supabase.from("plots").select("name, lat, lng").eq("id", q.thua).maybeSingle();
+    const { data } = await supabase.from("plots").select(PLOT_COLUMNS).eq("id", q.thua).maybeSingle();
+    const plot = data as Plot | null;
     if (plot) {
       plotName = plot.name;
+      plotId = plot.id;
       if (plot.lat != null && plot.lng != null) ({ lat, lng } = plot);
+      // Các việc đã chọn từ danh sách việc của thửa (1 người làm nhiều việc)
+      const keys = (q.viec ?? "").split(",").filter(Boolean);
+      const chosen = planOf(plot).filter((t) => keys.includes(t.key) && !t.done);
+      if (chosen.length) {
+        ({ type, date, workers } = jobFromTasks(chosen, today));
+        tasks = chosen.map((t) => ({ key: t.key, title: t.title, dateLabel: formatDateVN(t.date) }));
+      }
     }
   }
 
@@ -45,6 +58,8 @@ async function NewJobContent({ searchParams }: { searchParams: Promise<Prefill> 
         defaultDate={date}
         defaultWorkers={workers}
         today={today}
+        plotId={plotId}
+        tasks={tasks}
       />
     </div>
   );

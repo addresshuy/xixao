@@ -8,85 +8,76 @@ type Props = {
   id: string;
   cropLabel: string;
   pricePerKg: number | null;
-  priceDate: string | null;
   expectedKg: number | null;
   estimatedKg: number | null;
   priceDateLabel: string | null;
 };
 
-/** Giá hôm nay × số ký dự kiến = tổng tiền, tính ngay khi gõ. */
+const k = (n: number) => String(n / 1000).replace(".", ",");
+
+/** Gọn: 1 dòng "giá × số ký = tổng tiền", chạm Sửa mới hiện ô nhập. */
 export function PriceCard(p: Props) {
-  const [price, setPrice] = useState(p.pricePerKg == null ? "" : String(p.pricePerKg / 1000).replace(".", ","));
-  const [kg, setKg] = useState(p.expectedKg == null ? "" : String(Number(p.expectedKg)));
-  const [state, action, pending] = useActionState<PriceFormState, FormData>(updatePrice, null);
+  const [price, setPrice] = useState(p.pricePerKg == null ? "" : k(p.pricePerKg));
+  const [kg, setKg] = useState(p.expectedKg == null ? (p.estimatedKg != null ? String(p.estimatedKg) : "") : String(Number(p.expectedKg)));
+  const [editing, setEditing] = useState(p.pricePerKg == null);
+  const [state, action, pending] = useActionState<PriceFormState, FormData>(async (prev, fd) => {
+    const r = await updatePrice(prev, fd);
+    if (r?.ok) setEditing(false);
+    return r;
+  }, null);
 
   const priceVal = parsePriceInput(price);
   const kgVal = kg.trim() === "" ? null : Number(kg.replace(/\./g, "").replace(",", "."));
   const total = typeof priceVal === "number" && kgVal != null && Number.isFinite(kgVal) ? priceVal * kgVal : null;
 
   return (
-    <section className="rounded-2xl bg-white p-4 shadow-sm">
-      <h2 className="text-xl font-bold">💰 Giá bán và tiền dự kiến</h2>
-      <form
-        className="mt-3 flex flex-col gap-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const fd = new FormData(e.currentTarget);
-          startTransition(() => action(fd));
-        }}
-      >
-        <input type="hidden" name="id" value={p.id} />
-        <label className="block">
-          <span className="font-semibold">Giá {p.cropLabel.toLowerCase()} hôm nay</span>
-          <span className="mt-1 flex items-center gap-2">
-            <input
-              name="price"
-              inputMode="decimal"
-              className="input min-w-0 flex-1 text-center text-2xl font-bold"
-              placeholder="10"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-            />
-            <span className="shrink-0 whitespace-nowrap text-lg">ngàn đồng / ký</span>
-          </span>
-          {p.priceDateLabel && <span className="mt-1 block text-sm text-stone-600">Giá cập nhật {p.priceDateLabel}</span>}
-        </label>
-        <label className="block">
-          <span className="font-semibold">Dự kiến thu được</span>
-          <span className="mt-1 flex items-center gap-2">
-            <input
-              name="kg"
-              inputMode="decimal"
-              className="input min-w-0 flex-1 text-center text-2xl font-bold"
-              placeholder={p.estimatedKg ? String(p.estimatedKg) : "500"}
-              value={kg}
-              onChange={(e) => setKg(e.target.value)}
-            />
-            <span className="shrink-0 whitespace-nowrap text-lg">ký (kg)</span>
-          </span>
-          {p.estimatedKg != null && (
-            <span className="mt-1 block text-sm text-stone-600">
-              Ước theo diện tích: khoảng {formatKg(p.estimatedKg)}.{" "}
-              {String(p.estimatedKg) !== kg && (
-                <button type="button" className="font-semibold text-green-800 underline" onClick={() => setKg(String(p.estimatedKg))}>
-                  Dùng số này
-                </button>
-              )}
-            </span>
+    <section className="rounded-2xl bg-amber-50 p-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-amber-900">💰 Tiền dự kiến</p>
+          <p className="text-3xl font-bold text-amber-800" aria-live="polite">{total != null ? formatMoneyShort(total) : "Chưa có giá"}</p>
+          {!editing && typeof priceVal === "number" && kgVal != null && (
+            <p className="text-stone-700">
+              {k(priceVal)} ngàn/ký × {formatKg(kgVal)}
+              {p.priceDateLabel ? ` · giá ${p.priceDateLabel}` : ""}
+            </p>
           )}
-        </label>
-        <div className="rounded-2xl bg-amber-50 p-4 text-center" aria-live="polite">
-          <p className="text-amber-900">Tổng tiền dự kiến</p>
-          <p className="text-3xl font-bold text-amber-800">{total != null ? formatMoneyShort(total) : "—"}</p>
-          {total != null && <p className="text-stone-600">{formatVND(total)}</p>}
         </div>
-        {state?.error && <p className="font-semibold text-red-700">{state.error}</p>}
-        {state?.ok && !pending && <p className="font-semibold text-green-800">✅ Đã lưu giá</p>}
-        <button className="btn-primary" disabled={pending}>
-          {pending ? "Đang lưu..." : "Lưu giá"}
-        </button>
-        <p className="text-sm text-stone-600">Giá do bạn tự nhập theo giá thương lái hoặc chợ hôm nay. Số ký ước tính chỉ để tham khảo.</p>
-      </form>
+        {!editing && (
+          <button type="button" onClick={() => setEditing(true)} className="shrink-0 rounded-xl bg-white px-4 py-3 font-semibold shadow-sm">
+            ✏️ Sửa
+          </button>
+        )}
+      </div>
+      {editing && (
+        <form
+          className="mt-3 flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const fd = new FormData(e.currentTarget);
+            startTransition(() => action(fd));
+          }}
+        >
+          <input type="hidden" name="id" value={p.id} />
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block">
+              <span className="text-sm font-semibold">Giá {p.cropLabel.toLowerCase()} (ngàn/ký)</span>
+              <input name="price" inputMode="decimal" className="input mt-1 text-center text-2xl font-bold" placeholder="10" value={price} onChange={(e) => setPrice(e.target.value)} />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold">Dự kiến thu (ký)</span>
+              <input name="kg" inputMode="decimal" className="input mt-1 text-center text-2xl font-bold" placeholder="500" value={kg} onChange={(e) => setKg(e.target.value)} />
+            </label>
+          </div>
+          {total != null && <p className="text-center text-stone-700">= {formatVND(total)}</p>}
+          {p.estimatedKg != null && <p className="text-sm text-stone-600">Ước theo diện tích khoảng {formatKg(p.estimatedKg)}. Giá do bạn tự nhập theo giá thương lái hôm nay.</p>}
+          {state?.error && <p className="font-semibold text-red-700">{state.error}</p>}
+          <button className="btn-primary" disabled={pending}>
+            {pending ? "Đang lưu..." : "Lưu giá"}
+          </button>
+        </form>
+      )}
+      {state?.ok && !editing && <p className="mt-1 font-semibold text-green-800">✅ Đã lưu giá</p>}
     </section>
   );
 }

@@ -42,7 +42,7 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
 
       {profile!.role === "farmer" ? (
         <section className="flex flex-col gap-3">
-          <FarmerOverview supabase={supabase} userId={userId} mood={mood} />
+          <FarmerOverview supabase={supabase} userId={userId} mood={mood} lat={profile!.lat} lng={profile!.lng} />
           <MoodCard mood={mood} />
           <Link href="/dang-viec" className="btn-primary text-center">
             + Đăng việc cần người

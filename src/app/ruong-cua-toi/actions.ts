@@ -7,6 +7,7 @@ import { addDays, buildPlan, findCrop } from "@/lib/crops";
 import { todayVN } from "@/lib/constants";
 import { readLatLng } from "@/lib/geo";
 import { estimateKg, parsePriceInput } from "@/lib/money";
+import { splitList, type Variety } from "@/lib/variety";
 
 export type PlotFormState = { error?: string } | null;
 
@@ -111,6 +112,27 @@ export async function updatePrice(_prev: PriceFormState, formData: FormData): Pr
   if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
   refresh();
   return { ok: true };
+}
+
+/** Giống cây: tên, công ty, đặc điểm, món ngon, giá giống. Để trống tên là xoá. */
+export async function updateVariety(formData: FormData) {
+  const { supabase, userId } = await requireFarmer();
+  const id = String(formData.get("id") ?? "");
+  const name = String(formData.get("v_name") ?? "").trim().slice(0, 60);
+  let variety: Variety | null = null;
+  if (name) {
+    const price = parsePriceInput(String(formData.get("seed_price") ?? ""));
+    variety = {
+      name,
+      company: String(formData.get("v_company") ?? "").trim().slice(0, 80) || null,
+      traits: splitList(formData.getAll("trait").map(String), String(formData.get("traits_extra") ?? "")),
+      dishes: splitList(formData.getAll("dish").map(String), String(formData.get("dishes_extra") ?? "")),
+      seed_price: typeof price === "number" ? price : null,
+      seed_qty: String(formData.get("seed_qty") ?? "").trim().slice(0, 30) || null,
+    };
+  }
+  await supabase.from("plots").update({ variety }).eq("id", id).eq("owner_id", userId);
+  refresh();
 }
 
 export async function setPlotStatus(formData: FormData) {

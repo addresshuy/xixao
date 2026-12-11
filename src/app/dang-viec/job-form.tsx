@@ -14,6 +14,8 @@ export function JobForm({
   defaultDate,
   defaultWorkers,
   today,
+  plotId = null,
+  tasks = [],
 }: {
   defaultCommune: string;
   defaultLat: number | null;
@@ -22,6 +24,8 @@ export function JobForm({
   defaultDate: string;
   defaultWorkers: number;
   today: string;
+  plotId?: string | null;
+  tasks?: { key: string; title: string; dateLabel: string }[];
 }) {
   const [state, action, pending] = useActionState<JobFormState, FormData>(createJob, null);
   const [workers, setWorkers] = useState(defaultWorkers);
@@ -37,6 +41,30 @@ export function JobForm({
       }}
       className="flex flex-col gap-5"
     >
+      {plotId && <input type="hidden" name="plot_id" value={plotId} />}
+      {tasks.length > 0 && (
+        <fieldset className="rounded-2xl bg-amber-50 p-4">
+          <legend className="sr-only">Các việc trong tin này</legend>
+          <p className="text-lg font-bold">📋 Người làm sẽ làm {tasks.length > 1 ? `${tasks.length} việc` : "việc"} này</p>
+          <p className="text-stone-600">Bỏ chọn việc nào không cần thuê.</p>
+          <ul className="mt-2 flex flex-col gap-2">
+            {tasks.map((t) => (
+              <li key={t.key}>
+                <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl bg-white px-3 py-2">
+                  <input type="checkbox" name="task_keys" value={t.key} defaultChecked className="h-6 w-6 accent-green-700" />
+                  <span className="min-w-0 flex-1">
+                    <b className="block leading-tight">{t.title}</b>
+                    <span className="text-stone-600">{t.dateLabel}</span>
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          {tasks.length > 1 && (
+            <p className="mt-2 text-sm text-stone-600">Ngày làm điền sẵn là ngày của việc sớm nhất. Bạn ghi thêm trong ghi chú nếu làm nhiều ngày.</p>
+          )}
+        </fieldset>
+      )}
       <fieldset>
         <legend className="label">1. Cần làm việc gì?</legend>
         <div className="grid grid-cols-2 gap-3">

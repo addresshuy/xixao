@@ -15,6 +15,7 @@ export const SKILLS = [
   { value: "hai_trai", icon: "🥭", label: "Hái trái cây" },
   { value: "khuan_vac", icon: "📦", label: "Khuân vác" },
   { value: "cay_lua", icon: "🌱", label: "Cấy / sạ lúa" },
+  { value: "viec_chung", icon: "🧑‍🌾", label: "Việc đồng áng (bón phân, làm cỏ, tưới...)" },
 ] as const;
 
 export const MACHINES = [

@@ -17,10 +17,11 @@ export type Plot = {
   price_per_kg: number | null;
   price_date: string | null;
   expected_kg: number | null;
+  variety: unknown;
 };
 
 export const PLOT_COLUMNS =
-  "id, name, crop, area, area_unit, start_date, harvest_date, done_tasks, lat, lng, note, status, price_per_kg, price_date, expected_kg";
+  "id, name, crop, area, area_unit, start_date, harvest_date, done_tasks, lat, lng, note, status, price_per_kg, price_date, expected_kg, variety";
 
 export const AREA_UNITS = { cong: "công", ha: "ha", m2: "m²" } as const;
 
@@ -62,9 +63,17 @@ export function upcomingTasks(plots: Plot[], days = 14) {
     .sort((a, b) => a.task.date.localeCompare(b.task.date));
 }
 
-/** Link tới form đăng việc, điền sẵn theo việc trong kế hoạch. */
-export function findWorkersHref(plot: Plot, task: PlanItem) {
-  const q = new URLSearchParams({ loai: task.job ?? "", ngay: task.date, thua: plot.id });
-  if (task.workers) q.set("so", String(task.workers));
-  return `/dang-viec?${q.toString()}`;
+/** Link tới form đăng việc, điền sẵn theo một hoặc nhiều việc trong kế hoạch. */
+export function findWorkersHref(plot: Pick<Plot, "id">, tasks: PlanItem | PlanItem[]) {
+  const list = Array.isArray(tasks) ? tasks : [tasks];
+  return `/dang-viec?${new URLSearchParams({ thua: plot.id, viec: list.map((t) => t.key).join(",") }).toString()}`;
+}
+
+/** Gộp nhiều việc thành 1 tin: loại việc, ngày sớm nhất, số người, ghi chú liệt kê từng việc. */
+export function jobFromTasks(tasks: PlanItem[], today: string) {
+  const types = [...new Set(tasks.map((t) => t.job ?? "viec_chung"))];
+  const first = [...tasks].sort((a, b) => a.date.localeCompare(b.date))[0];
+  const date = first && first.date > today ? first.date : today;
+  const workers = Math.max(1, ...tasks.map((t) => t.workers ?? 1));
+  return { type: types.length === 1 ? types[0] : "viec_chung", date, workers };
 }

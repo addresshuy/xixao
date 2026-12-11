@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SKILLS, todayVN } from "@/lib/constants";
 import { readLatLng } from "@/lib/geo";
+import { buildPlan, findCrop } from "@/lib/crops";
 
 export type JobFormState = { error?: string } | null;
 
@@ -37,6 +38,31 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
   const commune = text(formData.get("commune"), 80);
   if (!commune) return { error: "Bạn nhập xã nơi làm việc giúp mình nhé." };
 
+  // Tin gắn với thửa: kiểm tra thửa là của mình, lọc các việc hợp lệ, ghi danh sách việc vào ghi chú
+  let plot_id: string | null = null;
+  let task_keys: string[] = [];
+  let note = text(formData.get("note"), 500);
+  const plotRaw = String(formData.get("plot_id") ?? "");
+  if (/^[0-9a-f-]{36}$/.test(plotRaw)) {
+    const { data: plot } = await supabase
+      .from("plots")
+      .select("id, crop, start_date, harvest_date, done_tasks")
+      .eq("id", plotRaw)
+      .eq("owner_id", userId)
+      .maybeSingle();
+    const crop = plot && findCrop(plot.crop);
+    if (plot && crop) {
+      plot_id = plot.id;
+      const keys = formData.getAll("task_keys").map(String);
+      const chosen = buildPlan(crop, plot.start_date, plot.harvest_date, []).filter((t) => keys.includes(t.key));
+      task_keys = chosen.map((t) => t.key);
+      if (chosen.length) {
+        const list = chosen.map((t) => `• ${t.title}`).join("\n");
+        note = (`Việc cần làm:\n${list}` + (note ? `\n${note}` : "")).slice(0, 1000);
+      }
+    }
+  }
+
   const { error } = await supabase.from("jobs").insert({
     owner_id: userId,
     job_type,
@@ -46,7 +72,9 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
     district: profile.district,
     ...(readLatLng(formData) ?? { lat: profile.lat, lng: profile.lng }),
     wage_note: text(formData.get("wage_note"), 100),
-    note: text(formData.get("note"), 500),
+    note,
+    plot_id,
+    task_keys,
   });
   if (error) return { error: "Chưa đăng được. Bạn thử lại nhé." };
 

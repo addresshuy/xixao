@@ -4,6 +4,10 @@ import { findCrop } from "@/lib/crops";
 import { formatDateVN } from "@/lib/constants";
 import { findWorkersHref, PLOT_COLUMNS, relativeDay, upcomingTasks, type Plot } from "@/lib/plots";
 import { formatMoneyShort, plotValue } from "@/lib/money";
+import { WeatherCard } from "@/components/weather-card";
+import { daysBetween } from "@/lib/crops";
+import { todayVN } from "@/lib/constants";
+import { planOf } from "@/lib/plots";
 import type { activeMood } from "@/lib/moods";
 import type { createClient } from "@/lib/supabase/server";
 
@@ -14,10 +18,14 @@ export async function FarmerOverview({
   supabase,
   userId,
   mood,
+  lat,
+  lng,
 }: {
   supabase: Supabase;
   userId: string;
   mood: ReturnType<typeof activeMood>;
+  lat: number | null;
+  lng: number | null;
 }) {
   const { data } = await supabase
     .from("plots")
@@ -44,6 +52,12 @@ export async function FarmerOverview({
   return (
     <section className="flex flex-col gap-3">
       <FarmScene plots={plots} mood={mood} />
+      <WeatherCard
+        lat={lat}
+        lng={lng}
+        crops={plots.map((p) => p.crop)}
+        sprayDays={plots.flatMap((p) => planOf(p).filter((t) => !t.done && t.job === "phun_thuoc").map((t) => daysBetween(todayVN(), t.date)))}
+      />
       {(() => {
         const priced = plots.filter((p) => plotValue(p) != null);
         if (priced.length === 0)
@@ -103,7 +117,7 @@ export async function FarmerOverview({
                       {plot.name} · <span className={late ? "font-semibold text-red-700" : ""}>{label}</span>
                     </p>
                   </Link>
-                  {task.job && (
+                  {(
                     <Link href={findWorkersHref(plot, task)} className="shrink-0 rounded-xl bg-amber-100 px-3 py-2 font-semibold text-amber-900">
                       👥 Tìm người
                     </Link>

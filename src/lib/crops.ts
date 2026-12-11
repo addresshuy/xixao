@@ -20,6 +20,9 @@ export type Crop = {
   harvestDays: [number, number];
   /** Sản lượng tham khảo, kg trên 1 công (1.000 m²). */
   yieldPerCong: number;
+  /** Gợi ý để chủ ruộng chạm chọn khi ghi giống. */
+  traitHints: string[];
+  dishHints: string[];
   tasks: CropTask[];
 };
 
@@ -31,6 +34,8 @@ export const CROPS: Crop[] = [
     startLabel: "Ngày sạ / cấy",
     harvestDays: [90, 105],
     yieldPerCong: 700,
+    traitHints: ["Thơm", "Dẻo", "Hạt dài", "Cứng cây", "Kháng rầy", "Ngắn ngày"],
+    dishHints: ["Cơm trắng", "Cơm tấm", "Bánh xèo", "Bánh canh"],
     tasks: [
       { key: "lam_dat", day: -5, title: "Cày, trục, làm đất", job: "cay_dat" },
       { key: "sa", day: 0, title: "Sạ hoặc cấy lúa", job: "cay_lua", workers: 3 },
@@ -50,6 +55,8 @@ export const CROPS: Crop[] = [
     startLabel: "Ngày gieo",
     harvestDays: [25, 30],
     yieldPerCong: 1500,
+    traitHints: ["Giòn", "Ngọt", "Ra nhiều đọt", "Lá to", "Chịu nóng", "Kháng bệnh"],
+    dishHints: ["Xào tỏi", "Canh chua", "Luộc chấm chao", "Gỏi rau muống", "Lẩu"],
     tasks: [
       { key: "liep", day: -3, title: "Cuốc liếp, làm đất", job: "cuoc_liep", workers: 2 },
       { key: "gieo", day: 0, title: "Gieo hạt" },
@@ -65,6 +72,8 @@ export const CROPS: Crop[] = [
     startLabel: "Ngày gieo",
     harvestDays: [30, 40],
     yieldPerCong: 1800,
+    traitHints: ["Giòn", "Ngọt", "Cay nhẹ", "Lá to", "Chịu nóng"],
+    dishHints: ["Xào tỏi", "Nấu canh", "Luộc", "Muối dưa", "Lẩu"],
     tasks: [
       { key: "liep", day: -3, title: "Cuốc liếp, làm đất", job: "cuoc_liep", workers: 2 },
       { key: "gieo", day: 0, title: "Gieo hạt" },
@@ -81,6 +90,8 @@ export const CROPS: Crop[] = [
     startLabel: "Ngày gieo",
     harvestDays: [85, 95],
     yieldPerCong: 800,
+    traitHints: ["Ngọt", "Dẻo", "Hạt đều", "Trái to", "Cứng cây"],
+    dishHints: ["Bắp luộc", "Bắp nướng mỡ hành", "Chè bắp", "Sữa bắp"],
     tasks: [
       { key: "lam_dat", day: -5, title: "Cày, làm đất", job: "cay_dat" },
       { key: "gieo", day: 0, title: "Gieo hạt" },
@@ -98,6 +109,8 @@ export const CROPS: Crop[] = [
     startLabel: "Ngày trồng",
     harvestDays: [100, 120],
     yieldPerCong: 2000,
+    traitHints: ["Bở", "Dẻo", "Ngọt", "Ruột tím", "Ruột vàng"],
+    dishHints: ["Khoai luộc", "Khoai nướng", "Chè khoai", "Khoai chiên"],
     tasks: [
       { key: "liep", day: -5, title: "Lên liếp", job: "cuoc_liep", workers: 3 },
       { key: "trong", day: 0, title: "Trồng hom khoai", workers: 2 },
@@ -115,6 +128,8 @@ export const CROPS: Crop[] = [
     startLabel: "Ngày xử lý ra hoa",
     harvestDays: [105, 120],
     yieldPerCong: 1000,
+    traitHints: ["Ngọt", "Thơm", "Thịt dày", "Hạt lép", "Trái to"],
+    dishHints: ["Ăn chín", "Gỏi xoài", "Xoài lắc", "Sinh tố", "Mắm ruốc chấm xoài"],
     tasks: [
       { key: "xu_ly", day: 0, title: "Xử lý ra hoa" },
       { key: "phun_bong", day: 15, title: "Phun phòng bệnh cho bông", job: "phun_thuoc", workers: 1 },
@@ -131,6 +146,8 @@ export const CROPS: Crop[] = [
     startLabel: "Ngày đậu trái",
     harvestDays: [120, 150],
     yieldPerCong: 2000,
+    traitHints: ["Múi dày", "Giòn", "Ngọt", "Ít xơ", "Ruột đỏ"],
+    dishHints: ["Ăn tươi", "Mít sấy", "Gỏi mít non", "Chè mít", "Kho mít non"],
     tasks: [
       { key: "tia", day: 25, title: "Tỉa bớt trái", workers: 1 },
       { key: "bao", day: 40, title: "Bao trái", job: "hai_trai", workers: 2 },

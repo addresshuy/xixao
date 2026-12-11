@@ -17,7 +17,21 @@ export async function setJobStatus(formData: FormData) {
   if (!userId) return;
 
   // RLS cũng chặn, nhưng lọc theo owner_id cho chắc.
-  await supabase.from("jobs").update({ status }).eq("id", id).eq("owner_id", userId);
+  const { data: job } = await supabase
+    .from("jobs")
+    .update({ status })
+    .eq("id", id)
+    .eq("owner_id", userId)
+    .select("plot_id, task_keys")
+    .maybeSingle();
+  // Làm xong tin gắn với thửa: tự tích "đã xong" các việc trong danh sách việc của thửa
+  if (status === "done" && job?.plot_id && job.task_keys?.length) {
+    const { data: plot } = await supabase.from("plots").select("done_tasks").eq("id", job.plot_id).eq("owner_id", userId).maybeSingle();
+    if (plot) {
+      const done = [...new Set([...(plot.done_tasks ?? []), ...job.task_keys])];
+      await supabase.from("plots").update({ done_tasks: done }).eq("id", job.plot_id).eq("owner_id", userId);
+    }
+  }
   // Về lại trang không có ?moi=1 để dòng "Đã đăng việc" không hiện mãi.
   redirect("/viec-cua-toi");
 }

@@ -4,11 +4,15 @@ import { notFound, redirect } from "next/navigation";
 import { Loading } from "@/components/loading";
 import { daysBetween, findCrop } from "@/lib/crops";
 import { formatDateVN, todayVN } from "@/lib/constants";
-import { findWorkersHref, formatArea, planOf, plotProgress, PLOT_COLUMNS, relativeDay, type Plot } from "@/lib/plots";
+import { formatArea, planOf, plotProgress, PLOT_COLUMNS, relativeDay, type Plot } from "@/lib/plots";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { estimateKg } from "@/lib/money";
 import { PriceCard } from "./price-card";
-import { deletePlot, setPlotStatus, toggleTask, updateHarvest } from "../actions";
+import { TaskList } from "./task-list";
+import { VarietyCard } from "./variety-card";
+import { WeatherCard } from "@/components/weather-card";
+import { readVariety } from "@/lib/variety";
+import { deletePlot, setPlotStatus, updateHarvest } from "../actions";
 
 async function PlotDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -51,73 +55,45 @@ async function PlotDetail({ params }: { params: Promise<{ id: string }> }) {
         {growing && (
           <form action={updateHarvest} className="mt-3 flex gap-2">
             <input type="hidden" name="id" value={plot.id} />
-            <input type="date" name="harvest_date" min={plot.start_date} defaultValue={plot.harvest_date} className="input flex-1" aria-label="Đổi ngày thu hoạch" />
+            <input type="date" name="harvest_date" min={plot.start_date} defaultValue={plot.harvest_date} className="input min-w-0 flex-1" aria-label="Đổi ngày thu hoạch" />
             <button className="shrink-0 rounded-xl bg-stone-100 px-4 font-semibold">Đổi ngày</button>
           </form>
         )}
         {plot.note && <p className="mt-3 rounded-xl bg-stone-50 p-3">{plot.note}</p>}
       </section>
 
+      {crop && growing && (
+        <WeatherCard lat={plot.lat} lng={plot.lng} crops={[plot.crop]} sprayDays={plan.filter((t) => !t.done && t.job === "phun_thuoc").map((t) => daysBetween(today, t.date))} />
+      )}
       <PriceCard
         id={plot.id}
         cropLabel={crop?.label ?? ""}
         pricePerKg={plot.price_per_kg}
-        priceDate={plot.price_date}
         priceDateLabel={plot.price_date ? formatDateVN(plot.price_date).toLowerCase().replace(/^(\d)/, "ngày $1") : null}
         expectedKg={plot.expected_kg}
         estimatedKg={estimateKg(plot.crop, plot.area, plot.area_unit)}
       />
 
-      <section>
-        <h2 className="mb-1 text-xl font-bold">Kế hoạch mùa vụ</h2>
-        <p className="mb-3 text-stone-600">Lịch tham khảo theo {crop?.label.toLowerCase()}, tuỳ giống và thời tiết.</p>
-        <ol className="relative ml-3 border-l-4 border-stone-200">
-          {plan.map((t) => {
-            const n = daysBetween(today, t.date);
-            const late = !t.done && n < 0;
-            const soon = !t.done && n >= 0 && n <= 7;
-            return (
-              <li key={t.key} className="mb-4 ml-5">
-                <span
-                  className={`absolute -left-[14px] mt-1 flex h-6 w-6 items-center justify-center rounded-full border-4 border-stone-50 text-xs ${
-                    t.done ? "bg-green-600 text-white" : late ? "bg-red-500" : soon ? "bg-amber-400" : "bg-stone-300"
-                  }`}
-                >
-                  {t.done ? "✓" : ""}
-                </span>
-                <div className={`rounded-2xl bg-white p-3 shadow-sm ${t.done ? "opacity-60" : ""}`}>
-                  <p className="text-stone-600">
-                    {formatDateVN(t.date)} ·{" "}
-                    <span className={late ? "font-semibold text-red-700" : soon ? "font-semibold text-amber-700" : ""}>
-                      {relativeDay(t.date, t.done)}
-                    </span>
-                  </p>
-                  <p className={`text-lg font-semibold ${t.done ? "line-through" : ""}`}>
-                    {t.isHarvest ? "🧺 " : ""}
-                    {t.title}
-                  </p>
-                  {growing && (
-                    <div className="mt-2 flex gap-2">
-                      <form action={toggleTask} className="flex-1">
-                        <input type="hidden" name="id" value={plot.id} />
-                        <input type="hidden" name="key" value={t.key} />
-                        <button className={`w-full rounded-xl px-3 py-2 font-semibold ${t.done ? "bg-stone-100" : "bg-green-700 text-white"}`}>
-                          {t.done ? "Bỏ đánh dấu" : "✓ Đã làm"}
-                        </button>
-                      </form>
-                      {t.job && !t.done && (
-                        <Link href={findWorkersHref(plot, t)} className="flex-1 rounded-xl bg-amber-100 px-3 py-2 text-center font-semibold text-amber-900">
-                          👥 Tìm người
-                        </Link>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
+      {crop && <VarietyCard plotId={plot.id} crop={crop} variety={readVariety(plot.variety)} />}
+
+      <TaskList
+        plotId={plot.id}
+        editable={growing}
+        rows={plan.map((t) => {
+          const n = daysBetween(today, t.date);
+          return {
+            key: t.key,
+            title: t.title,
+            dateLabel: formatDateVN(t.date),
+            relLabel: relativeDay(t.date, t.done),
+            done: t.done,
+            late: !t.done && n < 0,
+            soon: !t.done && n >= 0 && n <= 7,
+            isHarvest: t.isHarvest,
+          };
+        })}
+      />
+      <p className="-mt-2 text-sm text-stone-600">Lịch tham khảo theo {crop?.label.toLowerCase()}, tuỳ giống và thời tiết.</p>
 
       <div className="flex flex-col gap-3">
         <form action={setPlotStatus}>
