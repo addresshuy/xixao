@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Xì Xào
 
-## Getting Started
+Kết nối **chủ ruộng** với **người lao động** và **đội dịch vụ** (máy gặt, drone phun thuốc, máy cày) ở gần nhà, theo mùa vụ.
 
-First, run the development server:
+Web app mobile-first (PWA): Next.js 16 + Supabase + Tailwind CSS 4.
+
+## Tiến độ Phase 1
+
+| Sprint | Nội dung | User story | Trạng thái |
+|---|---|---|---|
+| 1 | Đăng nhập SĐT, chọn vai trò, hồ sơ | US-01, US-02, US-03 | ✅ Đã có code |
+| 2 | Đăng việc, đánh dấu "Đã đủ người" | US-04, US-05 | ⏳ |
+| 3 | Việc gần tôi, nút Gọi / Nhắn Zalo | US-06, US-07, US-08 | ⏳ |
+| 4 | Đánh giá, báo cáo, trang admin | US-09, US-10 | ⏳ |
+
+Database schema cho cả Phase 1 đã có sẵn trong `supabase/migrations/0001_init.sql`.
+
+## Chạy trên máy
+
+1. Tạo project miễn phí tại https://supabase.com
+2. Vào **SQL Editor**, dán và chạy nội dung file `supabase/migrations/0001_init.sql`
+3. Vào **Authentication → Sign In / Providers → Phone**, bật Phone. Khi đang phát triển, thêm **Test phone numbers** (ví dụ `84912345678=123456`) để không tốn tiền SMS
+4. Sao chép `.env.example` thành `.env.local` rồi điền URL và Publishable key (Project Settings → API)
+5. Chạy:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở http://localhost:3000 trên điện thoại hoặc dùng chế độ mobile của trình duyệt.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Cấu trúc
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/
+    page.tsx            Trang giới thiệu
+    dang-nhap/          Đăng nhập bằng SĐT + mã OTP (US-01)
+    chon-vai-tro/       Chủ ruộng / Người lao động / Đội dịch vụ (US-01)
+    ho-so/              Hồ sơ theo vai trò (US-02, US-03)
+    trang-chu/          Màn hình chính (sẽ có danh sách việc ở Sprint 2–3)
+    manifest.ts         PWA manifest
+  lib/
+    constants.ts        Vai trò, kỹ năng, loại máy, chuẩn hoá SĐT
+    supabase/           Supabase client cho browser và server
+  proxy.ts              Làm mới session, chặn trang khi chưa đăng nhập
+supabase/migrations/    Schema database và Row Level Security
+```
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Đẩy repo lên Vercel, thêm 2 biến môi trường như trong `.env.example`, rồi deploy.

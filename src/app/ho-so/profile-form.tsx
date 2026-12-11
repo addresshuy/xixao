@@ -1,0 +1,150 @@
+"use client";
+
+import { useActionState } from "react";
+import { MACHINES, SKILLS, type Role } from "@/lib/constants";
+import { saveProfile, type ProfileFormState } from "./actions";
+
+type Profile = {
+  role: Role;
+  full_name: string | null;
+  district: string | null;
+  commune: string | null;
+  skills: string[];
+  has_tools: boolean | null;
+  machine_types: string[];
+  machine_count: number | null;
+  service_radius_km: number | null;
+  price_note: string | null;
+  bio: string | null;
+};
+
+function Chip({
+  name,
+  value,
+  icon,
+  label,
+  checked,
+}: {
+  name: string;
+  value: string;
+  icon: string;
+  label: string;
+  checked: boolean;
+}) {
+  return (
+    <label className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-stone-200 bg-white p-3 text-center has-[:checked]:border-green-700 has-[:checked]:bg-green-50">
+      <input type="checkbox" name={name} value={value} defaultChecked={checked} className="sr-only" />
+      <span className="text-4xl">{icon}</span>
+      <span className="font-semibold leading-tight">{label}</span>
+    </label>
+  );
+}
+
+export function ProfileForm({ profile }: { profile: Profile }) {
+  const [state, action, pending] = useActionState<ProfileFormState, FormData>(saveProfile, null);
+  const { role } = profile;
+
+  return (
+    <form action={action} className="flex flex-col gap-5">
+      <div>
+        <label className="label" htmlFor="full_name">
+          {role === "service" ? "Tên đội / người liên hệ" : "Họ tên"}
+        </label>
+        <input id="full_name" name="full_name" className="input" defaultValue={profile.full_name ?? ""} required />
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="label" htmlFor="commune">Xã</label>
+          <input id="commune" name="commune" className="input" defaultValue={profile.commune ?? ""} required />
+        </div>
+        <div>
+          <label className="label" htmlFor="district">Huyện</label>
+          <input id="district" name="district" className="input" defaultValue={profile.district ?? ""} />
+        </div>
+      </div>
+
+      {role === "worker" && (
+        <>
+          <fieldset>
+            <legend className="label">Bạn làm được việc gì?</legend>
+            <div className="grid grid-cols-2 gap-3">
+              {SKILLS.map((s) => (
+                <Chip key={s.value} name="skills" {...s} checked={profile.skills.includes(s.value)} />
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="label">Bạn có dụng cụ riêng không?</legend>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { v: "yes", t: "✅ Có" },
+                { v: "no", t: "❌ Không" },
+              ].map((o) => (
+                <label
+                  key={o.v}
+                  className="cursor-pointer rounded-2xl border-2 border-stone-200 bg-white p-4 text-center text-lg font-semibold has-[:checked]:border-green-700 has-[:checked]:bg-green-50"
+                >
+                  <input
+                    type="radio"
+                    name="has_tools"
+                    value={o.v}
+                    className="sr-only"
+                    defaultChecked={profile.has_tools === (o.v === "yes")}
+                  />
+                  {o.t}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </>
+      )}
+
+      {role === "service" && (
+        <>
+          <fieldset>
+            <legend className="label">Đội bạn có máy gì?</legend>
+            <div className="grid grid-cols-2 gap-3">
+              {MACHINES.map((m) => (
+                <Chip key={m.value} name="machine_types" {...m} checked={profile.machine_types.includes(m.value)} />
+              ))}
+            </div>
+          </fieldset>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="label" htmlFor="machine_count">Số máy</label>
+              <input id="machine_count" name="machine_count" type="number" min={1} inputMode="numeric" className="input" defaultValue={profile.machine_count ?? ""} />
+            </div>
+            <div>
+              <label className="label" htmlFor="service_radius_km">Phục vụ (km)</label>
+              <input id="service_radius_km" name="service_radius_km" type="number" min={1} inputMode="numeric" className="input" defaultValue={profile.service_radius_km ?? ""} />
+            </div>
+          </div>
+        </>
+      )}
+
+      {role !== "farmer" && (
+        <div>
+          <label className="label" htmlFor="price_note">Giá tham khảo</label>
+          <input
+            id="price_note"
+            name="price_note"
+            className="input"
+            placeholder={role === "service" ? "Ví dụ: 2 triệu/ha" : "Ví dụ: 300k/ngày"}
+            defaultValue={profile.price_note ?? ""}
+          />
+        </div>
+      )}
+
+      <div>
+        <label className="label" htmlFor="bio">Giới thiệu thêm (không bắt buộc)</label>
+        <textarea id="bio" name="bio" rows={3} className="input" defaultValue={profile.bio ?? ""} />
+      </div>
+
+      {state?.error && <p className="font-semibold text-red-700">{state.error}</p>}
+      <button className="btn-primary" disabled={pending}>
+        {pending ? "Đang lưu..." : "Lưu hồ sơ"}
+      </button>
+    </form>
+  );
+}
