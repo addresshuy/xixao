@@ -3,7 +3,7 @@ import { FarmScene } from "@/components/farm-scene";
 import { TileSheet } from "@/components/tile-sheet";
 import { WeatherTile } from "@/components/weather-card";
 import { daysBetween, findCrop } from "@/lib/crops";
-import { formatDateVN, todayVN } from "@/lib/constants";
+import { todayVN } from "@/lib/constants";
 import { sumCosts } from "@/lib/costs";
 import { formatMoneyShort, plotValue } from "@/lib/money";
 import type { activeMood } from "@/lib/moods";
@@ -41,7 +41,6 @@ export async function FarmerOverview({
   const costs = (costRows ?? []) as { plot_id: string; kind: string; amount: number }[];
   const today = todayVN();
   const tasks = upcomingTasks(plots, 14).slice(0, 5);
-  const nextHarvest = plots[0];
 
   const moodTile = (
     <TileSheet variant="nav" icon={mood?.icon ?? "🙂"} label="Trạng thái" value={mood?.label ?? "Hôm nay?"} tone="bg-sky-50" title="Trạng thái của bạn">
@@ -113,6 +112,13 @@ export async function FarmerOverview({
         <TileSheet variant="nav" icon="💰" label="Thu" value={priced.length ? formatMoneyShort(revenue) : "Nhập giá"} tone="bg-amber-50" title="Tiền thu dự kiến mùa này">
           <p className="text-3xl font-bold text-amber-800">{formatMoneyShort(revenue)}</p>
           {plotList((p) => rowLink(p, "thu", plotValue(p) != null ? formatMoneyShort(plotValue(p)!) : <span className="text-amber-800">Nhập giá →</span>))}
+          <section className="rounded-2xl bg-white p-4 text-lg">
+            <p className="flex justify-between"><span>💰 Thu dự kiến</span><b>{formatMoneyShort(revenue)}</b></p>
+            <p className="flex justify-between"><span>🧾 Tiền mặt đã chi</span><b>− {formatMoneyShort(spentPriced)}</b></p>
+            <hr className="my-2" />
+            <p className="flex justify-between text-2xl"><span>{profit != null && profit < 0 ? "📉 Lỗ" : "📈 Lời"}</span><b className={profit != null && profit < 0 ? "text-red-700" : "text-green-800"}>{profit != null ? formatMoneyShort(Math.abs(profit)) : "—"}</b></p>
+            {priced.length < plots.length && <p className="mt-2 text-base text-stone-600">Chưa tính {plots.length - priced.length} thửa chưa nhập giá.</p>}
+          </section>
         </TileSheet>
         <TileSheet variant="nav" icon="🧾" label="Chi" value={formatMoneyShort(spentAll.all)} tone="bg-red-50" title="Chi phí mùa này">
           <p className="text-3xl font-bold text-red-800">{formatMoneyShort(spentAll.all)}</p>
@@ -125,32 +131,42 @@ export async function FarmerOverview({
 
       <FarmScene plots={plots} mood={mood} />
 
+      <h2 className="text-xl font-bold">🌱 Nông sản của tôi</h2>
       <div className="grid grid-cols-2 gap-2">
-        <TileSheet
-          icon={profit != null && profit < 0 ? "📉" : "📈"}
-          label={profit != null && profit < 0 ? "Lỗ" : "Lời"}
-          value={profit != null ? formatMoneyShort(Math.abs(profit)) : "—"}
-          tone={profit == null ? "bg-white" : profit >= 0 ? "bg-green-50" : "bg-red-50"}
-          title="Lời lỗ dự kiến"
-        >
-          <section className="rounded-2xl bg-white p-4 text-lg">
-            <p className="flex justify-between"><span>💰 Thu dự kiến</span><b>{formatMoneyShort(revenue)}</b></p>
-            <p className="flex justify-between"><span>🧾 Tiền mặt đã chi</span><b>− {formatMoneyShort(spentPriced)}</b></p>
-            <hr className="my-2" />
-            <p className="flex justify-between text-2xl"><span>{profit != null && profit < 0 ? "Lỗ" : "Lời"}</span><b className={profit != null && profit < 0 ? "text-red-700" : "text-green-800"}>{profit != null ? formatMoneyShort(Math.abs(profit)) : "—"}</b></p>
-            {priced.length < plots.length && <p className="mt-2 text-base text-stone-600">Chưa tính {plots.length - priced.length} thửa chưa nhập giá.</p>}
-          </section>
-          {plotList((p) => {
-            const v = plotValue(p);
-            const pr = v != null ? v - costOf(p.id).cash : null;
-            return rowLink(p, "thu", pr != null ? <span className={pr >= 0 ? "text-green-800" : "text-red-700"}>{pr >= 0 ? "lời" : "lỗ"} {formatMoneyShort(Math.abs(pr))}</span> : "—");
-          })}
-        </TileSheet>
-        {nextHarvest && (
-          <TileSheet icon="🧺" label="Sắp thu" value={relativeDay(nextHarvest.harvest_date)} sub={nextHarvest.name} tone="bg-lime-50" title="Lịch thu hoạch">
-            {plotList((p) => rowLink(p, "viec", `${formatDateVN(p.harvest_date)} · ${relativeDay(p.harvest_date)}`))}
-          </TileSheet>
-        )}
+        {plots.map((p) => {
+          const crop = findCrop(p.crop);
+          const left = daysBetween(today, p.harvest_date);
+          const todo = planOf(p).filter((t) => !t.done && daysBetween(today, t.date) <= 14);
+          const late = todo.some((t) => daysBetween(today, t.date) < 0);
+          return (
+            <Link
+              key={p.id}
+              href={`/ruong-cua-toi/${p.id}`}
+              aria-label={`${p.name}: ${left <= 0 ? "tới ngày thu" : `còn ${left} ngày thu`}, ${todo.length} việc cần làm`}
+              className="flex flex-col items-center gap-1.5 rounded-3xl bg-white px-2 py-3 text-center shadow-sm ring-1 ring-black/5 active:scale-95"
+            >
+              <span className="text-5xl leading-none" aria-hidden>
+                {crop?.icon}
+              </span>
+              <span className="text-lg font-bold leading-tight">{crop?.label ?? p.crop}</span>
+              <span className="max-w-full truncate text-sm text-stone-600">{p.name}</span>
+              <span className="flex flex-wrap justify-center gap-1 text-sm font-semibold">
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-900">🧺 {left <= 0 ? "Thu ngay" : `${left} ngày`}</span>
+                {todo.length ? (
+                  <span className={`rounded-full px-2 py-0.5 ${late ? "bg-red-100 text-red-900" : "bg-green-100 text-green-900"}`}>📋 {todo.length} việc</span>
+                ) : (
+                  <span className="rounded-full bg-stone-100 px-2 py-0.5">✅ Xong việc</span>
+                )}
+              </span>
+            </Link>
+          );
+        })}
+        <Link href="/ruong-cua-toi/them" className="flex min-h-32 flex-col items-center justify-center gap-1 rounded-3xl border-2 border-dashed border-green-700 text-center font-bold text-green-800">
+          <span className="text-3xl leading-none" aria-hidden>
+            ＋
+          </span>
+          Thêm nông sản
+        </Link>
       </div>
 
       <section className="rounded-3xl bg-white p-4 shadow-sm">
