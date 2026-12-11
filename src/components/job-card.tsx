@@ -10,6 +10,8 @@ export type Job = {
   wage_note: string | null;
   note: string | null;
   status: string;
+  lat?: number | null;
+  lng?: number | null;
 };
 
 export function JobCard({
@@ -45,6 +47,18 @@ export function JobCard({
           {distance && <b className="text-green-800"> · {distance}</b>}
         </li>
         {ownerName && <li>🧑‍🌾 {ownerName}</li>}
+        {job.lat != null && job.lng != null && (
+          <li>
+            <a
+              href={`https://www.google.com/maps/dir/?api=1&destination=${job.lat},${job.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-green-800 underline"
+            >
+              🗺️ Xem đường tới chỗ làm
+            </a>
+          </li>
+        )}
         {job.wage_note && <li>💰 {job.wage_note}</li>}
       </ul>
       {job.note && <p className="mt-2 rounded-xl bg-stone-50 p-3">{job.note}</p>}

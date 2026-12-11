@@ -30,7 +30,7 @@ async function MyJobsContent({ searchParams }: { searchParams: Promise<{ moi?: s
 
   const { data: jobs } = await supabase
     .from("jobs")
-    .select("id, job_type, work_date, workers_needed, commune, district, wage_note, note, status")
+    .select("id, job_type, work_date, workers_needed, commune, district, lat, lng, wage_note, note, status")
     .eq("owner_id", userId)
     .neq("status", "hidden")
     .order("work_date", { ascending: false })

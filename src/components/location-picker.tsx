@@ -1,21 +1,36 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
+import type { LatLng } from "./map-picker";
 
-/** Nút lấy vị trí GPS; ghi vào 2 ô ẩn `lat`, `lng` của form. */
+// Leaflet đọc `window` khi import, nên chỉ tải trên trình duyệt.
+const MapPicker = dynamic(() => import("./map-picker"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-64 items-center justify-center rounded-xl bg-stone-100 text-stone-500">
+      Đang tải bản đồ...
+    </div>
+  ),
+});
+
+/** Chọn vị trí: lấy GPS hoặc chạm lên bản đồ. Ghi vào 2 ô ẩn `lat`, `lng` của form. */
 export function LocationPicker({
   defaultLat,
   defaultLng,
   hint,
+  title = "📍 Vị trí",
 }: {
   defaultLat: number | null;
   defaultLng: number | null;
   hint: string;
+  title?: string;
 }) {
-  const [pos, setPos] = useState(
+  const [pos, setPos] = useState<LatLng | null>(
     defaultLat != null && defaultLng != null ? { lat: defaultLat, lng: defaultLng } : null,
   );
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [showMap, setShowMap] = useState(false);
 
   function locate() {
     if (!navigator.geolocation) {
@@ -37,19 +52,39 @@ export function LocationPicker({
     <div className="rounded-2xl bg-white p-4 shadow-sm">
       <input type="hidden" name="lat" value={pos?.lat ?? ""} />
       <input type="hidden" name="lng" value={pos?.lng ?? ""} />
-      <p className="font-semibold">{pos ? "📍 Đã có vị trí" : "📍 Vị trí của bạn"}</p>
+      <p className="font-semibold">{pos ? "📍 Đã có vị trí" : title}</p>
       <p className="text-stone-600">{hint}</p>
-      <button
-        type="button"
-        onClick={locate}
-        disabled={status === "loading"}
-        className="mt-3 w-full rounded-xl bg-stone-100 px-4 py-3 font-semibold active:bg-stone-200"
-      >
-        {status === "loading" ? "Đang lấy vị trí..." : pos ? "Cập nhật vị trí" : "Lấy vị trí hiện tại"}
-      </button>
+
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={locate}
+          disabled={status === "loading"}
+          className="rounded-xl bg-stone-100 px-3 py-3 font-semibold active:bg-stone-200"
+        >
+          {status === "loading" ? "Đang lấy..." : pos ? "Cập nhật vị trí" : "Lấy vị trí hiện tại"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowMap((v) => !v)}
+          className="rounded-xl bg-stone-100 px-3 py-3 font-semibold active:bg-stone-200"
+        >
+          {showMap ? "Ẩn bản đồ" : "🗺️ Chọn trên bản đồ"}
+        </button>
+      </div>
+
+      {(showMap || status === "error") && (
+        <div className="mt-3">
+          <MapPicker value={pos} onChange={setPos} />
+          <p className="mt-2 text-stone-600">
+            {pos ? "Kéo ghim 📍 hoặc chạm chỗ khác để chỉnh." : "Chạm lên bản đồ để đặt ghim 📍."}
+          </p>
+        </div>
+      )}
+
       {status === "error" && (
         <p className="mt-2 text-red-700">
-          Không lấy được vị trí. Bạn bật định vị (GPS) rồi thử lại, hoặc bỏ qua cũng được.
+          Không lấy được GPS. Bạn chạm lên bản đồ để chọn chỗ, hoặc bỏ qua cũng được.
         </p>
       )}
     </div>

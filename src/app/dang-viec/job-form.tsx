@@ -77,7 +77,8 @@ export function JobForm({
       <LocationPicker
         defaultLat={defaultLat}
         defaultLng={defaultLng}
-        hint="Mặc định là vị trí trong hồ sơ. Bấm nút nếu bạn đang đứng ở ruộng cần làm."
+        title="📍 Chỗ làm việc"
+        hint="Mặc định là vị trí trong hồ sơ. Chọn trên bản đồ nếu ruộng cần làm ở chỗ khác."
       />
 
       <div>
