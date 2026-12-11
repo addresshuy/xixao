@@ -1,0 +1,68 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { CROPS, findCrop } from "@/lib/crops";
+import { pestsOf, searchPests } from "@/lib/pests";
+import { aiEnabled } from "@/lib/ai";
+
+/** Kết quả tìm: đọc searchParams nên nằm trong Suspense. */
+async function Search({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const { q } = await searchParams;
+  const query = (q ?? "").slice(0, 60);
+  const found = searchPests(query);
+  return (
+    <>
+      <form className="flex gap-2" role="search">
+        <input name="q" defaultValue={query} placeholder="Tìm: rầy, đạo ôn, sâu tơ..." className="input min-w-0 flex-1" aria-label="Tìm sâu bệnh" />
+        <button className="shrink-0 rounded-xl bg-green-700 px-4 text-lg font-semibold text-white">Tìm</button>
+      </form>
+      {query && (
+        <section className="flex flex-col gap-2" aria-live="polite">
+          {found.length === 0 && <p className="rounded-2xl bg-white p-4 text-stone-600">Không thấy “{query}”. Thử chụp ảnh hỏi AI ở trên.</p>}
+          {found.map((p) => (
+            <Link key={`${p.crop}-${p.key}`} href={`/so-tay/${p.crop}/${p.key}`} className="flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm">
+              <span className="text-3xl" aria-hidden>{p.icon}</span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-lg leading-tight">{p.name}</b>
+                <span className="text-stone-600">{findCrop(p.crop)?.icon} {findCrop(p.crop)?.label}</span>
+              </span>
+            </Link>
+          ))}
+        </section>
+      )}
+    </>
+  );
+}
+
+export default function HandbookPage({ searchParams }: PageProps<"/so-tay">) {
+  return (
+    <div className="flex flex-col gap-5 pt-4">
+      <div>
+        <Link href="/trang-chu" className="text-green-800 underline">← Trang chủ</Link>
+        <h1 className="mt-2 text-3xl font-bold text-green-800">🐛 Sâu bệnh</h1>
+        <p className="text-stone-600">Xem dấu hiệu, cách phòng và trị sâu bệnh hay gặp.</p>
+      </div>
+      {aiEnabled() && (
+        <Link href="/hoi-ai" className="flex items-center gap-4 rounded-3xl bg-green-700 p-5 text-white shadow-sm active:bg-green-800">
+          <span className="text-5xl" aria-hidden>📷</span>
+          <span>
+            <b className="block text-2xl leading-tight">Chụp ảnh hỏi AI</b>
+            <span className="text-green-50">Cây bị gì? Chụp lá, trái rồi hỏi</span>
+          </span>
+        </Link>
+      )}
+      <Suspense>
+        <Search searchParams={searchParams as Promise<{ q?: string }>} />
+      </Suspense>
+      <h2 className="text-xl font-bold">Chọn loại cây</h2>
+      <div className="grid grid-cols-2 gap-3">
+        {CROPS.map((c) => (
+          <Link key={c.value} href={`/so-tay/${c.value}`} className="flex flex-col items-center gap-1 rounded-2xl bg-white p-4 text-center shadow-sm active:scale-95">
+            <span className="text-4xl" aria-hidden>{c.icon}</span>
+            <b className="text-lg leading-tight">{c.label}</b>
+            <span className="text-stone-600">{pestsOf(c.value).length} loại sâu bệnh</span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}

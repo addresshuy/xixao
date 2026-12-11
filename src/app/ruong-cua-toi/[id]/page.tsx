@@ -11,6 +11,9 @@ import { estimateKg, formatMoneyShort, plotValue } from "@/lib/money";
 import { formatArea, planOf, plotProgress, PLOT_COLUMNS, relativeDay, type Plot } from "@/lib/plots";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { readVariety } from "@/lib/variety";
+import { pestsNow } from "@/lib/pests";
+import { aiEnabled } from "@/lib/ai";
+import { PestRow } from "../../so-tay/pest-row";
 import { deletePlot, setPlotStatus, updateHarvest } from "../actions";
 import { CostCard } from "./cost-card";
 import { PriceCard } from "./price-card";
@@ -55,6 +58,7 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
   const next = todo[0];
   const nextTask = next && plan.find((t) => t.key === next.key)!;
   const profit = revenue != null ? revenue - spent.cash : null;
+  const pests = growing ? pestsNow(plot.crop, daysBetween(plot.start_date, today)) : [];
 
   return (
     <div className="flex flex-col gap-4 pt-4">
@@ -160,6 +164,22 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
           <TaskList plotId={plot.id} rows={rows} editable={growing} />
           <p className="text-sm text-stone-600">Lịch tham khảo theo {crop?.label.toLowerCase()}, tuỳ giống và thời tiết.</p>
         </TileSheet>
+        {growing && crop && (
+          <TileSheet icon="🐛" label="Sâu bệnh" value={pests.length ? `${pests.length} cần để ý` : "Xem"} tone="bg-lime-50" title="Sâu bệnh cần để ý lúc này" defaultOpen={mo === "sau"}>
+            {aiEnabled() && (
+              <Link href={`/hoi-ai?cay=${crop.value}&thua=${plot.id}`} className="btn-primary text-center">📷 Chụp ảnh hỏi AI</Link>
+            )}
+            {pests.length ? (
+              <div className="flex flex-col gap-2">
+                <p className="text-stone-700">Ngày thứ {daysBetween(plot.start_date, today)} của {crop.label.toLowerCase()}, thăm đồng để ý:</p>
+                {pests.map((p) => <PestRow key={p.key} p={p} />)}
+              </div>
+            ) : (
+              <p className="rounded-2xl bg-white p-4">Giai đoạn này ít sâu bệnh. Vẫn nên thăm đồng mỗi tuần.</p>
+            )}
+            <Link href={`/so-tay/${crop.value}`} className="block py-2 text-center text-green-800 underline">Xem hết sâu bệnh {crop.label.toLowerCase()}</Link>
+          </TileSheet>
+        )}
         {growing && (
           <TileSheet icon="👥" label="Thuê người" value={todo.length ? "Chọn việc" : "—"} tone="bg-amber-50" title="Thuê người làm" defaultOpen={mo === "thue"}>
             <HirePicker plotId={plot.id} rows={rows} preselect={next ? [next.key] : []} />

@@ -26,7 +26,8 @@ update profiles set is_admin = true where phone = '84xxxxxxxxx';
    - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` và `VAPID_PRIVATE_KEY`: lấy từ lệnh trên.
    - `SUPABASE_SECRET_KEY`: lấy ở Supabase → Project Settings → API Keys → Secret key. Khoá này chỉ dùng ở server, không bao giờ đặt tên bắt đầu bằng `NEXT_PUBLIC_`.
    Thiếu 3 biến này thì app vẫn chạy và thông báo vẫn hiện trong chuông 🔔, chỉ không đẩy ra điện thoại.
-4. Deploy. Trên điện thoại, mở link bằng Chrome hoặc Safari rồi chọn **Thêm vào màn hình chính** để dùng như app.
+4. Bật **hỏi AI về sâu bệnh** (Phase 2): tạo API key tại https://platform.claude.com (mục API Keys), nạp ít tiền, rồi thêm biến `ANTHROPIC_API_KEY` (chỉ ở server, không đặt `NEXT_PUBLIC_`). Thiếu biến này thì app ẩn nút hỏi AI, Sổ tay sâu bệnh vẫn dùng được. Mỗi câu hỏi có ảnh tốn khoảng vài trăm đồng; app giới hạn 10 câu/người/ngày (`AI_DAILY_LIMIT` trong `src/lib/ai.ts`).
+5. Deploy. Trên điện thoại, mở link bằng Chrome hoặc Safari rồi chọn **Thêm vào màn hình chính** để dùng như app.
 
 ## 3. Lưu ý trước khi mở rộng
 

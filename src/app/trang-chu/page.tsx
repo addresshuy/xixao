@@ -83,6 +83,12 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
             {waiting > 0 && <span className="ml-2 rounded-full bg-red-600 px-2.5 py-0.5 text-base text-white">🙋 {waiting} người chờ chọn</span>}
           </Link>
           <Link
+            href="/so-tay"
+            className="rounded-2xl bg-white px-5 py-4 text-center text-lg font-semibold shadow-sm"
+          >
+            🐛 Sâu bệnh, hỏi AI
+          </Link>
+          <Link
             href="/nguoi-lam"
             className="rounded-2xl bg-white px-5 py-4 text-center text-lg font-semibold shadow-sm"
           >
