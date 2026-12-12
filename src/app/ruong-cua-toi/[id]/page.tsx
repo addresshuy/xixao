@@ -1,3 +1,4 @@
+import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -224,8 +225,11 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
 
 export default function PlotPage({ params, searchParams }: PageProps<"/ruong-cua-toi/[id]">) {
   return (
-    <Suspense fallback={<Loading />}>
-      <PlotDetail params={params} searchParams={searchParams as Promise<{ mo?: string }>} />
-    </Suspense>
+    <>
+      <Suspense fallback={<Loading />}>
+        <PlotDetail params={params} searchParams={searchParams as Promise<{ mo?: string }>} />
+      </Suspense>
+      <AppNav />
+    </>
   );
 }

@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useState } from "react";
 import { LocationPicker } from "@/components/location-picker";
 import { SKILLS } from "@/lib/constants";
+import { WAGE_UNITS } from "@/lib/wage";
 import { createJob, type JobFormState } from "./actions";
 import { VoiceTextarea } from "./voice-input";
 
@@ -16,6 +17,7 @@ export function JobForm({
   today,
   plotId = null,
   tasks = [],
+  defaultWage = null,
 }: {
   defaultCommune: string;
   defaultLat: number | null;
@@ -26,6 +28,8 @@ export function JobForm({
   today: string;
   plotId?: string | null;
   tasks?: { key: string; title: string; dateLabel: string }[];
+  /** Tiền công lần đăng trước (ngàn đồng), điền sẵn cho nhanh. */
+  defaultWage?: number | null;
 }) {
   const [state, action, pending] = useActionState<JobFormState, FormData>(createJob, null);
   const [workers, setWorkers] = useState(defaultWorkers);
@@ -71,7 +75,7 @@ export function JobForm({
           {SKILLS.map((s) => (
             <label
               key={s.value}
-              className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-stone-200 bg-white p-3 text-center has-[:checked]:border-green-700 has-[:checked]:bg-green-50"
+              className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-stone-200 bg-white p-3 text-center has-[:checked]:border-brand has-[:checked]:bg-mint"
             >
               <input type="radio" name="job_type" value={s.value} className="sr-only" required defaultChecked={defaultType === s.value} />
               <span className="text-4xl">{s.icon}</span>
@@ -89,21 +93,41 @@ export function JobForm({
       <div>
         <span className="label">3. Cần mấy người?</span>
         <div className="flex items-center gap-3">
-          <button type="button" className="h-14 w-14 rounded-2xl bg-white text-3xl shadow-sm" onClick={() => setWorkers((n) => Math.max(1, n - 1))} aria-label="Bớt 1 người">−</button>
+          <button type="button" className="h-14 w-14 shrink-0 rounded-full bg-mint text-3xl text-brand-dark" onClick={() => setWorkers((n) => Math.max(1, n - 1))} aria-label="Bớt 1 người">−</button>
           <input name="workers_needed" type="number" min={1} max={100} inputMode="numeric" className="input text-center text-2xl font-bold" value={workers} onChange={(e) => setWorkers(Math.max(1, Number(e.target.value) || 1))} />
-          <button type="button" className="h-14 w-14 rounded-2xl bg-white text-3xl shadow-sm" onClick={() => setWorkers((n) => Math.min(100, n + 1))} aria-label="Thêm 1 người">+</button>
+          <button type="button" className="h-14 w-14 shrink-0 rounded-full bg-mint text-3xl text-brand-dark" onClick={() => setWorkers((n) => Math.min(100, n + 1))} aria-label="Thêm 1 người">+</button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="label" htmlFor="commune">4. Ở xã</label>
-          <input id="commune" name="commune" className="input" defaultValue={defaultCommune} required />
+      <fieldset>
+        <legend className="label">4. Tiền công</legend>
+        <div className="flex items-center gap-2">
+          <input
+            id="wage_amount"
+            name="wage_amount"
+            inputMode="decimal"
+            className="input text-2xl font-bold"
+            placeholder="350"
+            aria-describedby="wage_hint"
+            defaultValue={defaultWage ?? ""}
+          />
+          <span className="shrink-0 text-lg font-semibold">ngàn</span>
         </div>
-        <div>
-          <label className="label" htmlFor="wage_note">Tiền công</label>
-          <input id="wage_note" name="wage_note" className="input" placeholder="300k/ngày" />
+        <p id="wage_hint" className="mt-1 text-stone-600">Gõ 350 là 350.000đ. Để trống nếu muốn thoả thuận qua điện thoại.</p>
+        <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Tính theo">
+          {WAGE_UNITS.map((u, i) => (
+            <label key={u.value} className="cursor-pointer rounded-full bg-mint px-4 py-2 font-semibold text-brand-dark has-[:checked]:bg-brand has-[:checked]:text-white">
+              <input type="radio" name="wage_unit" value={u.value} defaultChecked={i === 0} className="sr-only" />
+              {u.value === "tron_goi" ? u.label : `/ ${u.label}`}
+            </label>
+          ))}
         </div>
+        <input name="wage_note" className="input mt-2" placeholder="Ghi thêm: bao cơm trưa, trả cuối ngày..." maxLength={100} />
+      </fieldset>
+
+      <div>
+        <label className="label" htmlFor="commune">5. Ở xã</label>
+        <input id="commune" name="commune" className="input" defaultValue={defaultCommune} required />
       </div>
 
       <LocationPicker

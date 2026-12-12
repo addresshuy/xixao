@@ -25,8 +25,8 @@ export function TileSheet({
   title: string;
   children: React.ReactNode;
   defaultOpen?: boolean;
-  /** "nav": nút nhỏ trên thanh dính đầu trang (icon, số, nhãn). */
-  variant?: "tile" | "nav";
+  /** "nav": nút nhỏ trên thanh dính đầu trang. "chip": viên tròn trên hàng chip cuộn ngang ở trang chủ. */
+  variant?: "tile" | "nav" | "chip";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(defaultOpen);
@@ -46,7 +46,17 @@ export function TileSheet({
 
   return (
     <>
-      {variant === "nav" ? (
+      {variant === "chip" ? (
+        <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`${label}${typeof value === "string" ? `: ${value}` : ""}`} className="chip">
+          <span className="chip-icon" aria-hidden>
+            {icon}
+          </span>
+          <span className="max-w-56 truncate whitespace-nowrap">
+            {value != null ? <b className="font-extrabold">{value}</b> : label}
+            {value != null && <span className="ml-1 font-medium text-stone-600">{sub ?? label}</span>}
+          </span>
+        </button>
+      ) : variant === "nav" ? (
         <button
           type="button"
           onClick={() => setOpen(true)}

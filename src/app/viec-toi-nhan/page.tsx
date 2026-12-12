@@ -1,3 +1,4 @@
+import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -84,8 +85,11 @@ async function MyApplicationsContent() {
 
 export default function MyApplicationsPage() {
   return (
-    <Suspense fallback={<Loading />}>
-      <MyApplicationsContent />
-    </Suspense>
+    <>
+      <Suspense fallback={<Loading />}>
+        <MyApplicationsContent />
+      </Suspense>
+      <AppNav />
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { AppNav } from "@/components/app-nav";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CROPS, findCrop } from "@/lib/crops";
@@ -28,6 +29,7 @@ export default async function CropPestsPage({ params }: PageProps<"/so-tay/[cay]
           {pests.filter((p) => p.kind === k).sort((a, b) => a.fromDay - b.fromDay).map((p) => <PestRow key={p.key} p={p} />)}
         </section>
       ))}
+      <AppNav />
     </div>
   );
 }

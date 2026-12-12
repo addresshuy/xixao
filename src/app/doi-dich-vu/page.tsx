@@ -1,3 +1,4 @@
+import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -114,8 +115,11 @@ async function ServiceTeamsContent({ searchParams }: { searchParams: Promise<{ m
 
 export default function ServiceTeamsPage({ searchParams }: PageProps<"/doi-dich-vu">) {
   return (
-    <Suspense fallback={<Loading />}>
-      <ServiceTeamsContent searchParams={searchParams as Promise<{ may?: string }>} />
-    </Suspense>
+    <>
+      <Suspense fallback={<Loading />}>
+        <ServiceTeamsContent searchParams={searchParams as Promise<{ may?: string }>} />
+      </Suspense>
+      <AppNav />
+    </>
   );
 }

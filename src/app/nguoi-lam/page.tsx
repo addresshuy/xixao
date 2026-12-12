@@ -1,3 +1,4 @@
+import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -68,8 +69,11 @@ async function WorkersContent({ searchParams }: { searchParams: Promise<{ loai?:
 
 export default function WorkersPage({ searchParams }: PageProps<"/nguoi-lam">) {
   return (
-    <Suspense fallback={<Loading />}>
-      <WorkersContent searchParams={searchParams as Promise<{ loai?: string }>} />
-    </Suspense>
+    <>
+      <Suspense fallback={<Loading />}>
+        <WorkersContent searchParams={searchParams as Promise<{ loai?: string }>} />
+      </Suspense>
+      <AppNav />
+    </>
   );
 }

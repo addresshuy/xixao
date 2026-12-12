@@ -5,7 +5,7 @@ import "./globals.css";
 const font = Be_Vietnam_Pro({
   variable: "--font-be-vietnam",
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -16,16 +16,23 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#15803d",
+  themeColor: "#007e2f",
   width: "device-width",
   initialScale: 1,
 };
 
+/** Đọc cỡ chữ đã chọn (Hồ sơ → Cỡ chữ) trước khi vẽ trang, để chữ không bị nhảy. */
+const FONT_SIZE_SCRIPT = `try{var f=localStorage.getItem("xx-fs");if(f==="to"||f==="rat_to")document.documentElement.dataset.fs=f}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className={`${font.variable} h-full antialiased`}>
-      <body className="min-h-full bg-stone-50 text-stone-900">
-        <main className="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 py-6">
+    // suppressHydrationWarning: script dưới đây gắn data-fs (cỡ chữ) trước khi React chạy
+    <html lang="vi" className={`${font.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: FONT_SIZE_SCRIPT }} />
+      </head>
+      <body className="min-h-full bg-white text-stone-900">
+        <main className="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pt-4 pb-32">
           {children}
         </main>
       </body>

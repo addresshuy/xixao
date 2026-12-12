@@ -90,6 +90,17 @@ export function PushToggle({ compact = false }: { compact?: boolean }) {
         </button>
       </div>
     );
+  if (compact)
+    return (
+      <div className="flex items-center gap-3 rounded-2xl bg-amber-50 py-2 pr-2 pl-4 text-amber-950">
+        <span className="flex-1 leading-snug font-semibold">
+          {state === "error" ? "Chưa bật được thông báo. Thử lại?" : "🔔 Bật thông báo để biết ngay khi có tin mới"}
+        </span>
+        <button onClick={turnOn} disabled={busy} aria-label="🔔 Bật thông báo" className="min-h-11 shrink-0 rounded-full bg-brand px-5 font-bold text-white disabled:opacity-50">
+          {busy ? "..." : "Bật"}
+        </button>
+      </div>
+    );
   return (
     <div className={`${box} flex flex-col gap-2 bg-amber-50 text-amber-950`}>
       <p className="font-semibold">🔔 Bật thông báo để biết ngay khi có việc mới gần nhà, khi được chọn, khi có người nhận việc.</p>

@@ -1,3 +1,4 @@
+import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -47,8 +48,11 @@ async function MyPlotsContent() {
 
 export default function MyPlotsPage() {
   return (
-    <Suspense fallback={<Loading />}>
-      <MyPlotsContent />
-    </Suspense>
+    <>
+      <Suspense fallback={<Loading />}>
+        <MyPlotsContent />
+      </Suspense>
+      <AppNav />
+    </>
   );
 }

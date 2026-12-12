@@ -34,18 +34,17 @@ export async function WorkerOverview({ supabase, me, mood }: { supabase: Supabas
 
   return (
     <>
-      <nav aria-label="Trạng thái, đánh giá, hồ sơ" className="sticky top-0 z-20 -mx-5 grid grid-cols-3 gap-1.5 border-b border-stone-200 bg-stone-50/95 px-3 py-2 backdrop-blur">
+      <nav aria-label="Trạng thái, đánh giá, hồ sơ" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
         <TileSheet
-          variant="nav"
+          variant="chip"
           icon={mood?.icon ?? "🙂"}
           label="Trạng thái"
-          value={mood ? (looking ? "Đang rảnh" : "Đang bận") : "Chưa báo"}
-          tone={looking ? "bg-green-100" : mood ? "bg-stone-200" : "bg-sky-50"}
+          value={mood ? (looking ? "Đang rảnh" : "Đang bận") : undefined}
           title="Trạng thái tìm việc"
         >
           <MoodCard mood={mood} role="worker" />
         </TileSheet>
-        <TileSheet variant="nav" icon="⭐" label="Đánh giá" value={rating ? rating.replace("⭐ ", "") : "Chưa có"} tone="bg-amber-50" title="Chủ ruộng chấm sao bạn">
+        <TileSheet variant="chip" icon="⭐" label="Đánh giá" value={rating ? rating.replace("⭐ ", "") : undefined} title="Chủ ruộng chấm sao bạn">
           {list.length === 0 ? (
             <p className="rounded-2xl bg-white p-4">Làm xong việc, chủ ruộng sẽ chấm sao cho bạn ở đây. Làm kỹ, đúng giờ là được nhiều sao.</p>
           ) : (
@@ -60,38 +59,32 @@ export async function WorkerOverview({ supabase, me, mood }: { supabase: Supabas
             </ul>
           )}
         </TileSheet>
-        <Link
-          href="/ho-so"
-          className="flex min-h-16 min-w-0 flex-col items-center justify-center rounded-2xl bg-white px-0.5 py-1.5 text-center shadow-sm ring-1 ring-black/5 active:scale-95"
-        >
-          <span className="text-2xl leading-none" aria-hidden>
-            🧰
+        <Link href="/ho-so" className="chip">
+          <span className="chip-icon" aria-hidden>🧰</span>
+          <span className="whitespace-nowrap">
+            {me.experience_years != null ? <b className="font-extrabold">{me.experience_years} năm</b> : "Thêm"} <span className="font-medium text-stone-600">kinh nghiệm</span>
           </span>
-          <span className="max-w-full truncate text-sm font-bold leading-tight">
-            {me.experience_years != null ? `${me.experience_years} năm` : "Thêm"}
-          </span>
-          <span className="max-w-full truncate text-xs font-semibold leading-tight text-stone-600">Kinh nghiệm</span>
         </Link>
       </nav>
 
       {chosenN > 0 ? (
-        <Link href="/viec-toi-nhan" className="rounded-2xl bg-green-700 p-4 text-center text-lg font-bold text-white shadow-sm">
+        <Link href="/viec-toi-nhan" className="btn-primary">
           🎉 Bạn được chọn cho {chosenN} việc · xem ngay
         </Link>
-      ) : (
-        <Link href="/viec-toi-nhan" className="rounded-2xl bg-white px-5 py-4 text-center text-lg font-semibold shadow-sm">
-          📋 Việc tôi nhận{waitN ? ` (${waitN} đang chờ)` : ""}
+      ) : waitN > 0 ? (
+        <Link href="/viec-toi-nhan" className="btn-soft">
+          ⏳ {waitN} việc đang chờ chủ ruộng chọn
         </Link>
-      )}
+      ) : null}
 
       {!mood && (
-        <p className="rounded-2xl bg-green-50 p-4 text-green-900">
+        <p className="rounded-2xl bg-mint p-4 text-brand-dark">
           👆 Chạm <b>Trạng thái</b> để báo bạn đang rảnh. Người đang rảnh được xếp lên đầu khi chủ ruộng tìm người.
         </p>
       )}
 
-      <details className="rounded-2xl bg-white/60 p-3">
-        <summary className="cursor-pointer font-semibold text-green-800">👀 Chủ ruộng thấy bạn như vầy</summary>
+      <details className="rounded-2xl bg-stone-50 p-3">
+        <summary className="cursor-pointer font-semibold text-brand">👀 Chủ ruộng thấy bạn như vầy</summary>
         <div className="mt-3">
           <WorkerCard worker={me} contact={false} />
           {me.specialties.length === 0 && (

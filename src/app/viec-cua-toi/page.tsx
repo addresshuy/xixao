@@ -1,8 +1,9 @@
+import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Loading } from "@/components/loading";
-import { JobCard, type Job } from "@/components/job-card";
+import { JOB_COLUMNS, JobCard, type Job } from "@/components/job-card";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { setJobStatus } from "./actions";
 import { WORKER_COLUMNS, type Worker } from "@/components/worker-card";
@@ -15,9 +16,7 @@ function StatusButton({ id, status, label, primary }: { id: string; status: stri
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="status" value={status} />
       <button
-        className={`w-full rounded-xl px-3 py-3 font-semibold ${
-          primary ? "bg-green-700 text-white" : "bg-stone-100 text-stone-800"
-        }`}
+        className={primary ? "btn-primary" : "btn-soft w-full"}
       >
         {label}
       </button>
@@ -25,19 +24,23 @@ function StatusButton({ id, status, label, primary }: { id: string; status: stri
   );
 }
 
-async function MyJobsContent({ searchParams }: { searchParams: Promise<{ moi?: string }> }) {
+async function MyJobsContent({ searchParams }: { searchParams: Promise<{ moi?: string; tin?: string }> }) {
   const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
   if (profile?.role !== "farmer") redirect("/trang-chu");
-  const { moi } = await searchParams;
+  const { moi, tin } = await searchParams;
+  // ?tin=<id>: chỉ hiện 1 tin (mở từ trang chủ hoặc thông báo)
+  const one = tin && /^[0-9a-f-]{36}$/.test(tin) ? tin : null;
 
-  const { data: jobs } = await supabase
+  let jobQuery = supabase
     .from("jobs")
-    .select("id, job_type, work_date, workers_needed, commune, district, lat, lng, wage_note, note, status")
+    .select(JOB_COLUMNS)
     .eq("owner_id", userId)
     .neq("status", "hidden")
     .order("work_date", { ascending: false })
     .limit(50);
+  if (one) jobQuery = jobQuery.eq("id", one);
+  const { data: jobs } = await jobQuery;
 
   // Ai muốn làm: người bấm nhận + người chỉ gọi / nhắn về tin
   const ids = (jobs ?? []).map((j) => j.id);
@@ -73,21 +76,25 @@ async function MyJobsContent({ searchParams }: { searchParams: Promise<{ moi?: s
   return (
     <div className="flex flex-col gap-5 pt-4">
       <div>
-        <Link href="/trang-chu" className="text-green-800 underline">← Trang chủ</Link>
-        <h1 className="mt-2 text-3xl font-bold text-green-800">Việc tôi đã đăng</h1>
+        {one ? (
+          <Link href="/viec-cua-toi" className="text-brand underline">← Tất cả việc tôi đăng</Link>
+        ) : (
+          <Link href="/trang-chu" className="text-brand underline">← Trang chủ</Link>
+        )}
+        <h1 className="mt-2 text-3xl font-extrabold text-brand">{one ? "Chọn người làm" : "Việc tôi đã đăng"}</h1>
       </div>
 
       {moi && (
-        <p className="rounded-2xl bg-green-100 p-4 font-semibold text-green-900">
+        <p className="rounded-2xl bg-mint p-4 font-semibold text-brand-dark">
           ✅ Đã đăng việc. Người lao động gần bạn sẽ thấy tin này.
         </p>
       )}
 
-      <Link href="/dang-viec" className="btn-primary text-center">+ Đăng việc mới</Link>
+      {!one && <Link href="/dang-viec" className="btn-primary">+ Đăng việc mới</Link>}
 
       {(jobs as Job[] | null)?.length ? (
         (jobs as Job[]).map((job) => (
-          <JobCard key={job.id} job={job}>
+          <JobCard key={job.id} job={job} full>
             <Candidates job={job} list={candidatesOf(job.id)} today={today} />
             {job.status === "open" && (
               <StatusButton id={job.id} status="filled" label="✋ Đã đủ người (đóng tin)" />
@@ -109,8 +116,11 @@ async function MyJobsContent({ searchParams }: { searchParams: Promise<{ moi?: s
 
 export default function MyJobsPage({ searchParams }: PageProps<"/viec-cua-toi">) {
   return (
-    <Suspense fallback={<Loading />}>
-      <MyJobsContent searchParams={searchParams as Promise<{ moi?: string }>} />
-    </Suspense>
+    <>
+      <Suspense fallback={<Loading />}>
+        <MyJobsContent searchParams={searchParams as Promise<{ moi?: string; tin?: string }>} />
+      </Suspense>
+      <AppNav />
+    </>
   );
 }

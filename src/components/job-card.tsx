@@ -1,4 +1,6 @@
-import { formatDateVN, JOB_STATUS_LABEL, skillLabel } from "@/lib/constants";
+import Link from "next/link";
+import { formatDateVN, JOB_STATUS_LABEL, SKILLS } from "@/lib/constants";
+import { formatWage } from "@/lib/wage";
 
 export type Job = {
   id: string;
@@ -8,73 +10,106 @@ export type Job = {
   commune: string;
   district: string | null;
   wage_note: string | null;
+  wage_amount?: number | null;
+  wage_unit?: string | null;
   note: string | null;
   status: string;
   lat?: number | null;
   lng?: number | null;
 };
 
+export const JOB_COLUMNS =
+  "id, job_type, work_date, workers_needed, commune, district, lat, lng, wage_note, wage_amount, wage_unit, note, status";
+
+/**
+ * Card tin việc: tiền công to nhất, rồi ngày, khoảng cách, số người; nút bấm (children) ở dưới.
+ * full: hiện cả ghi chú và đường đi (trang chi tiết, việc của tôi). Không full thì chạm card mở trang chi tiết.
+ */
 export function JobCard({
   job,
   children,
   distance,
   ownerName,
+  ownerRating,
   ownerMood,
+  spotsLeft,
+  full = false,
 }: {
   job: Job;
   children?: React.ReactNode;
   distance?: string | null;
   ownerName?: string | null;
+  ownerRating?: string | null;
   ownerMood?: { icon: string; label: string; note: string | null } | null;
+  spotsLeft?: number | null;
+  full?: boolean;
 }) {
+  const s = SKILLS.find((x) => x.value === job.job_type);
+  const wage = formatWage(job.wage_amount, job.wage_unit);
   const open = job.status === "open";
-  return (
-    <article className="rounded-2xl bg-white p-4 shadow-sm">
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="text-xl font-bold">{skillLabel(job.job_type)}</h3>
-        <span
-          className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${
-            open ? "bg-green-100 text-green-800" : "bg-stone-200 text-stone-700"
-          }`}
-        >
-          {JOB_STATUS_LABEL[job.status] ?? job.status}
+  const sub = [ownerName, ownerRating, job.commune].filter(Boolean).join(" · ");
+
+  const body = (
+    <>
+      <div className="flex items-center gap-3">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-mint text-3xl" aria-hidden>
+          {s?.icon ?? "🧑‍🌾"}
         </span>
-      </div>
-      <ul className="mt-2 space-y-1 text-stone-700">
-        <li>📅 {formatDateVN(job.work_date)}</li>
-        <li>👥 Cần {job.workers_needed} người</li>
-        <li>
-          📍 {job.commune}
-          {job.district ? `, ${job.district}` : ""}
-          {distance && <b className="text-green-800"> · {distance}</b>}
-        </li>
-        {ownerName && (
-          <li>
-            🧑‍🌾 {ownerName}
-            {ownerMood && (
-              <span className="ml-1 inline-block rounded-full bg-stone-100 px-2 text-stone-800">
-                {ownerMood.icon} {ownerMood.label.toLowerCase()}
-              </span>
-            )}
-            {ownerMood?.note && <span className="block text-stone-600">“{ownerMood.note}”</span>}
-          </li>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-lg leading-tight font-bold">{s?.label ?? job.job_type}</h3>
+          <p className="truncate text-stone-600">{sub}</p>
+        </div>
+        {!open && (
+          <span className="shrink-0 rounded-full bg-stone-100 px-3 py-1 text-sm font-semibold text-stone-700">{JOB_STATUS_LABEL[job.status] ?? job.status}</span>
         )}
-        {job.lat != null && job.lng != null && (
-          <li>
+      </div>
+      <p className="text-2xl font-extrabold text-brand">
+        {wage ? (
+          <>
+            {wage.amount} <span className="text-base font-semibold text-stone-600">{wage.unit}</span>
+          </>
+        ) : (
+          <span className="text-xl">{job.wage_note ? `💰 ${job.wage_note}` : "Tiền công thoả thuận"}</span>
+        )}
+      </p>
+      {wage && job.wage_note && <p className="-mt-2 text-stone-700">💰 {job.wage_note}</p>}
+      <p className="flex flex-wrap gap-x-4 gap-y-1 text-stone-800">
+        <span>📅 {formatDateVN(job.work_date)}</span>
+        {distance ? <span>📍 {distance}</span> : !sub.includes(job.commune) && <span>📍 {job.commune}</span>}
+        <span>👥 {spotsLeft != null && open ? `còn ${spotsLeft} chỗ` : `cần ${job.workers_needed} người`}</span>
+      </p>
+      {ownerMood && (
+        <p className="rounded-2xl bg-amber-50 px-3 py-2 text-amber-950">
+          {ownerMood.icon} {ownerMood.note ? `“${ownerMood.note}”` : ownerMood.label}
+        </p>
+      )}
+    </>
+  );
+
+  return (
+    <article className="card flex flex-col gap-3">
+      {full ? (
+        <>
+          {body}
+          {job.note && <p className="rounded-2xl bg-stone-50 p-3 whitespace-pre-line">{job.note}</p>}
+          {job.lat != null && job.lng != null && (
             <a
               href={`https://www.google.com/maps/dir/?api=1&destination=${job.lat},${job.lng}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-green-800 underline"
+              className="font-semibold text-brand underline"
             >
               🗺️ Xem đường tới chỗ làm
             </a>
-          </li>
-        )}
-        {job.wage_note && <li>💰 {job.wage_note}</li>}
-      </ul>
-      {job.note && <p className="mt-2 whitespace-pre-line rounded-xl bg-stone-50 p-3">{job.note}</p>}
-      {children && <div className="mt-3 flex flex-wrap gap-2">{children}</div>}
+          )}
+        </>
+      ) : (
+        <Link href={`/viec/${job.id}`} className="flex flex-col gap-3">
+          {body}
+          {job.note && <p className="line-clamp-2 text-stone-600">{job.note}</p>}
+        </Link>
+      )}
+      {children && <div className="flex flex-wrap gap-2">{children}</div>}
     </article>
   );
 }

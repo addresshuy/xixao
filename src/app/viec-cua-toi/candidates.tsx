@@ -26,9 +26,7 @@ function Decide({ jobId, workerId, decision, label, primary, danger }: { jobId: 
       <input type="hidden" name="worker_id" value={workerId} />
       <input type="hidden" name="decision" value={decision} />
       <button
-        className={`w-full rounded-xl px-3 py-3 font-semibold ${
-          primary ? "bg-green-700 text-white" : danger ? "bg-red-50 text-red-800" : "bg-stone-100 text-stone-800"
-        }`}
+        className={primary ? "btn-primary" : danger ? "flex min-h-13 w-full items-center justify-center rounded-full bg-red-50 px-4 text-lg font-bold text-red-800" : "btn-soft w-full"}
       >
         {label}
       </button>

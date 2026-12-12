@@ -1,0 +1,33 @@
+# Test tự động (Playwright)
+
+Mỗi file là một kịch bản chạy trên app thật (Next.js + Supabase local), giả lập điện thoại Pixel 7.
+
+| File | Kiểm tra |
+|---|---|
+| `worker.mjs` | Hồ sơ người làm (kinh nghiệm, sở trường), trạng thái tìm việc, chấm sao |
+| `apply.mjs` | Bấm nhận việc, chủ ruộng chọn / để sau, tự đủ người, trùng lịch, rút, "Không tới" |
+| `tiles.mjs` | Trang chủ chủ ruộng: chip thời tiết, thu, chi, trạng thái, việc cần làm, thuê người |
+| `admin.mjs` | Báo cáo tin / người, trang quản trị, khoá tài khoản, số liệu pilot |
+| `notify.mjs` | Thông báo trong app (chuông) và thông báo đẩy qua máy chủ push giả |
+
+## Chạy trên máy
+
+```bash
+# 1. Supabase local (cần Docker)
+export SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN=dummy
+npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta,mailpit
+
+# 2. .env.local: URL + publishable key của Supabase local, thêm VAPID và SUPABASE_SECRET_KEY để test push
+npm run build
+NODE_TLS_REJECT_UNAUTHORIZED=0 npx next start -p 3123   # cho phép gọi máy chủ push giả tự ký
+
+# 3. Máy chủ push giả (cho notify.mjs), rồi chạy từng kịch bản
+node e2e/push-mock.mjs &
+node e2e/worker.mjs
+```
+
+Biến môi trường: `BASE_URL` (mặc định `http://localhost:3123`), `CHROME_PATH` (đường dẫn Chrome nếu không dùng trình duyệt của Playwright), `SHOT_DIR` (nơi lưu ảnh chụp, mặc định `/tmp/xixao-shots/`).
+
+Số test trong config Supabase: `0912345678` (chủ ruộng) và `0987654321` (người làm), mã OTP `123456`. Kịch bản `tiles.mjs` cần sẵn vài thửa ruộng của chủ ruộng test.
+
+Mỗi kịch bản in `PASS` / `FAIL` từng bước và dòng cuối là số bước đạt, ví dụ `22/22`.

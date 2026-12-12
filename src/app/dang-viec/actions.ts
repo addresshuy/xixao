@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { pushAfter } from "@/lib/push-after";
 import { SKILLS, todayVN } from "@/lib/constants";
 import { readLatLng } from "@/lib/geo";
+import { isWageUnit, parseWageInput } from "@/lib/wage";
 import { buildPlan, findCrop } from "@/lib/crops";
 
 export type JobFormState = { error?: string } | null;
@@ -35,6 +36,11 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
   const workers_needed = Number.parseInt(String(formData.get("workers_needed") ?? "1"), 10);
   if (!Number.isFinite(workers_needed) || workers_needed < 1 || workers_needed > 100)
     return { error: "Số người cần từ 1 đến 100." };
+
+  const wageRaw = parseWageInput(String(formData.get("wage_amount") ?? ""));
+  if (wageRaw === "invalid") return { error: "Tiền công chưa đúng. Ví dụ gõ 350 là 350.000đ." };
+  const unitRaw = String(formData.get("wage_unit") ?? "ngay");
+  const wage_unit = wageRaw == null ? null : isWageUnit(unitRaw) ? unitRaw : "ngay";
 
   const commune = text(formData.get("commune"), 80);
   if (!commune) return { error: "Bạn nhập xã nơi làm việc giúp mình nhé." };
@@ -72,6 +78,8 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
     commune,
     district: profile.district,
     ...(readLatLng(formData) ?? { lat: profile.lat, lng: profile.lng }),
+    wage_amount: wageRaw,
+    wage_unit,
     wage_note: text(formData.get("wage_note"), 100),
     note,
     plot_id,

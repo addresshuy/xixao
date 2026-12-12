@@ -1,3 +1,4 @@
+import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -71,8 +72,11 @@ async function AskContent({ searchParams }: { searchParams: Promise<{ cay?: stri
 
 export default function AskPage({ searchParams }: PageProps<"/hoi-ai">) {
   return (
-    <Suspense fallback={<Loading />}>
-      <AskContent searchParams={searchParams as Promise<{ cay?: string; thua?: string }>} />
-    </Suspense>
+    <>
+      <Suspense fallback={<Loading />}>
+        <AskContent searchParams={searchParams as Promise<{ cay?: string; thua?: string }>} />
+      </Suspense>
+      <AppNav />
+    </>
   );
 }

@@ -12,22 +12,18 @@ export function FilterChips({
   active: string | null;
   options: readonly { value: string; icon: string; label: string }[];
 }) {
-  const chip = (href: string, on: boolean, text: string, key: string) => (
-    <Link
-      key={key}
-      href={href}
-      scroll={false}
-      className={`shrink-0 rounded-full border-2 px-4 py-2 font-semibold ${
-        on ? "border-green-700 bg-green-700 text-white" : "border-stone-200 bg-white"
-      }`}
-    >
-      {text}
+  const chip = (href: string, on: boolean, icon: string, text: string, key: string) => (
+    <Link key={key} href={href} scroll={false} aria-current={on ? "true" : undefined} className={`chip ${on ? "bg-brand text-white" : ""}`}>
+      <span className="chip-icon" aria-hidden>
+        {icon}
+      </span>
+      <span className="whitespace-nowrap">{text}</span>
     </Link>
   );
   return (
-    <nav className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1" aria-label="Lọc">
-      {chip(basePath, !active, "Tất cả", "all")}
-      {options.map((o) => chip(`${basePath}?${param}=${o.value}`, active === o.value, `${o.icon} ${o.label}`, o.value))}
+    <nav className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" aria-label="Lọc">
+      {chip(basePath, !active, "✨", "Tất cả", "all")}
+      {options.map((o) => chip(`${basePath}?${param}=${o.value}`, active === o.value, o.icon, o.label.replace(/ \(.*\)$/, ""), o.value))}
     </nav>
   );
 }

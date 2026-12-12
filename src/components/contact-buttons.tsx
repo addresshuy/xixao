@@ -7,10 +7,13 @@ export function ContactButtons({
   toId,
   phone,
   jobId = null,
+  zalo = false,
 }: {
   toId: string;
   phone: string | null;
   jobId?: string | null;
+  /** Hiện thêm nút Nhắn Zalo (trang chi tiết). Card trong danh sách chỉ có nút Gọi cho gọn. */
+  zalo?: boolean;
 }) {
   if (!phone) return null;
   const local = localPhone(phone);
@@ -23,19 +26,21 @@ export function ContactButtons({
       <a
         href={`tel:+84${local.slice(1)}`}
         onClick={() => track("call")}
-        className="flex-1 rounded-xl bg-green-700 px-3 py-3 text-center font-semibold text-white"
+        className="btn-soft flex-1"
       >
         📞 Gọi
       </a>
+      {zalo && (
       <a
         href={`https://zalo.me/${local}`}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => track("zalo")}
-        className="flex-1 rounded-xl bg-blue-600 px-3 py-3 text-center font-semibold text-white"
+        className="flex min-h-13 flex-1 items-center justify-center rounded-full bg-blue-50 px-4 text-lg font-bold text-blue-800"
       >
-        💬 Nhắn Zalo
+        💬 Zalo
       </a>
+      )}
     </>
   );
 }

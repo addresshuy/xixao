@@ -1,3 +1,4 @@
+import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -43,11 +44,22 @@ async function NewJobContent({ searchParams }: { searchParams: Promise<Prefill> 
     }
   }
 
+  // Nhớ tin lần trước: loại việc và tiền công, cho lần sau đăng nhanh hơn
+  const { data: last } = await supabase
+    .from("jobs")
+    .select("job_type, wage_amount")
+    .eq("owner_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!type && last && !tasks.length) type = last.job_type;
+  const lastWage = last?.wage_amount ? Math.round(last.wage_amount / 1000) : null;
+
   return (
     <div className="flex flex-col gap-6 pt-4">
       <div>
-        <Link href="/trang-chu" className="text-green-800 underline">← Quay lại</Link>
-        <h1 className="mt-2 text-3xl font-bold text-green-800">Đăng việc cần người</h1>
+        <Link href="/trang-chu" className="text-brand underline">← Quay lại</Link>
+        <h1 className="mt-2 text-3xl font-extrabold text-brand">Đăng việc cần người</h1>
         {plotName && <p className="mt-1 text-stone-600">Cho thửa: <b>{plotName}</b></p>}
       </div>
       <JobForm
@@ -57,6 +69,7 @@ async function NewJobContent({ searchParams }: { searchParams: Promise<Prefill> 
         defaultType={type}
         defaultDate={date}
         defaultWorkers={workers}
+        defaultWage={lastWage}
         today={today}
         plotId={plotId}
         tasks={tasks}
@@ -67,8 +80,11 @@ async function NewJobContent({ searchParams }: { searchParams: Promise<Prefill> 
 
 export default function NewJobPage({ searchParams }: PageProps<"/dang-viec">) {
   return (
-    <Suspense fallback={<Loading />}>
-      <NewJobContent searchParams={searchParams as Promise<Prefill>} />
-    </Suspense>
+    <>
+      <Suspense fallback={<Loading />}>
+        <NewJobContent searchParams={searchParams as Promise<Prefill>} />
+      </Suspense>
+      <AppNav />
+    </>
   );
 }

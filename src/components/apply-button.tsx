@@ -13,14 +13,14 @@ export function ApplyButton({ jobId, status, clash }: { jobId: string; status: s
 
   if (status === "chosen") {
     return (
-      <Link href="/viec-toi-nhan" className="w-full rounded-xl bg-green-100 px-3 py-3 text-center font-bold text-green-900">
+      <Link href="/viec-toi-nhan" className="btn-soft w-full">
         🎉 Bạn được chọn · xem chi tiết
       </Link>
     );
   }
   if (status === "pending") {
     return (
-      <div className="flex w-full items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 py-2">
+      <div className="flex w-full items-center justify-between gap-2 rounded-2xl bg-amber-50 px-4 py-2">
         <span className="font-semibold text-amber-900">✅ Đã nhận · đang chờ chủ ruộng chọn</span>
         <form action={withdrawJob}>
           <input type="hidden" name="job_id" value={jobId} />
@@ -30,15 +30,15 @@ export function ApplyButton({ jobId, status, clash }: { jobId: string; status: s
     );
   }
   return (
-    <form action={action} className="flex w-full flex-col gap-1">
+    <form action={action} className="flex min-w-0 flex-[1.4] flex-col gap-1">
       <input type="hidden" name="job_id" value={jobId} />
       {clash && (
         <p className="rounded-xl bg-orange-50 p-2 text-orange-900">
           ⚠️ Ngày này bạn đã được <b>{clash}</b> chọn rồi. Nhận thêm thì nhớ sắp xếp giờ nhé.
         </p>
       )}
-      <button disabled={pending} className="w-full rounded-xl border-2 border-green-700 bg-white px-3 py-3 text-lg font-bold text-green-800 disabled:opacity-60">
-        {pending ? "Đang gửi..." : clash ? "🙋 Vẫn nhận việc này" : "🙋 Tôi nhận việc này"}
+      <button disabled={pending} className="btn-primary">
+        {pending ? "Đang gửi..." : clash ? "🙋 Vẫn nhận" : "🙋 Nhận việc"}
       </button>
       {state?.msg && <p className={state.ok ? "font-semibold text-green-800" : "font-semibold text-red-700"}>{state.msg}</p>}
     </form>

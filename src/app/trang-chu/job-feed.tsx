@@ -1,8 +1,8 @@
 import { ApplyButton } from "@/components/apply-button";
 import { ContactButtons } from "@/components/contact-buttons";
-import { ReportButton } from "@/components/report-button";
 import { FilterChips } from "@/components/filter-chips";
-import { JobCard, type Job } from "@/components/job-card";
+import { JOB_COLUMNS, JobCard, type Job } from "@/components/job-card";
+import { formatRating } from "@/lib/specialties";
 import { SKILLS, todayVN } from "@/lib/constants";
 import { formatDistance, rankByProximity, type Place } from "@/lib/geo";
 import { activeMood } from "@/lib/moods";
@@ -13,7 +13,7 @@ type FeedJob = Job & {
   lat: number | null;
   lng: number | null;
   owner_id: string;
-  owner: { full_name: string | null; phone: string | null; mood: string | null; mood_note: string | null; mood_at: string | null } | null;
+  owner: { full_name: string | null; phone: string | null; mood: string | null; mood_note: string | null; mood_at: string | null; rating_avg: number | null; rating_count: number | null } | null;
 };
 
 /** US-06, US-07: danh sách việc đang tìm người, gần nhất lên trước. */
@@ -29,7 +29,7 @@ export async function JobFeed({
   let query = supabase
     .from("jobs")
     .select(
-      "id, owner_id, job_type, work_date, workers_needed, commune, district, lat, lng, wage_note, note, status, owner:profiles!jobs_owner_id_fkey(full_name, phone, mood, mood_note, mood_at)",
+      `${JOB_COLUMNS}, owner_id, owner:profiles!jobs_owner_id_fkey(full_name, phone, mood, mood_note, mood_at, rating_avg, rating_count)`,
     )
     .eq("status", "open")
     .gte("work_date", todayVN())
@@ -55,11 +55,10 @@ export async function JobFeed({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-bold">Việc đang cần người</h2>
       <FilterChips basePath="/trang-chu" param="loai" active={skill} options={SKILLS} />
       {error && <p className="text-red-700">Chưa tải được danh sách việc. Bạn kéo xuống để thử lại.</p>}
       {ranked.length === 0 && !error && (
-        <p className="rounded-2xl bg-white p-6 text-center text-stone-600">
+        <p className="rounded-3xl bg-stone-50 p-6 text-center text-stone-600">
           Chưa có việc nào{skill ? " loại này" : ""} quanh bạn. Bạn quay lại sau nhé.
         </p>
       )}
@@ -69,11 +68,11 @@ export async function JobFeed({
           job={job}
           distance={formatDistance(km, sameCommune)}
           ownerName={job.owner?.full_name}
+          ownerRating={formatRating(job.owner?.rating_avg, job.owner?.rating_count)}
           ownerMood={activeMood(job.owner)}
         >
-          {viewer.role === "worker" && <ApplyButton jobId={job.id} status={statusOf(job.id)} clash={clashOn(job.id, job.work_date)} />}
           <ContactButtons toId={job.owner_id} phone={job.owner?.phone ?? null} jobId={job.id} />
-          <ReportButton jobId={job.id} profileId={job.owner_id} what="tin này" />
+          {viewer.role === "worker" && <ApplyButton jobId={job.id} status={statusOf(job.id)} clash={clashOn(job.id, job.work_date)} />}
         </JobCard>
       ))}
     </section>

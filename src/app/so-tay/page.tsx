@@ -1,3 +1,4 @@
+import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
 import { CROPS, findCrop } from "@/lib/crops";
@@ -63,6 +64,7 @@ export default function HandbookPage({ searchParams }: PageProps<"/so-tay">) {
           </Link>
         ))}
       </div>
+      <AppNav />
     </div>
   );
 }

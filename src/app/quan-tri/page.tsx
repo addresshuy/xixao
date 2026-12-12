@@ -1,3 +1,4 @@
+import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -221,8 +222,11 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
 
 export default function AdminPage({ searchParams }: PageProps<"/quan-tri">) {
   return (
-    <Suspense fallback={<Loading />}>
-      <AdminContent searchParams={searchParams as Promise<{ ngay?: string }>} />
-    </Suspense>
+    <>
+      <Suspense fallback={<Loading />}>
+        <AdminContent searchParams={searchParams as Promise<{ ngay?: string }>} />
+      </Suspense>
+      <AppNav />
+    </>
   );
 }
