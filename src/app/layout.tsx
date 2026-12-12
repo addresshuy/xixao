@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
+import { SwRegister } from "@/components/sw-register";
 
 const font = Be_Vietnam_Pro({
   variable: "--font-be-vietnam",
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pt-4 pb-32">
           {children}
         </main>
+        <SwRegister />
       </body>
     </html>
   );

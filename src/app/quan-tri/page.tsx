@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Loading } from "@/components/loading";
-import { formatDateVN, localPhone, skillLabel } from "@/lib/constants";
+import { formatDateVN, localPhone, skillLabel, todayVN } from "@/lib/constants";
 import { reasonLabel } from "@/lib/reports";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { adminAction } from "./actions";
@@ -70,7 +70,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
   const { ngay } = await searchParams;
   const days = ngay === "7" ? 7 : ngay === "90" ? 90 : 30;
 
-  const [{ data: stats }, { data: reportRows }, { data: banned }] = await Promise.all([
+  const [{ data: stats }, { data: reportRows }, { data: banned }, { data: errors }] = await Promise.all([
     supabase.rpc("admin_stats", { p_days: days }),
     supabase
       .from("reports")
@@ -81,6 +81,12 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
       .order("created_at", { ascending: false })
       .limit(100),
     supabase.from("profiles").select("id, full_name, role, phone").eq("is_banned", true).limit(50),
+    supabase
+      .from("app_errors")
+      .select("id, path, message, created_at")
+      .gte("created_at", todayVN(-7))
+      .order("created_at", { ascending: false })
+      .limit(20),
   ]);
   const s = stats as Stats | null;
   const reports = (reportRows ?? []) as unknown as Report[];
@@ -214,6 +220,19 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
               <Act kind="unban" id={b.id} label="Mở khoá" />
             </div>
           </div>
+        ))}
+      </section>
+
+      <section className="flex flex-col gap-2" aria-label="Lỗi app">
+        <h2 className="text-xl font-bold">🐞 Lỗi app 7 ngày qua ({errors?.length === 20 ? "20+" : (errors?.length ?? 0)})</h2>
+        {!errors?.length && <p className="text-stone-600">Không có lỗi nào được ghi lại.</p>}
+        {(errors ?? []).map((e) => (
+          <details key={e.id} className="rounded-2xl bg-white p-3 shadow-sm">
+            <summary className="cursor-pointer">
+              <b>{e.path}</b> · {new Date(e.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
+            </summary>
+            <p className="mt-1 text-sm break-words text-stone-700">{e.message}</p>
+          </details>
         ))}
       </section>
     </div>

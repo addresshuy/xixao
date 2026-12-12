@@ -9,6 +9,7 @@ import { ProfileForm } from "./profile-form";
 import { FontSizePicker } from "@/components/font-size-picker";
 import { PushToggle } from "@/components/push-toggle";
 import { signOut } from "../trang-chu/actions";
+import { DeleteAccount } from "./delete-account";
 
 async function ProfilePageContent() {
   const { userId, profile } = await getCurrentProfile();
@@ -62,6 +63,10 @@ async function ProfilePageContent() {
           <button className="w-full py-3 text-stone-600 underline">Đăng xuất</button>
         </form>
       )}
+      <DeleteAccount />
+      <p className="text-center text-sm text-stone-600">
+        <Link href="/dieu-khoan" className="underline">Điều khoản</Link> · <Link href="/chinh-sach" className="underline">Quyền riêng tư</Link>
+      </p>
     </div>
   );
 }

@@ -1,7 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/", "/dang-nhap"];
+const PUBLIC_PATHS = ["/", "/dang-nhap", "/chinh-sach", "/dieu-khoan", "/offline.html"];
+// API tự kiểm tra quyền (chữ ký hook, khoá cron), không chuyển hướng về trang đăng nhập
+const PUBLIC_PREFIXES = ["/api/"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -32,7 +34,7 @@ export async function proxy(request: NextRequest) {
   const loggedIn = Boolean(data?.claims?.sub);
   const path = request.nextUrl.pathname;
 
-  if (!loggedIn && !PUBLIC_PATHS.includes(path)) {
+  if (!loggedIn && !PUBLIC_PATHS.includes(path) && !PUBLIC_PREFIXES.some((p) => path.startsWith(p))) {
     const url = request.nextUrl.clone();
     url.pathname = "/dang-nhap";
     return NextResponse.redirect(url);
@@ -43,6 +45,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|manifest.webmanifest|sw.js|.*\\.(?:svg|png|jpg|jpeg|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|manifest.webmanifest|sw.js|offline.html|.*\\.(?:svg|png|jpg|jpeg|webp)$).*)",
   ],
 };

@@ -17,7 +17,7 @@ async function session(phone) {
   const p = await c.newPage(); p.on("pageerror", (e) => errs.push(e.message));
   await p.goto(BASE + "/dang-nhap");
   await p.locator("#phone:visible").fill(phone);
-  await p.getByRole("button", { name: "Gửi mã" }).click();
+  await p.locator("input[name=agree]:visible").check(); await p.getByRole("button", { name: "Gửi mã" }).click();
   await p.locator("#otp:visible").fill("123456");
   await p.getByRole("button", { name: "Xác nhận" }).click();
   await p.waitForURL(/trang-chu/);
@@ -71,7 +71,7 @@ ok("Trang thông báo", await seen(w.getByText(/🆕 Việc mới gần bạn: H
 ok("Cài đặt bán kính", await seen(w.getByText("Báo khi có việc mới đúng việc tôi làm")));
 await w.screenshot({ path: SHOT + "45-thong-bao.png", fullPage: true });
 await w.getByText(/🆕 Việc mới gần bạn/).click();
-await w.waitForURL(/trang-chu\?loai=hai_rau/);
+await w.waitForURL(/\/viec\//); // mở thẳng trang chi tiết tin
 ok("Chạm thông báo mở đúng trang + đã đọc", sql(`select count(*) from notifications where user_id='${wid}' and read_at is null`) === "0");
 await w.locator("article").filter({ hasText: "test-notify" }).getByRole("button", { name: "🙋 Nhận việc" }).click();
 await w.locator("article").filter({ hasText: "test-notify" }).getByText("Đã nhận · đang chờ").waitFor();

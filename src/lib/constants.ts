@@ -51,6 +51,7 @@ export const JOB_STATUS_LABEL: Record<string, string> = {
   filled: "Đã đủ người",
   done: "Đã xong",
   hidden: "Đã ẩn",
+  expired: "Đã qua ngày",
 };
 
 export function skillLabel(value: string) {

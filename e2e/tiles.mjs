@@ -17,7 +17,7 @@ const p = await c.newPage(); const errs = []; p.on("pageerror", e => errs.push(e
 process.on("uncaughtException", async (e) => { console.log(R.join("\n")); console.log("ERROR", e.message.split("\n").slice(0,12).join("\n"), p.url()); await p.screenshot({ path: "/tmp/fail.png", fullPage: true }); process.exit(1); });
 await p.goto(BASE + "/dang-nhap");
 await p.locator("#phone:visible").fill("0912345678");
-await p.getByRole("button", { name: "Gửi mã" }).click();
+await p.locator("input[name=agree]:visible").check(); await p.getByRole("button", { name: "Gửi mã" }).click();
 await p.locator("#otp:visible").fill("123456");
 await p.getByRole("button", { name: "Xác nhận" }).click();
 await p.waitForURL("**/trang-chu");

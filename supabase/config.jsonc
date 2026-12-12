@@ -316,7 +316,8 @@
       // Chỉ dùng khi chạy local: các SĐT thử nghiệm, mã OTP cố định.
       "test_otp": {
         "84912345678": "123456",
-        "84987654321": "123456"
+        "84987654321": "123456",
+        "84900000001": "123456"
       },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.

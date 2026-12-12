@@ -13,7 +13,7 @@ async function session(phone, re = /trang-chu/) {
   const p = await c.newPage(); p.on("pageerror", (e) => errs.push(e.message));
   await p.goto(BASE + "/dang-nhap");
   await p.locator("#phone:visible").fill(phone);
-  await p.getByRole("button", { name: "Gửi mã" }).click();
+  await p.locator("input[name=agree]:visible").check(); await p.getByRole("button", { name: "Gửi mã" }).click();
   await p.locator("#otp:visible").fill("123456");
   await p.getByRole("button", { name: "Xác nhận" }).click();
   await p.waitForURL(re);

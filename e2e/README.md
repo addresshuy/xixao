@@ -9,6 +9,7 @@ Mỗi file là một kịch bản chạy trên app thật (Next.js + Supabase lo
 | `tiles.mjs` | Trang chủ chủ ruộng: chip thời tiết, thu, chi, trạng thái, việc cần làm, thuê người |
 | `admin.mjs` | Báo cáo tin / người, trang quản trị, khoá tài khoản, số liệu pilot |
 | `notify.mjs` | Thông báo trong app (chuông) và thông báo đẩy qua máy chủ push giả |
+| `launch.mjs` | Điều khoản + đồng ý, xoá tài khoản, gửi OTP qua eSMS (giả), việc chạy mỗi sáng, trang mất mạng, ghi lỗi app |
 
 ## Chạy trên máy
 
@@ -17,7 +18,9 @@ Mỗi file là một kịch bản chạy trên app thật (Next.js + Supabase lo
 export SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN=dummy
 npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta,mailpit
 
-# 2. .env.local: URL + publishable key của Supabase local, thêm VAPID và SUPABASE_SECRET_KEY để test push
+# 2. .env.local: URL + publishable key của Supabase local, thêm VAPID và SUPABASE_SECRET_KEY để test push.
+#    Cho launch.mjs thêm: CRON_SECRET=test-cron-secret, ESMS_BASE_URL=http://127.0.0.1:9555,
+#    ESMS_API_KEY / ESMS_SECRET_KEY / ESMS_BRANDNAME=XIXAO bất kỳ, SEND_SMS_HOOK_SECRET như trong launch.mjs
 npm run build
 NODE_TLS_REJECT_UNAUTHORIZED=0 npx next start -p 3123   # cho phép gọi máy chủ push giả tự ký
 
@@ -28,6 +31,6 @@ node e2e/worker.mjs
 
 Biến môi trường: `BASE_URL` (mặc định `http://localhost:3123`), `CHROME_PATH` (đường dẫn Chrome nếu không dùng trình duyệt của Playwright), `SHOT_DIR` (nơi lưu ảnh chụp, mặc định `/tmp/xixao-shots/`).
 
-Số test trong config Supabase: `0912345678` (chủ ruộng) và `0987654321` (người làm), mã OTP `123456`. Kịch bản `tiles.mjs` cần sẵn vài thửa ruộng của chủ ruộng test.
+Số test trong config Supabase: `0912345678` (chủ ruộng), `0987654321` (người làm), `0900000001` (tài khoản để thử xoá), mã OTP `123456`. Kịch bản `tiles.mjs` cần sẵn vài thửa ruộng của chủ ruộng test.
 
 Mỗi kịch bản in `PASS` / `FAIL` từng bước và dòng cuối là số bước đạt, ví dụ `22/22`.

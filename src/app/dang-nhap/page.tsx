@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { normalizeVnPhone } from "@/lib/constants";
+import Link from "next/link";
+import { TERMS_VERSION } from "@/lib/legal";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -13,10 +15,15 @@ export default function LoginPage() {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   async function sendOtp(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!agreed) {
+      setError("Bạn đánh dấu đồng ý điều khoản giúp mình nhé.");
+      return;
+    }
     const normalized = normalizeVnPhone(phoneInput);
     if (!normalized) {
       setError("Số điện thoại chưa đúng. Ví dụ: 0912 345 678");
@@ -37,16 +44,20 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     setLoading(true);
-    const { error } = await createClient().auth.verifyOtp({
+    const supabase = createClient();
+    const { error } = await supabase.auth.verifyOtp({
       phone,
       token: otp.trim(),
       type: "sms",
     });
-    setLoading(false);
     if (error) {
+      setLoading(false);
       setError("Mã chưa đúng hoặc đã hết hạn.");
       return;
     }
+    // Lưu lại thời điểm đồng ý điều khoản (Nghị định 13/2023)
+    await supabase.rpc("accept_terms", { p_version: TERMS_VERSION });
+    setLoading(false);
     // Trang chủ sẽ tự chuyển tới bước tiếp theo (chọn vai trò / hồ sơ).
     router.replace("/");
     router.refresh();
@@ -54,7 +65,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-6 pt-8">
-      <h1 className="text-3xl font-bold text-green-800">Đăng nhập</h1>
+      <h1 className="text-3xl font-extrabold text-brand">Đăng nhập</h1>
 
       {step === "phone" ? (
         <form onSubmit={sendOtp} className="flex flex-col gap-4">
@@ -73,6 +84,20 @@ export default function LoginPage() {
             required
           />
           <p className="text-stone-600">Chúng tôi sẽ gửi mã 6 số qua tin nhắn.</p>
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-stone-50 p-3">
+            <input type="checkbox" name="agree" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-6 w-6 shrink-0 accent-brand" />
+            <span>
+              Tôi đồng ý với{" "}
+              <Link href="/dieu-khoan" target="_blank" className="font-semibold text-brand underline">
+                Điều khoản sử dụng
+              </Link>{" "}
+              và{" "}
+              <Link href="/chinh-sach" target="_blank" className="font-semibold text-brand underline">
+                Chính sách quyền riêng tư
+              </Link>
+              , cho phép Xì Xào dùng số điện thoại và vị trí như trong chính sách.
+            </span>
+          </label>
           {error && <p className="font-semibold text-red-700">{error}</p>}
           <button className="btn-primary" disabled={loading}>
             {loading ? "Đang gửi..." : "Gửi mã"}
@@ -99,7 +124,7 @@ export default function LoginPage() {
           </button>
           <button
             type="button"
-            className="py-2 text-green-800 underline"
+            className="py-2 text-brand underline"
             onClick={() => {
               setStep("phone");
               setOtp("");

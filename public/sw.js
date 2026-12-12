@@ -1,6 +1,26 @@
 // Service worker của Xì Xào: nhận thông báo đẩy và mở đúng trang khi chạm vào.
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+const OFFLINE = "/offline.html";
+const CACHE = "xixao-offline-v1";
+
+self.addEventListener("install", (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then((c) => c.add(OFFLINE)));
+});
+self.addEventListener("activate", (e) =>
+  e.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("xixao-") && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  ),
+);
+
+// Mở trang khi mất mạng: hiện trang "Mất mạng rồi" thay cho trang lỗi của trình duyệt.
+// Chỉ bắt điều hướng trang; dữ liệu và ảnh vẫn đi mạng bình thường, không lưu đệm.
+self.addEventListener("fetch", (event) => {
+  if (event.request.mode !== "navigate") return;
+  event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE).then((r) => r || Response.error())));
+});
 
 self.addEventListener("push", (event) => {
   let d = {};

@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { OPERATOR, TERMS_VERSION } from "@/lib/legal";
+
+export const metadata: Metadata = { title: "Điều khoản sử dụng · Xì Xào" };
+
+const RULES = [
+  ["Xì Xào làm gì", "Xì Xào giúp chủ ruộng và người làm, đội máy ở gần nhau tìm thấy nhau. Xì Xào không thuê người, không trả công thay, không giữ tiền của ai. Tiền công, giờ giấc, an toàn lao động do hai bên tự thoả thuận."],
+  ["Thông tin thật", "Dùng số điện thoại của chính bạn, ghi đúng loại việc, ngày, tiền công. Tin sai sự thật có thể bị ẩn."],
+  ["Không lừa đảo", "Không đòi tiền cọc, phí giữ chỗ, phí giới thiệu. Gặp trường hợp này hãy bấm Báo cáo. Tài khoản lừa đảo bị khoá."],
+  ["Giữ lời", "Đã được chọn mà không tới thì bấm Rút sớm. Chủ ruộng có thể đánh dấu Không tới, hồ sơ sẽ hiện tỉ lệ đi đúng hẹn."],
+  ["Đánh giá công bằng", "Chỉ chấm sao người đã làm cho bạn, ghi nhận xét đúng sự thật, không xúc phạm."],
+  ["Thông tin sâu bệnh và AI", "Sổ tay sâu bệnh và câu trả lời của AI chỉ để tham khảo, có thể sai. Trước khi phun thuốc hãy đọc kỹ nhãn thuốc và hỏi cán bộ khuyến nông hoặc đại lý vật tư."],
+  ["Thời tiết, giá, thu chi", "Chỉ là ước tính để tham khảo, không phải cam kết."],
+  ["Khoá tài khoản", "Quản trị viên có thể ẩn tin hoặc khoá tài khoản vi phạm các điều trên."],
+];
+
+export default function TermsPage() {
+  return (
+    <article className="flex flex-col gap-4 pb-8 leading-relaxed">
+      <Link href="/" className="text-brand underline">← Xì Xào</Link>
+      <h1 className="text-3xl font-extrabold text-brand">Điều khoản sử dụng</h1>
+      <p className="text-stone-600">Phiên bản {TERMS_VERSION}. Đơn vị vận hành: {OPERATOR.name}.</p>
+      <ol className="flex flex-col gap-3">
+        {RULES.map(([title, body], i) => (
+          <li key={title} className="rounded-2xl bg-stone-50 p-3">
+            <b className="block">
+              {i + 1}. {title}
+            </b>
+            {body}
+          </li>
+        ))}
+      </ol>
+      <p>
+        Khi dùng Xì Xào, bạn đồng ý với các điều trên và <Link href="/chinh-sach" className="text-brand underline">Chính sách quyền riêng tư</Link>.
+        Thắc mắc hoặc khiếu nại: {OPERATOR.contact}.
+      </p>
+    </article>
+  );
+}

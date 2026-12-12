@@ -12,13 +12,13 @@ async function HomeContent() {
   return (
     <div className="flex flex-1 flex-col justify-between gap-8">
       <div className="pt-10">
-        <div className="mb-4 flex items-end justify-center gap-2 rounded-3xl bg-gradient-to-b from-sky-100 to-green-100 px-4 pt-4" aria-hidden>
+        <div className="mb-4 flex items-end justify-center gap-2 rounded-3xl bg-gradient-to-b from-sky-100 to-mint px-4 pt-4" aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/nhan-vat/nong-dan-nam.webp" alt="" className="h-44 w-auto" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/nhan-vat/nong-dan-nu.webp" alt="" className="h-44 w-auto" />
         </div>
-        <h1 className="text-4xl font-bold text-green-800">🌾 Xì Xào</h1>
+        <h1 className="text-4xl font-extrabold text-brand">🌾 Xì Xào</h1>
         <p className="mt-3 text-xl">
           Tìm người làm và đội máy <b>gần nhà</b>, kịp mùa vụ.
         </p>
@@ -28,9 +28,14 @@ async function HomeContent() {
           <li>🚜 Đội máy gặt, drone có thêm khách</li>
         </ul>
       </div>
-      <Link href="/dang-nhap" className="btn-primary text-center">
-        Bắt đầu bằng số điện thoại
-      </Link>
+      <div className="flex flex-col gap-3">
+        <Link href="/dang-nhap" className="btn-primary text-center">
+          Bắt đầu bằng số điện thoại
+        </Link>
+        <p className="text-center text-sm text-stone-600">
+          <Link href="/dieu-khoan" className="underline">Điều khoản</Link> · <Link href="/chinh-sach" className="underline">Quyền riêng tư</Link>
+        </p>
+      </div>
     </div>
   );
 }
