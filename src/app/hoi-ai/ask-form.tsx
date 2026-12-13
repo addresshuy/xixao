@@ -4,18 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { askAi, type AskState } from "./actions";
 import { AnswerView } from "./answer-view";
 import { VoiceTextarea } from "../dang-viec/voice-input";
-
-/** Thu nhỏ ảnh trên điện thoại (cạnh dài 1280px, JPEG) để gửi nhanh qua mạng 3G/4G. */
-async function shrink(file: File): Promise<Blob> {
-  const img = await createImageBitmap(file);
-  const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(img.width * scale);
-  canvas.height = Math.round(img.height * scale);
-  canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
-  img.close();
-  return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("toBlob"))), "image/jpeg", 0.82));
-}
+import { shrinkImage as shrink } from "@/lib/shrink-image";
 
 export function AskForm({
   crops,

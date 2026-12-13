@@ -9,6 +9,7 @@ Mỗi file là một kịch bản chạy trên app thật (Next.js + Supabase lo
 | `tiles.mjs` | Trang chủ chủ ruộng: chip thời tiết, thu, chi, trạng thái, việc cần làm, thuê người |
 | `admin.mjs` | Báo cáo tin / người, trang quản trị, khoá tài khoản, số liệu pilot |
 | `notify.mjs` | Thông báo trong app (chuông) và thông báo đẩy qua máy chủ push giả |
+| `market.mjs` | Chợ nông sản (Phase 3): hồ sơ thương lái, đăng bán từ thửa có ảnh, gửi giá, đồng ý, giao xong + chấm sao, tin cần mua, bảng giá, báo cáo + ẩn tin, tin quá ngày, quyền theo vai trò |
 | `launch.mjs` | Điều khoản + đồng ý, xoá tài khoản, gửi OTP qua eSMS (giả), việc chạy mỗi sáng, trang mất mạng, ghi lỗi app |
 
 ## Chạy trên máy
@@ -31,6 +32,6 @@ node e2e/worker.mjs
 
 Biến môi trường: `BASE_URL` (mặc định `http://localhost:3123`), `CHROME_PATH` (đường dẫn Chrome nếu không dùng trình duyệt của Playwright), `SHOT_DIR` (nơi lưu ảnh chụp, mặc định `/tmp/xixao-shots/`).
 
-Số test trong config Supabase: `0912345678` (chủ ruộng), `0987654321` (người làm), `0900000001` (tài khoản để thử xoá), mã OTP `123456`. Kịch bản `tiles.mjs` cần sẵn vài thửa ruộng của chủ ruộng test.
+Số test trong config Supabase: `0912345678` (chủ ruộng), `0987654321` (người làm), `0900000001` (tài khoản để thử xoá), `0900000002` (thương lái, cho `market.mjs`), mã OTP `123456`. `market.mjs` cần storage-api, nên khi chạy nó bỏ `storage-api` khỏi danh sách `-x`. Kịch bản `tiles.mjs` cần sẵn vài thửa ruộng của chủ ruộng test.
 
 Mỗi kịch bản in `PASS` / `FAIL` từng bước và dòng cuối là số bước đạt, ví dụ `22/22`.

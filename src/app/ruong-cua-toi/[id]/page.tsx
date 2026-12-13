@@ -115,6 +115,10 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
         </section>
       )}
 
+      <Link href={`/cho/ban?thua=${plot.id}`} className="btn-soft">
+        🧺 Đăng bán nông sản thửa này
+      </Link>
+
       <div className="grid grid-cols-3 gap-2">
         {growing && (
           <WeatherTile lat={plot.lat} lng={plot.lng} crops={[plot.crop]} sprayDays={plan.filter((t) => !t.done && t.job === "phun_thuoc").map((t) => daysBetween(today, t.date))} />

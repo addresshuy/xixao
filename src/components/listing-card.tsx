@@ -1,0 +1,143 @@
+import Link from "next/link";
+import { formatDateVN } from "@/lib/constants";
+import {
+  cropIcon,
+  formatPricePerKg,
+  formatPriceRange,
+  formatQty,
+  frequencyLabel,
+  LISTING_STATUS_LABEL,
+  photoUrl,
+  qualityLabel,
+  REQUEST_STATUS_LABEL,
+  type BuyRequest,
+  type Listing,
+} from "@/lib/market";
+
+function Head({ icon, photo, title, sub, badge }: { icon: string; photo?: string | null; title: string; sub: string; badge?: string | null }) {
+  return (
+    <div className="flex items-center gap-3">
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photoUrl(photo)} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-2xl object-cover" />
+      ) : (
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-mint text-4xl" aria-hidden>
+          {icon}
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        <h3 className="text-lg leading-tight font-bold">{title}</h3>
+        <p className="truncate text-stone-600">{sub}</p>
+      </div>
+      {badge && <span className="shrink-0 rounded-full bg-stone-100 px-3 py-1 text-sm font-semibold text-stone-700">{badge}</span>}
+    </div>
+  );
+}
+
+/** Card tin bán nông sản: giá to nhất, rồi số lượng, ngày có hàng, khoảng cách, chất lượng. */
+export function ListingCard({
+  l,
+  distance,
+  ownerName,
+  ownerRating,
+  children,
+  link = true,
+}: {
+  l: Listing;
+  distance?: string | null;
+  ownerName?: string | null;
+  ownerRating?: string | null;
+  children?: React.ReactNode;
+  link?: boolean;
+}) {
+  const title = l.crop_label + (l.variety ? ` · ${l.variety}` : "");
+  const sub = [ownerName, ownerRating, l.commune].filter(Boolean).join(" · ");
+  const body = (
+    <>
+      <Head icon={cropIcon(l.crop)} photo={l.photos[0]} title={title} sub={sub} badge={l.status !== "open" ? LISTING_STATUS_LABEL[l.status] : null} />
+      <p className="text-2xl font-extrabold text-brand">{formatPricePerKg(l.price_per_kg)}</p>
+      <p className="flex flex-wrap gap-x-4 gap-y-1 text-stone-800">
+        <span>⚖️ {formatQty(l.quantity_kg)}</span>
+        <span>📅 Có hàng {formatDateVN(l.ready_from).toLowerCase()}</span>
+        {distance && <span>📍 {distance}</span>}
+      </p>
+      {l.quality.length > 0 && (
+        <p className="flex flex-wrap gap-1.5">
+          {l.quality.map((q) => (
+            <span key={q} className="tag">{qualityLabel(q)}</span>
+          ))}
+        </p>
+      )}
+    </>
+  );
+  return (
+    <article className="card flex flex-col gap-3">
+      {link ? (
+        <Link href={`/cho/${l.id}`} className="flex flex-col gap-3">
+          {body}
+        </Link>
+      ) : (
+        body
+      )}
+      {children && <div className="flex flex-wrap gap-2">{children}</div>}
+    </article>
+  );
+}
+
+/** Card tin cần mua của thương lái: giá mua, số lượng, mua lâu dài hay 1 lần, yêu cầu chất lượng. */
+export function RequestCard({
+  r,
+  distance,
+  buyerName,
+  buyerRating,
+  missing = [],
+  children,
+  link = true,
+}: {
+  r: BuyRequest;
+  distance?: string | null;
+  buyerName?: string | null;
+  buyerRating?: string | null;
+  /** Yêu cầu chất lượng mà người xem chưa có (theo tin bán gần nhất của họ). */
+  missing?: string[];
+  children?: React.ReactNode;
+  link?: boolean;
+}) {
+  const title = `Cần mua ${r.crop_label}` + (r.variety ? ` · ${r.variety}` : "");
+  const sub = [buyerName, buyerRating, r.commune].filter(Boolean).join(" · ");
+  const body = (
+    <>
+      <Head icon="🛻" title={title} sub={sub} badge={r.status !== "open" ? REQUEST_STATUS_LABEL[r.status] : null} />
+      <p className="text-2xl font-extrabold text-brand">{formatPriceRange(r.price_min, r.price_max)}</p>
+      <p className="flex flex-wrap gap-x-4 gap-y-1 text-stone-800">
+        <span>⚖️ {formatQty(r.quantity_kg)}</span>
+        <span>🔁 {frequencyLabel(r.frequency)}</span>
+        <span>📅 Từ {formatDateVN(r.need_from).toLowerCase()}</span>
+        {distance && <span>📍 {distance}</span>}
+      </p>
+      {r.quality_req.length > 0 && (
+        <p className="flex flex-wrap gap-1.5">
+          {r.quality_req.map((q) => (
+            <span key={q} className={missing.includes(q) ? "rounded-full bg-amber-100 px-2.5 py-0.5 text-sm font-semibold text-amber-900" : "tag"}>
+              {missing.includes(q) ? "⚠️ " : ""}
+              {qualityLabel(q)}
+            </span>
+          ))}
+        </p>
+      )}
+      {r.quality_note && <p className="text-stone-700">📏 {r.quality_note}</p>}
+    </>
+  );
+  return (
+    <article className="card flex flex-col gap-3">
+      {link ? (
+        <Link href={`/cho/can-mua/${r.id}`} className="flex flex-col gap-3">
+          {body}
+        </Link>
+      ) : (
+        body
+      )}
+      {children && <div className="flex flex-wrap gap-2">{children}</div>}
+    </article>
+  );
+}

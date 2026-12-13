@@ -11,6 +11,8 @@ const DATA = [
   ["Kinh nghiệm, sở trường, trạng thái, số sao, tỉ lệ đi đúng hẹn", "Giúp chủ ruộng chọn người làm phù hợp."],
   ["Tin việc, lượt nhận việc, lượt gọi / nhắn, đánh giá, báo cáo", "Ghép người làm với chủ ruộng, đo việc có tìm được người không, xử lý lừa đảo."],
   ["Thửa ruộng, lịch mùa vụ, giá bán, chi phí", "Chỉ bạn xem được, dùng để nhắc việc và tính thu chi."],
+  ["Tin bán nông sản, tin cần mua, ảnh hàng, đề nghị giá", "Tin và ảnh hàng ai đã đăng nhập cũng xem được. Đề nghị giá chỉ hai bên mua bán (và quản trị viên khi xử lý báo cáo) xem được. Giá đã chốt được gộp lại, không kèm tên, để tính bảng giá chung trên chợ."],
+  ["Hồ sơ thương lái: loại hàng mua, xe, cách trả tiền, giấy phép / MST", "Giúp chủ ruộng biết ai đang mua và tin tưởng hơn."],
   ["Câu hỏi gửi AI về sâu bệnh", "Ảnh chỉ gửi đi để trả lời rồi bỏ, không lưu. Câu hỏi và câu trả lời được lưu để bạn xem lại."],
   ["Thông tin thiết bị để gửi thông báo", "Gửi thông báo đẩy khi bạn bật. Tắt trong Hồ sơ bất cứ lúc nào."],
 ];

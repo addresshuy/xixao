@@ -20,6 +20,14 @@ async function AppNavContent() {
       .eq("status", "pending");
     waiting = count ?? 0;
   }
+  if (profile.role === "buyer") {
+    const { count } = await supabase
+      .from("produce_offers")
+      .select("id", { count: "exact", head: true })
+      .eq("to_id", userId)
+      .eq("status", "pending");
+    waiting = count ?? 0;
+  }
   return <BottomNav role={profile.role} unread={unread ?? 0} waiting={waiting} />;
 }
 
