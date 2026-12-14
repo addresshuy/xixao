@@ -1,80 +1,92 @@
-import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
-import { Loading } from "@/components/loading";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCurrentProfile } from "@/lib/supabase/server";
-import { nextStepFor, SKILLS } from "@/lib/constants";
-import { JobFeed } from "./job-feed";
-import { FarmerOverview } from "./farmer-overview";
-import { WorkerOverview } from "./worker-overview";
-import type { Worker } from "@/components/worker-card";
+import { AppNav } from "@/components/app-nav";
+import { Loading } from "@/components/loading";
 import { PushToggle } from "@/components/push-toggle";
-import { activeMood } from "@/lib/moods";
+import { nextStepFor } from "@/lib/constants";
+import { loadBoard } from "@/lib/price-board";
+import { priceCrop, vnd } from "@/lib/prices";
+import { getCurrentProfile } from "@/lib/supabase/server";
+import { HomeHeader } from "./home-header";
+import { FEED_KINDS, NewsFeed } from "./news-feed";
 
-async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?: string }> }) {
+type Search = { loai?: string; xa?: string };
+
+function href(loai: string | null, all: boolean) {
+  const q = new URLSearchParams();
+  if (loai) q.set("loai", loai);
+  if (all) q.set("xa", "tat-ca");
+  const s = q.toString();
+  return s ? `/trang-chu?${s}` : "/trang-chu";
+}
+
+/** Trang chủ cho mọi vai trò: bảng tin chung gần mình. Phần riêng (ruộng, việc đã nhận, đơn) ở mục "Của tôi". */
+async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) {
   const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
   const next = nextStepFor(profile);
   if (next !== "/trang-chu") redirect(next);
-  if (profile!.role === "buyer") redirect("/cho");
+  const sp = await searchParams;
+  const loai = FEED_KINDS.some((k) => k.value === sp.loai) ? sp.loai! : null;
+  const all = sp.xa === "tat-ca";
 
-  const { loai } = await searchParams;
-  const mood = activeMood(profile);
-  const { count: unread } = await supabase
-    .from("notifications")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .is("read_at", null);
-  const skill = SKILLS.some((s) => s.value === loai) ? loai! : null;
-  const farmer = profile!.role === "farmer";
+  const [{ count: unread }, board] = await Promise.all([
+    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null),
+    loadBoard(supabase, profile),
+  ]);
+  const prices = board.filter((r) => r.median != null && priceCrop(r.crop)).slice(0, 6);
+
+  const chip = (to: string, on: boolean, icon: string, text: string) => (
+    <Link key={to + text} href={to} scroll={false} aria-current={on ? "true" : undefined} className={`chip ${on ? "bg-brand! text-white!" : ""}`}>
+      <span className="chip-icon" aria-hidden>{icon}</span>
+      <span className="whitespace-nowrap">{text}</span>
+    </Link>
+  );
 
   return (
-    <div className="flex flex-1 flex-col gap-5">
-      <header className="flex items-center gap-3">
-        <Link href="/ho-so" className="block h-13 w-13 shrink-0 overflow-hidden rounded-full border-3 border-mint" aria-label="Hồ sơ">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/nhan-vat/avatar-nam.webp" alt="" className="h-full w-full object-cover" />
-        </Link>
-        <h1 className="min-w-0 flex-1 text-2xl leading-tight font-extrabold text-brand">
-          <span className="block truncate text-base font-medium text-stone-600">Chào {profile!.full_name}</span>
-          {farmer ? "Ruộng nhà mình" : "Việc gần nhà"}
-        </h1>
-        <Link
-          href="/thong-bao"
-          className="relative flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-mint text-brand"
-          aria-label={unread ? `Thông báo, ${unread} chưa đọc` : "Thông báo"}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden className="h-6 w-6 fill-none stroke-current stroke-2">
-            <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0" />
-          </svg>
-          {!!unread && (
-            <span className="absolute -top-1 -right-1 min-w-6 rounded-full border-2 border-white bg-red-600 px-1 text-center text-xs leading-5 font-bold text-white">
-              {unread > 9 ? "9+" : unread}
-            </span>
-          )}
-        </Link>
-      </header>
-
+    <div className="flex flex-1 flex-col gap-4">
+      <HomeHeader name={profile!.full_name} title="Tin quanh xóm" unread={unread ?? 0} />
       <PushToggle compact />
 
-      {farmer ? (
-        <FarmerOverview supabase={supabase} userId={userId} mood={mood} lat={profile!.lat} lng={profile!.lng} />
-      ) : (
-        <section className="flex flex-col gap-4">
-          {profile!.role === "worker" && <WorkerOverview supabase={supabase} me={profile as unknown as Worker} mood={mood} />}
-          <JobFeed supabase={supabase} viewer={profile!} skill={skill} />
-        </section>
-      )}
+      <Link href="/gia" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" aria-label="Giá nông sản quanh đây" data-testid="home-prices">
+        <span className="flex shrink-0 items-center gap-1 rounded-2xl bg-amber-50 px-3 py-2 font-bold text-amber-900">💹 Giá hôm nay</span>
+        {prices.length === 0 ? (
+          <span className="flex shrink-0 items-center rounded-2xl bg-stone-50 px-3 py-2 text-stone-600">Chưa có ai báo giá gần bạn · Báo giá ›</span>
+        ) : (
+          prices.map((r) => (
+            <span key={r.crop} className="flex shrink-0 items-center gap-1 rounded-2xl border border-stone-200 bg-white px-3 py-2">
+              <span aria-hidden>{priceCrop(r.crop)!.icon}</span>
+              <span className="font-semibold">{priceCrop(r.crop)!.label}</span>
+              <span className="font-extrabold text-brand">{vnd(r.median!)}</span>
+            </span>
+          ))
+        )}
+      </Link>
+
+      <nav className="relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" aria-label="Lọc loại tin">
+        {chip(href(null, all), !loai, "✨", "Tất cả")}
+        {FEED_KINDS.map((k) => chip(href(k.value, all), loai === k.value, k.icon, k.label))}
+      </nav>
+      <div className="flex rounded-2xl bg-stone-100 p-1 font-semibold" role="group" aria-label="Phạm vi">
+        <Link href={href(loai, false)} scroll={false} aria-current={!all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${!all ? "bg-white text-brand shadow-sm" : "text-stone-600"}`}>
+          📍 Gần tôi
+        </Link>
+        <Link href={href(loai, true)} scroll={false} aria-current={all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${all ? "bg-white text-brand shadow-sm" : "text-stone-600"}`}>
+          🗺️ Mọi nơi
+        </Link>
+      </div>
+
+      <NewsFeed supabase={supabase} viewer={{ ...profile!, id: userId }} loai={loai} all={all} />
     </div>
   );
 }
 
-export default function HomeFeed({ searchParams }: PageProps<"/trang-chu">) {
+export default function HomePage({ searchParams }: PageProps<"/trang-chu">) {
   return (
     <>
       <Suspense fallback={<Loading />}>
-        <HomeFeedContent searchParams={searchParams as Promise<{ loai?: string }>} />
+        <HomeContent searchParams={searchParams as Promise<Search>} />
       </Suspense>
       <AppNav />
     </>

@@ -1,0 +1,128 @@
+// Trang chủ = bảng tin chung (việc làm, nông sản bán, cần mua, hỏi đáp...) gần mình, mới nhất trước;
+// mục "Của tôi" theo vai trò; nút ＋ Đăng chọn theo vai trò; menu dưới.
+// Chạy sau feed.mjs (cần tài khoản 0900000001 và 0900000002).
+import { chromium, devices } from "playwright";
+import { execSync } from "node:child_process";
+
+const BASE = process.env.BASE_URL ?? "http://localhost:3123";
+const DB = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+const sql = (q) => execSync(`psql -qAt ${DB} -c "${q}"`).toString().trim();
+const R = [];
+const ok = (n, v, x = "") => R.push(`${v ? "PASS" : "FAIL"} ${n} ${x}`);
+const errs = [];
+
+const F = sql("select id from profiles where phone='84912345678'"); // nông dân (10.3, 105.9)
+const E = sql("select id from profiles where phone='84900000001'"); // nông dân gần
+const B = sql("select id from profiles where phone='84900000002'"); // thương lái
+const clean = () => {
+  sql("delete from jobs where note like 'test-home%'");
+  sql("delete from produce_listings where note like 'test-home%'");
+  sql("delete from buy_requests where note like 'test-home%'");
+  sql("delete from posts where body like 'test-home%'");
+};
+clean();
+sql(`update profiles set role='buyer', lat=10.33, lng=105.93, district='Châu Thành' where id='${B}'`);
+sql(`update profiles set lat=10.3, lng=105.9, district='Châu Thành' where id='${F}'`);
+// Gần người làm (10.31, 105.91): việc của F, hàng bán của E, cần mua của B (đặt gần), bài hỏi của E; 1 việc ở xa
+sql(`insert into jobs (owner_id, job_type, work_date, commune, district, lat, lng, note, created_at) values ('${F}','hai_rau',current_date+2,'Tân Phú','Châu Thành',10.3,105.9,'test-home việc gần', now()-interval '3 hours')`);
+sql(`insert into jobs (owner_id, job_type, work_date, commune, district, lat, lng, note) values ('${F}','gat_lua',current_date+2,'Xa Lắm','Xa',11.2,106.8,'test-home việc xa')`);
+sql(`insert into produce_listings (owner_id, crop, crop_label, quantity_kg, ready_from, commune, district, lat, lng, note, price_per_kg, created_at) values ('${E}','xoai','Xoài',800,current_date,'Phú Hưng','Châu Thành',10.35,105.95,'test-home xoài', 25000, now()-interval '2 hours')`);
+sql(`insert into buy_requests (buyer_id, crop, crop_label, quantity_kg, need_from, commune, district, lat, lng, note, created_at) values ('${B}','lua','Lúa',5000,current_date,'Tân Phú','Châu Thành',10.32,105.92,'test-home cần lúa', now()-interval '1 hour')`);
+sql(`insert into posts (author_id, kind, body, commune, district, lat, lng) values ('${E}','hoi','test-home lúa vàng lá là bị gì','Phú Hưng','Châu Thành',10.35,105.95)`);
+
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+async function session(phone) {
+  const c = await b.newContext({ ...devices["Pixel 7"] });
+  c.setDefaultTimeout(10000);
+  await c.route(/api\.open-meteo\.com|tile\.openstreetmap/, (r) => r.abort());
+  const p = await c.newPage();
+  p.on("pageerror", (e) => errs.push(e.message));
+  await p.goto(BASE + "/dang-nhap");
+  await p.locator("#phone:visible").fill(phone);
+  await p.locator("input[name=agree]:visible").check();
+  await p.getByRole("button", { name: "Gửi mã" }).click();
+  await p.locator("#otp:visible").fill("123456");
+  await p.getByRole("button", { name: "Xác nhận" }).click();
+  await p.waitForURL(/trang-chu/);
+  return p;
+}
+const feed = (p) => p.locator("[data-testid=home-feed]:visible");
+const kinds = async (p) => (await feed(p).locator("> li[data-kind]").evaluateAll((els) => els.map((e) => e.dataset.kind + ":" + e.innerText.replace(/\s+/g, " ")))).filter((x) => x.includes("test-home") || x.includes("Xoài") || x.includes("Cần mua Lúa"));
+
+let p;
+try {
+  // 1. Người làm: đăng nhập vào thẳng bảng tin chung
+  p = await session("0987654321");
+  await feed(p).waitFor();
+  let k = await kinds(p);
+  const order = k.map((x) => x.split(":")[0]);
+  ok("Đăng nhập vào trang chủ = bảng tin", p.url().endsWith("/trang-chu"));
+  ok("Có đủ việc, nông sản bán, cần mua, hỏi đáp", ["viec", "ban", "mua", "hoi"].every((x) => order.includes(x)), order.join(","));
+  ok("Mới nhất lên trước", order.indexOf("hoi") < order.indexOf("mua") && order.indexOf("mua") < order.indexOf("ban") && order.indexOf("ban") < order.indexOf("viec"), order.join(","));
+  ok("Không hiện việc ở xa", !k.some((x) => x.includes("việc xa")));
+  ok("Việc có nút nhận việc", (await feed(p).locator("li[data-kind=viec]", { hasText: "test-home việc gần" }).getByRole("button", { name: /Nhận việc/ }).count()) === 1);
+  ok("Dải giá hôm nay", await p.locator("[data-testid=home-prices]:visible").isVisible());
+  await p.locator("a.chip:visible", { hasText: "Việc làm" }).click();
+  await p.waitForURL(/loai=viec/);
+  k = await kinds(p);
+  ok("Lọc Việc làm", k.length >= 1 && k.every((x) => x.startsWith("viec")), k.map((x) => x.split(":")[0]).join(","));
+  await p.getByRole("link", { name: "🗺️ Mọi nơi" }).click();
+  await p.waitForURL(/xa=tat-ca/);
+  ok("Mọi nơi: thấy việc ở xa, giữ bộ lọc", (await kinds(p)).some((x) => x.includes("việc xa")) && p.url().includes("loai=viec"));
+  // Menu + Của tôi + Đăng
+  const nav = p.locator("nav[aria-label='Menu chính']:visible");
+  ok("Menu người làm: Trang chủ, Việc, Đăng, Đã nhận, Tôi", (await nav.locator("a").allInnerTexts()).map((x) => x.trim().replace(/\s*\d+\+?$/, "")).join("|") === "Trang chủ|Việc|Đăng|Đã nhận|Tôi");
+  await nav.locator("a[href='/cua-toi']").click();
+  await p.waitForURL(/\/cua-toi/);
+  await p.locator("h1:visible", { hasText: "Việc của tôi" }).waitFor();
+ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.locator(":text('test-home việc gần'):visible").count()) >= 1);
+  await nav.locator("a[href='/dang']").click();
+  await p.waitForURL(/\/dang$/);
+  await p.locator("[data-testid=post-choices] a:visible").first().waitFor();
+  ok("Đăng (người làm): hỏi bà con, viết bài", (await p.locator("[data-testid=post-choices] a:visible").allInnerTexts()).length === 2);
+  await p.context().close();
+
+  // 2. Nông dân
+  p = await session("0912345678");
+  await feed(p).waitFor();
+  k = await kinds(p);
+  ok("Nông dân không thấy việc mình đăng trên bảng tin", !k.some((x) => x.includes("việc gần")) && k.some((x) => x.startsWith("mua")));
+  const navF = p.locator("nav[aria-label='Menu chính']:visible");
+  ok("Menu nông dân: Trang chủ, Ruộng, Đăng, Chợ, Tôi", (await navF.locator("a").allInnerTexts()).map((x) => x.trim().replace(/\s*\d+\+?$/, "")).join("|") === "Trang chủ|Ruộng|Đăng|Chợ|Tôi");
+  await navF.locator("a[href='/cua-toi']").click();
+  await p.waitForURL(/\/cua-toi/);
+  ok("Của tôi (nông dân): Ruộng nhà mình", await p.locator("h1:visible", { hasText: "Ruộng nhà mình" }).waitFor().then(() => true, () => false));
+  ok("Có lối vào Người làm, Việc đã đăng", (await p.locator("a.chip:visible[href='/nguoi-lam']").count()) === 1 && (await p.locator("a.chip:visible[href='/viec-cua-toi']").count()) === 1);
+  await navF.locator("a[href='/dang']").click();
+  await p.waitForURL(/\/dang$/);
+  await p.locator("[data-testid=post-choices] a:visible").first().waitFor();
+  const choices = await p.locator("[data-testid=post-choices] a:visible").allInnerTexts();
+  ok("Đăng (nông dân): 5 lựa chọn", choices.length === 5 && choices[0].includes("Tìm người làm") && choices[1].includes("Bán nông sản"), choices.join(" | "));
+  await p.locator("[data-testid=post-choices] a:visible", { hasText: "Tìm người làm" }).click();
+  await p.waitForURL(/dang-viec/);
+  ok("Nút Đăng sáng khi ở trang đăng việc", (await navF.locator("a[aria-current=page]").innerText()).includes("Đăng"));
+  await p.context().close();
+
+  // 3. Thương lái
+  p = await session("0900000002");
+  await feed(p).waitFor();
+  ok("Thương lái vào trang chủ bảng tin (không còn bị đẩy sang chợ)", p.url().endsWith("/trang-chu"));
+  ok("Thương lái thấy hàng đang bán", (await kinds(p)).some((x) => x.startsWith("ban")));
+  const navB = p.locator("nav[aria-label='Menu chính']:visible");
+  ok("Menu thương lái: Trang chủ, Chợ, Đăng, Đơn của tôi, Tôi", (await navB.locator("a").allInnerTexts()).map((x) => x.trim().replace(/\s*\d+\+?$/, "")).join("|") === "Trang chủ|Chợ|Đăng|Đơn của tôi|Tôi");
+  await p.goto(BASE + "/cua-toi");
+  await p.waitForURL(/\/cho\/cua-toi/);
+  ok("Của tôi (thương lái) mở Đơn của tôi", true);
+  await p.goto(BASE + "/dang");
+  const bc = await p.locator("[data-testid=post-choices] a:visible").allInnerTexts();
+  ok("Đăng (thương lái): Đăng cần mua đầu tiên", bc[0]?.includes("Đăng cần mua") && bc.length === 4, bc.join(" | "));
+  ok("Không lỗi trang", errs.length === 0, errs.join(" | "));
+} catch (e) {
+  ok("Lỗi", false, e.message.split("\n")[0]);
+  await p?.screenshot({ path: "/tmp/home-fail.png", fullPage: true });
+}
+await b.close();
+clean();
+console.log(R.join("\n"));
+console.log(`${R.filter((x) => x.startsWith("PASS")).length}/${R.length}`);
+process.exit(R.some((x) => x.startsWith("FAIL")) ? 1 : 0);

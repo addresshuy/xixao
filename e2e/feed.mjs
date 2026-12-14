@@ -93,7 +93,7 @@ const photosBefore = Number(sql("select count(*) from storage.objects where buck
 await W.goto(BASE + "/bang-tin"); cur = W;
 ok("Bảng tin mở được", await seen(W.getByRole("heading", { name: "🏡 Bảng tin xóm" })));
 ok("Bảng tin trống có lời mời", await seen(W.getByText("Chưa có bài nào")));
-ok("Menu người làm có Bảng tin", await seen(W.locator("nav[aria-label='Menu chính'] a[href='/bang-tin']")));
+ok("Menu người làm có Trang chủ (bảng tin chung)", await seen(W.locator("nav[aria-label='Menu chính'] a[href='/trang-chu']")));
 
 // 3. A đăng câu hỏi có ảnh; gõ thì sổ tay gợi ý bài sâu bệnh giống
 cur = A;
@@ -258,7 +258,7 @@ cur = A;
 await A.goto(BASE + "/nguoi-lam");
 ok("Người làm có huy hiệu trong danh sách", await seen(A.locator("article", { hasText: "Anh Sáu Lúa" }).locator("span", { hasText: "Nông dân giỏi" })));
 await A.goto(BASE + "/trang-chu");
-ok("Trang chủ chủ ruộng có lối vào Bảng tin", await seen(A.locator("a.chip[href='/bang-tin']")));
+ok("Trang chủ chủ ruộng là bảng tin chung", await seen(A.locator("[data-testid=home-feed]")));
 
 // 14. Báo cáo bài, quản trị ẩn; gỡ / trao huy hiệu
 cur = W;

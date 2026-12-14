@@ -21,10 +21,12 @@ export async function JobFeed({
   supabase,
   viewer,
   skill,
+  basePath = "/trang-chu",
 }: {
   supabase: Supabase;
   viewer: Place & { id: string; role?: string | null };
   skill: string | null;
+  basePath?: string;
 }) {
   let query = supabase
     .from("jobs")
@@ -55,7 +57,7 @@ export async function JobFeed({
 
   return (
     <section className="flex flex-col gap-4">
-      <FilterChips basePath="/trang-chu" param="loai" active={skill} options={SKILLS} />
+      <FilterChips basePath={basePath} param="loai" active={skill} options={SKILLS} />
       {error && <p className="text-red-700">Chưa tải được danh sách việc. Bạn kéo xuống để thử lại.</p>}
       {ranked.length === 0 && !error && (
         <p className="rounded-3xl bg-stone-50 p-6 text-center text-stone-600">

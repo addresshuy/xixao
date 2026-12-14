@@ -25,7 +25,7 @@ async function MyPlotsContent() {
   return (
     <div className="flex flex-col gap-5 pt-4">
       <div>
-        <Link href="/trang-chu" className="text-green-800 underline">← Trang chủ</Link>
+        <Link href="/cua-toi" className="text-green-800 underline">← Ruộng nhà mình</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">Ruộng của tôi</h1>
       </div>
       <FarmScene plots={growing.length ? growing : plots} />

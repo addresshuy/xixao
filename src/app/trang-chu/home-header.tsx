@@ -1,0 +1,31 @@
+import Link from "next/link";
+
+/** Đầu trang: ảnh đại diện (mở Hồ sơ), lời chào + tiêu đề, chuông thông báo. */
+export function HomeHeader({ name, title, unread }: { name: string | null; title: string; unread: number }) {
+  return (
+    <header className="flex items-center gap-3">
+      <Link href="/ho-so" className="block h-13 w-13 shrink-0 overflow-hidden rounded-full border-3 border-mint" aria-label="Hồ sơ">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/nhan-vat/avatar-nam.webp" alt="" className="h-full w-full object-cover" />
+      </Link>
+      <h1 className="min-w-0 flex-1 text-2xl leading-tight font-extrabold text-brand">
+        <span className="block truncate text-base font-medium text-stone-600">Chào {name}</span>
+        {title}
+      </h1>
+      <Link
+        href="/thong-bao"
+        className="relative flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-mint text-brand"
+        aria-label={unread ? `Thông báo, ${unread} chưa đọc` : "Thông báo"}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden className="h-6 w-6 fill-none stroke-current stroke-2">
+          <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0" />
+        </svg>
+        {!!unread && (
+          <span className="absolute -top-1 -right-1 min-w-6 rounded-full border-2 border-white bg-red-600 px-1 text-center text-xs leading-5 font-bold text-white">
+            {unread > 9 ? "9+" : unread}
+          </span>
+        )}
+      </Link>
+    </header>
+  );
+}

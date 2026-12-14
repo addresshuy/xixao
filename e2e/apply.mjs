@@ -17,6 +17,7 @@ async function session(phone) {
   await p.locator("#otp:visible").fill("123456");
   await p.getByRole("button", { name: "Xác nhận" }).click();
   await p.waitForURL(/trang-chu/);
+  await p.goto(BASE + "/cua-toi"); // phần riêng: ruộng / việc của tôi
   return p;
 }
 let cur;
@@ -62,7 +63,7 @@ ok("Người gọi thành ứng viên", sql(`select via||status from application
 
 // 4. Người làm thấy được chọn + nhắc trùng lịch
 cur = w;
-await w.goto(BASE + "/trang-chu");
+await w.goto(BASE + "/cua-toi");
 ok("Báo được chọn ở trang chủ", await seen(w.getByRole("link", { name: /Bạn được chọn cho 1 việc/ })));
 ok("Nhắc trùng lịch", await seen(card(w, "test-apply 2").getByText(/đã được\s*Chú Tư\s*chọn rồi/)));
 await w.screenshot({ path: SHOT + "39-trung-lich.png", fullPage: true });
@@ -75,7 +76,7 @@ for (let i = 0; i < 5; i++) {
   const j = sql(`insert into jobs (owner_id, job_type, work_date, commune, note) values ('${fid}','hai_rau',current_date+3,'Tân Phú','test-limit ${i}') returning id`);
   sql(`insert into applications (job_id, worker_id) values ('${j}','${wid}')`);
 }
-await w.goto(BASE + "/trang-chu");
+await w.goto(BASE + "/cua-toi");
 await card(w, "test-apply 2").getByRole("button", { name: /Vẫn nhận/ }).click();
 ok("Giới hạn 5 việc chờ", await seen(card(w, "test-apply 2").getByText("Bạn đang chờ 5 việc rồi")));
 sql(`delete from jobs where note like 'test-limit%'`);

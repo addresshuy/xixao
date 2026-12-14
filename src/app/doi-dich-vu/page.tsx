@@ -58,7 +58,7 @@ async function ServiceTeamsContent({ searchParams }: { searchParams: Promise<{ m
   return (
     <div className="flex flex-col gap-5 pt-4">
       <div>
-        <Link href="/trang-chu" className="text-green-800 underline">← Trang chủ</Link>
+        <Link href="/cua-toi" className="text-green-800 underline">← Ruộng nhà mình</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">Đội máy gần bạn</h1>
       </div>
       <FilterChips basePath="/doi-dich-vu" param="may" active={machine} options={MACHINES} />
