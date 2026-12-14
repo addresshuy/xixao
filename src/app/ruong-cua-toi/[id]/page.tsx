@@ -5,23 +5,25 @@ import { notFound, redirect } from "next/navigation";
 import { Loading } from "@/components/loading";
 import { TileSheet } from "@/components/tile-sheet";
 import { WeatherTile } from "@/components/weather-card";
-import { cropOf, daysBetween, isCustom } from "@/lib/crops";
+import { cropOf, daysBetween, isCustom, STAGES, type Stage } from "@/lib/crops";
 import { formatDateVN, todayVN } from "@/lib/constants";
 import { COST_COLUMNS, sumCosts, type Cost } from "@/lib/costs";
 import { estimateKg, formatMoneyShort, plotValue } from "@/lib/money";
 import { formatArea, planOf, plotProgress, PLOT_COLUMNS, relativeDay, type Plot } from "@/lib/plots";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { readVariety } from "@/lib/variety";
-import { pestsNow } from "@/lib/pests";
+import { pestsNow, pestsOf } from "@/lib/pests";
 import { loadBoard } from "@/lib/price-board";
-import { priceCrop, refOf } from "@/lib/prices";
+import { priceCrop, refOf, trend } from "@/lib/prices";
+import { distanceKm } from "@/lib/geo";
 import { loadReports, outbreaksFor, OUTBREAK_DAYS, OUTBREAK_KM } from "@/lib/outbreaks";
 import { aiEnabled } from "@/lib/ai";
 import { PestRow } from "../../so-tay/pest-row";
 import { deletePlot, setPlotStatus, updateHarvest } from "../actions";
 import { CostCard } from "./cost-card";
 import { PriceCard } from "./price-card";
-import { CheckButton, HirePicker, StageProgress, TaskList, type TaskRow } from "./task-list";
+import { CheckButton, HirePicker, StageProgress, type StagePest, type TaskRow } from "./task-list";
+import { MarketPulse } from "./market-pulse";
 import { VarietyCard } from "./variety-card";
 
 async function PlotDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ mo?: string }> }) {
@@ -65,7 +67,9 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
   const nextTask = next && plan.find((t) => t.key === next.key)!;
   const profit = revenue != null ? revenue - spent.cash : null;
   const pests = growing ? pestsNow(plot.crop, daysBetween(plot.start_date, today)) : [];
-  const ref = priceCrop(plot.crop) ? refOf(await loadBoard(supabase, { lat: plot.lat ?? profile?.lat ?? null, lng: plot.lng ?? profile?.lng ?? null, district: profile?.district ?? null }), plot.crop) : null;
+  const at = { lat: plot.lat ?? profile?.lat ?? null, lng: plot.lng ?? profile?.lng ?? null, district: profile?.district ?? null };
+  const board = priceCrop(plot.crop) ? await loadBoard(supabase, at) : [];
+  const ref = refOf(board, plot.crop);
   const nearby =
     growing && plot.crop !== "khac"
       ? outbreaksFor(
@@ -76,6 +80,54 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
         )
       : [];
 
+  // Sâu bệnh hay gặp ở từng giai đoạn: so khoảng ngày của giai đoạn với khoảng ngày hay gặp của bệnh
+  const hot = new Set(nearby.map((o) => o.pest.key));
+  const spans = STAGES.map((st) => {
+    const ds = plan.filter((t) => t.stage === st.value).map((t) => daysBetween(plot.start_date, t.date));
+    return ds.length ? { stage: st.value, from: Math.min(...ds) } : null;
+  }).filter((x): x is { stage: Stage; from: number } => x != null);
+  const lastDay = daysBetween(plot.start_date, plot.harvest_date);
+  const stagePests: Partial<Record<Stage, StagePest[]>> = {};
+  spans.forEach((sp, i) => {
+    const from = i === 0 ? -999 : sp.from;
+    const to = i + 1 < spans.length ? spans[i + 1].from - 1 : Math.max(lastDay, sp.from);
+    const list = pestsOf(plot.crop).filter((p) => p.fromDay <= to && p.toDay >= from);
+    if (list.length) stagePests[sp.stage] = list.map((p) => ({ key: p.key, icon: p.icon, name: p.name, href: `/so-tay/${p.crop}/${p.key}`, hot: hot.has(p.key) }));
+  });
+
+  // Giá quanh đây + bà con đang bán + thương lái đang cần mua loại này
+  let market: React.ComponentProps<typeof MarketPulse> | null = null;
+  if (priceCrop(plot.crop)) {
+    const row = board.find((r) => r.crop === plot.crop);
+    const { data: reqs } = await supabase
+      .from("buy_requests")
+      .select("price_max, radius_km, district, lat, lng")
+      .eq("crop", plot.crop)
+      .eq("status", "open")
+      .neq("buyer_id", userId)
+      .limit(100);
+    const buyers = (reqs ?? []).filter(
+      (r) =>
+        (r.lat != null && r.lng != null && at.lat != null && at.lng != null
+          ? distanceKm({ lat: r.lat, lng: r.lng }, { lat: at.lat, lng: at.lng }) <= Math.max(r.radius_km ?? 30, 30)
+          : r.district != null && r.district === at.district),
+    );
+    const t = row ? trend(row.median, row.prev_median) : null;
+    market = {
+      plotId: plot.id,
+      crop: plot.crop,
+      cropLabel: crop.label,
+      icon: crop.icon,
+      price: ref?.price ?? null,
+      note: ref?.note ?? null,
+      trend: t?.dir === "up" ? t.text : null,
+      sellers: row?.ask_n ?? 0,
+      buyers: buyers.length,
+      buyerTop: Math.max(0, ...buyers.map((b) => b.price_max ?? 0)) || null,
+      daysLeft: growing ? daysBetween(today, plot.harvest_date) : null,
+    };
+  }
+
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
@@ -83,10 +135,17 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
         <h1 className="mt-2 text-3xl font-bold text-green-800">
           {crop?.icon} {plot.name}
         </h1>
-        <p className="text-stone-600">
-          {variety ? variety.name : crop?.label}
-          {formatArea(plot) ? ` · ${formatArea(plot)}` : ""}
-        </p>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <p className="text-stone-600">
+            {crop.label}
+            {formatArea(plot) ? ` · ${formatArea(plot)}` : ""}
+          </p>
+          {(
+            <TileSheet variant="chip" icon="🌱" label={variety ? "Giống" : "Ghi giống"} value={variety?.name} sub="" title="Giống đang trồng" defaultOpen={mo === "giong"}>
+              <VarietyCard plotId={plot.id} crop={crop} variety={variety} />
+            </TileSheet>
+          )}
+        </div>
         <div className="mt-2 flex items-center gap-3">
           <div className="h-3 flex-1 overflow-hidden rounded-full bg-stone-200" aria-hidden>
             <div className="h-full rounded-full bg-green-600" style={{ width: `${growing ? plotProgress(plot) : 100}%` }} />
@@ -96,6 +155,8 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
           </p>
         </div>
       </div>
+
+      {market && <MarketPulse {...market} />}
 
       {growing && (
         <section className="rounded-3xl bg-white p-4 shadow-sm ring-2 ring-green-700/20">
@@ -118,9 +179,9 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
                 >
                   👥 Thuê người
                 </Link>
-                <Link href={`/ruong-cua-toi/${plot.id}?mo=viec`} className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-stone-100 px-3 text-lg font-bold">
-                  📋 Xem hết {todo.length} việc
-                </Link>
+                <a href="#tien-do" className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-stone-100 px-3 text-lg font-bold">
+                  📋 Còn {todo.length} việc
+                </a>
               </div>
               {nextTask?.workers && nextTask.workers > 1 && <p className="mt-2 text-stone-600">Việc này thường cần khoảng {nextTask.workers} người.</p>}
             </>
@@ -130,45 +191,36 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
         </section>
       )}
 
-      <StageProgress plotId={plot.id} rows={rows} editable={growing} />
+      <StageProgress plotId={plot.id} rows={rows} editable={growing} pests={stagePests} cropLabel={crop.label.toLowerCase()} />
+      <div className="-mt-2 flex flex-wrap justify-center gap-x-5">
+        {custom && growing && (
+          <Link href={`/ruong-cua-toi/${plot.id}/sua-viec`} className="py-2 font-semibold text-green-800 underline">✏️ Sửa việc: bỏ, thêm, chỉnh số người</Link>
+        )}
+        {!custom && (
+          <Link href={`/so-tay/${crop.value}`} className="py-2 text-green-800 underline">📖 Cách trồng, bón phân {crop.label.toLowerCase()}</Link>
+        )}
+      </div>
 
-      <Link href={`/cho/ban?thua=${plot.id}`} className="btn-soft">
-        🧺 Đăng bán nông sản thửa này
-      </Link>
+      {!market && (
+        <Link href={`/cho/ban?thua=${plot.id}`} className="btn-soft">
+          🧺 Đăng bán nông sản thửa này
+        </Link>
+      )}
 
       <div className="grid grid-cols-3 gap-2">
         {growing && (
           <WeatherTile lat={plot.lat} lng={plot.lng} crops={[plot.crop]} sprayDays={plan.filter((t) => !t.done && t.job === "phun_thuoc").map((t) => daysBetween(today, t.date))} />
         )}
-        <TileSheet icon="💰" label="Thu" value={revenue != null ? formatMoneyShort(revenue) : "Nhập giá"} tone="bg-amber-50" title="Tiền thu dự kiến" defaultOpen={mo === "thu"}>
-          <PriceCard
-            id={plot.id}
-            cropLabel={crop?.label ?? ""}
-            pricePerKg={plot.price_per_kg}
-            priceDateLabel={plot.price_date ? formatDateVN(plot.price_date).toLowerCase().replace(/^(\d)/, "ngày $1") : null}
-            expectedKg={plot.expected_kg}
-            estimatedKg={estimateKg(plot.crop, plot.area, plot.area_unit)}
-            refPrice={ref}
-            cropKey={plot.crop}
-          />
-        </TileSheet>
-        <TileSheet icon="🧾" label="Chi" value={formatMoneyShort(spent.all)} sub={costs.length ? `${costs.length} khoản` : "Ghi khoản chi"} tone="bg-red-50" title="Chi phí bỏ ra" defaultOpen={mo === "chi"}>
-          <CostCard
-            plotId={plot.id}
-            costs={costs}
-            revenue={revenue}
-            today={today}
-            seedHint={variety?.seed_price ? String(variety.seed_price / 1000) : null}
-          />
-        </TileSheet>
         <TileSheet
-          icon={profit == null ? "📈" : profit >= 0 ? "📈" : "📉"}
-          label={profit != null && profit < 0 ? "Lỗ" : "Lời"}
-          value={profit != null ? formatMoneyShort(Math.abs(profit)) : "—"}
-          tone={profit == null ? "bg-white" : profit >= 0 ? "bg-green-50" : "bg-red-50"}
-          title="Lời lỗ dự kiến"
+          icon={profit != null && profit < 0 ? "📉" : "💰"}
+          label="Thu chi"
+          value={profit != null ? `${profit < 0 ? "Lỗ" : "Lời"} ${formatMoneyShort(Math.abs(profit))}` : revenue == null ? "Nhập giá" : "—"}
+          sub={`Chi ${formatMoneyShort(spent.all)}`}
+          tone={profit == null ? "bg-amber-50" : profit >= 0 ? "bg-green-50" : "bg-red-50"}
+          title="Thu chi, lời lỗ"
+          defaultOpen={mo === "thu" || mo === "chi" || mo === "loi"}
         >
-          <section className="rounded-2xl bg-white p-4 text-lg">
+          <section className="rounded-2xl bg-white p-4 text-lg" data-testid="plot-money">
             <p className="flex justify-between"><span>💰 Thu dự kiến</span><b>{revenue != null ? formatMoneyShort(revenue) : "chưa có giá"}</b></p>
             <p className="flex justify-between"><span>🧾 Tiền mặt đã chi</span><b>− {formatMoneyShort(spent.cash)}</b></p>
             <hr className="my-2" />
@@ -176,23 +228,27 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
             {spent.family > 0 && revenue != null && (
               <p className="mt-2 text-stone-700">Nếu tính cả công nhà ({formatMoneyShort(spent.family)}): {revenue - spent.all >= 0 ? "lời" : "lỗ"} {formatMoneyShort(Math.abs(revenue - spent.all))}</p>
             )}
-            {revenue == null && <p className="mt-2 text-stone-600">Mở ô 💰 Thu để nhập giá hôm nay.</p>}
+            {revenue == null && <p className="mt-2 text-stone-600">Nhập giá bán ở mục 💰 Thu bên dưới để tính lời lỗ.</p>}
           </section>
-        </TileSheet>
-        {crop && (
-          <TileSheet icon="🌱" label="Giống" value={variety ? <span className="line-clamp-2 text-base">{variety.name}</span> : "Ghi giống"} title="Giống đang trồng" defaultOpen={mo === "giong"}>
-            <VarietyCard plotId={plot.id} crop={crop} variety={variety} />
-          </TileSheet>
-        )}
-        <TileSheet icon="📋" label="Việc" value={`${todo.length} chưa làm`} sub={`Xong ${rows.length - todo.length}/${rows.length}`} title="Việc của thửa" defaultOpen={mo === "viec"}>
-          <TaskList plotId={plot.id} rows={rows} editable={growing} />
-          <p className="text-sm text-stone-600">{custom ? "Lịch chung cho cây tự thêm, bạn đánh dấu việc nào đã làm nhé." : `Lịch tham khảo theo ${crop.label.toLowerCase()}, tuỳ giống và thời tiết.`}</p>
-          {custom && growing && (
-            <Link href={`/ruong-cua-toi/${plot.id}/sua-viec`} className="block rounded-2xl bg-white py-3 text-center font-bold text-green-800 shadow-sm">✏️ Sửa việc: bỏ, thêm, chỉnh số người</Link>
-          )}
-          {!custom && (
-            <Link href={`/so-tay/${crop.value}`} className="block py-2 text-center text-green-800 underline">📖 Cách trồng, bón phân {crop.label.toLowerCase()}</Link>
-          )}
+          <h3 className="mt-2 text-xl font-bold">💰 Thu</h3>
+          <PriceCard
+            id={plot.id}
+            cropLabel={crop.label}
+            pricePerKg={plot.price_per_kg}
+            priceDateLabel={plot.price_date ? formatDateVN(plot.price_date).toLowerCase().replace(/^(\d)/, "ngày $1") : null}
+            expectedKg={plot.expected_kg}
+            estimatedKg={estimateKg(plot.crop, plot.area, plot.area_unit)}
+            refPrice={ref}
+            cropKey={plot.crop}
+          />
+          <h3 className="mt-2 text-xl font-bold">🧾 Chi</h3>
+          <CostCard
+            plotId={plot.id}
+            costs={costs}
+            revenue={revenue}
+            today={today}
+            seedHint={variety?.seed_price ? String(variety.seed_price / 1000) : null}
+          />
         </TileSheet>
         {growing && crop && (
           <TileSheet icon="🐛" label="Sâu bệnh" value={nearby.length ? "🚨 Gần bạn" : pests.length ? `${pests.length} cần để ý` : "Xem"} tone={nearby.length ? "bg-red-50" : "bg-lime-50"} title="Sâu bệnh cần để ý lúc này" defaultOpen={mo === "sau"}>

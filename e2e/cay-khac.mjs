@@ -85,17 +85,16 @@ await prog.getByRole("link", { name: /Đăng 1 tin cho 2 việc/ }).click();
 await p.waitForURL(/dang-viec/);
 ok("Đăng tin cho cả giai đoạn", await seen(p.getByText("📋 Người làm sẽ làm 2 việc")));
 await p.goBack(); await p.waitForURL(/ruong-cua-toi\/[0-9a-f-]{36}/);
-const viec = p.locator("button[aria-haspopup=dialog]", { hasText: "Việc" }).first();
-await viec.click();
-const dlg = p.getByRole("dialog", { name: "Việc của thửa" });
-ok("Có việc tự thêm", await seen(dlg.getByText("Tưới nước")));
-ok("Không có link sổ tay theo cây", (await dlg.getByText("📖 Cách trồng").count()) === 0);
+ok("Không còn ô Việc riêng", (await p.locator("button[aria-haspopup=dialog]:visible", { hasText: /^📋/ }).count()) === 0);
+await prog.getByRole("button", { name: /^Chăm sóc/ }).click();
+ok("Có việc tự thêm", await seen(prog.getByText("Tưới nước")));
+ok("Không có link sổ tay theo cây", (await p.getByText("📖 Cách trồng").filter({ visible: true }).count()) === 0);
 // Sửa việc sau khi đã tạo thửa
-await dlg.getByRole("link", { name: /Sửa việc/ }).click();
+await p.getByRole("link", { name: /Sửa việc/ }).filter({ visible: true }).click();
 await p.waitForURL(/sua-viec/);
 await p.getByRole("button", { name: "Bỏ việc: Tưới nước" }).click();
 await p.getByRole("button", { name: "Lưu lịch việc" }).click();
-await p.waitForURL(/mo=viec/);
+await p.waitForURL(/ruong-cua-toi\/[0-9a-f-]{36}#tien-do/);
 const ct2 = JSON.parse(sql("select custom_tasks from public.plots order by created_at desc limit 1"));
 ok("Sửa việc lưu được", ct2.length === 6 && !ct2.some((t) => t.title === "Tưới nước"));
 

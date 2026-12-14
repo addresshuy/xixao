@@ -18,13 +18,13 @@ async function EditTasks({ params }: { params: Promise<{ id: string }> }) {
   if (!data) notFound();
   const plot = data as Plot;
   const crop = cropOf(plot);
-  if (!isCustom(crop)) redirect(`/ruong-cua-toi/${id}?mo=viec`);
+  if (!isCustom(crop)) redirect(`/ruong-cua-toi/${id}#tien-do`);
   const last = crop.tasks[crop.tasks.length - 1];
   const tasks = crop.tasks.map((t) => ({ ...t, stage: stageOf(t, t.key === last.key), on: true }));
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href={`/ruong-cua-toi/${id}?mo=viec`} className="text-green-800 underline">← {plot.name}</Link>
+        <Link href={`/ruong-cua-toi/${id}`} className="text-green-800 underline">← {plot.name}</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">
           {crop.icon} Việc cho {crop.label.toLowerCase()}
         </h1>
