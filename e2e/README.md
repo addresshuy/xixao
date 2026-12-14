@@ -15,6 +15,7 @@ Mỗi file là một kịch bản chạy trên app thật (Next.js + Supabase lo
 | `wiki.mjs` | Sổ tay nhà nông: trang sổ tay, tìm không dấu (bài + sâu bệnh), trang cây, trang bài, mở được hết các bài |
 | `price.mjs` | Giá nông sản tham khảo: báo giá (sửa trong ngày, xoá), bảng giá gần tôi 30 km / cả nước, khoảng giá, xu hướng so tuần trước, chi tiết + biểu đồ, gợi ý giá ở thửa và đăng bán, quản trị ẩn tin sai, người làm chỉ xem, RLS |
 | `launch.mjs` | Điều khoản + đồng ý, xoá tài khoản, gửi OTP qua eSMS (giả), việc chạy mỗi sáng, trang mất mạng, ghi lỗi app |
+| `pest-alert.mjs` | Cảnh báo sâu bệnh theo thửa: thông báo đầu ngày khi thửa sắp tới giai đoạn hay bị bệnh hoặc bà con trong 15 km báo bị (14 ngày qua), 1 cảnh báo / người / ngày, khung 🚨 Gần bạn trên trang thửa (cần CRON_SECRET như launch.mjs) |
 
 ## Chạy trên máy
 
@@ -36,6 +37,6 @@ node e2e/worker.mjs
 
 Biến môi trường: `BASE_URL` (mặc định `http://localhost:3123`), `CHROME_PATH` (đường dẫn Chrome nếu không dùng trình duyệt của Playwright), `SHOT_DIR` (nơi lưu ảnh chụp, mặc định `/tmp/xixao-shots/`).
 
-Số test trong config Supabase: `0912345678` (chủ ruộng), `0987654321` (người làm), `0900000001` (tài khoản để thử xoá; `feed.mjs` dùng làm Nông dân giỏi), `0900000002` (thương lái, cho `market.mjs`), mã OTP `123456`. `market.mjs` và `feed.mjs` cần storage-api, nên khi chạy nó bỏ `storage-api` khỏi danh sách `-x`. Kịch bản `tiles.mjs` cần sẵn vài thửa ruộng của chủ ruộng test.
+Số test trong config Supabase: `0912345678` (chủ ruộng), `0987654321` (người làm), `0900000001` (tài khoản để thử xoá; `feed.mjs` dùng làm Nông dân giỏi), `0900000002` (thương lái, cho `market.mjs`), mã OTP `123456`. `market.mjs` và `feed.mjs` cần storage-api, nên khi chạy nó bỏ `storage-api` khỏi danh sách `-x`. `pest-alert.mjs` và `price.mjs` dùng `0900000001` làm nông dân thứ hai: nếu vừa chạy `launch.mjs` (xoá tài khoản này) thì chạy `feed.mjs` trước để tạo lại. Kịch bản `tiles.mjs` cần sẵn vài thửa ruộng của chủ ruộng test.
 
 Mỗi kịch bản in `PASS` / `FAIL` từng bước và dòng cuối là số bước đạt, ví dụ `22/22`.
