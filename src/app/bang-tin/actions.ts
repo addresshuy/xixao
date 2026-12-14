@@ -3,11 +3,10 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { findCrop, OTHER_CROP } from "@/lib/crops";
-import { MAX_POST_PHOTOS, POST_KINDS, similar, type Suggestion } from "@/lib/feed";
+import { MAX_POST_PHOTOS, POST_KINDS } from "@/lib/feed";
 import { findPest } from "@/lib/pests";
 import { pushAfter } from "@/lib/push-after";
 import { createClient } from "@/lib/supabase/server";
-import { loadTips } from "./data";
 
 export type FormState = { error?: string } | null;
 export type SolveState = { error?: string; ok?: boolean; tipId?: string } | null;
@@ -174,14 +173,6 @@ export async function markHelped(formData: FormData) {
   if (!isUuid(id)) return;
   await supabase.from("tip_helps").insert({ tip_id: id, user_id: userId });
   refresh();
-}
-
-/** Gợi ý bài sổ tay giống câu hỏi đang gõ (gọi từ form đăng bài). */
-export async function suggestFor(body: string, crop: string | null, pestKey: string | null): Promise<Suggestion[]> {
-  const supabase = await createClient();
-  const q = String(body ?? "").slice(0, 2000);
-  if (q.trim().length < 6 && !pestKey) return [];
-  return similar(q, crop, await loadTips(supabase, crop), pestKey);
 }
 
 /** Nông dân giỏi bật / tắt thông báo khi bà con gần đó hỏi. */

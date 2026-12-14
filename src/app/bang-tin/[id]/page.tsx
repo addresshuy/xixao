@@ -14,6 +14,7 @@ import {
   postKind,
   postPhotoUrl,
   similar,
+  similarPosts,
   suggestionHref,
   suggestionTitle,
   timeAgo,
@@ -75,6 +76,14 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
   const crop = cropLabelOf(p);
   const pest = p.crop && p.pest_key ? findPest(p.crop, p.pest_key) : null;
   const related = isQuestion && p.status === "open" ? similar(p.body, p.crop, await loadTips(supabase, p.crop), p.pest_key, 3) : [];
+  // Bài đăng cùng chủ đề trên bảng tin (cùng cây trước), câu đã giải quyết lên đầu
+  let sameTopic: Post[] = [];
+  if (p.kind === "hoi" || p.kind === "kinh_nghiem") {
+    let q = supabase.from("posts").select(POST_COLUMNS).in("kind", ["hoi", "kinh_nghiem"]).neq("status", "hidden").order("created_at", { ascending: false }).limit(200);
+    if (p.crop) q = q.eq("crop", p.crop);
+    const { data: others } = await q;
+    sameTopic = similarPosts(p, (others ?? []) as unknown as Post[], 5);
+  }
   const defaultTitle = `${p.crop_label ? p.crop_label + ": " : ""}${p.body.replace(/\s+/g, " ").slice(0, 70)}`;
   const shareText = `${k.icon} ${isQuestion ? "Bà con giúp với: " : ""}${p.body.replace(/\s+/g, " ").slice(0, 120)}`;
 
@@ -160,6 +169,27 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
                 </li>
               );
             })}
+          </ul>
+        </section>
+      )}
+
+      {sameTopic.length > 0 && (
+        <section className="rounded-2xl bg-sky-50 p-4" aria-label="Bài đăng cùng chủ đề">
+          <h2 className="text-lg font-bold text-sky-950">🔗 Bài đăng cùng chủ đề với bạn</h2>
+          <ul className="mt-2 flex flex-col gap-2">
+            {sameTopic.map((o) => (
+              <li key={o.id}>
+                <Link href={`/bang-tin/${o.id}`} className="flex min-h-12 items-center gap-3 rounded-xl bg-white px-3 py-2">
+                  <span className="text-2xl" aria-hidden>{o.status === "solved" ? "✅" : postKind(o.kind).icon}</span>
+                  <span className="min-w-0">
+                    <b className="line-clamp-2 block leading-tight">{o.body}</b>
+                    <span className="text-sm text-stone-600">
+                      {[o.status === "solved" ? "Đã giải quyết" : null, `${o.comment_count} ${o.kind === "hoi" ? "trả lời" : "bình luận"}`, timeAgo(o.created_at)].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
       )}

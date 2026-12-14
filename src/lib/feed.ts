@@ -196,3 +196,29 @@ export const EXPERT_WAYS = [
   "Hoặc có thành quả thật (năng suất cao, hàng đạt chuẩn, được nhiều người khen) thì ban quản trị xem và trao huy hiệu.",
   "Chỉ sai, gây hại cho bà con thì có thể bị gỡ huy hiệu.",
 ] as const;
+
+/**
+ * Bài đăng cùng chủ đề trên bảng tin (cùng cây / sâu bệnh, giống chữ). Câu đã giải quyết lên trước.
+ * Cần ít nhất 3 điểm mới tính là cùng chủ đề.
+ */
+export function similarPosts<P extends Pick<Post, "id" | "body" | "crop" | "pest_key" | "status" | "kind">>(
+  me: Pick<Post, "id" | "body" | "crop" | "pest_key">,
+  posts: P[],
+  limit = 5,
+) {
+  const q = keywords(me.body);
+  return posts
+    .filter((p) => p.id !== me.id)
+    .map((p) => ({
+      p,
+      score:
+        overlap(q, p.body) +
+        (me.crop && p.crop === me.crop ? 2 : 0) +
+        (me.pest_key && p.pest_key === me.pest_key ? 4 : 0) +
+        (p.status === "solved" ? 1 : 0),
+    }))
+    .filter((x) => x.score >= 3)
+    .sort((a, b) => Number(b.p.status === "solved") - Number(a.p.status === "solved") || b.score - a.score)
+    .slice(0, limit)
+    .map((x) => x.p);
+}

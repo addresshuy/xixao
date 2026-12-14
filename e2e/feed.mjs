@@ -104,7 +104,7 @@ ok("Mặc định chọn Hỏi bà con", await A.locator("input[name=kind][value
 await A.locator("label.chip:visible", { hasText: "Lúa" }).click();
 ok("Có ô chọn sâu bệnh khi là câu hỏi lúa", await seen(A.locator("#pest_key")));
 await A.locator("#body").fill("Lúa 45 ngày bị cháy lá, vết bệnh hình thoi màu xám, viền nâu. Có ai bị vậy không, xử lý sao?");
-ok("Gõ câu hỏi thì gợi ý sổ tay (đạo ôn)", await seen(A.getByText("Sổ tay có thể đã có câu trả lời"), 6000) && await seen(A.locator("a[href='/so-tay/lua/dao-on']")));
+ok("Đăng thẳng, không chặn bằng gợi ý", (await A.getByText("Sổ tay có thể đã có câu trả lời").count()) === 0);
 await A.locator("input[name=photo_pick]").setInputFiles(photo);
 ok("Ảnh hiện xem trước", await seen(A.locator("img[alt='Ảnh 1']")));
 await A.screenshot({ path: SHOT + "70-bang-tin-dang.png", fullPage: true });
@@ -133,7 +133,7 @@ ok("Bài hiện trên bảng tin gần tôi", await seen(W.getByText("vết bệ
 ok("Thẻ bài có loại + cây", await seen(W.getByText("🙋 Hỏi bà con")) && await seen(W.locator(".tag", { hasText: "Lúa" })));
 await W.getByText("vết bệnh hình thoi").click();
 await W.waitForURL(`**/bang-tin/${pid}`);
-ok("Sổ tay gợi ý bài giống ngay dưới câu hỏi", await seen(W.getByText("Sổ tay có bài giống câu hỏi này")));
+ok("Sổ tay gợi ý bài giống ngay dưới câu hỏi", await seen(W.getByText("Sổ tay có bài giống câu hỏi này")) && await seen(W.locator("a[href='/so-tay/lua/dao-on']")));
 await W.locator("#comment-body").fill("Đạo ôn đó. Rút nước bớt, ngưng bón đạm, phun thuốc có hoạt chất Tricyclazole lúc chiều mát, 5 ngày sau phun lại. Ruộng tui hết sau 1 tuần.");
 await W.locator("input[name=photo_pick]").setInputFiles(photo);
 await W.getByRole("button", { name: "Gửi", exact: true }).click();
@@ -209,12 +209,23 @@ ok("Trang sâu bệnh có nút hỏi bà con chọn sẵn", (await E.locator("a"
 await E.goto(BASE + "/so-tay?q=" + encodeURIComponent("đạo ôn lá"));
 ok("Tìm trong sổ tay ra kinh nghiệm bà con", await seen(E.locator(`a[href='/so-tay/kinh-nghiem/${tid}']`)));
 
-// 11. Câu hỏi giống sau này được chỉ tới bài sổ tay bà con
+// 11. Câu hỏi giống sau này: đăng thẳng, bên dưới là bài sổ tay bà con + bài đăng cùng chủ đề
 await E.goto(BASE + "/bang-tin/dang?loai=hoi&cay=lua&benh=dao-on");
 ok("Chọn sẵn cây + bệnh từ link", (await E.locator("#pest_key").inputValue()) === "dao-on");
 await E.locator("#body").fill("Ruộng tui lúa bị đạo ôn lá, rút nước rồi mà chưa hết, phun gì?");
-ok("Gợi ý bài kinh nghiệm bà con cho câu hỏi giống", await seen(E.locator(`a[href='/so-tay/kinh-nghiem/${tid}']`), 6000));
-await E.screenshot({ path: SHOT + "73-goi-y-so-tay.png", fullPage: true });
+await E.getByRole("button", { name: "Đăng lên bảng tin" }).click();
+await E.waitForURL(/\/bang-tin\/[0-9a-f-]{36}\?moi=1/);
+const qid2 = E.url().match(/bang-tin\/([0-9a-f-]{36})/)[1];
+ok("Câu hỏi giống được chỉ tới bài sổ tay bà con", await seen(E.locator(`a[href='/so-tay/kinh-nghiem/${tid}']`)));
+const topic = E.locator("section[aria-label='Bài đăng cùng chủ đề']");
+ok("Có mục 'Bài đăng cùng chủ đề với bạn'", await seen(topic.getByText("Bài đăng cùng chủ đề với bạn")));
+ok("Bài cùng chủ đề (đã giải quyết) hiện ở đó", await seen(topic.locator(`a[href='/bang-tin/${pid}']`)) && await seen(topic.getByText("Đã giải quyết")));
+await E.screenshot({ path: SHOT + "73-cung-chu-de.png", fullPage: true });
+cur = W;
+await W.goto(BASE + `/bang-tin/${pid}`);
+ok("Bài cũ cũng thấy câu hỏi mới cùng chủ đề", await seen(W.locator(`section[aria-label='Bài đăng cùng chủ đề'] a[href='/bang-tin/${qid2}']`)));
+cur = E;
+await E.goto(BASE + "/bang-tin/dang");
 
 // 12. Đăng khoe mùa không cây; lọc loại; gần / mọi nơi
 await E.locator("label", { hasText: "Khoe mùa" }).click();

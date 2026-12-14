@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
-import { startTransition, useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { PhotoPicker, usePhotos } from "@/components/photo-picker";
 import { CROPS, OTHER_CROP } from "@/lib/crops";
-import { MAX_POST_PHOTOS, POST_KINDS, suggestionHref, suggestionTitle, type Suggestion } from "@/lib/feed";
+import { MAX_POST_PHOTOS, POST_KINDS } from "@/lib/feed";
 import { pestsOf } from "@/lib/pests";
-import { createPost, suggestFor, type FormState } from "../actions";
+import { createPost, type FormState } from "../actions";
 
 export function PostForm({ kind: kind0, crop: crop0, pest: pest0 }: { kind: string; crop: string; pest: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(createPost, null);
@@ -14,25 +13,8 @@ export function PostForm({ kind: kind0, crop: crop0, pest: pest0 }: { kind: stri
   const [crop, setCrop] = useState(crop0);
   const [pest, setPest] = useState(pest0);
   const [body, setBody] = useState("");
-  const [tips, setTips] = useState<Suggestion[]>([]);
   const photos = usePhotos(MAX_POST_PHOTOS);
   const pests = crop && crop !== OTHER_CROP ? pestsOf(crop) : [];
-
-  // Đang gõ câu hỏi: tìm bài sổ tay giống (chờ ngưng gõ 0,7 giây)
-  useEffect(() => {
-    if (kind !== "hoi") return;
-    let live = true;
-    const t = setTimeout(() => {
-      suggestFor(body, crop || null, pest || null)
-        .then((s) => live && setTips(s))
-        .catch(() => {});
-    }, 700);
-    return () => {
-      live = false;
-      clearTimeout(t);
-    };
-  }, [kind, body, crop, pest]);
-  const shownTips = kind === "hoi" ? tips : [];
 
   const placeholder =
     kind === "hoi"
@@ -110,29 +92,6 @@ export function PostForm({ kind: kind0, crop: crop0, pest: pest0 }: { kind: stri
         <label className="label" htmlFor="body">{kind === "hoi" ? "Câu hỏi của bạn" : "Nội dung"}</label>
         <textarea id="body" name="body" rows={5} maxLength={2000} required className="input" placeholder={placeholder} value={body} onChange={(e) => setBody(e.target.value)} />
       </div>
-
-      {shownTips.length > 0 && (
-        <section aria-live="polite" className="rounded-2xl bg-amber-50 p-4">
-          <h2 className="text-lg font-bold text-amber-950">📖 Sổ tay có thể đã có câu trả lời</h2>
-          <ul className="mt-2 flex flex-col gap-2">
-            {shownTips.map((s) => {
-              const t = suggestionTitle(s);
-              return (
-                <li key={suggestionHref(s)}>
-                  <Link href={suggestionHref(s)} target="_blank" className="flex min-h-12 items-center gap-3 rounded-xl bg-white px-3 py-2">
-                    <span className="text-2xl" aria-hidden>{t.icon}</span>
-                    <span className="min-w-0">
-                      <b className="block leading-tight">{t.title}</b>
-                      <span className="text-sm text-stone-600">{t.sub}</span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-2 text-stone-700">Chưa đúng ý? Cứ đăng câu hỏi, bà con sẽ trả lời.</p>
-        </section>
-      )}
 
       <fieldset>
         <legend className="label">Ảnh (tối đa {MAX_POST_PHOTOS})</legend>
