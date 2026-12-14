@@ -78,7 +78,7 @@ try {
   await p.waitForURL(/\/cua-toi/);
   await p.locator("h1:visible", { hasText: "Việc của tôi" }).waitFor();
 ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.locator(":text('test-home việc gần'):visible").count()) >= 1);
-  ok("Người làm: chip Thu chi thay cho Trạng thái", (await p.locator("nav[aria-label^='Thu chi'] button[aria-label^='Thu chi']:visible").count()) === 1);
+  ok("Người làm: chip Thu chi thay cho Trạng thái", (await p.locator("nav[aria-label^='Thu chi'] a[aria-label^='Thu chi']:visible").count()) === 1);
   await p.locator('header button[aria-label^="Trạng thái"]:visible').click();
   ok("Bấm ảnh đại diện mở bảng trạng thái", await p.getByRole("dialog", { name: "Trạng thái tìm việc" }).waitFor().then(() => true, () => false));
   await p.getByRole("dialog").getByRole("button", { name: "Đóng" }).click();

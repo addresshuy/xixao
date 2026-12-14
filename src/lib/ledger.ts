@@ -1,10 +1,10 @@
 /** Sổ thu chi cá nhân theo vai trò (người làm thuê, đội máy, thương lái). Số tiền tính bằng đồng. */
 export type LedgerKind = { value: string; icon: string; label: string };
-export type LedgerEntry = { id: string; dir: "thu" | "chi"; kind: string; amount: number; note: string | null; spent_on: string };
+export type LedgerEntry = { id: string; dir: "thu" | "chi"; kind: string; amount: number; note: string | null; spent_on: string; ref: string | null };
 /** Khoản app tự tính (tiền công việc được chọn, tiền mua hàng trên chợ). */
 export type AutoLine = { dir: "thu" | "chi"; label: string; sub?: string; amount: number | null };
 
-export const ENTRY_COLUMNS = "id, dir, kind, amount, note, spent_on";
+export const ENTRY_COLUMNS = "id, dir, kind, amount, note, spent_on, ref";
 
 const KHAC_THU = { value: "khac_thu", icon: "➕", label: "Khoản thu khác" };
 const KHAC_CHI = { value: "khac", icon: "➕", label: "Khoản chi khác" };
@@ -54,5 +54,27 @@ export function totals(auto: AutoLine[], entries: LedgerEntry[]) {
     auto.filter((a) => a.dir === dir).reduce((s, a) => s + (a.amount ?? 0), 0) + entries.filter((e) => e.dir === dir).reduce((s, e) => s + Number(e.amount), 0);
   const thu = sum("thu");
   const chi = sum("chi");
+  return { thu, chi, loi: thu - chi };
+}
+
+/** Khoản thu chính của một việc máy (đội máy ghi mỗi lần làm máy cho ai). */
+export const MACHINE_JOB_KIND = "lam_may";
+
+/** Khoản chi gắn được vào một lô / một việc (bỏ những loại không hợp). */
+export function kindsForItem(role: string | null | undefined) {
+  const k = kindsFor(role);
+  if (role === "service") return { thu: k.thu.filter((x) => x.value !== MACHINE_JOB_KIND), chi: k.chi };
+  if (role === "buyer") return { thu: k.thu, chi: k.chi.filter((x) => x.value !== "mua_ngoai") };
+  return { thu: [{ value: "khac_thu", icon: "🎁", label: "Tiền thưởng, bồi dưỡng" }], chi: k.chi };
+}
+
+/** Lời lỗ của 1 lô / 1 việc: khoản gốc (mua hàng, tiền công, tiền làm máy) cộng các khoản gắn vào. */
+export function itemTotals(base: { dir: "thu" | "chi"; amount: number | null } | null, entries: LedgerEntry[]) {
+  let thu = entries.filter((e) => e.dir === "thu").reduce((s, e) => s + Number(e.amount), 0);
+  let chi = entries.filter((e) => e.dir === "chi").reduce((s, e) => s + Number(e.amount), 0);
+  if (base?.amount != null) {
+    if (base.dir === "thu") thu += base.amount;
+    else chi += base.amount;
+  }
   return { thu, chi, loi: thu - chi };
 }

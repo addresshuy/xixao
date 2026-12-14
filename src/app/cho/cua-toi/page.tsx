@@ -9,7 +9,6 @@ import {
   OFFER_COLUMNS,
   REQUEST_COLUMNS,
   type BuyRequest,
-  formatQty,
   type Listing,
   type Offer,
 } from "@/lib/market";
@@ -62,22 +61,7 @@ async function MyMarketContent() {
   const money =
     role === "buyer" ? (
       <div data-testid="market-money">
-        <Ledger
-          supabase={supabase}
-          userId={userId}
-          role="buyer"
-          variant="wide"
-          auto={deals.map((o) => {
-            const it = o.listing ?? o.request;
-            return {
-              dir: "chi" as const,
-              label: `Mua ${it?.crop_label.toLowerCase() ?? "nông sản"}${o.status === "done" ? " ✅" : ""}`,
-              sub: `${o.pickup_date.slice(8, 10)}/${o.pickup_date.slice(5, 7)} · ${formatQty(o.quantity_kg)} · ${o.farmer?.full_name ?? "Nông dân"}`,
-              amount: o.price_per_kg * Number(o.quantity_kg),
-            };
-          })}
-          autoNote="Đơn đã chốt trên chợ tự cộng vào chi. Bán lại được bao nhiêu, tiền xe, bốc xếp bạn ghi thêm để biết lời lỗ."
-        />
+        <Ledger supabase={supabase} userId={userId} role="buyer" variant="wide" />
       </div>
     ) : (
     <section className="rounded-2xl bg-amber-50 p-4" data-testid="market-money">

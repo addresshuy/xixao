@@ -6,8 +6,20 @@ import type { LedgerKind } from "@/lib/ledger";
 import { formatVND, parseMoneyInput } from "@/lib/money";
 
 /** Ghi 1 khoản thu / chi: chọn Thu hay Chi, chạm loại, gõ số tiền (ngàn). */
-export function EntryForm({ kinds, today }: { kinds: { thu: LedgerKind[]; chi: LedgerKind[] }; today: string }) {
-  const [dir, setDir] = useState<"thu" | "chi">("chi");
+export function EntryForm({
+  kinds,
+  today,
+  refId,
+  title = "+ Ghi thêm khoản",
+  startDir = "chi",
+}: {
+  kinds: { thu: LedgerKind[]; chi: LedgerKind[] };
+  today: string;
+  refId?: string;
+  title?: string;
+  startDir?: "thu" | "chi";
+}) {
+  const [dir, setDir] = useState<"thu" | "chi">(startDir);
   const [kind, setKind] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
   const [state, action, pending] = useActionState<EntryFormState, FormData>(async (prev, fd) => {
@@ -24,7 +36,7 @@ export function EntryForm({ kinds, today }: { kinds: { thu: LedgerKind[]; chi: L
 
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm" data-testid="ledger-form">
-      <p className="font-semibold">+ Ghi thêm khoản</p>
+      <p className="font-semibold">{title}</p>
       <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Thu hay chi">
         {(["thu", "chi"] as const).map((d) => (
           <button
@@ -68,6 +80,7 @@ export function EntryForm({ kinds, today }: { kinds: { thu: LedgerKind[]; chi: L
         >
           <input type="hidden" name="dir" value={dir} />
           <input type="hidden" name="kind" value={k.value} />
+          {refId && <input type="hidden" name="ref" value={refId} />}
           <p className="font-bold">
             {k.icon} {k.label}
           </p>
@@ -77,7 +90,7 @@ export function EntryForm({ kinds, today }: { kinds: { thu: LedgerKind[]; chi: L
             {typeof preview === "number" && <span className="mt-1 block text-center">= {formatVND(preview)}</span>}
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <input name="note" className="input" placeholder="Ghi chú (không bắt buộc)" maxLength={120} />
+            <input name="note" className="input" placeholder={k.value === "lam_may" ? "Làm cho ai, việc gì" : "Ghi chú (không bắt buộc)"} maxLength={120} />
             <input name="spent_on" type="date" defaultValue={today} max={today} className="input" aria-label="Ngày" />
           </div>
           {state?.error && <p className="font-semibold text-red-700">{state.error}</p>}
