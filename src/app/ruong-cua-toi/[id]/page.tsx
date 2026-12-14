@@ -164,6 +164,9 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
         <TileSheet icon="📋" label="Việc" value={`${todo.length} chưa làm`} sub={`Xong ${rows.length - todo.length}/${rows.length}`} title="Việc của thửa" defaultOpen={mo === "viec"}>
           <TaskList plotId={plot.id} rows={rows} editable={growing} />
           <p className="text-sm text-stone-600">Lịch tham khảo theo {crop?.label.toLowerCase()}, tuỳ giống và thời tiết.</p>
+          {crop && (
+            <Link href={`/so-tay/${crop.value}`} className="block py-2 text-center text-green-800 underline">📖 Cách trồng, bón phân {crop.label.toLowerCase()}</Link>
+          )}
         </TileSheet>
         {growing && crop && (
           <TileSheet icon="🐛" label="Sâu bệnh" value={pests.length ? `${pests.length} cần để ý` : "Xem"} tone="bg-lime-50" title="Sâu bệnh cần để ý lúc này" defaultOpen={mo === "sau"}>

@@ -23,10 +23,10 @@ async function ProfilePageContent() {
       ? [
           { href: "/thong-bao", label: "🔔 Thông báo" },
           { href: "/viec-cua-toi", label: "📋 Việc tôi đã đăng" },
-          { href: "/so-tay", label: "🐛 Sâu bệnh, hỏi AI" },
+          { href: "/so-tay", label: "📖 Sổ tay nhà nông, hỏi AI" },
           { href: "/doi-dich-vu", label: "🚜 Tìm đội máy gần tôi" },
         ]
-      : [{ href: "/so-tay", label: "🐛 Sâu bệnh, hỏi AI" }];
+      : [{ href: "/so-tay", label: "📖 Sổ tay nhà nông, hỏi AI" }];
   const done = !!profile.full_name;
 
   return (

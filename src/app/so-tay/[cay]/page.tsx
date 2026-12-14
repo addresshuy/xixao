@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { CROPS, findCrop } from "@/lib/crops";
 import { KIND_LABEL, pestsOf } from "@/lib/pests";
 import { PestRow } from "../pest-row";
+import { ArticleRow } from "../article-row";
+import { articlesOf } from "@/lib/wiki";
 
 export function generateStaticParams() {
   return CROPS.map((c) => ({ cay: c.value }));
@@ -14,15 +16,23 @@ export default async function CropPestsPage({ params }: PageProps<"/so-tay/[cay]
   const crop = findCrop(cay);
   if (!crop) notFound();
   const pests = pestsOf(cay);
+  const articles = articlesOf(cay);
   const kinds = (["sau", "benh", "khac"] as const).filter((k) => pests.some((p) => p.kind === k));
 
   return (
     <div className="flex flex-col gap-5 pt-4">
       <div>
-        <Link href="/so-tay" className="text-green-800 underline">← Sâu bệnh</Link>
+        <Link href="/so-tay" className="text-green-800 underline">← Sổ tay</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">{crop.icon} {crop.label}</h1>
-        <p className="text-stone-600">Sâu bệnh hay gặp, xếp theo thứ tự trong vụ.</p>
+        <p className="text-stone-600">Cách trồng, bón phân, thu hoạch và sâu bệnh hay gặp.</p>
       </div>
+      {articles.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-xl font-bold">📖 Cách làm</h2>
+          {articles.map((a) => <ArticleRow key={a.slug} a={a} />)}
+        </section>
+      )}
+      <h2 id="sau-benh" className="scroll-mt-4 text-2xl font-bold text-green-800">🐛 Sâu bệnh</h2>
       {kinds.map((k) => (
         <section key={k} className="flex flex-col gap-2">
           <h2 className="text-xl font-bold">{KIND_LABEL[k]}</h2>

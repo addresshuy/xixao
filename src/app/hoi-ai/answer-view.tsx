@@ -1,11 +1,13 @@
 import Link from "next/link";
 import type { AiAnswer } from "@/lib/ai";
 import { PESTS } from "@/lib/pests";
+import { findArticle } from "@/lib/wiki";
 
 const CONF = { cao: "bg-red-100 text-red-900", "vừa": "bg-amber-100 text-amber-900", "thấp": "bg-stone-200 text-stone-800" } as const;
 
 /** Câu trả lời của AI, chữ to, chia mục bằng icon. Dùng cho câu vừa hỏi và lịch sử. */
 export function AnswerView({ a }: { a: AiAnswer }) {
+  const article = !a.off_topic && a.article ? findArticle(a.article) : undefined;
   return (
     <div className="flex flex-col gap-3">
       <p className="text-xl font-semibold leading-snug">{a.summary}</p>
@@ -40,6 +42,15 @@ export function AnswerView({ a }: { a: AiAnswer }) {
           <h3 className="text-lg font-bold">🛡️ Phòng lần sau</h3>
           <ul className="mt-1 flex list-disc flex-col gap-1 pl-6 text-lg">{a.prevent.map((s) => <li key={s}>{s}</li>)}</ul>
         </section>
+      )}
+      {article && (
+        <Link href={`/so-tay/bai/${article.slug}`} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
+          <span className="text-3xl" aria-hidden>{article.icon}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm text-stone-600">📖 Đọc thêm trong sổ tay</span>
+            <b className="block text-lg leading-tight">{article.title}</b>
+          </span>
+        </Link>
       )}
       {a.see_expert && <p className="rounded-2xl bg-red-50 p-4 text-lg text-red-950">☎️ {a.see_expert}</p>}
       {a.need_spray && (
