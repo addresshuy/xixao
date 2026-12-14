@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { STAGES, type Stage } from "@/lib/crops";
 import { toggleTask } from "../actions";
 
 export type TaskRow = {
@@ -13,6 +14,7 @@ export type TaskRow = {
   late: boolean;
   soon: boolean;
   isHarvest: boolean;
+  stage: Stage;
 };
 
 const hireHref = (plotId: string, keys: string[]) => `/dang-viec?${new URLSearchParams({ thua: plotId, viec: keys.join(",") }).toString()}`;
@@ -88,7 +90,7 @@ export function TaskList({ plotId, rows, editable }: { plotId: string; rows: Tas
 }
 
 /** Thuê người: chạm chọn 1 hay nhiều việc, rồi đăng 1 tin. Việc sắp tới được chọn sẵn. */
-export function HirePicker({ plotId, rows, preselect }: { plotId: string; rows: TaskRow[]; preselect: string[] }) {
+export function HirePicker({ plotId, rows, preselect, inline = false }: { plotId: string; rows: TaskRow[]; preselect: string[]; inline?: boolean }) {
   const todo = rows.filter((t) => !t.done);
   const [picked, setPicked] = useState<string[]>(preselect);
   const toggle = (k: string) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
@@ -124,7 +126,7 @@ export function HirePicker({ plotId, rows, preselect }: { plotId: string; rows: 
         })}
       </ul>
       {todo.length === 0 && <p className="rounded-2xl bg-white p-4">Không còn việc nào trong kế hoạch.</p>}
-      <div className="sticky bottom-0 flex flex-col gap-2 bg-stone-50 pt-2">
+      <div className={`flex flex-col gap-2 pt-2 ${inline ? "" : "sticky bottom-0 bg-stone-50"}`}>
         {keys.length > 0 ? (
           <Link href={hireHref(plotId, keys)} className="btn-primary text-center">
             Bước 2. Đăng 1 tin cho {keys.length} việc →
@@ -137,5 +139,99 @@ export function HirePicker({ plotId, rows, preselect }: { plotId: string; rows: 
         </Link>
       </div>
     </div>
+  );
+}
+
+/**
+ * Tiến độ theo giai đoạn: các bước Chuẩn bị → Thu hoạch, giai đoạn đang làm tô vàng.
+ * Chạm một bước để xem việc của giai đoạn đó, tích xong, hoặc thuê người cho cả giai đoạn.
+ */
+export function StageProgress({ plotId, rows, editable }: { plotId: string; rows: TaskRow[]; editable: boolean }) {
+  const stages = STAGES.filter((s) => rows.some((r) => r.stage === s.value));
+  const firstTodo = rows.find((r) => !r.done);
+  const curIdx = firstTodo ? stages.findIndex((s) => s.value === firstTodo.stage) : stages.length;
+  const [sel, setSel] = useState(Math.min(curIdx, stages.length - 1));
+  const [hiring, setHiring] = useState(false);
+  if (!stages.length) return null;
+  const s = stages[sel];
+  const list = rows.filter((r) => r.stage === s.value);
+  const left = list.filter((r) => !r.done);
+  return (
+    <section className="rounded-3xl bg-white p-4 shadow-sm" aria-label="Tiến độ theo giai đoạn">
+      <p className="font-semibold text-stone-600">Tiến độ mùa vụ</p>
+      <ol className="mt-2 flex">
+        {stages.map((st, i) => {
+          const state = i < curIdx ? "done" : i === curIdx ? "now" : "next";
+          return (
+            <li key={st.value} className="relative flex flex-1 flex-col items-center">
+              {i > 0 && <span aria-hidden className={`absolute top-[22px] right-1/2 left-[-50%] h-1 ${state === "next" ? "bg-stone-200" : "bg-green-700"}`} />}
+              <button
+                type="button"
+                aria-pressed={i === sel}
+                aria-label={`${st.label}${state === "done" ? ", đã xong" : state === "now" ? ", đang làm" : ""}`}
+                onClick={() => {
+                  setSel(i);
+                  setHiring(false);
+                }}
+                className="relative z-10 flex flex-col items-center gap-1"
+              >
+                <span
+                  className={`flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white text-xl ${
+                    state === "done" ? "bg-green-700 text-white" : state === "now" ? "bg-amber-300 ring-[3px] ring-green-700" : "bg-stone-100"
+                  }`}
+                >
+                  {state === "done" ? "✓" : st.icon}
+                </span>
+                <span className={`text-center text-sm leading-tight font-semibold ${i === sel ? "text-green-800 underline decoration-amber-400 decoration-[3px] underline-offset-4" : "text-stone-600"}`}>
+                  {st.label}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="mt-3 rounded-2xl border-2 border-green-100 p-3">
+        <p className="text-lg font-bold">
+          {s.icon} {s.label}{" "}
+          {sel === curIdx && <span className="rounded-lg bg-amber-100 px-2 text-sm text-amber-900">Đang ở đây</span>}
+        </p>
+        <p className="text-stone-600">{left.length ? `${left.length} việc chưa làm` : "Đã xong giai đoạn này"}</p>
+        {hiring ? (
+          <div className="mt-2">
+            <HirePicker plotId={plotId} rows={list} preselect={left.map((r) => r.key)} inline />
+            <button type="button" className="mt-2 w-full py-2 text-green-800 underline" onClick={() => setHiring(false)}>
+              ← Quay lại việc của giai đoạn
+            </button>
+          </div>
+        ) : (
+          <>
+            <ul className="mt-1 flex flex-col">
+              {list.map((t) => (
+                <li key={t.key} className="flex items-center gap-3 border-t border-stone-100 py-2">
+                  {editable ? <CheckButton plotId={plotId} t={t} /> : <span className="w-12 text-center text-xl">{t.done ? "✅" : "⬜"}</span>}
+                  <div className="min-w-0 flex-1">
+                    <p className={`font-semibold leading-tight ${t.done ? "text-stone-500 line-through" : ""}`}>{t.title}</p>
+                    <p className="text-sm text-stone-600">
+                      {t.dateLabel}
+                      {!t.done && (
+                        <>
+                          {" · "}
+                          <span className={t.late ? "font-semibold text-red-700" : t.soon ? "font-semibold text-amber-700" : ""}>{t.relLabel}</span>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {editable && left.length > 0 && (
+              <button type="button" className="mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-amber-100 text-lg font-bold text-amber-900" onClick={() => setHiring(true)}>
+                👥 Thuê người cho {s.label.toLowerCase()}
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </section>
   );
 }
