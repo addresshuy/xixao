@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { findCrop } from "@/lib/crops";
+import { cropOf } from "@/lib/crops";
 import { formatDateVN } from "@/lib/constants";
 import { formatMoneyShort, plotValue } from "@/lib/money";
 import { formatArea, planOf, plotProgress, relativeDay, type Plot } from "@/lib/plots";
 
 export function PlotCard({ plot }: { plot: Plot }) {
-  const crop = findCrop(plot.crop);
+  const crop = cropOf(plot);
   const pct = plotProgress(plot);
   const next = planOf(plot).find((t) => !t.done);
   const harvested = plot.status === "harvested";

@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { findCrop } from "./crops";
+import { cropOf } from "./crops";
 import { todayVN } from "./constants";
 import { planOf, PLOT_COLUMNS, type Plot } from "./plots";
 
@@ -32,12 +32,12 @@ export async function queueTaskReminders(admin: SupabaseClient) {
   const rows = [...byOwner].map(([owner, list]) => {
     const first = list[0];
     const when = (d: string) => (d === today ? "Hôm nay" : "Ngày mai");
-    const lines = list.slice(0, 2).map((x) => `${when(x.date)}: ${x.title} (${findCrop(x.plot.crop)?.icon ?? ""} ${x.plot.name})`);
+    const lines = list.slice(0, 2).map((x) => `${when(x.date)}: ${x.title} (${cropOf(x.plot).icon} ${x.plot.name})`);
     return {
       user_id: owner,
       kind: "task_reminder",
       title: list.length > 1 ? `📋 ${list.length} việc ruộng cần làm` : `📋 ${when(first.date)}: ${first.title}`,
-      body: (list.length > 1 ? lines.join(" · ") : `${findCrop(first.plot.crop)?.icon ?? ""} ${first.plot.name}`) + " · Chạm để xem hoặc thuê người",
+      body: (list.length > 1 ? lines.join(" · ") : `${cropOf(first.plot).icon} ${first.plot.name}`) + " · Chạm để xem hoặc thuê người",
       url: list.length > 1 ? "/trang-chu" : `/ruong-cua-toi/${first.plot.id}`,
       dedupe: `tasks:${today}`,
     };

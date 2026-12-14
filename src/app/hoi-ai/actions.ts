@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { AI_DAILY_LIMIT, aiEnabled, type AiAnswer } from "@/lib/ai";
-import { CROPS, daysBetween, findCrop } from "@/lib/crops";
+import { CROPS, cropOf, daysBetween, findCrop } from "@/lib/crops";
 import { todayVN } from "@/lib/constants";
 import { PESTS } from "@/lib/pests";
 import { ARTICLES } from "@/lib/wiki";
@@ -96,7 +96,7 @@ export async function askAi(_prev: AskState, formData: FormData): Promise<AskSta
     const plot = data as Plot | null;
     if (plot) {
       plotId = plot.id;
-      crop = findCrop(plot.crop) ?? crop;
+      crop = cropOf(plot);
       context = `Thửa "${plot.name}", ${crop?.label}, ${crop?.startLabel.toLowerCase()} ${plot.start_date}, hôm nay là ngày thứ ${daysBetween(plot.start_date, todayVN())}.`;
     }
   }

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { addDays, buildPlan, findCrop } from "@/lib/crops";
+import { addDays, buildPlan, cropOf, customCrop, daysBetween, findCrop, isCustomIcon, OTHER_CROP } from "@/lib/crops";
 import { todayVN } from "@/lib/constants";
 import { readLatLng } from "@/lib/geo";
 import { estimateKg, parseMoneyInput, parsePriceInput } from "@/lib/money";
@@ -27,11 +27,21 @@ export async function createPlot(_prev: PlotFormState, formData: FormData): Prom
   const { data: profile } = await supabase.from("profiles").select("role, lat, lng").eq("id", userId).single();
   if (profile?.role !== "farmer") return { error: "Chỉ chủ ruộng mới thêm thửa được." };
 
-  const crop = findCrop(String(formData.get("crop") ?? ""));
-  if (!crop) return { error: "Bạn chọn loại cây giúp mình nhé." };
-  const name = String(formData.get("name") ?? "").trim().slice(0, 60) || `${crop.label}`;
+  const cropValue = String(formData.get("crop") ?? "");
+  let crop = findCrop(cropValue);
+  let crop_name: string | null = null;
+  let crop_icon: string | null = null;
+  if (cropValue === OTHER_CROP) {
+    crop_name = String(formData.get("crop_name") ?? "").replace(/\s+/g, " ").trim().slice(0, 40) || null;
+    if (!crop_name) return { error: "Bạn gõ tên cây đang trồng giúp mình nhé." };
+    const icon = String(formData.get("crop_icon") ?? "");
+    crop_icon = isCustomIcon(icon) ? icon : "🌱";
+  }
+  if (!crop && cropValue !== OTHER_CROP) return { error: "Bạn chọn loại cây giúp mình nhé." };
   const start = String(formData.get("start_date") ?? "");
   const harvest = String(formData.get("harvest_date") ?? "");
+  if (!crop) crop = customCrop(crop_name, crop_icon, isDate(start) && isDate(harvest) ? daysBetween(start, harvest) : 60);
+  const name = String(formData.get("name") ?? "").trim().slice(0, 60) || `${crop.label}`;
   if (!isDate(start)) return { error: `Bạn nhập ${crop.startLabel.toLowerCase()} giúp mình nhé.` };
   if (!isDate(harvest) || harvest < start) return { error: "Ngày thu hoạch phải sau ngày bắt đầu." };
   if (harvest > addDays(start, 400)) return { error: "Ngày thu hoạch xa quá, bạn kiểm tra lại nhé." };
@@ -42,6 +52,11 @@ export async function createPlot(_prev: PlotFormState, formData: FormData): Prom
     return { error: "Diện tích chưa đúng." };
   const unit = String(formData.get("area_unit") ?? "cong");
   if (!["cong", "ha", "m2"].includes(unit)) return { error: "Đơn vị diện tích chưa đúng." };
+
+  // Sản lượng nông dân tự ghi (không bắt buộc); cây trong danh sách thì ước tính theo diện tích.
+  const kgRaw = String(formData.get("kg") ?? "").replace(/\./g, "").replace(",", ".").trim();
+  const kg = kgRaw === "" ? null : Number(kgRaw);
+  if (kg != null && (!Number.isFinite(kg) || kg < 0 || kg > 1e8)) return { error: "Số ký dự kiến chưa đúng." };
 
   // Thêm thửa giữa mùa: coi như các việc đã qua ngày là đã làm, để không báo trễ hàng loạt.
   const today = todayVN();
@@ -55,12 +70,14 @@ export async function createPlot(_prev: PlotFormState, formData: FormData): Prom
       owner_id: userId,
       name,
       crop: crop.value,
+      crop_name,
+      crop_icon,
       area,
       area_unit: unit,
       start_date: start,
       harvest_date: harvest,
       done_tasks,
-      expected_kg: estimateKg(crop.value, area, unit as "cong" | "ha" | "m2"),
+      expected_kg: kg ?? estimateKg(crop.value, area, unit as "cong" | "ha" | "m2"),
       note: String(formData.get("note") ?? "").trim().slice(0, 500) || null,
       ...(readLatLng(formData) ?? { lat: profile.lat, lng: profile.lng }),
     })
@@ -75,8 +92,8 @@ export async function toggleTask(formData: FormData) {
   const { supabase, userId } = await requireFarmer();
   const id = String(formData.get("id") ?? "");
   const key = String(formData.get("key") ?? "");
-  const { data: plot } = await supabase.from("plots").select("crop, done_tasks").eq("id", id).eq("owner_id", userId).single();
-  const crop = plot && findCrop(plot.crop);
+  const { data: plot } = await supabase.from("plots").select("crop, crop_name, crop_icon, done_tasks").eq("id", id).eq("owner_id", userId).single();
+  const crop = plot && cropOf(plot);
   if (!crop || !crop.tasks.some((t) => t.key === key)) return;
   const done: string[] = plot.done_tasks ?? [];
   const next = done.includes(key) ? done.filter((k) => k !== key) : [...done, key];

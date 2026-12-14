@@ -196,3 +196,84 @@ export function buildPlan(crop: Crop, start: string, harvest: string, done: stri
     };
   });
 }
+
+/** Cây nông dân tự thêm khi không có trong danh sách: lưu `crop = "khac"` kèm tên và hình. */
+export const OTHER_CROP = "khac";
+
+/** Hình để chọn cho cây tự thêm. Dùng emoji cũ để điện thoại đời cũ vẫn hiện được. */
+export const CUSTOM_ICONS = [
+  "🌱", "🌿", "🌶️", "🥒", "🍅", "🍆", "🥕", "🎃", "🍉", "🥜", "🧅", "🧄",
+  "🥔", "🍠", "🍈", "🐉", "🍌", "🍊", "🍋", "🥥", "🍍", "🍇", "🥭", "🌻",
+] as const;
+
+/** Gợi ý chạm nhanh: điền sẵn tên, hình và số ngày tới thu hoạch (mức tham khảo). */
+export const CUSTOM_SUGGESTIONS = [
+  { label: "Ớt", icon: "🌶️", days: 90 },
+  { label: "Dưa leo", icon: "🥒", days: 40 },
+  { label: "Cà chua", icon: "🍅", days: 75 },
+  { label: "Đậu bắp", icon: "🌿", days: 50 },
+  { label: "Khổ qua", icon: "🥒", days: 45 },
+  { label: "Bí đỏ", icon: "🎃", days: 90 },
+  { label: "Dưa hấu", icon: "🍉", days: 65 },
+  { label: "Đậu phộng", icon: "🥜", days: 90 },
+  { label: "Hành lá", icon: "🧅", days: 45 },
+  { label: "Khoai mì", icon: "🥔", days: 270 },
+  { label: "Sầu riêng", icon: "🍈", days: 110 },
+  { label: "Thanh long", icon: "🐉", days: 35 },
+  { label: "Chuối", icon: "🍌", days: 300 },
+  { label: "Bưởi", icon: "🍊", days: 210 },
+] as const;
+
+/** Chọn nhanh "bao lâu thì thu hoạch" cho cây tự thêm. */
+export const HARVEST_QUICK = [
+  { label: "1 tháng", days: 30 },
+  { label: "2 tháng", days: 60 },
+  { label: "3 tháng", days: 90 },
+  { label: "4 tháng", days: 120 },
+  { label: "6 tháng", days: 180 },
+  { label: "1 năm", days: 365 },
+] as const;
+
+export const isCustomIcon = (s: string) => (CUSTOM_ICONS as readonly string[]).includes(s);
+
+/**
+ * Cây tự thêm không có lịch mẫu riêng: dùng lịch chung chia theo số ngày từ lúc trồng tới thu hoạch
+ * (do nông dân chọn). Không có sản lượng tham khảo, nông dân tự ghi số ký.
+ */
+export function customCrop(name?: string | null, icon?: string | null, days = 60): Crop {
+  const d = Math.max(7, Math.round(days));
+  const tasks: CropTask[] = [
+    { key: "lam_dat", day: -3, title: "Làm đất, chuẩn bị chỗ trồng", job: "cuoc_liep", workers: 2 },
+    { key: "trong", day: 0, title: "Xuống giống, trồng cây", job: "viec_chung", workers: 2 },
+    { key: "bon1", day: Math.max(1, Math.round(d * 0.25)), title: "Bón phân, làm cỏ lần 1", job: "viec_chung", workers: 1 },
+  ];
+  if (d >= 30) tasks.push({ key: "bon2", day: Math.round(d * 0.6), title: "Bón phân, làm cỏ lần 2", job: "viec_chung", workers: 1 });
+  tasks.push({ key: "thu", day: d, title: "Thu hoạch", job: "viec_chung", workers: 3 });
+  return {
+    value: OTHER_CROP,
+    icon: icon && isCustomIcon(icon) ? icon : "🌱",
+    label: name?.trim() || "Cây khác",
+    startLabel: "Ngày trồng / bắt đầu vụ",
+    harvestDays: [d, d],
+    yieldPerCong: 0,
+    traitHints: [],
+    dishHints: [],
+    tasks,
+  };
+}
+
+/** Cây của một thửa: cây trong danh sách, hoặc cây nông dân tự thêm. */
+export function cropOf(p: {
+  crop: string;
+  crop_name?: string | null;
+  crop_icon?: string | null;
+  start_date?: string;
+  harvest_date?: string;
+}): Crop {
+  const known = findCrop(p.crop);
+  if (known) return known;
+  const days = p.start_date && p.harvest_date ? daysBetween(p.start_date, p.harvest_date) : 60;
+  return customCrop(p.crop_name, p.crop_icon, days);
+}
+
+export const isCustom = (crop: Crop) => crop.value === OTHER_CROP;

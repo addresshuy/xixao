@@ -1,10 +1,13 @@
-import { buildPlan, daysBetween, findCrop, type PlanItem } from "./crops";
+import { buildPlan, cropOf, daysBetween, type PlanItem } from "./crops";
 import { todayVN } from "./constants";
 
 export type Plot = {
   id: string;
   name: string;
   crop: string;
+  /** Tên và hình của cây tự thêm (crop = "khac"). */
+  crop_name: string | null;
+  crop_icon: string | null;
   area: number | null;
   area_unit: "cong" | "ha" | "m2";
   start_date: string;
@@ -21,7 +24,7 @@ export type Plot = {
 };
 
 export const PLOT_COLUMNS =
-  "id, name, crop, area, area_unit, start_date, harvest_date, done_tasks, lat, lng, note, status, price_per_kg, price_date, expected_kg, variety";
+  "id, name, crop, crop_name, crop_icon, area, area_unit, start_date, harvest_date, done_tasks, lat, lng, note, status, price_per_kg, price_date, expected_kg, variety";
 
 export const AREA_UNITS = { cong: "công", ha: "ha", m2: "m²" } as const;
 
@@ -46,8 +49,7 @@ export function plotProgress(p: Plot) {
 }
 
 export function planOf(p: Plot): PlanItem[] {
-  const crop = findCrop(p.crop);
-  return crop ? buildPlan(crop, p.start_date, p.harvest_date, p.done_tasks) : [];
+  return buildPlan(cropOf(p), p.start_date, p.harvest_date, p.done_tasks);
 }
 
 /** Việc chưa làm, từ 7 ngày trước tới `days` ngày tới, sắp theo ngày. */

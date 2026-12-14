@@ -6,7 +6,7 @@ import { pushAfter } from "@/lib/push-after";
 import { SKILLS, todayVN } from "@/lib/constants";
 import { readLatLng } from "@/lib/geo";
 import { isWageUnit, parseWageInput } from "@/lib/wage";
-import { buildPlan, findCrop } from "@/lib/crops";
+import { buildPlan, cropOf } from "@/lib/crops";
 
 export type JobFormState = { error?: string } | null;
 
@@ -53,11 +53,11 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
   if (/^[0-9a-f-]{36}$/.test(plotRaw)) {
     const { data: plot } = await supabase
       .from("plots")
-      .select("id, crop, start_date, harvest_date, done_tasks")
+      .select("id, crop, crop_name, crop_icon, start_date, harvest_date, done_tasks")
       .eq("id", plotRaw)
       .eq("owner_id", userId)
       .maybeSingle();
-    const crop = plot && findCrop(plot.crop);
+    const crop = plot && cropOf(plot);
     if (plot && crop) {
       plot_id = plot.id;
       const keys = formData.getAll("task_keys").map(String);

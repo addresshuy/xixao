@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { Loading } from "@/components/loading";
 import { TileSheet } from "@/components/tile-sheet";
 import { WeatherTile } from "@/components/weather-card";
-import { daysBetween, findCrop } from "@/lib/crops";
+import { cropOf, daysBetween, isCustom } from "@/lib/crops";
 import { formatDateVN, todayVN } from "@/lib/constants";
 import { COST_COLUMNS, sumCosts, type Cost } from "@/lib/costs";
 import { estimateKg, formatMoneyShort, plotValue } from "@/lib/money";
@@ -34,7 +34,8 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
   const plot = data as Plot;
   const { data: costRows } = await supabase.from("plot_costs").select(COST_COLUMNS).eq("plot_id", plot.id).order("spent_on", { ascending: false });
   const costs = (costRows ?? []) as Cost[];
-  const crop = findCrop(plot.crop);
+  const crop = cropOf(plot);
+  const custom = isCustom(crop);
   const plan = planOf(plot);
   const today = todayVN();
   const growing = plot.status === "growing";
@@ -163,8 +164,8 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
         )}
         <TileSheet icon="📋" label="Việc" value={`${todo.length} chưa làm`} sub={`Xong ${rows.length - todo.length}/${rows.length}`} title="Việc của thửa" defaultOpen={mo === "viec"}>
           <TaskList plotId={plot.id} rows={rows} editable={growing} />
-          <p className="text-sm text-stone-600">Lịch tham khảo theo {crop?.label.toLowerCase()}, tuỳ giống và thời tiết.</p>
-          {crop && (
+          <p className="text-sm text-stone-600">{custom ? "Lịch chung cho cây tự thêm, bạn đánh dấu việc nào đã làm nhé." : `Lịch tham khảo theo ${crop.label.toLowerCase()}, tuỳ giống và thời tiết.`}</p>
+          {!custom && (
             <Link href={`/so-tay/${crop.value}`} className="block py-2 text-center text-green-800 underline">📖 Cách trồng, bón phân {crop.label.toLowerCase()}</Link>
           )}
         </TileSheet>
@@ -181,7 +182,11 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
             ) : (
               <p className="rounded-2xl bg-white p-4">Giai đoạn này ít sâu bệnh. Vẫn nên thăm đồng mỗi tuần.</p>
             )}
+            {custom ? (
+              <Link href="/so-tay" className="block py-2 text-center text-green-800 underline">📖 Mở Sổ tay nhà nông</Link>
+            ) : (
             <Link href={`/so-tay/${crop.value}`} className="block py-2 text-center text-green-800 underline">Xem hết sâu bệnh {crop.label.toLowerCase()}</Link>
+            )}
           </TileSheet>
         )}
         {growing && (

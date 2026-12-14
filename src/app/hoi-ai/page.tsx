@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Loading } from "@/components/loading";
 import { AI_DAILY_LIMIT, aiEnabled, type AiAnswer } from "@/lib/ai";
-import { CROPS, findCrop } from "@/lib/crops";
+import { CROPS, cropOf, findCrop, isCustom } from "@/lib/crops";
 import { formatDateVN, todayVN } from "@/lib/constants";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { AnswerView } from "./answer-view";
@@ -19,9 +19,9 @@ async function AskContent({ searchParams }: { searchParams: Promise<{ cay?: stri
   if (!aiEnabled()) redirect("/so-tay");
   const q = await searchParams;
 
-  let plot: { id: string; name: string; crop: string } | null = null;
+  let plot: { id: string; name: string; crop: string; crop_name: string | null; crop_icon: string | null } | null = null;
   if (q.thua && /^[0-9a-f-]{36}$/.test(q.thua)) {
-    const { data } = await supabase.from("plots").select("id, name, crop").eq("id", q.thua).maybeSingle();
+    const { data } = await supabase.from("plots").select("id, name, crop, crop_name, crop_icon").eq("id", q.thua).maybeSingle();
     plot = data;
   }
   const { data } = await supabase
@@ -41,7 +41,7 @@ async function AskContent({ searchParams }: { searchParams: Promise<{ cay?: stri
         <h1 className="mt-2 text-3xl font-bold text-green-800">📷 Hỏi AI về sâu bệnh</h1>
       </div>
       <AskForm
-        crops={CROPS.map(({ value, icon, label }) => ({ value, icon, label }))}
+        crops={[...CROPS, ...(plot && isCustom(cropOf(plot)) ? [cropOf(plot)] : [])].map(({ value, icon, label }) => ({ value, icon, label }))}
         defaultCrop={plot?.crop ?? (findCrop(q.cay ?? "") ? q.cay! : null)}
         plotId={plot?.id ?? null}
         plotName={plot?.name ?? null}
