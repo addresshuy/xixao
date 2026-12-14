@@ -368,6 +368,8 @@ begin
      and exists (
        select 1 from public.plots t
         where t.owner_id = p.id and t.status = 'growing' and t.crop = new.crop
+          -- "Cây khác" (0017): so tên cây chủ ruộng tự gõ với tên hàng thương lái cần
+          and (new.crop <> 'khac' or lower(trim(t.crop_name)) = lower(trim(new.crop_label)))
           and (
             (coalesce(t.lat, p.lat) is not null and new.lat is not null
               and public.km_between(coalesce(t.lat, p.lat), coalesce(t.lng, p.lng), new.lat, new.lng) <= new.radius_km)

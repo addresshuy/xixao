@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { daysBetween, findCrop } from "@/lib/crops";
+import { cropOf, daysBetween } from "@/lib/crops";
 import { todayVN } from "@/lib/constants";
 import { farmScene } from "@/lib/farm-scene";
 import { plotProgress, type Plot } from "@/lib/plots";
@@ -84,7 +84,7 @@ export function FarmScene({ plots, mood }: { plots: Plot[]; mood?: ReturnType<ty
             >
               {plot ? (
                 <>
-                  <span aria-hidden>{findCrop(plot.crop)?.icon ?? "🌱"}</span>
+                  <span aria-hidden>{cropOf(plot).icon}</span>
                   {shortLabel(plot)}
                 </>
               ) : (

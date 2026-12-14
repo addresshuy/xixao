@@ -12,4 +12,6 @@ export type AiAnswer = {
   see_expert: string;
   need_spray: boolean;
   off_topic: boolean;
+  /** Bài trong sổ tay nhà nông nên đọc thêm (slug ở wiki.ts). Câu hỏi cũ không có. */
+  article?: string;
 };

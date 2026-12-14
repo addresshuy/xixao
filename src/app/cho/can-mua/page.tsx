@@ -11,6 +11,9 @@ import { formatRating } from "@/lib/specialties";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { MarketTop } from "../market-top";
 
+/** "Cây khác" so theo tên cây, không dấu hoa thường. */
+const cropKey = (crop: string, name: string | null) => (crop === "khac" ? `khac:${(name ?? "").trim().toLowerCase()}` : crop);
+
 type Row = BuyRequest & { buyer: { full_name: string | null; rating_avg: number | null; rating_count: number | null } | null };
 
 /** Tin cần mua của thương lái. Chủ ruộng thấy loại mình đang trồng lên trước. */
@@ -38,14 +41,15 @@ async function RequestsContent({ searchParams }: { searchParams: Promise<{ loai?
   let hasQuality: string[] | null = null;
   if (profile!.role === "farmer") {
     const [{ data: plots }, { data: last }] = await Promise.all([
-      supabase.from("plots").select("crop").eq("owner_id", userId).eq("status", "growing"),
+      supabase.from("plots").select("crop, crop_name").eq("owner_id", userId).eq("status", "growing"),
       supabase.from("produce_listings").select("quality").eq("owner_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     ]);
-    growing = new Set((plots ?? []).map((p) => p.crop as string));
+    growing = new Set((plots ?? []).map((p) => cropKey(p.crop as string, p.crop_name as string | null)));
     hasQuality = (last?.quality as string[] | undefined) ?? null;
   }
+  const isGrowing = (r: { crop: string; crop_label: string }) => growing.has(cropKey(r.crop, r.crop_label));
   const ranked = rankByProximity(profile!, rows).sort(
-    (a, b) => Number(growing.has(b.item.crop)) - Number(growing.has(a.item.crop)),
+    (a, b) => Number(isGrowing(b.item)) - Number(isGrowing(a.item)),
   );
 
   return (
@@ -59,7 +63,7 @@ async function RequestsContent({ searchParams }: { searchParams: Promise<{ loai?
       <ul className="flex flex-col gap-4">
         {ranked.map(({ item: r, km, sameCommune }) => (
           <li key={r.id}>
-            {growing.has(r.crop) && <p className="mb-1 font-semibold text-brand">🌱 Bạn đang trồng loại này</p>}
+            {isGrowing(r) && <p className="mb-1 font-semibold text-brand">🌱 Bạn đang trồng loại này</p>}
             <RequestCard
               r={r}
               distance={formatDistance(km, sameCommune)}

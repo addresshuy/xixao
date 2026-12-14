@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { TileSheet } from "@/components/tile-sheet";
 import { WeatherTile } from "@/components/weather-card";
-import { daysBetween, findCrop } from "@/lib/crops";
+import { cropOf, daysBetween } from "@/lib/crops";
 import { formatDateVN, SKILLS, todayVN } from "@/lib/constants";
 import { sumCosts } from "@/lib/costs";
 import { formatMoneyShort, plotValue } from "@/lib/money";
@@ -47,7 +47,7 @@ export async function FarmerOverview({
       <MoodCard mood={mood} />
     </TileSheet>
   );
-  // Hàng chip cuộn ngang: thời tiết, trạng thái, thu, chi, sâu bệnh
+  // Hàng chip cuộn ngang: thời tiết, trạng thái, thu, chi, sổ tay
   const navBar = (children: React.ReactNode) => (
     <nav aria-label="Thời tiết, trạng thái, thu chi" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
       {children}
@@ -56,8 +56,8 @@ export async function FarmerOverview({
         Chợ nông sản
       </Link>
       <Link href="/so-tay" className="chip">
-        <span className="chip-icon" aria-hidden>🐛</span>
-        Sâu bệnh
+        <span className="chip-icon" aria-hidden>📖</span>
+        Sổ tay
       </Link>
     </nav>
   );
@@ -100,7 +100,7 @@ export async function FarmerOverview({
   const rowLink = (p: Plot, mo: string, right: React.ReactNode) => (
     <Link href={`/ruong-cua-toi/${p.id}?mo=${mo}`} className="flex min-h-14 items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 shadow-sm">
       <span className="min-w-0 truncate text-lg">
-        {findCrop(p.crop)?.icon} {p.name}
+        {cropOf(p).icon} {p.name}
       </span>
       <b className="shrink-0">{right}</b>
     </Link>
@@ -146,7 +146,7 @@ export async function FarmerOverview({
       </div>
       <div className="grid grid-cols-2 gap-3">
         {plots.map((p) => {
-          const crop = findCrop(p.crop);
+          const crop = cropOf(p);
           const left = daysBetween(today, p.harvest_date);
           const todo = planOf(p).filter((t) => !t.done && daysBetween(today, t.date) <= 14);
           const late = todo.some((t) => daysBetween(today, t.date) < 0);
@@ -197,7 +197,7 @@ export async function FarmerOverview({
                   <Link href={`/ruong-cua-toi/${plot.id}`} className="min-w-0 flex-1">
                     <p className="text-lg font-semibold leading-tight">{task.title}</p>
                     <p className="text-stone-600">
-                      {findCrop(plot.crop)?.icon} {plot.name} · <span className={n < 0 ? "font-semibold text-red-700" : ""}>{relativeDay(task.date)}</span>
+                      {cropOf(plot).icon} {plot.name} · <span className={n < 0 ? "font-semibold text-red-700" : ""}>{relativeDay(task.date)}</span>
                     </p>
                   </Link>
                   <Link href={findWorkersHref(plot, task)} aria-label={`Thuê người: ${task.title}`} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-2xl">

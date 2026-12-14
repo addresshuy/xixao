@@ -21,6 +21,7 @@ async function NewListingContent({ searchParams }: { searchParams: Promise<{ thu
     plotId: null,
     plotName: null,
     crop: null,
+    cropOther: null,
     variety: null,
     qtyKg: null,
     price: null,
@@ -33,15 +34,16 @@ async function NewListingContent({ searchParams }: { searchParams: Promise<{ thu
   if (thua && /^[0-9a-f-]{36}$/.test(thua)) {
     const { data: plot } = await supabase
       .from("plots")
-      .select("id, name, crop, harvest_date, expected_kg, price_per_kg, variety, lat, lng")
+      .select("id, name, crop, crop_name, harvest_date, expected_kg, price_per_kg, variety, lat, lng")
       .eq("id", thua)
       .eq("owner_id", userId)
       .maybeSingle();
-    if (plot && findCrop(plot.crop)) {
+    if (plot && (findCrop(plot.crop) || (plot.crop === "khac" && plot.crop_name))) {
       Object.assign(p, {
         plotId: plot.id,
         plotName: plot.name,
         crop: plot.crop,
+        cropOther: plot.crop === "khac" ? plot.crop_name : null,
         variety: readVariety(plot.variety)?.name ?? null,
         qtyKg: plot.expected_kg != null ? Number(plot.expected_kg) : null,
         price: plot.price_per_kg,

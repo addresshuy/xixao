@@ -11,6 +11,7 @@ export type ListingPrefill = {
   plotId: string | null;
   plotName: string | null;
   crop: string | null;
+  cropOther: string | null;
   variety: string | null;
   qtyKg: number | null;
   price: number | null;
@@ -56,7 +57,7 @@ export function ListingForm({ p, today }: { p: ListingPrefill; today: string }) 
       className="flex flex-col gap-5"
     >
       {p.plotId && <input type="hidden" name="plot_id" value={p.plotId} />}
-      <CropPicker defaultCrop={p.crop} />
+      <CropPicker defaultCrop={p.crop} defaultOther={p.cropOther} />
       <div>
         <label className="label" htmlFor="variety">Giống / loại (không bắt buộc)</label>
         <input id="variety" name="variety" className="input" placeholder="Ví dụ: OM18, ST25, Mít Thái" defaultValue={p.variety ?? ""} maxLength={60} />
