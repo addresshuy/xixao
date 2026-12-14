@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { TipList } from "@/components/tip-list";
 import { notFound } from "next/navigation";
 import { findCrop } from "@/lib/crops";
 import { findPest, PESTS, SAFETY } from "@/lib/pests";
@@ -57,6 +59,10 @@ export default async function PestPage({ params }: PageProps<"/so-tay/[cay]/[ben
       {aiEnabled() && (
         <Link href={`/hoi-ai?cay=${crop.value}`} className="btn-primary text-center">📷 Không chắc? Chụp ảnh hỏi AI</Link>
       )}
+      <Suspense>
+        <TipList crop={cay} pest={benh} title="🌟 Bà con đã trị được" />
+      </Suspense>
+      <Link href={`/bang-tin/dang?loai=hoi&cay=${crop.value}&benh=${p.key}`} className="btn-soft text-center">🙋 Hỏi bà con trong xóm</Link>
       <p className="text-sm text-stone-600">Thông tin tham khảo. Khi bệnh nặng hoặc lan nhanh, hỏi cán bộ khuyến nông xã.</p>
     </div>
   );

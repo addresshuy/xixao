@@ -35,9 +35,11 @@ async function WorkersContent({ searchParams }: { searchParams: Promise<{ loai?:
   if (skill) query = query.contains("skills", [skill]);
 
   const { data, error } = await query;
+  const expertFirst = (r: { item: Worker; km: number | null }) => Number(!!r.item.expert && (r.km == null || r.km <= 30));
   const ranked = rankByProximity(profile, (data ?? []) as Worker[])
     .map((r, i) => ({ ...r, i }))
-    .sort((a, b) => group(a.item) - group(b.item) || a.i - b.i);
+    // Đang tìm việc trước; trong cùng nhóm, Nông dân giỏi ở gần (≤ 30 km) lên trước
+    .sort((a, b) => group(a.item) - group(b.item) || expertFirst(b) - expertFirst(a) || a.i - b.i);
   const free = ranked.filter((r) => group(r.item) === 0).length;
 
   return (

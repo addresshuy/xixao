@@ -40,6 +40,7 @@ export function ListingCard({
   distance,
   ownerName,
   ownerRating,
+  ownerExpert = false,
   children,
   link = true,
 }: {
@@ -47,11 +48,13 @@ export function ListingCard({
   distance?: string | null;
   ownerName?: string | null;
   ownerRating?: string | null;
+  /** Chủ ruộng có huy hiệu Nông dân giỏi. */
+  ownerExpert?: boolean;
   children?: React.ReactNode;
   link?: boolean;
 }) {
   const title = l.crop_label + (l.variety ? ` · ${l.variety}` : "");
-  const sub = [ownerName, ownerRating, l.commune].filter(Boolean).join(" · ");
+  const sub = [ownerName && ownerExpert ? `${ownerName} 🌟 Nông dân giỏi` : ownerName, ownerRating, l.commune].filter(Boolean).join(" · ");
   const body = (
     <>
       <Head icon={cropIcon(l.crop)} photo={l.photos[0]} title={title} sub={sub} badge={l.status !== "open" ? LISTING_STATUS_LABEL[l.status] : null} />

@@ -2,6 +2,7 @@ import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import { Loading } from "@/components/loading";
 import Link from "next/link";
+import { ExpertBadge } from "@/components/expert-badge";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { ROLES } from "@/lib/constants";
@@ -22,6 +23,8 @@ async function ProfilePageContent() {
     profile.role === "farmer"
       ? [
           { href: "/thong-bao", label: "🔔 Thông báo" },
+          { href: "/bang-tin", label: "🏡 Bảng tin xóm" },
+          { href: "/ho-so/huy-hieu", label: "🌟 Huy hiệu Nông dân giỏi" },
           { href: "/viec-cua-toi", label: "📋 Việc tôi đã đăng" },
           { href: "/so-tay", label: "📖 Sổ tay nhà nông, hỏi AI" },
           { href: "/doi-dich-vu", label: "🚜 Tìm đội máy gần tôi" },
@@ -29,8 +32,12 @@ async function ProfilePageContent() {
           { href: "/cho/cua-toi", label: "📦 Đơn mua bán của tôi" },
         ]
       : profile.role === "buyer"
-        ? [{ href: "/cho/cua-toi", label: "📦 Đơn mua bán của tôi" }]
+        ? [
+            { href: "/cho/cua-toi", label: "📦 Đơn mua bán của tôi" },
+            { href: "/bang-tin", label: "🏡 Bảng tin xóm" },
+          ]
         : [
+            { href: "/ho-so/huy-hieu", label: "🌟 Huy hiệu Nông dân giỏi" },
             { href: "/so-tay", label: "📖 Sổ tay nhà nông, hỏi AI" },
             { href: "/cho", label: "🧺 Chợ nông sản" },
           ];
@@ -41,6 +48,11 @@ async function ProfilePageContent() {
       <div>
         <h1 className="text-3xl font-extrabold text-brand">{profile.full_name || "Hồ sơ của bạn"}</h1>
         <p className="mt-1 text-stone-600">
+          {profile.expert && (
+            <Link href="/ho-so/huy-hieu" className="mr-2 inline-block align-middle">
+              <ExpertBadge />
+            </Link>
+          )}
           {role.icon} {role.title} ·{" "}
           <Link href="/chon-vai-tro" className="text-brand underline">
             đổi

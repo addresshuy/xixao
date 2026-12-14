@@ -10,6 +10,7 @@ const RULES = [
   ["Không lừa đảo", "Không đòi tiền cọc, phí giữ chỗ, phí giới thiệu. Gặp trường hợp này hãy bấm Báo cáo. Tài khoản lừa đảo bị khoá."],
   ["Giữ lời", "Đã được chọn mà không tới thì bấm Rút sớm. Chủ ruộng có thể đánh dấu Không tới, hồ sơ sẽ hiện tỉ lệ đi đúng hẹn."],
   ["Chợ nông sản", "Xì Xào chỉ giúp người bán và người mua gặp nhau. Xì Xào không mua bán, không giữ tiền, không kiểm định hàng. Giá, cân, chất lượng, cách trả tiền do hai bên tự thoả thuận; nên ghi rõ thoả thuận chất lượng trong đề nghị. Chứng nhận (VietGAP, hữu cơ...) do người bán tự khai, người mua nên xin xem giấy. Đã chốt đơn thì giữ lời: không ép giá lúc cân, không bán hàng kém chất lượng như hàng tốt."],
+  ["Bảng tin xóm", "Chỉ đăng chuyện thật, ảnh mình chụp. Không chửi bới, không lừa đảo, không quảng cáo thuốc, không đăng số tài khoản. Câu trả lời và bài “Kinh nghiệm bà con” là kinh nghiệm riêng của người viết, không phải khuyến cáo chính thức; làm theo thì tự cân nhắc, dùng thuốc phải đọc kỹ nhãn. Câu hỏi được người hỏi chọn “đã giải quyết” sẽ lưu vào Sổ tay nhà nông kèm tên người trả lời. Ai chỉ sai gây hại có thể bị gỡ bài, gỡ huy hiệu hoặc khoá tài khoản."],
   ["Đánh giá công bằng", "Chỉ chấm sao người đã làm cho bạn, ghi nhận xét đúng sự thật, không xúc phạm."],
   ["Thông tin sâu bệnh và AI", "Sổ tay sâu bệnh và câu trả lời của AI chỉ để tham khảo, có thể sai. Trước khi phun thuốc hãy đọc kỹ nhãn thuốc và hỏi cán bộ khuyến nông hoặc đại lý vật tư."],
   ["Thời tiết, giá, thu chi", "Chỉ là ước tính để tham khảo, không phải cam kết."],

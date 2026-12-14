@@ -11,7 +11,7 @@ import { formatRating } from "@/lib/specialties";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { MarketTop } from "./market-top";
 
-type Row = Listing & { owner: { full_name: string | null; rating_avg: number | null; rating_count: number | null } | null };
+type Row = Listing & { owner: { full_name: string | null; rating_avg: number | null; rating_count: number | null; expert: boolean } | null };
 
 /** Chợ: hàng đang bán, gần nhất lên trước, lọc theo loại. */
 async function MarketContent({ searchParams }: { searchParams: Promise<{ loai?: string }> }) {
@@ -24,7 +24,7 @@ async function MarketContent({ searchParams }: { searchParams: Promise<{ loai?: 
 
   let q = supabase
     .from("produce_listings")
-    .select(`${LISTING_COLUMNS}, owner:profiles!produce_listings_owner_id_fkey(full_name, rating_avg, rating_count)`)
+    .select(`${LISTING_COLUMNS}, owner:profiles!produce_listings_owner_id_fkey(full_name, rating_avg, rating_count, expert)`)
     .eq("status", "open")
     .neq("owner_id", userId)
     .gte("ready_from", todayVN(-60))
@@ -32,7 +32,10 @@ async function MarketContent({ searchParams }: { searchParams: Promise<{ loai?: 
     .limit(200);
   if (crop) q = q.eq("crop", crop);
   const { data, error } = await q;
-  const ranked = rankByProximity(profile!, (data ?? []) as unknown as Row[]);
+  // Gần nhất trước; hàng của Nông dân giỏi trong 30 km được đưa lên đầu
+  const near = rankByProximity(profile!, (data ?? []) as unknown as Row[]);
+  const boost = (r: (typeof near)[number]) => !!r.item.owner?.expert && r.km != null && r.km <= 30;
+  const ranked = [...near.filter(boost), ...near.filter((r) => !boost(r))];
 
   return (
     <div className="flex flex-col gap-5">
@@ -52,6 +55,7 @@ async function MarketContent({ searchParams }: { searchParams: Promise<{ loai?: 
               distance={formatDistance(km, sameCommune)}
               ownerName={l.owner?.full_name}
               ownerRating={formatRating(l.owner?.rating_avg, l.owner?.rating_count)}
+              ownerExpert={!!l.owner?.expert}
             />
           </li>
         ))}

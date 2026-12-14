@@ -6,6 +6,8 @@ import { pestsOf, searchPests } from "@/lib/pests";
 import { aiEnabled } from "@/lib/ai";
 import { articlesOf, generalArticles, searchArticles } from "@/lib/wiki";
 import { ArticleRow } from "./article-row";
+import { TipList } from "@/components/tip-list";
+import { createClient } from "@/lib/supabase/server";
 
 /** Kết quả tìm: đọc searchParams nên nằm trong Suspense. */
 async function Search({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -13,6 +15,13 @@ async function Search({ searchParams }: { searchParams: Promise<{ q?: string }> 
   const query = (q ?? "").slice(0, 60);
   const found = searchPests(query);
   const articles = searchArticles(query);
+  let tips: { id: string; title: string }[] = [];
+  if (query.trim().length >= 2) {
+    const supabase = await createClient();
+    const like = `%${query.trim().replace(/[%_,()]/g, " ")}%`;
+    const { data } = await supabase.from("community_tips").select("id, title").eq("status", "ok").or(`title.ilike.${like},question.ilike.${like}`).limit(5);
+    tips = data ?? [];
+  }
   return (
     <>
       <form className="flex gap-2" role="search">
@@ -21,7 +30,16 @@ async function Search({ searchParams }: { searchParams: Promise<{ q?: string }> 
       </form>
       {query && (
         <section className="flex flex-col gap-2" aria-live="polite">
-          {found.length + articles.length === 0 && <p className="rounded-2xl bg-white p-4 text-stone-600">Không thấy “{query}”. Thử chụp ảnh hỏi AI ở trên.</p>}
+          {found.length + articles.length + tips.length === 0 && <p className="rounded-2xl bg-white p-4 text-stone-600">Không thấy “{query}”. Thử chụp ảnh hỏi AI ở trên.</p>}
+          {tips.map((t) => (
+            <Link key={t.id} href={`/so-tay/kinh-nghiem/${t.id}`} className="flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm">
+              <span className="text-3xl" aria-hidden>🌟</span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-lg leading-tight">{t.title}</b>
+                <span className="text-stone-600">Kinh nghiệm bà con</span>
+              </span>
+            </Link>
+          ))}
           {articles.map((a) => <ArticleRow key={a.slug} a={a} />)}
           {found.map((p) => (
             <Link key={`${p.crop}-${p.key}`} href={`/so-tay/${p.crop}/${p.key}`} className="flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm">
@@ -55,6 +73,13 @@ export default function HandbookPage({ searchParams }: PageProps<"/so-tay">) {
           </span>
         </Link>
       )}
+      <Link href="/bang-tin/dang?loai=hoi" className="flex items-center gap-4 rounded-3xl bg-mint p-4 text-brand shadow-sm">
+        <span className="text-4xl" aria-hidden>🙋</span>
+        <span>
+          <b className="block text-xl leading-tight">Hỏi bà con trong xóm</b>
+          <span className="text-stone-700">Người đã gặp rồi sẽ chỉ cách</span>
+        </span>
+      </Link>
       <Suspense>
         <Search searchParams={searchParams as Promise<{ q?: string }>} />
       </Suspense>
@@ -68,6 +93,9 @@ export default function HandbookPage({ searchParams }: PageProps<"/so-tay">) {
           </Link>
         ))}
       </div>
+      <Suspense>
+        <TipList />
+      </Suspense>
       <h2 className="text-xl font-bold">Kiến thức chung</h2>
       <div className="flex flex-col gap-2">
         {generalArticles().map((a) => <ArticleRow key={a.slug} a={a} />)}

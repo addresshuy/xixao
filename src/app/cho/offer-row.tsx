@@ -5,7 +5,7 @@ import { formatMoneyShort } from "@/lib/money";
 import { formatRating } from "@/lib/specialties";
 import { offerAction, rateOffer } from "./actions";
 
-export type OfferPerson = { id: string; full_name: string | null; phone: string | null; rating_avg: number | null; rating_count: number | null };
+export type OfferPerson = { id: string; full_name: string | null; phone: string | null; rating_avg: number | null; rating_count: number | null; expert?: boolean };
 
 const STATUS_CLS: Record<string, string> = {
   pending: "bg-amber-100 text-amber-900",

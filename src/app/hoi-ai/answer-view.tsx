@@ -58,6 +58,9 @@ export function AnswerView({ a }: { a: AiAnswer }) {
           👥 Thuê người phun thuốc
         </Link>
       )}
+      {!a.off_topic && (
+        <Link href="/bang-tin/dang?loai=hoi" className="btn-soft text-center">🙋 Chưa chắc? Hỏi bà con trong xóm</Link>
+      )}
       <p className="text-sm text-stone-600">AI có thể đoán sai. Đọc kỹ nhãn thuốc; bệnh nặng thì hỏi cán bộ khuyến nông.</p>
     </div>
   );

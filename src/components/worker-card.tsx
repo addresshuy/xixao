@@ -1,4 +1,5 @@
 import { ContactButtons } from "@/components/contact-buttons";
+import { ExpertBadge } from "@/components/expert-badge";
 import { ReportButton } from "@/components/report-button";
 import { skillLabel } from "@/lib/constants";
 import { activeMood, isLooking } from "@/lib/moods";
@@ -25,10 +26,12 @@ export type Worker = {
   mood: string | null;
   mood_note: string | null;
   mood_at: string | null;
+  expert?: boolean;
+  expert_note?: string | null;
 };
 
 export const WORKER_COLUMNS =
-  "id, full_name, phone, commune, district, lat, lng, skills, specialties, experience_years, has_tools, price_note, bio, rating_avg, rating_count, kept_count, no_show_count, mood, mood_note, mood_at";
+  "id, full_name, phone, commune, district, lat, lng, skills, specialties, experience_years, has_tools, price_note, bio, rating_avg, rating_count, kept_count, no_show_count, mood, mood_note, mood_at, expert, expert_note";
 
 /** Thẻ người lao động: trạng thái tìm việc, sao, kinh nghiệm, sở trường, nút gọi. */
 export function WorkerCard({ worker: w, distance, contact = true }: { worker: Worker; distance?: string | null; contact?: boolean }) {
@@ -40,7 +43,10 @@ export function WorkerCard({ worker: w, distance, contact = true }: { worker: Wo
   return (
     <article className="rounded-2xl bg-white p-4 shadow-sm">
       <div className="flex items-start justify-between gap-2">
-        <h3 className="min-w-0 text-xl font-bold">{w.full_name}</h3>
+        <h3 className="flex min-w-0 flex-wrap items-center gap-2 text-xl font-bold">
+          {w.full_name}
+          {w.expert && <ExpertBadge />}
+        </h3>
         <span className="shrink-0 font-semibold text-amber-700">{rating ?? "Chưa có sao"}</span>
       </div>
       {mood && (
@@ -50,6 +56,7 @@ export function WorkerCard({ worker: w, distance, contact = true }: { worker: Wo
         </p>
       )}
       <ul className="mt-2 space-y-1 text-stone-700">
+        {w.expert && w.expert_note && <li className="font-semibold text-amber-900">🏆 {w.expert_note}</li>}
         {exp && <li>🧰 {exp}</li>}
         {rel && <li className={rel.good ? "font-semibold text-green-800" : "font-semibold text-red-700"}>{rel.good ? "⏰" : "⚠️"} {rel.text}</li>}
         <li>

@@ -13,7 +13,7 @@ export function FilterChips({
   options: readonly { value: string; icon: string; label: string }[];
 }) {
   const chip = (href: string, on: boolean, icon: string, text: string, key: string) => (
-    <Link key={key} href={href} scroll={false} aria-current={on ? "true" : undefined} className={`chip ${on ? "bg-brand text-white" : ""}`}>
+    <Link key={key} href={href} scroll={false} aria-current={on ? "true" : undefined} className={`chip ${on ? "bg-brand! text-white!" : ""}`}>
       <span className="chip-icon" aria-hidden>
         {icon}
       </span>
