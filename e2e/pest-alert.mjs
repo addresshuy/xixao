@@ -65,7 +65,11 @@ try {
   await p.getByRole("button", { name: "Xác nhận" }).click();
   await p.waitForURL(/trang-chu|ho-so|chon-vai-tro/);
   await p.goto(`${BASE}/ruong-cua-toi/${P}`);
-  ok("Ô sâu bệnh báo 🚨 Gần bạn", await p.locator(":text(\"🚨 Gần bạn\"):visible").first().isVisible());
+  ok("Ô sâu bệnh báo 🚨 Gần bạn", await p.locator(":text(\"🚨 Gần bạn\"):visible").first().waitFor().then(() => true, () => false));
+  const prog = p.getByRole("region", { name: "Tiến độ theo giai đoạn" }).filter({ visible: true });
+  await prog.getByRole("button", { name: /^Chăm sóc/ }).click();
+  const sp = await prog.locator("[data-testid=stage-pests]").innerText();
+  ok("Giai đoạn chăm sóc ghi sâu bệnh hay gặp, đánh dấu 🚨 bệnh bà con đang báo", sp.includes("🚨 Đạo ôn") && sp.includes("Chăm sóc hay gặp"), sp);
   await p.goto(`${BASE}/ruong-cua-toi/${P}?mo=sau`);
   const box = p.locator("[data-testid=pest-nearby]:visible");
   await box.waitFor();
@@ -81,6 +85,7 @@ try {
   ok("Bài bị ẩn không tính", t2.includes("1 người báo"), t2);
   sql(`delete from posts where body like 'test-pest%' and author_id<>'${E}'`);
   await p.goto(`${BASE}/ruong-cua-toi/${P}?mo=sau`);
+  await p.locator(":text(\"Rầy nâu\"):visible").first().waitFor().catch(() => {});
   ok("Không ai báo thì không hiện khung", (await p.locator("[data-testid=pest-nearby]:visible").count()) === 0 && (await p.locator(":text(\"Rầy nâu\"):visible").count()) > 0);
   ok("Không lỗi trang", errs.length === 0, errs.join(" | "));
 } catch (e) {

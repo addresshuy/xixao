@@ -106,6 +106,10 @@ try {
   // 6. Gợi ý giá ở thửa
   const P = sql(`insert into plots (owner_id, name, crop, start_date, harvest_date) values ('${F}','test-gia lúa','lua',current_date-60,current_date+30) returning id`);
   await p.goto(`${BASE}/ruong-cua-toi/${P}?mo=thu`);
+  const pulse = vis(p, "[data-testid=market-pulse]").first();
+  ok("Thửa: thẻ giá quanh đây", (await pulse.innerText()).includes("7.500đ/ký"), await pulse.innerText());
+  ok("Thửa: còn ngày thu hoạch", (await pulse.innerText()).includes("Còn 30 ngày nữa thu hoạch"));
+  ok("Thửa: ô thu chi mở sẵn", await vis(p, "[data-testid=plot-money]").first().isVisible());
   const hint = vis(p, "[data-testid=price-ref]").first();
   ok("Thửa: gợi ý giá quanh đây", (await hint.innerText()).includes("7.500đ"), await hint.innerText());
   await hint.getByRole("button", { name: "Dùng giá này" }).click();

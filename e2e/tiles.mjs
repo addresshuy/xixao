@@ -36,7 +36,7 @@ await tile("Chi").click();
 ok("Bảng chi liệt kê thửa", await seen(p.getByRole("dialog").getByText("Liếp rau muống")));
 await p.getByRole("dialog").getByText("Liếp rau muống").click();
 await p.waitForURL(/mo=chi/);
-ok("Mở thửa ở đúng bảng chi", await seen(p.getByRole("dialog", { name: "Chi phí bỏ ra" })));
+ok("Mở thửa ở đúng bảng thu chi", await seen(p.getByRole("dialog", { name: "Thu chi, lời lỗ" })));
 await p.getByRole("dialog").getByRole("button", { name: "Phân bón" }).click();
 await p.getByRole("dialog").locator("input[name=amount]").fill("200");
 await p.getByRole("dialog").getByRole("button", { name: "Lưu khoản chi" }).click();

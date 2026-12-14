@@ -235,5 +235,5 @@ export async function updateCustomTasks(_prev: TasksFormState, formData: FormDat
     .eq("id", id)
     .eq("owner_id", userId);
   if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
-  redirect(`/ruong-cua-toi/${id}?mo=viec`);
+  redirect(`/ruong-cua-toi/${id}#tien-do`);
 }

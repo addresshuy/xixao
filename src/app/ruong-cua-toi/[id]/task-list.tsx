@@ -17,6 +17,9 @@ export type TaskRow = {
   stage: Stage;
 };
 
+/** Sâu bệnh hay gặp ở một giai đoạn; `hot` = bà con gần đây đang báo bị. */
+export type StagePest = { key: string; icon: string; name: string; href: string; hot: boolean };
+
 const hireHref = (plotId: string, keys: string[]) => `/dang-viec?${new URLSearchParams({ thua: plotId, viec: keys.join(",") }).toString()}`;
 
 export function CheckButton({ plotId, t, big = false }: { plotId: string; t: Pick<TaskRow, "key" | "title" | "done">; big?: boolean }) {
@@ -146,7 +149,19 @@ export function HirePicker({ plotId, rows, preselect, inline = false }: { plotId
  * Tiến độ theo giai đoạn: các bước Chuẩn bị → Thu hoạch, giai đoạn đang làm tô vàng.
  * Chạm một bước để xem việc của giai đoạn đó, tích xong, hoặc thuê người cho cả giai đoạn.
  */
-export function StageProgress({ plotId, rows, editable }: { plotId: string; rows: TaskRow[]; editable: boolean }) {
+export function StageProgress({
+  plotId,
+  rows,
+  editable,
+  pests = {},
+  cropLabel = "",
+}: {
+  plotId: string;
+  rows: TaskRow[];
+  editable: boolean;
+  pests?: Partial<Record<Stage, StagePest[]>>;
+  cropLabel?: string;
+}) {
   const stages = STAGES.filter((s) => rows.some((r) => r.stage === s.value));
   const firstTodo = rows.find((r) => !r.done);
   const curIdx = firstTodo ? stages.findIndex((s) => s.value === firstTodo.stage) : stages.length;
@@ -156,8 +171,9 @@ export function StageProgress({ plotId, rows, editable }: { plotId: string; rows
   const s = stages[sel];
   const list = rows.filter((r) => r.stage === s.value);
   const left = list.filter((r) => !r.done);
+  const stagePests = [...(pests[s.value] ?? [])].sort((a, b) => Number(b.hot) - Number(a.hot));
   return (
-    <section className="rounded-3xl bg-white p-4 shadow-sm" aria-label="Tiến độ theo giai đoạn">
+    <section id="tien-do" className="scroll-mt-4 rounded-3xl bg-white p-4 shadow-sm" aria-label="Tiến độ theo giai đoạn">
       <p className="font-semibold text-stone-600">Tiến độ mùa vụ</p>
       <ol className="mt-2 flex">
         {stages.map((st, i) => {
@@ -176,11 +192,14 @@ export function StageProgress({ plotId, rows, editable }: { plotId: string; rows
                 className="relative z-10 flex flex-col items-center gap-1"
               >
                 <span
-                  className={`flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white text-xl ${
+                  className={`relative flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white text-xl ${
                     state === "done" ? "bg-green-700 text-white" : state === "now" ? "bg-amber-300 ring-[3px] ring-green-700" : "bg-stone-100"
                   }`}
                 >
                   {state === "done" ? "✓" : st.icon}
+                  {state !== "done" && pests[st.value]?.some((p) => p.hot) && (
+                    <span aria-hidden className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[11px] text-white">!</span>
+                  )}
                 </span>
                 <span className={`text-center text-sm leading-tight font-semibold ${i === sel ? "text-green-800 underline decoration-amber-400 decoration-[3px] underline-offset-4" : "text-stone-600"}`}>
                   {st.label}
@@ -196,6 +215,25 @@ export function StageProgress({ plotId, rows, editable }: { plotId: string; rows
           {sel === curIdx && <span className="rounded-lg bg-amber-100 px-2 text-sm text-amber-900">Đang ở đây</span>}
         </p>
         <p className="text-stone-600">{left.length ? `${left.length} việc chưa làm` : "Đã xong giai đoạn này"}</p>
+        {stagePests.length > 0 && (
+          <div className="mt-2 rounded-xl bg-lime-50 p-2" data-testid="stage-pests">
+            <p className="text-sm font-semibold text-stone-700">🐛 {s.label} hay gặp{cropLabel ? ` ở ${cropLabel}` : ""}:</p>
+            <ul className="mt-1 flex flex-wrap gap-1.5">
+              {stagePests.slice(0, 4).map((p) => (
+                <li key={p.key}>
+                  <Link
+                    href={p.href}
+                    className={`inline-flex min-h-10 items-center gap-1 rounded-full px-3 font-semibold ${p.hot ? "bg-red-100 text-red-800 ring-2 ring-red-300" : "bg-white text-stone-800 ring-1 ring-black/10"}`}
+                  >
+                    {p.hot ? "🚨" : p.icon} {p.name}
+                  </Link>
+                </li>
+              ))}
+              {stagePests.length > 4 && <li className="self-center text-sm text-stone-600">+{stagePests.length - 4} loại khác</li>}
+            </ul>
+            {stagePests.some((p) => p.hot) && <p className="mt-1 text-sm text-red-800">🚨 Bà con gần bạn đang báo bị, thăm đồng xem nhé.</p>}
+          </div>
+        )}
         {hiring ? (
           <div className="mt-2">
             <HirePicker plotId={plotId} rows={list} preselect={left.map((r) => r.key)} inline />
