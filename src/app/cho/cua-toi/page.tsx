@@ -15,7 +15,7 @@ import {
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { OfferRow, type OfferPerson } from "../offer-row";
 
-const PERSON = "id, full_name, phone, rating_avg, rating_count";
+const PERSON = "id, full_name, phone, rating_avg, rating_count, expert";
 type OfferFull = Offer & {
   buyer: OfferPerson | null;
   farmer: OfferPerson | null;

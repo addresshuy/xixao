@@ -40,6 +40,20 @@ type MarketStats = {
   deal_value: number;
 };
 
+type FeedStats = { posts: number; questions: number; solved: number; comments: number; tips: number; experts: number };
+
+type Candidate = {
+  id: string;
+  full_name: string | null;
+  commune: string | null;
+  solved_count: number;
+  helped_count: number;
+  rating_avg: number | null;
+  rating_count: number;
+  expert: boolean;
+  expert_note: string | null;
+};
+
 type Report = {
   id: number;
   reason_code: string;
@@ -49,6 +63,12 @@ type Report = {
   profile_id: string | null;
   listing_id: string | null;
   request_id: string | null;
+  post_id: string | null;
+  comment_id: number | null;
+  tip_id: string | null;
+  post: { id: string; body: string; status: string; author_id: string; author: { full_name: string | null } | null } | null;
+  comment: { id: number; post_id: string; body: string; status: string; author_id: string; author: { full_name: string | null } | null } | null;
+  tip: { id: string; title: string; answer: string; status: string; answer_by: string | null; author: { full_name: string | null } | null } | null;
   listing: { id: string; crop_label: string; variety: string | null; commune: string; note: string | null; status: string; owner_id: string; owner: { full_name: string | null } | null } | null;
   request: { id: string; crop_label: string; variety: string | null; commune: string; note: string | null; status: string; buyer_id: string; buyer: { full_name: string | null } | null } | null;
   reporter: { full_name: string | null } | null;
@@ -86,12 +106,12 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
   const { ngay } = await searchParams;
   const days = ngay === "7" ? 7 : ngay === "90" ? 90 : 30;
 
-  const [{ data: stats }, { data: reportRows }, { data: banned }, { data: errors }, { data: mstats }] = await Promise.all([
+  const [{ data: stats }, { data: reportRows }, { data: banned }, { data: errors }, { data: mstats }, { data: fstats }, { data: cands }] = await Promise.all([
     supabase.rpc("admin_stats", { p_days: days }),
     supabase
       .from("reports")
       .select(
-        "id, reason_code, reason, created_at, job_id, profile_id, listing_id, request_id, reporter:profiles!reports_reporter_id_fkey(full_name), job:jobs(id, job_type, work_date, commune, note, status, owner_id, owner:profiles!jobs_owner_id_fkey(full_name)), listing:produce_listings(id, crop_label, variety, commune, note, status, owner_id, owner:profiles!produce_listings_owner_id_fkey(full_name)), request:buy_requests(id, crop_label, variety, commune, note, status, buyer_id, buyer:profiles!buy_requests_buyer_id_fkey(full_name)), target:profiles!reports_profile_id_fkey(id, full_name, role, phone, is_banned)",
+        "id, reason_code, reason, created_at, job_id, profile_id, listing_id, request_id, post_id, comment_id, tip_id, post:posts(id, body, status, author_id, author:profiles!posts_author_id_fkey(full_name)), comment:post_comments(id, post_id, body, status, author_id, author:profiles!post_comments_author_id_fkey(full_name)), tip:community_tips(id, title, answer, status, answer_by, author:profiles!community_tips_answer_by_fkey(full_name)), reporter:profiles!reports_reporter_id_fkey(full_name), job:jobs(id, job_type, work_date, commune, note, status, owner_id, owner:profiles!jobs_owner_id_fkey(full_name)), listing:produce_listings(id, crop_label, variety, commune, note, status, owner_id, owner:profiles!produce_listings_owner_id_fkey(full_name)), request:buy_requests(id, crop_label, variety, commune, note, status, buyer_id, buyer:profiles!buy_requests_buyer_id_fkey(full_name)), target:profiles!reports_profile_id_fkey(id, full_name, role, phone, is_banned)",
       )
       .eq("resolved", false)
       .order("created_at", { ascending: false })
@@ -104,7 +124,11 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
       .order("created_at", { ascending: false })
       .limit(20),
     supabase.rpc("admin_market_stats", { p_days: days }),
+    supabase.rpc("admin_feed_stats", { p_days: days }),
+    supabase.rpc("admin_expert_candidates"),
   ]);
+  const f = fstats as FeedStats | null;
+  const candidates = (cands ?? []) as Candidate[];
   const s = stats as Stats | null;
   const m = mstats as MarketStats | null;
   const reports = (reportRows ?? []) as unknown as Report[];
@@ -112,7 +136,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
   // Gom báo cáo theo đối tượng (tin, hoặc người nếu không gắn tin)
   const groups = new Map<string, Report[]>();
   for (const r of reports) {
-    const key = r.job_id ? `job:${r.job_id}` : r.listing_id ? `l:${r.listing_id}` : r.request_id ? `r:${r.request_id}` : `p:${r.profile_id}`;
+    const key = r.post_id ? `post:${r.post_id}` : r.comment_id != null ? `c:${r.comment_id}` : r.tip_id ? `tip:${r.tip_id}` : r.job_id ? `job:${r.job_id}` : r.listing_id ? `l:${r.listing_id}` : r.request_id ? `r:${r.request_id}` : `p:${r.profile_id}`;
     groups.set(key, [...(groups.get(key) ?? []), r]);
   }
 
@@ -188,6 +212,44 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
         </section>
       )}
 
+      {f && (
+        <section className="flex flex-col gap-3" aria-label="Số liệu bảng tin">
+          <h2 className="text-xl font-bold">🏡 Bảng tin xóm {days} ngày</h2>
+          <div className="grid grid-cols-2 gap-2">
+            <Stat label="Bài đăng" value={f.posts} sub={`${f.comments} bình luận`} />
+            <Stat label="Câu hỏi được giải quyết" value={pct(f.solved, f.questions)} sub={`${f.solved}/${f.questions} câu hỏi`} />
+            <Stat label="Bài sổ tay bà con" value={f.tips} />
+            <Stat label="Nông dân giỏi" value={f.experts} />
+          </div>
+        </section>
+      )}
+
+      <section className="flex flex-col gap-2" aria-label="Nông dân giỏi">
+        <h2 className="text-xl font-bold">🌟 Nông dân giỏi</h2>
+        <p className="text-stone-600">Tự có khi 3 câu trả lời được chọn. Trao tay khi có thành quả thật (năng suất, hàng đạt chuẩn); gỡ khi chỉ sai gây hại.</p>
+        {candidates.length === 0 && <p className="rounded-2xl bg-white p-4 text-stone-600">Chưa có ai trả lời được câu hỏi nào.</p>}
+        {candidates.map((c) => (
+          <div key={c.id} className="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-sm">
+            <p>
+              <b>{c.full_name ?? "?"}</b> {c.expert && "🌟"} <span className="text-stone-600">· {c.commune}</span>
+              <span className="block text-sm text-stone-600">
+                ✅ {c.solved_count} câu giải quyết · 🙌 {c.helped_count} lượt giúp
+                {c.rating_count ? ` · ⭐ ${String(c.rating_avg).replace(".", ",")} (${c.rating_count})` : ""}
+                {c.expert_note ? ` · 🏆 ${c.expert_note}` : ""}
+              </span>
+            </p>
+            <form action={adminAction} className="flex gap-2">
+              <input type="hidden" name="kind" value={c.expert ? "expert_off" : "expert_on"} />
+              <input type="hidden" name="id" value={c.id} />
+              {!c.expert && <input name="note" className="input min-w-0 flex-1" placeholder="Thành quả, vd: Lúa 1,1 tấn/công" maxLength={120} aria-label="Thành quả" />}
+              <button className={`rounded-xl px-3 py-3 font-semibold ${c.expert ? "bg-stone-100 text-stone-800" : "bg-amber-100 text-amber-900"}`}>
+                {c.expert ? "Gỡ huy hiệu" : "🌟 Trao"}
+              </button>
+            </form>
+          </div>
+        ))}
+      </section>
+
       <section className="flex flex-col gap-3" aria-label="Báo cáo chờ xử lý">
         <h2 className="text-xl font-bold">🚩 Báo cáo chờ xử lý ({reports.length})</h2>
         {groups.size === 0 && <p className="rounded-2xl bg-white p-4 text-stone-600">Không có báo cáo nào. 🎉</p>}
@@ -200,10 +262,24 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
             : r0.request
               ? { id: r0.request.buyer_id, name: r0.request.buyer?.full_name }
               : null;
-          const person = job ? { id: job.owner_id, name: job.owner?.full_name } : itemOwner ?? { id: r0.target?.id, name: r0.target?.full_name };
+          const feed = r0.post
+            ? { kind: "hide_post", id: r0.post.id, label: "Bài bảng tin", text: r0.post.body, status: r0.post.status, href: `/bang-tin/${r0.post.id}`, person: { id: r0.post.author_id, name: r0.post.author?.full_name } }
+            : r0.comment
+              ? { kind: "hide_comment", id: String(r0.comment.id), label: "Bình luận", text: r0.comment.body, status: r0.comment.status, href: `/bang-tin/${r0.comment.post_id}`, person: { id: r0.comment.author_id, name: r0.comment.author?.full_name } }
+              : r0.tip
+                ? { kind: "hide_tip", id: r0.tip.id, label: "Bài sổ tay bà con", text: `${r0.tip.title}\n${r0.tip.answer}`, status: r0.tip.status, href: `/so-tay/kinh-nghiem/${r0.tip.id}`, person: { id: r0.tip.answer_by, name: r0.tip.author?.full_name } }
+                : null;
+          const person = feed ? feed.person : job ? { id: job.owner_id, name: job.owner?.full_name } : itemOwner ?? { id: r0.target?.id, name: r0.target?.full_name };
           return (
             <article key={key} className="rounded-2xl bg-white p-4 shadow-sm ring-2 ring-red-200">
-              {item && !job ? (
+              {feed ? (
+                <>
+                  <p className="text-sm text-stone-600">{feed.label} · {rs.length} báo cáo</p>
+                  <p>Người viết: <b>{feed.person.name ?? "?"}</b>{feed.status === "hidden" && " · (đã ẩn)"}</p>
+                  <p className="mt-1 line-clamp-6 whitespace-pre-line rounded-xl bg-stone-50 p-2">{feed.text}</p>
+                  <Link href={feed.href} className="text-brand underline">Mở xem</Link>
+                </>
+              ) : item && !job ? (
                 <>
                   <p className="text-sm text-stone-600">{r0.listing ? "Tin bán nông sản" : "Tin cần mua"} · {rs.length} báo cáo</p>
                   <h3 className="text-lg font-bold">
@@ -245,6 +321,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
               <div className="mt-3 flex flex-wrap gap-2">
                 {job && job.status !== "hidden" && <Act kind="hide" id={job.id} label="🙈 Ẩn tin" tone="bg-amber-100 text-amber-900" />}
                 {item && !job && item.status !== "hidden" && <Act kind="hide_market" id={item.id} label="🙈 Ẩn tin" tone="bg-amber-100 text-amber-900" />}
+                {feed && feed.status !== "hidden" && <Act kind={feed.kind} id={feed.id} label="🙈 Ẩn" tone="bg-amber-100 text-amber-900" />}
                 {person.id && <Act kind="ban" id={person.id} label={`🔒 Khoá ${person.name ?? "tài khoản"}`} tone="bg-red-700 text-white" />}
                 <div className="flex w-full gap-2">
                   {rs.map((r, i) => i === 0 && <Act key={r.id} kind="dismiss" id={r.id} label={rs.length > 1 ? "Bỏ qua 1 báo cáo" : "Bỏ qua (không vi phạm)"} />)}

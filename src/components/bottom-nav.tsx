@@ -35,10 +35,11 @@ const ICONS = {
   check: svg(<path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" />),
   basket: svg(<path d="M3 10h18l-2 10H5zM8 10l4-6 4 6M9 14v3M15 14v3" />),
   box: svg(<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10" />),
+  chat: svg(<path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5" />),
   bell: svg(<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0" />),
 };
 
-/** Menu dưới cùng, cố định. Chủ ruộng: 5 mục, Đăng việc ở giữa. Thương lái: 5 mục, Cần mua ở giữa. Người làm / đội máy: 4 mục. */
+/** Menu dưới cùng, cố định. Chủ ruộng: 5 mục, Đăng việc ở giữa. Thương lái: 5 mục, Cần mua ở giữa. Người làm / đội máy: 5 mục (có Bảng tin xóm). */
 export function BottomNav({ role, unread = 0, waiting = 0 }: { role: string | null; unread?: number; waiting?: number }) {
   const path = usePathname();
   const items: Item[] =
@@ -52,7 +53,7 @@ export function BottomNav({ role, unread = 0, waiting = 0 }: { role: string | nu
         ]
       : role === "farmer"
       ? [
-          { href: "/trang-chu", label: "Trang chủ", icon: ICONS.home, badge: waiting, match: ["/viec-cua-toi", "/viec"] },
+          { href: "/trang-chu", label: "Trang chủ", icon: ICONS.home, badge: waiting, match: ["/viec-cua-toi", "/viec", "/bang-tin"] },
           { href: "/ruong-cua-toi", label: "Ruộng", icon: ICONS.field, match: ["/so-tay", "/hoi-ai"] },
           { href: "/dang-viec", label: "Đăng việc", icon: ICONS.plus, fab: true },
           { href: "/nguoi-lam", label: "Người làm", icon: ICONS.people, match: ["/doi-dich-vu"] },
@@ -61,6 +62,7 @@ export function BottomNav({ role, unread = 0, waiting = 0 }: { role: string | nu
       : [
           { href: "/trang-chu", label: "Tìm việc", icon: ICONS.search, match: ["/viec"] },
           { href: "/viec-toi-nhan", label: "Việc đã nhận", icon: ICONS.check },
+          { href: "/bang-tin", label: "Bảng tin", icon: ICONS.chat },
           { href: "/thong-bao", label: "Thông báo", icon: ICONS.bell, badge: unread },
           { href: "/ho-so", label: "Tôi", icon: ICONS.me, match: ["/so-tay", "/hoi-ai", "/quan-tri"] },
         ];

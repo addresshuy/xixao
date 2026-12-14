@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { AppNav } from "@/components/app-nav";
+import { TipList } from "@/components/tip-list";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CROPS, findCrop } from "@/lib/crops";
@@ -32,6 +34,9 @@ export default async function CropPestsPage({ params }: PageProps<"/so-tay/[cay]
           {articles.map((a) => <ArticleRow key={a.slug} a={a} />)}
         </section>
       )}
+      <Suspense>
+        <TipList crop={cay} />
+      </Suspense>
       <h2 id="sau-benh" className="scroll-mt-4 text-2xl font-bold text-green-800">🐛 Sâu bệnh</h2>
       {kinds.map((k) => (
         <section key={k} className="flex flex-col gap-2">

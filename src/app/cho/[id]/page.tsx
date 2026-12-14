@@ -15,7 +15,7 @@ import { OfferForm } from "../offer-form";
 import { OfferRow, type OfferPerson } from "../offer-row";
 import { StatusButton } from "../status-button";
 
-const PERSON = "id, full_name, phone, rating_avg, rating_count";
+const PERSON = "id, full_name, phone, rating_avg, rating_count, expert";
 type Row = Listing & { owner: OfferPerson | null };
 type OfferWithPeople = Offer & { buyer: OfferPerson | null; farmer: OfferPerson | null };
 
@@ -73,6 +73,7 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
         distance={distance}
         ownerName={mine ? null : l.owner?.full_name}
         ownerRating={mine ? null : formatRating(l.owner?.rating_avg, l.owner?.rating_count)}
+        ownerExpert={!mine && !!l.owner?.expert}
       >
         <div className="flex w-full flex-col gap-2 text-stone-800">
           {l.ready_to && <p>⏰ Bán tới {formatDateVN(l.ready_to)}</p>}
