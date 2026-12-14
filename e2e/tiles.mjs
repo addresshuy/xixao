@@ -21,6 +21,7 @@ await p.locator("input[name=agree]:visible").check(); await p.getByRole("button"
 await p.locator("#otp:visible").fill("123456");
 await p.getByRole("button", { name: "Xác nhận" }).click();
 await p.waitForURL("**/trang-chu");
+await p.goto(BASE + "/cua-toi");
 const tile = (name) => p.locator(`nav button[aria-label^="${name}"]`).or(p.locator("button[aria-haspopup=dialog]:not(nav button)", { hasText: name })).first();
 ok("Ô thời tiết", await seen(tile("Thời tiết")));
 await p.waitForTimeout(800);
@@ -56,7 +57,7 @@ await dlg.getByRole("link", { name: new RegExp(`Đăng 1 tin cho ${n} việc`) }
 await p.waitForURL(/dang-viec/);
 ok("Form đăng tin nhiều việc", await seen(p.getByText(n > 1 ? `📋 Người làm sẽ làm ${n} việc` : "📋 Người làm sẽ làm việc")));
 // tích xong từ trang chủ
-await p.goto(BASE + "/trang-chu");
+await p.goto(BASE + "/cua-toi");
 const before = await p.getByRole("button", { name: /^Tích đã xong/ }).count();
 const first = await p.getByRole("button", { name: /^Tích đã xong/ }).first().getAttribute("aria-label");
 await p.getByRole("button", { name: /^Tích đã xong/ }).first().click();

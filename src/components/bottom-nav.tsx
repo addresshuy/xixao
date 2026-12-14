@@ -39,32 +39,42 @@ const ICONS = {
   bell: svg(<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0" />),
 };
 
-/** Menu dưới cùng, cố định. Chủ ruộng: 5 mục, Đăng việc ở giữa. Thương lái: 5 mục, Cần mua ở giữa. Người làm / đội máy: 5 mục (có Bảng tin xóm). */
+/** Menu dưới cùng, cố định, 5 mục: Trang chủ (bảng tin chung), phần riêng theo vai trò, ＋ Đăng, Chợ / Đơn / Đã nhận, Tôi. */
 export function BottomNav({ role, unread = 0, waiting = 0 }: { role: string | null; unread?: number; waiting?: number }) {
   const path = usePathname();
+  // Trang chủ = bảng tin chung cho mọi vai trò; mục thứ 2 = phần riêng theo vai trò; ＋ ở giữa = chọn đăng gì
+  const home: Item = {
+    href: "/trang-chu",
+    label: "Trang chủ",
+    icon: ICONS.home,
+    match: ["/bang-tin", "/gia", "/viec", "/so-tay"],
+    except: ["/bang-tin/dang", "/gia/bao", "/viec-cua-toi", "/viec-toi-nhan"],
+  };
+  const post: Item = { href: "/dang", label: "Đăng", icon: ICONS.plus, fab: true, match: ["/dang-viec", "/bang-tin/dang", "/cho/ban", "/cho/can-mua/moi", "/gia/bao"] };
+  const me: Item = { href: "/ho-so", label: "Tôi", icon: ICONS.me, badge: unread, match: ["/thong-bao", "/quan-tri"] };
   const items: Item[] =
     role === "buyer"
       ? [
-          { href: "/cho", label: "Chợ", icon: ICONS.basket, except: ["/cho/cua-toi", "/cho/can-mua/moi"], match: ["/gia"] },
-          { href: "/cho/cua-toi", label: "Đơn", icon: ICONS.box, badge: waiting },
-          { href: "/cho/can-mua/moi", label: "Cần mua", icon: ICONS.plus, fab: true },
-          { href: "/thong-bao", label: "Thông báo", icon: ICONS.bell, badge: unread },
-          { href: "/ho-so", label: "Tôi", icon: ICONS.me, match: ["/quan-tri"] },
+          home,
+          { href: "/cho", label: "Chợ", icon: ICONS.basket, except: ["/cho/cua-toi", "/cho/can-mua/moi"] },
+          post,
+          { href: "/cho/cua-toi", label: "Đơn của tôi", icon: ICONS.box, badge: waiting, match: ["/cua-toi"] },
+          me,
         ]
       : role === "farmer"
       ? [
-          { href: "/trang-chu", label: "Trang chủ", icon: ICONS.home, badge: waiting, match: ["/viec-cua-toi", "/viec", "/bang-tin", "/gia"] },
-          { href: "/ruong-cua-toi", label: "Ruộng", icon: ICONS.field, match: ["/so-tay", "/hoi-ai"] },
-          { href: "/dang-viec", label: "Đăng việc", icon: ICONS.plus, fab: true },
-          { href: "/nguoi-lam", label: "Người làm", icon: ICONS.people, match: ["/doi-dich-vu"] },
-          { href: "/ho-so", label: "Tôi", icon: ICONS.me, badge: unread, match: ["/thong-bao", "/quan-tri"] },
+          home,
+          { href: "/cua-toi", label: "Ruộng", icon: ICONS.field, badge: waiting, match: ["/ruong-cua-toi", "/viec-cua-toi", "/nguoi-lam", "/doi-dich-vu", "/hoi-ai"] },
+          post,
+          { href: "/cho", label: "Chợ", icon: ICONS.basket, except: ["/cho/ban"] },
+          me,
         ]
       : [
-          { href: "/trang-chu", label: "Tìm việc", icon: ICONS.search, match: ["/viec"] },
-          { href: "/viec-toi-nhan", label: "Việc đã nhận", icon: ICONS.check },
-          { href: "/bang-tin", label: "Bảng tin", icon: ICONS.chat },
-          { href: "/thong-bao", label: "Thông báo", icon: ICONS.bell, badge: unread },
-          { href: "/ho-so", label: "Tôi", icon: ICONS.me, match: ["/so-tay", "/hoi-ai", "/quan-tri"] },
+          home,
+          { href: "/cua-toi", label: "Việc", icon: ICONS.search },
+          post,
+          { href: "/viec-toi-nhan", label: "Đã nhận", icon: ICONS.check },
+          me,
         ];
   const isOn = (it: Item) =>
     !(it.except ?? []).some((m) => path === m || path.startsWith(m + "/")) &&

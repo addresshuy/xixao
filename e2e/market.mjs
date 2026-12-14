@@ -88,7 +88,7 @@ await B.getByRole("button", { name: "Lưu hồ sơ" }).click();
 await B.waitForURL("**/cho");
 const bid = sql("select id from profiles where phone='84900000002'");
 ok("Lưu hồ sơ thương lái", sql(`select role||'|'||array_to_string(buy_crops,',')||'|'||array_to_string(vehicles,',')||'|'||array_to_string(pay_terms,',')||'|'||buy_radius_km||'|'||license_no from profiles where id='${bid}'`) === "buyer|lua|xe_tai|tien_mat|40|1801234567");
-ok("Menu thương lái", await seen(B.locator("nav[aria-label='Menu chính'] a", { hasText: "Cần mua" })));
+ok("Menu thương lái: Chợ, Đăng, Đơn của tôi", await seen(B.locator("nav[aria-label='Menu chính'] a[href='/cho/cua-toi']")) && (await B.locator("nav[aria-label='Menu chính'] a[href='/dang']").count()) > 0);
 sql(`update profiles set lat=10.035, lng=105.785, district='Phong Điền' where id='${bid}'`);
 
 // 2. Chủ ruộng đăng bán từ thửa
@@ -103,7 +103,7 @@ sql(`update profiles set role='farmer', lat=10.031, lng=105.781, district='Phong
 sql(`delete from plots where owner_id='${fid}' and name like 'test-market%'`);
 const PLOT = sql(`insert into plots (owner_id, name, crop, area, area_unit, start_date, harvest_date, lat, lng, price_per_kg, expected_kg, variety) values ('${fid}', 'test-market ruộng sau nhà', 'lua', 3, 'cong', current_date - 90, current_date + 5, 10.031, 105.781, 7200, 2100, '{\\"name\\":\\"OM18\\"}') returning id`).split("\n")[0];
 await F.goto(BASE + "/trang-chu");
-ok("Lối vào chợ ở trang chủ chủ ruộng", await seen(F.locator("a:visible", { hasText: "Chợ nông sản" })));
+ok("Lối vào chợ trên menu chủ ruộng", await seen(F.locator("nav[aria-label='Menu chính'] a[href='/cho']")));
 await F.goto(BASE + `/ruong-cua-toi/${PLOT}`);
 await F.locator("a:visible", { hasText: "Đăng bán nông sản thửa này" }).click();
 await F.waitForURL(/\/cho\/ban\?thua=/);
@@ -173,7 +173,8 @@ ok("Không chấm được người chưa mua bán", asUser(bid, `insert into ra
 await B.screenshot({ path: SHOT + "54-don-cua-toi.png", fullPage: true });
 
 // 6. Thương lái đăng tin cần mua (bao tiêu cả vụ, có yêu cầu chất lượng)
-await B.locator("nav[aria-label='Menu chính'] a", { hasText: "Cần mua" }).click();
+await B.locator("nav[aria-label='Menu chính'] a[href='/dang']").click();
+await B.locator("a:visible", { hasText: "Đăng cần mua" }).click();
 await B.waitForURL("**/cho/can-mua/moi");
 await B.locator("label:visible", { hasText: "Lúa" }).first().click();
 await B.locator("#quantity:visible").fill("5");

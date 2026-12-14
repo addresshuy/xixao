@@ -102,7 +102,7 @@ ok("Sửa việc lưu được", ct2.length === 6 && !ct2.some((t) => t.title ==
 // Trang chủ và danh sách thửa hiện hình cây tự thêm
 await p.goto(BASE + "/ruong-cua-toi");
 ok("Danh sách thửa", await seen(p.getByText("🌿 Liếp ớt sau nhà")));
-await p.goto(BASE + "/trang-chu");
+await p.goto(BASE + "/cua-toi");
 ok("Trang chủ có thửa", await seen(p.getByText("Liếp ớt sau nhà")));
 await p.screenshot({ path: SHOT + "63-trang-chu-cay-khac.png", fullPage: true });
 

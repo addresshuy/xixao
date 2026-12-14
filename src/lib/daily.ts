@@ -42,7 +42,7 @@ export async function queueTaskReminders(admin: SupabaseClient) {
       kind: "task_reminder",
       title: list.length > 1 ? `📋 ${list.length} việc ruộng cần làm` : `📋 ${when(first.date)}: ${first.title}`,
       body: (list.length > 1 ? lines.join(" · ") : `${cropOf(first.plot).icon} ${first.plot.name}`) + " · Chạm để xem hoặc thuê người",
-      url: list.length > 1 ? "/trang-chu" : `/ruong-cua-toi/${first.plot.id}`,
+      url: list.length > 1 ? "/cua-toi" : `/ruong-cua-toi/${first.plot.id}`,
       dedupe: `tasks:${today}`,
     };
   });

@@ -1,0 +1,65 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AppNav } from "@/components/app-nav";
+import { Loading } from "@/components/loading";
+import { nextStepFor } from "@/lib/constants";
+import { getCurrentProfile } from "@/lib/supabase/server";
+
+type Choice = { href: string; icon: string; title: string; sub: string };
+
+const BY_ROLE: Record<string, Choice[]> = {
+  farmer: [
+    { href: "/dang-viec", icon: "👷", title: "Tìm người làm", sub: "Cấy, gặt, phun thuốc, hái trái..." },
+    { href: "/cho/ban", icon: "🧺", title: "Bán nông sản", sub: "Đăng hàng để thương lái hỏi mua" },
+    { href: "/bang-tin/dang?loai=hoi", icon: "🙋", title: "Hỏi bà con", sub: "Cây bị bệnh, hỏi cách làm" },
+    { href: "/bang-tin/dang", icon: "✏️", title: "Viết bài", sub: "Kinh nghiệm, khoe mùa, rao vặt" },
+    { href: "/gia/bao", icon: "📣", title: "Báo giá hôm nay", sub: "Thương lái mua ở chỗ bạn giá bao nhiêu" },
+  ],
+  worker: [
+    { href: "/bang-tin/dang?loai=hoi", icon: "🙋", title: "Hỏi bà con", sub: "Hỏi việc, hỏi cách làm" },
+    { href: "/bang-tin/dang", icon: "✏️", title: "Viết bài", sub: "Kinh nghiệm, rao vặt, cho thuê máy" },
+  ],
+  buyer: [
+    { href: "/cho/can-mua/moi", icon: "🛻", title: "Đăng cần mua", sub: "Loại hàng, số lượng, giá, chất lượng" },
+    { href: "/gia/bao", icon: "📣", title: "Báo giá hôm nay", sub: "Giá bạn đang mua tại ruộng" },
+    { href: "/bang-tin/dang?loai=hoi", icon: "🙋", title: "Hỏi bà con", sub: "Hỏi vùng nào có hàng" },
+    { href: "/bang-tin/dang", icon: "✏️", title: "Viết bài", sub: "Rao vặt, chia sẻ" },
+  ],
+};
+
+/** Nút ＋ ở giữa menu: chọn muốn đăng gì, tuỳ vai trò. */
+async function PostChooser() {
+  const { userId, profile } = await getCurrentProfile();
+  if (!userId) redirect("/dang-nhap");
+  const next = nextStepFor(profile);
+  if (next !== "/trang-chu") redirect(next);
+  const list = BY_ROLE[profile!.role ?? ""] ?? BY_ROLE.worker;
+  return (
+    <ul className="flex flex-col gap-3" data-testid="post-choices">
+      {list.map((c) => (
+        <li key={c.href}>
+          <Link href={c.href} className="flex min-h-20 items-center gap-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+            <span className="text-4xl" aria-hidden>{c.icon}</span>
+            <span className="min-w-0">
+              <span className="block text-xl font-bold">{c.title}</span>
+              <span className="block text-stone-600">{c.sub}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function PostPage() {
+  return (
+    <div className="flex flex-col gap-4 pt-4">
+      <h1 className="text-3xl font-bold text-brand">Bạn muốn đăng gì?</h1>
+      <Suspense fallback={<Loading />}>
+        <PostChooser />
+      </Suspense>
+      <AppNav />
+    </div>
+  );
+}

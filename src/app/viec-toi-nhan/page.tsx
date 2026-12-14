@@ -50,13 +50,13 @@ async function MyApplicationsContent() {
   return (
     <div className="flex flex-col gap-5 pt-4">
       <div>
-        <Link href="/trang-chu" className="text-green-800 underline">← Trang chủ</Link>
+        <Link href="/cua-toi" className="text-green-800 underline">← Việc của tôi</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">Việc tôi nhận</h1>
         <p className="mt-1 text-stone-600">Bấm 🙋 Tôi nhận việc này trên tin việc, chủ ruộng chọn ai thì hiện ở đây.</p>
       </div>
       {apps.length === 0 && (
         <p className="rounded-2xl bg-white p-6 text-center text-stone-600">
-          Bạn chưa nhận việc nào. <Link href="/trang-chu" className="text-green-800 underline">Xem việc gần bạn</Link>
+          Bạn chưa nhận việc nào. <Link href="/cua-toi" className="text-green-800 underline">Xem việc gần bạn</Link>
         </p>
       )}
       {apps.map(({ a, v }) => {

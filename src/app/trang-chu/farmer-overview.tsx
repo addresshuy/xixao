@@ -47,21 +47,21 @@ export async function FarmerOverview({
       <MoodCard mood={mood} />
     </TileSheet>
   );
-  // Hàng chip cuộn ngang: thời tiết, trạng thái, thu, chi, sổ tay
+  // Hàng chip cuộn ngang: thời tiết, trạng thái, thu, chi, người làm, việc đã đăng, giá, sổ tay
   const navBar = (children: React.ReactNode) => (
     <nav aria-label="Thời tiết, trạng thái, thu chi" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
       {children}
-      <Link href="/bang-tin" className="chip">
-        <span className="chip-icon" aria-hidden>🏡</span>
-        Bảng tin xóm
+      <Link href="/nguoi-lam" className="chip">
+        <span className="chip-icon" aria-hidden>👥</span>
+        Người làm
       </Link>
       <Link href="/gia" className="chip">
         <span className="chip-icon" aria-hidden>💹</span>
         Giá nông sản
       </Link>
-      <Link href="/cho/can-mua" className="chip">
-        <span className="chip-icon" aria-hidden>🧺</span>
-        Chợ nông sản
+      <Link href="/viec-cua-toi" className="chip">
+        <span className="chip-icon" aria-hidden>📋</span>
+        Việc đã đăng
       </Link>
       <Link href="/so-tay" className="chip">
         <span className="chip-icon" aria-hidden>📖</span>

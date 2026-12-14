@@ -34,6 +34,7 @@ await w.locator("input[name=specialties_extra]:visible").fill("Ghép cây giỏi
 await w.screenshot({ path: SHOT + "32-ho-so-so-truong.png", fullPage: true });
 await w.getByRole("button", { name: "Lưu hồ sơ" }).click();
 await w.waitForURL("**/trang-chu");
+await w.goto(BASE + "/cua-toi");
 const spec = sql("select array_to_string(specialties,'|')||'#'||experience_years from profiles where full_name='Anh Bảy'");
 ok("Lưu sở trường + kinh nghiệm (bỏ trùng)", spec === "Lặt rau nhanh|Chạy máy cày kỹ|Ghép cây giỏi#7", spec);
 const wid = sql("select id from profiles where full_name='Anh Bảy'");
