@@ -5,11 +5,9 @@ import { cropOf, daysBetween } from "@/lib/crops";
 import { formatDateVN, SKILLS, todayVN } from "@/lib/constants";
 import { sumCosts } from "@/lib/costs";
 import { formatMoneyShort, plotValue } from "@/lib/money";
-import type { activeMood } from "@/lib/moods";
 import { findWorkersHref, planOf, PLOT_COLUMNS, relativeDay, upcomingTasks, type Plot } from "@/lib/plots";
 import type { createClient } from "@/lib/supabase/server";
 import { CheckButton } from "../ruong-cua-toi/[id]/task-list";
-import { MoodCard } from "./mood-card";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -17,13 +15,11 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 export async function FarmerOverview({
   supabase,
   userId,
-  mood,
   lat,
   lng,
 }: {
   supabase: Supabase;
   userId: string;
-  mood: ReturnType<typeof activeMood>;
   lat: number | null;
   lng: number | null;
 }) {
@@ -42,11 +38,6 @@ export async function FarmerOverview({
   const tasks = upcomingTasks(plots, 14).slice(0, 5);
   const openJobs = <OpenJobs supabase={supabase} userId={userId} />;
 
-  const moodTile = (
-    <TileSheet variant="chip" icon={mood?.icon ?? "🙂"} label="Trạng thái" value={mood?.label} sub="" title="Trạng thái của bạn">
-      <MoodCard mood={mood} />
-    </TileSheet>
-  );
   // Hàng chip cuộn ngang: thời tiết, trạng thái, thu, chi, người làm, việc đã đăng, giá, sổ tay
   const navBar = (children: React.ReactNode) => (
     <nav aria-label="Thời tiết, trạng thái, thu chi" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
@@ -76,8 +67,7 @@ export async function FarmerOverview({
         {navBar(
           <>
             <WeatherTile variant="chip" lat={lat} lng={lng} crops={[]} sprayDays={[]} />
-            {moodTile}
-          </>,
+            </>,
         )}
         <PostJobBanner />
         {openJobs}
@@ -125,7 +115,6 @@ export async function FarmerOverview({
           crops={plots.map((p) => p.crop)}
           sprayDays={plots.flatMap((p) => planOf(p).filter((t) => !t.done && t.job === "phun_thuoc").map((t) => daysBetween(today, t.date)))}
         />
-          {moodTile}
         <TileSheet variant="chip" icon="💰" label="Thu" value={priced.length ? formatMoneyShort(revenue) : undefined} title="Tiền thu dự kiến mùa này">
           <p className="text-3xl font-bold text-amber-800">{formatMoneyShort(revenue)}</p>
           {plotList((p) => rowLink(p, "thu", plotValue(p) != null ? formatMoneyShort(plotValue(p)!) : <span className="text-amber-800">Nhập giá →</span>))}

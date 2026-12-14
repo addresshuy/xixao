@@ -7,6 +7,7 @@ import { PushToggle } from "@/components/push-toggle";
 import { nextStepFor } from "@/lib/constants";
 import { loadBoard } from "@/lib/price-board";
 import { priceCrop, vnd } from "@/lib/prices";
+import { activeMood } from "@/lib/moods";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { HomeHeader } from "./home-header";
 import { FEED_KINDS, NewsFeed } from "./news-feed";
@@ -46,7 +47,7 @@ async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) 
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <HomeHeader name={profile!.full_name} title="Tin quanh xóm" unread={unread ?? 0} />
+      <HomeHeader name={profile!.full_name} title="Tin quanh xóm" unread={unread ?? 0} role={profile!.role} mood={activeMood(profile)} />
       <PushToggle compact />
 
       <Link href="/gia" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" aria-label="Giá nông sản quanh đây" data-testid="home-prices">

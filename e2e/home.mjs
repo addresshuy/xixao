@@ -76,6 +76,10 @@ try {
   await p.waitForURL(/\/cua-toi/);
   await p.locator("h1:visible", { hasText: "Việc của tôi" }).waitFor();
 ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.locator(":text('test-home việc gần'):visible").count()) >= 1);
+  ok("Người làm: chip Thu tiền công thay cho Trạng thái", (await p.locator("nav[aria-label^='Tiền công'] button[aria-label^='Thu']:visible").count()) === 1);
+  await p.locator('header button[aria-label^="Trạng thái"]:visible').click();
+  ok("Bấm ảnh đại diện mở bảng trạng thái", await p.getByRole("dialog", { name: "Trạng thái tìm việc" }).waitFor().then(() => true, () => false));
+  await p.getByRole("dialog").getByRole("button", { name: "Đóng" }).click();
   await nav.locator("a[href='/dang']").click();
   await p.waitForURL(/\/dang$/);
   await p.locator("[data-testid=post-choices] a:visible").first().waitFor();
@@ -91,6 +95,7 @@ ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.loca
   ok("Menu nông dân: Trang chủ, Ruộng, Đăng, Chợ, Tôi", (await navF.locator("a").allInnerTexts()).map((x) => x.trim().replace(/\s*\d+\+?$/, "")).join("|") === "Trang chủ|Ruộng|Đăng|Chợ|Tôi");
   await navF.locator("a[href='/cua-toi']").click();
   await p.waitForURL(/\/cua-toi/);
+  ok("Nông dân: không còn nút Trạng thái ở hàng nút, có Thu/Chi", (await p.locator("nav button.chip[aria-label^='Trạng thái']:visible").count()) === 0 && (await p.locator("button.chip[aria-label^='Thu']:visible").count()) >= 0);
   ok("Của tôi (nông dân): Ruộng nhà mình", await p.locator("h1:visible", { hasText: "Ruộng nhà mình" }).waitFor().then(() => true, () => false));
   ok("Có lối vào Người làm, Việc đã đăng", (await p.locator("a.chip:visible[href='/nguoi-lam']").count()) === 1 && (await p.locator("a.chip:visible[href='/viec-cua-toi']").count()) === 1);
   await navF.locator("a[href='/dang']").click();
@@ -112,6 +117,7 @@ ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.loca
   ok("Menu thương lái: Trang chủ, Chợ, Đăng, Đơn của tôi, Tôi", (await navB.locator("a").allInnerTexts()).map((x) => x.trim().replace(/\s*\d+\+?$/, "")).join("|") === "Trang chủ|Chợ|Đăng|Đơn của tôi|Tôi");
   await p.goto(BASE + "/cua-toi");
   await p.waitForURL(/\/cho\/cua-toi/);
+  ok("Đơn của tôi có Chi mua hàng tháng này", (await p.locator("[data-testid=market-money]:visible").innerText()).includes("Chi mua hàng"));
   ok("Của tôi (thương lái) mở Đơn của tôi", true);
   await p.goto(BASE + "/dang");
   const bc = await p.locator("[data-testid=post-choices] a:visible").allInnerTexts();

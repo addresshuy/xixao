@@ -26,7 +26,7 @@ export function TileSheet({
   children: React.ReactNode;
   defaultOpen?: boolean;
   /** "nav": nút nhỏ trên thanh dính đầu trang. "chip": viên tròn trên hàng chip cuộn ngang ở trang chủ. */
-  variant?: "tile" | "nav" | "chip";
+  variant?: "tile" | "nav" | "chip" | "avatar";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(defaultOpen);
@@ -46,7 +46,21 @@ export function TileSheet({
 
   return (
     <>
-      {variant === "chip" ? (
+      {variant === "avatar" ? (
+        // Ảnh đại diện ở đầu trang: icon = ảnh, value = emoji trạng thái (hiện ở góc)
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-haspopup="dialog"
+          aria-label={`${label}${typeof value === "string" ? `: ${value}` : ""}`}
+          className="relative block h-13 w-13 shrink-0 rounded-full border-3 border-mint active:scale-95"
+        >
+          <span className="block h-full w-full overflow-hidden rounded-full">{icon}</span>
+          <span className="absolute -right-1.5 -bottom-1.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-mint text-base leading-none" aria-hidden>
+            {sub ?? "🙂"}
+          </span>
+        </button>
+      ) : variant === "chip" ? (
         <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`${label}${typeof value === "string" ? `: ${value}` : ""}`} className="chip">
           <span className="chip-icon" aria-hidden>
             {icon}
