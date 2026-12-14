@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TileSheet } from "@/components/tile-sheet";
+import { Ledger } from "@/components/ledger/ledger";
 import { WorkerCard, type Worker } from "@/components/worker-card";
 import type { activeMood } from "@/lib/moods";
 import { formatRating } from "@/lib/specialties";
@@ -13,8 +14,8 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 /** Đơn vị tính được thành tiền ngay (1 người làm 1 ngày / buổi / trọn gói). */
 const COUNTABLE = new Set(["ngay", "buoi", "tron_goi"]);
 
-/** Phần riêng người lao động: tiền công tháng này, sao, kinh nghiệm; và thẻ "chủ ruộng thấy bạn như vầy". Trạng thái đổi ở ảnh đại diện. */
-export async function WorkerOverview({ supabase, me, mood }: { supabase: Supabase; me: Worker; mood: ReturnType<typeof activeMood> }) {
+/** Phần riêng người lao động, đội máy: thu chi tháng này (tiền công tự cộng + khoản tự ghi), sao, kinh nghiệm; và thẻ "chủ ruộng thấy bạn như vầy". Trạng thái đổi ở ảnh đại diện. */
+export async function WorkerOverview({ supabase, me, mood, role = "worker" }: { supabase: Supabase; me: Worker; mood: ReturnType<typeof activeMood>; role?: string }) {
   const { data: ratings } = await supabase
     .from("ratings")
     .select("stars, comment, created_at, who:profiles!ratings_from_id_fkey(full_name)")
@@ -48,38 +49,23 @@ export async function WorkerOverview({ supabase, me, mood }: { supabase: Supabas
     .map((r) => r.job!)
     .filter((j) => j && j.work_date.startsWith(month) && j.work_date <= today)
     .sort((a, b) => b.work_date.localeCompare(a.work_date));
-  const earned = worked.reduce((sum, j) => sum + (j.wage_amount != null && COUNTABLE.has(j.wage_unit ?? "") ? j.wage_amount : 0), 0);
   const uncounted = worked.filter((j) => j.wage_amount == null || !COUNTABLE.has(j.wage_unit ?? "")).length;
 
   return (
     <>
-      <nav aria-label="Tiền công, đánh giá, kinh nghiệm" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
-        <TileSheet variant="chip" icon="💰" label="Thu" value={worked.length ? formatMoneyShort(earned) : undefined} sub="tiền công tháng này" title="Tiền công tháng này">
-          <p className="text-3xl font-bold text-amber-800">{formatMoneyShort(earned)}</p>
-          <p className="text-stone-600">
-            {worked.length} việc được chọn trong tháng {Number(month.slice(5))}
-            {uncounted ? ` · ${uncounted} việc trả theo giờ, công đất, ký hoặc thoả thuận chưa cộng vào` : ""}
-          </p>
-          {worked.length === 0 ? (
-            <p className="rounded-2xl bg-white p-4">Được chủ ruộng chọn làm việc, tiền công sẽ cộng vào đây.</p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {worked.map((j, i) => (
-                <li key={i} className="flex items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3">
-                  <span className="min-w-0">
-                    <b>{skillLabel(j.job_type)}</b>
-                    <span className="block text-sm text-stone-600">
-                      {j.work_date.slice(8, 10)}/{j.work_date.slice(5, 7)} · {j.owner?.full_name ?? "Chủ ruộng"}
-                    </span>
-                  </span>
-                  <b className="shrink-0">
-                    {j.wage_amount != null ? `${formatMoneyShort(j.wage_amount)}${COUNTABLE.has(j.wage_unit ?? "") ? "" : ` / ${WAGE_UNITS.find((u) => u.value === j.wage_unit)?.label ?? ""}`}` : "Thoả thuận"}
-                  </b>
-                </li>
-              ))}
-            </ul>
-          )}
-        </TileSheet>
+      <nav aria-label="Thu chi, đánh giá, kinh nghiệm" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
+        <Ledger
+          supabase={supabase}
+          userId={me.id}
+          role={role}
+          auto={worked.map((j) => ({
+            dir: "thu" as const,
+            label: `Tiền công: ${skillLabel(j.job_type)}`,
+            sub: `${j.work_date.slice(8, 10)}/${j.work_date.slice(5, 7)} · ${j.owner?.full_name ?? "Chủ ruộng"}${j.wage_amount != null && !COUNTABLE.has(j.wage_unit ?? "") ? ` · ${formatMoneyShort(j.wage_amount)} / ${WAGE_UNITS.find((u) => u.value === j.wage_unit)?.label ?? ""}` : ""}`,
+            amount: j.wage_amount != null && COUNTABLE.has(j.wage_unit ?? "") ? j.wage_amount : null,
+          }))}
+          autoNote={uncounted ? `${uncounted} việc trả theo giờ, công đất, ký hoặc thoả thuận chưa cộng vào. Làm xong bạn ghi số tiền thật ở "Tiền công ngoài app" nhé.` : undefined}
+        />
         <TileSheet variant="chip" icon="⭐" label="Đánh giá" value={rating ? rating.replace("⭐ ", "") : undefined} title="Chủ ruộng chấm sao bạn">
           {list.length === 0 ? (
             <p className="rounded-2xl bg-white p-4">Làm xong việc, chủ ruộng sẽ chấm sao cho bạn ở đây. Làm kỹ, đúng giờ là được nhiều sao.</p>

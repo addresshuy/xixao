@@ -1,0 +1,92 @@
+"use client";
+
+import { startTransition, useActionState, useState } from "react";
+import { addEntry, type EntryFormState } from "@/app/thu-chi/actions";
+import type { LedgerKind } from "@/lib/ledger";
+import { formatVND, parseMoneyInput } from "@/lib/money";
+
+/** Ghi 1 khoản thu / chi: chọn Thu hay Chi, chạm loại, gõ số tiền (ngàn). */
+export function EntryForm({ kinds, today }: { kinds: { thu: LedgerKind[]; chi: LedgerKind[] }; today: string }) {
+  const [dir, setDir] = useState<"thu" | "chi">("chi");
+  const [kind, setKind] = useState<string | null>(null);
+  const [amount, setAmount] = useState("");
+  const [state, action, pending] = useActionState<EntryFormState, FormData>(async (prev, fd) => {
+    const r = await addEntry(prev, fd);
+    if (r?.ok) {
+      setKind(null);
+      setAmount("");
+    }
+    return r;
+  }, null);
+  const list = kinds[dir];
+  const k = list.find((x) => x.value === kind) ?? null;
+  const preview = parseMoneyInput(amount);
+
+  return (
+    <section className="rounded-2xl bg-white p-4 shadow-sm" data-testid="ledger-form">
+      <p className="font-semibold">+ Ghi thêm khoản</p>
+      <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Thu hay chi">
+        {(["thu", "chi"] as const).map((d) => (
+          <button
+            key={d}
+            type="button"
+            aria-pressed={dir === d}
+            onClick={() => {
+              setDir(d);
+              setKind(null);
+            }}
+            className={`min-h-12 rounded-xl border-2 text-lg font-bold ${dir === d ? (d === "thu" ? "border-green-700 bg-green-50 text-green-800" : "border-red-700 bg-red-50 text-red-800") : "border-stone-200"}`}
+          >
+            {d === "thu" ? "💰 Khoản thu" : "🧾 Khoản chi"}
+          </button>
+        ))}
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        {list.map((c) => (
+          <button
+            key={c.value}
+            type="button"
+            onClick={() => setKind(kind === c.value ? null : c.value)}
+            aria-pressed={kind === c.value}
+            className={`flex min-h-14 items-center gap-2 rounded-xl border-2 px-3 py-2 text-left font-semibold leading-tight ${kind === c.value ? "border-green-700 bg-green-50" : "border-stone-200 bg-white"}`}
+          >
+            <span className="text-2xl" aria-hidden>
+              {c.icon}
+            </span>
+            {c.label}
+          </button>
+        ))}
+      </div>
+      {k && (
+        <form
+          className="mt-3 flex flex-col gap-2 rounded-2xl bg-stone-50 p-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const fd = new FormData(e.currentTarget);
+            startTransition(() => action(fd));
+          }}
+        >
+          <input type="hidden" name="dir" value={dir} />
+          <input type="hidden" name="kind" value={k.value} />
+          <p className="font-bold">
+            {k.icon} {k.label}
+          </p>
+          <label className="block">
+            <span className="text-sm font-semibold">Số tiền (gõ 500 là 500 ngàn, 1,5tr là 1,5 triệu)</span>
+            <input name="amount" inputMode="decimal" className="input mt-1 text-center text-2xl font-bold" placeholder="500" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
+            {typeof preview === "number" && <span className="mt-1 block text-center">= {formatVND(preview)}</span>}
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <input name="note" className="input" placeholder="Ghi chú (không bắt buộc)" maxLength={120} />
+            <input name="spent_on" type="date" defaultValue={today} max={today} className="input" aria-label="Ngày" />
+          </div>
+          {state?.error && <p className="font-semibold text-red-700">{state.error}</p>}
+          <button className="btn-primary" disabled={pending}>
+            {pending ? "Đang lưu..." : dir === "thu" ? "Lưu khoản thu" : "Lưu khoản chi"}
+          </button>
+        </form>
+      )}
+      {state?.ok && !k && <p className="mt-2 font-semibold text-green-800">✅ Đã ghi vào sổ</p>}
+    </section>
+  );
+}

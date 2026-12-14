@@ -9,12 +9,14 @@ import {
   OFFER_COLUMNS,
   REQUEST_COLUMNS,
   type BuyRequest,
+  formatQty,
   type Listing,
   type Offer,
 } from "@/lib/market";
 import { todayVN } from "@/lib/constants";
 import { formatMoneyShort } from "@/lib/money";
 import { getCurrentProfile } from "@/lib/supabase/server";
+import { Ledger } from "@/components/ledger/ledger";
 import { OfferRow, type OfferPerson } from "../offer-row";
 
 const PERSON = "id, full_name, phone, rating_avg, rating_count, expert";
@@ -57,7 +59,27 @@ async function MyMarketContent() {
   const deals = offers.filter((o) => (o.status === "accepted" || o.status === "done") && o.pickup_date.startsWith(month));
   const dealSum = deals.reduce((s, o) => s + o.price_per_kg * Number(o.quantity_kg), 0);
   const doneSum = deals.filter((o) => o.status === "done").reduce((s, o) => s + o.price_per_kg * Number(o.quantity_kg), 0);
-  const money = (
+  const money =
+    role === "buyer" ? (
+      <div data-testid="market-money">
+        <Ledger
+          supabase={supabase}
+          userId={userId}
+          role="buyer"
+          variant="wide"
+          auto={deals.map((o) => {
+            const it = o.listing ?? o.request;
+            return {
+              dir: "chi" as const,
+              label: `Mua ${it?.crop_label.toLowerCase() ?? "nông sản"}${o.status === "done" ? " ✅" : ""}`,
+              sub: `${o.pickup_date.slice(8, 10)}/${o.pickup_date.slice(5, 7)} · ${formatQty(o.quantity_kg)} · ${o.farmer?.full_name ?? "Nông dân"}`,
+              amount: o.price_per_kg * Number(o.quantity_kg),
+            };
+          })}
+          autoNote="Đơn đã chốt trên chợ tự cộng vào chi. Bán lại được bao nhiêu, tiền xe, bốc xếp bạn ghi thêm để biết lời lỗ."
+        />
+      </div>
+    ) : (
     <section className="rounded-2xl bg-amber-50 p-4" data-testid="market-money">
       <p className="text-amber-900">{role === "buyer" ? "🧾 Chi mua hàng" : "💰 Thu bán hàng"} tháng {Number(month.slice(5))}</p>
       <p className="text-3xl font-bold text-amber-800">{formatMoneyShort(dealSum)}</p>
@@ -65,7 +87,7 @@ async function MyMarketContent() {
         {deals.length} đơn đã chốt{doneSum ? ` · đã giao xong ${formatMoneyShort(doneSum)}` : ""}
       </p>
     </section>
-  );
+    );
 
   let mine: React.ReactNode = null;
   if (role === "farmer") {

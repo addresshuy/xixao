@@ -37,7 +37,7 @@ async function MineContent({ searchParams }: { searchParams: Promise<{ loai?: st
         <FarmerOverview supabase={supabase} userId={userId} lat={profile!.lat} lng={profile!.lng} />
       ) : (
         <section className="flex flex-col gap-4">
-          <WorkerOverview supabase={supabase} me={profile as unknown as Worker} mood={mood} />
+          <WorkerOverview supabase={supabase} me={profile as unknown as Worker} mood={mood} role={profile!.role} />
           <h2 className="text-xl font-bold">👷 Việc gần bạn</h2>
           <JobFeed supabase={supabase} viewer={profile!} skill={skill} basePath="/cua-toi" />
         </section>
