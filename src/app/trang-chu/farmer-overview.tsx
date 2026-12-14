@@ -47,13 +47,13 @@ export async function FarmerOverview({
       <MoodCard mood={mood} />
     </TileSheet>
   );
-  // Hàng chip cuộn ngang: thời tiết, trạng thái, thu, chi, sâu bệnh
+  // Hàng chip cuộn ngang: thời tiết, trạng thái, thu, chi, sổ tay
   const navBar = (children: React.ReactNode) => (
     <nav aria-label="Thời tiết, trạng thái, thu chi" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
       {children}
       <Link href="/so-tay" className="chip">
-        <span className="chip-icon" aria-hidden>🐛</span>
-        Sâu bệnh
+        <span className="chip-icon" aria-hidden>📖</span>
+        Sổ tay
       </Link>
     </nav>
   );
