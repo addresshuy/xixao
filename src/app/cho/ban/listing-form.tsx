@@ -22,7 +22,7 @@ export type ListingPrefill = {
   quality: string[];
 };
 
-export function ListingForm({ p, today }: { p: ListingPrefill; today: string }) {
+export function ListingForm({ p, today, refs }: { p: ListingPrefill; today: string; refs?: Record<string, string> }) {
   const [state, action, pending] = useActionState<FormState, FormData>(createListing, null);
   const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([]);
   const [photoMsg, setPhotoMsg] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export function ListingForm({ p, today }: { p: ListingPrefill; today: string }) 
       className="flex flex-col gap-5"
     >
       {p.plotId && <input type="hidden" name="plot_id" value={p.plotId} />}
-      <CropPicker defaultCrop={p.crop} defaultOther={p.cropOther} />
+      <CropPicker defaultCrop={p.crop} defaultOther={p.cropOther} refs={refs} />
       <div>
         <label className="label" htmlFor="variety">Giống / loại (không bắt buộc)</label>
         <input id="variety" name="variety" className="input" placeholder="Ví dụ: OM18, ST25, Mít Thái" defaultValue={p.variety ?? ""} maxLength={60} />

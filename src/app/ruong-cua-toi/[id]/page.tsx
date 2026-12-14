@@ -13,6 +13,8 @@ import { formatArea, planOf, plotProgress, PLOT_COLUMNS, relativeDay, type Plot 
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { readVariety } from "@/lib/variety";
 import { pestsNow } from "@/lib/pests";
+import { loadBoard } from "@/lib/price-board";
+import { priceCrop, refOf } from "@/lib/prices";
 import { aiEnabled } from "@/lib/ai";
 import { PestRow } from "../../so-tay/pest-row";
 import { deletePlot, setPlotStatus, updateHarvest } from "../actions";
@@ -62,6 +64,7 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
   const nextTask = next && plan.find((t) => t.key === next.key)!;
   const profit = revenue != null ? revenue - spent.cash : null;
   const pests = growing ? pestsNow(plot.crop, daysBetween(plot.start_date, today)) : [];
+  const ref = priceCrop(plot.crop) ? refOf(await loadBoard(supabase, { lat: plot.lat ?? profile?.lat ?? null, lng: plot.lng ?? profile?.lng ?? null, district: profile?.district ?? null }), plot.crop) : null;
 
   return (
     <div className="flex flex-col gap-4 pt-4">
@@ -135,6 +138,8 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
             priceDateLabel={plot.price_date ? formatDateVN(plot.price_date).toLowerCase().replace(/^(\d)/, "ngày $1") : null}
             expectedKg={plot.expected_kg}
             estimatedKg={estimateKg(plot.crop, plot.area, plot.area_unit)}
+            refPrice={ref}
+            cropKey={plot.crop}
           />
         </TileSheet>
         <TileSheet icon="🧾" label="Chi" value={formatMoneyShort(spent.all)} sub={costs.length ? `${costs.length} khoản` : "Ghi khoản chi"} tone="bg-red-50" title="Chi phí bỏ ra" defaultOpen={mo === "chi"}>

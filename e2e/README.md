@@ -13,6 +13,7 @@ Mỗi file là một kịch bản chạy trên app thật (Next.js + Supabase lo
 | `feed.mjs` | Bảng tin xóm (Phase 4): đăng câu hỏi có ảnh + gợi ý sổ tay khi gõ, Nông dân giỏi gần đó được báo, trả lời kèm ảnh, Hay, chọn "đã giải quyết" → lưu Sổ tay + huy hiệu tự động, "Cách này giúp được tôi", lọc gần / mọi nơi, gửi Zalo (chép link), báo cáo + quản trị ẩn, trao / gỡ huy hiệu, quyền (RLS) |
 | `cay-khac.mjs` | "Cây khác": tự gõ tên, gợi ý nhanh, chọn hình, bao lâu thu hoạch, số ký; soạn lịch việc theo giai đoạn (bỏ, thêm, số người); tiến độ theo giai đoạn + thuê người cả giai đoạn; sửa việc; trồng lại dùng lịch cũ |
 | `wiki.mjs` | Sổ tay nhà nông: trang sổ tay, tìm không dấu (bài + sâu bệnh), trang cây, trang bài, mở được hết các bài |
+| `price.mjs` | Giá nông sản tham khảo: báo giá (sửa trong ngày, xoá), bảng giá gần tôi 30 km / cả nước, khoảng giá, xu hướng so tuần trước, chi tiết + biểu đồ, gợi ý giá ở thửa và đăng bán, quản trị ẩn tin sai, người làm chỉ xem, RLS |
 | `launch.mjs` | Điều khoản + đồng ý, xoá tài khoản, gửi OTP qua eSMS (giả), việc chạy mỗi sáng, trang mất mạng, ghi lỗi app |
 
 ## Chạy trên máy
