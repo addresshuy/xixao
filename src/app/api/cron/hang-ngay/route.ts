@@ -3,7 +3,7 @@ import { deliverPush } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Việc chạy mỗi sáng (Vercel Cron, xem vercel.json): đóng tin quá ngày, nhắc chấm sao,
+ * Việc chạy mỗi sáng (Vercel Cron, xem vercel.json): đóng tin quá ngày (việc và chợ), nhắc chấm sao,
  * nhắc việc mùa vụ, rồi gửi thông báo đẩy. Vercel tự gửi "Authorization: Bearer <CRON_SECRET>".
  */
 export async function GET(request: Request) {
@@ -15,6 +15,9 @@ export async function GET(request: Request) {
 
   const { data: jobs, error } = await admin.rpc("daily_maintenance");
   if (error) return Response.json({ error: error.message }, { status: 500 });
+  // Chợ: tin bán / tin cần mua quá ngày, đề nghị 7 ngày không ai trả lời
+  const { data: market, error: marketError } = await admin.rpc("market_daily");
+  if (marketError) console.error("[cron] chợ", marketError.message);
   let reminders = 0;
   try {
     reminders = await queueTaskReminders(admin);
@@ -22,5 +25,5 @@ export async function GET(request: Request) {
     console.error("[cron] nhắc việc", e);
   }
   const push = await deliverPush();
-  return Response.json({ jobs, reminders, push });
+  return Response.json({ jobs, market, reminders, push });
 }

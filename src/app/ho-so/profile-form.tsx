@@ -4,6 +4,7 @@ import { startTransition, useActionState } from "react";
 import { LocationPicker } from "@/components/location-picker";
 import { MACHINES, SKILLS, type Role } from "@/lib/constants";
 import { SPECIALTY_PRESETS } from "@/lib/specialties";
+import { MARKET_CROPS, PAY_TERMS, VEHICLES } from "@/lib/market";
 import { saveProfile, type ProfileFormState } from "./actions";
 
 type Profile = {
@@ -22,6 +23,11 @@ type Profile = {
   service_radius_km: number | null;
   price_note: string | null;
   bio: string | null;
+  buy_crops?: string[];
+  vehicles?: string[];
+  pay_terms?: string[];
+  buy_radius_km?: number | null;
+  license_no?: string | null;
 };
 
 function Chip({
@@ -65,7 +71,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     >
       <div>
         <label className="label" htmlFor="full_name">
-          {role === "service" ? "Tên đội / người liên hệ" : "Họ tên"}
+          {role === "service" ? "Tên đội / người liên hệ" : role === "buyer" ? "Tên vựa / cơ sở hoặc người liên hệ" : "Họ tên"}
         </label>
         <input id="full_name" name="full_name" className="input" defaultValue={profile.full_name ?? ""} required />
       </div>
@@ -87,7 +93,9 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         hint={
           role === "farmer"
             ? "Để tìm người làm và đội máy gần ruộng của bạn."
-            : "Để xếp các việc gần bạn lên trước."
+            : role === "buyer"
+              ? "Vị trí vựa / kho, để xếp hàng gần bạn lên trước."
+              : "Để xếp các việc gần bạn lên trước."
         }
       />
 
@@ -186,7 +194,47 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         </>
       )}
 
-      {role !== "farmer" && (
+      {role === "buyer" && (
+        <>
+          <fieldset>
+            <legend className="label">Bạn thu mua loại gì? (để trống là mua nhiều loại)</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {MARKET_CROPS.filter((c) => c.value !== "khac").map((c) => (
+                <Chip key={c.value} name="buy_crops" {...c} checked={(profile.buy_crops ?? []).includes(c.value)} />
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="label">Xe chở hàng</legend>
+            <div className="grid grid-cols-2 gap-3">
+              {VEHICLES.map((v) => (
+                <Chip key={v.value} name="vehicles" {...v} checked={(profile.vehicles ?? []).includes(v.value)} />
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="label">Cách trả tiền cho bà con</legend>
+            <div className="grid grid-cols-2 gap-3">
+              {PAY_TERMS.map((t) => (
+                <Chip key={t.value} name="pay_terms" {...t} checked={(profile.pay_terms ?? []).includes(t.value)} />
+              ))}
+            </div>
+          </fieldset>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="label" htmlFor="buy_radius_km">Thu mua trong (km)</label>
+              <input id="buy_radius_km" name="buy_radius_km" type="number" min={1} max={300} inputMode="numeric" className="input" defaultValue={profile.buy_radius_km ?? 30} />
+            </div>
+            <div>
+              <label className="label" htmlFor="license_no">Giấy phép / MST</label>
+              <input id="license_no" name="license_no" className="input" maxLength={40} defaultValue={profile.license_no ?? ""} placeholder="Không bắt buộc" />
+            </div>
+          </div>
+          <p className="-mt-3 text-stone-600">Có giấy phép kinh doanh hoặc mã số thuế thì bà con tin tưởng hơn.</p>
+        </>
+      )}
+
+      {role !== "farmer" && role !== "buyer" && (
         <div>
           <label className="label" htmlFor="price_note">Giá tham khảo</label>
           <input

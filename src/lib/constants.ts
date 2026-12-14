@@ -1,9 +1,10 @@
-export type Role = "farmer" | "worker" | "service";
+export type Role = "farmer" | "worker" | "service" | "buyer";
 
 export const ROLES: { value: Role; icon: string; title: string; desc: string }[] = [
   { value: "farmer", icon: "🌾", title: "Chủ ruộng / chủ vườn", desc: "Tôi cần thuê người làm hoặc đội máy" },
   { value: "worker", icon: "🧑‍🌾", title: "Người lao động", desc: "Tôi muốn tìm việc làm gần nhà" },
   { value: "service", icon: "🚜", title: "Đội dịch vụ", desc: "Tôi có máy gặt, drone, máy cày" },
+  { value: "buyer", icon: "🛻", title: "Thương lái / nhà thu mua", desc: "Tôi cần mua nông sản tận ruộng, tận vườn" },
 ];
 
 export const SKILLS = [

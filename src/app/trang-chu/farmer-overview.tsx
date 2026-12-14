@@ -51,6 +51,10 @@ export async function FarmerOverview({
   const navBar = (children: React.ReactNode) => (
     <nav aria-label="Thời tiết, trạng thái, thu chi" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
       {children}
+      <Link href="/cho/can-mua" className="chip">
+        <span className="chip-icon" aria-hidden>🧺</span>
+        Chợ nông sản
+      </Link>
       <Link href="/so-tay" className="chip">
         <span className="chip-icon" aria-hidden>📖</span>
         Sổ tay

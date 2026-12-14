@@ -25,8 +25,15 @@ async function ProfilePageContent() {
           { href: "/viec-cua-toi", label: "📋 Việc tôi đã đăng" },
           { href: "/so-tay", label: "📖 Sổ tay nhà nông, hỏi AI" },
           { href: "/doi-dich-vu", label: "🚜 Tìm đội máy gần tôi" },
+          { href: "/cho/can-mua", label: "🧺 Chợ nông sản" },
+          { href: "/cho/cua-toi", label: "📦 Đơn mua bán của tôi" },
         ]
-      : [{ href: "/so-tay", label: "📖 Sổ tay nhà nông, hỏi AI" }];
+      : profile.role === "buyer"
+        ? [{ href: "/cho/cua-toi", label: "📦 Đơn mua bán của tôi" }]
+        : [
+            { href: "/so-tay", label: "📖 Sổ tay nhà nông, hỏi AI" },
+            { href: "/cho", label: "🧺 Chợ nông sản" },
+          ];
   const done = !!profile.full_name;
 
   return (

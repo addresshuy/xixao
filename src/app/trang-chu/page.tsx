@@ -17,6 +17,7 @@ async function HomeFeedContent({ searchParams }: { searchParams: Promise<{ loai?
   if (!userId) redirect("/dang-nhap");
   const next = nextStepFor(profile);
   if (next !== "/trang-chu") redirect(next);
+  if (profile!.role === "buyer") redirect("/cho");
 
   const { loai } = await searchParams;
   const mood = activeMood(profile);
