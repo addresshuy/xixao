@@ -3,7 +3,7 @@ import { deliverPush } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Việc chạy mỗi sáng (Vercel Cron, xem vercel.json): đóng tin quá ngày (việc và chợ), nhắc chấm sao,
+ * Việc chạy đầu ngày, 0 giờ giờ VN (Vercel Cron, xem vercel.json): đóng tin quá ngày (việc và chợ), nhắc chấm sao,
  * nhắc việc mùa vụ, rồi gửi thông báo đẩy. Vercel tự gửi "Authorization: Bearer <CRON_SECRET>".
  */
 export async function GET(request: Request) {
