@@ -5,6 +5,8 @@ import { AppNav } from "@/components/app-nav";
 import { Loading } from "@/components/loading";
 import { todayVN } from "@/lib/constants";
 import { findCrop } from "@/lib/crops";
+import { loadBoard } from "@/lib/price-board";
+import { refOf, vnd } from "@/lib/prices";
 import { readVariety } from "@/lib/variety";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { ListingForm, type ListingPrefill } from "./listing-form";
@@ -61,6 +63,13 @@ async function NewListingContent({ searchParams }: { searchParams: Promise<{ thu
     .limit(1)
     .maybeSingle();
   if (last) p.quality = last.quality as string[];
+  // Giá tham khảo quanh đây cho từng loại
+  const board = await loadBoard(supabase, profile);
+  const refs: Record<string, string> = {};
+  for (const r of board) {
+    const ref = refOf(board, r.crop);
+    if (ref) refs[r.crop] = `${vnd(ref.price)}/ký (${ref.note})`;
+  }
 
   return (
     <div className="flex flex-col gap-6 pt-4">
@@ -69,7 +78,7 @@ async function NewListingContent({ searchParams }: { searchParams: Promise<{ thu
         <h1 className="mt-2 text-3xl font-extrabold text-brand">Đăng bán nông sản</h1>
         {p.plotName && <p className="mt-1 text-stone-600">Từ thửa: <b>{p.plotName}</b></p>}
       </div>
-      <ListingForm p={p} today={today} />
+      <ListingForm p={p} today={today} refs={refs} />
     </div>
   );
 }

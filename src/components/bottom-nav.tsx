@@ -45,7 +45,7 @@ export function BottomNav({ role, unread = 0, waiting = 0 }: { role: string | nu
   const items: Item[] =
     role === "buyer"
       ? [
-          { href: "/cho", label: "Chợ", icon: ICONS.basket, except: ["/cho/cua-toi", "/cho/can-mua/moi"] },
+          { href: "/cho", label: "Chợ", icon: ICONS.basket, except: ["/cho/cua-toi", "/cho/can-mua/moi"], match: ["/gia"] },
           { href: "/cho/cua-toi", label: "Đơn", icon: ICONS.box, badge: waiting },
           { href: "/cho/can-mua/moi", label: "Cần mua", icon: ICONS.plus, fab: true },
           { href: "/thong-bao", label: "Thông báo", icon: ICONS.bell, badge: unread },
@@ -53,7 +53,7 @@ export function BottomNav({ role, unread = 0, waiting = 0 }: { role: string | nu
         ]
       : role === "farmer"
       ? [
-          { href: "/trang-chu", label: "Trang chủ", icon: ICONS.home, badge: waiting, match: ["/viec-cua-toi", "/viec", "/bang-tin"] },
+          { href: "/trang-chu", label: "Trang chủ", icon: ICONS.home, badge: waiting, match: ["/viec-cua-toi", "/viec", "/bang-tin", "/gia"] },
           { href: "/ruong-cua-toi", label: "Ruộng", icon: ICONS.field, match: ["/so-tay", "/hoi-ai"] },
           { href: "/dang-viec", label: "Đăng việc", icon: ICONS.plus, fab: true },
           { href: "/nguoi-lam", label: "Người làm", icon: ICONS.people, match: ["/doi-dich-vu"] },

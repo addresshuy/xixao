@@ -55,6 +55,10 @@ export async function FarmerOverview({
         <span className="chip-icon" aria-hidden>🏡</span>
         Bảng tin xóm
       </Link>
+      <Link href="/gia" className="chip">
+        <span className="chip-icon" aria-hidden>💹</span>
+        Giá nông sản
+      </Link>
       <Link href="/cho/can-mua" className="chip">
         <span className="chip-icon" aria-hidden>🧺</span>
         Chợ nông sản

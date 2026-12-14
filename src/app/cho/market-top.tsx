@@ -44,7 +44,10 @@ export async function MarketTop({
       </nav>
 
       <section aria-labelledby="bang-gia" className="flex flex-col gap-2">
-        <h2 id="bang-gia" className="text-lg font-bold">💹 Giá trên Xì Xào (30 ngày, quanh 50 km)</h2>
+        <div className="flex items-end justify-between gap-2">
+          <h2 id="bang-gia" className="text-lg font-bold">💹 Giá trên Xì Xào (30 ngày, quanh 50 km)</h2>
+          <Link href="/gia" className="shrink-0 font-semibold text-brand underline">Bảng giá ›</Link>
+        </div>
         {prices.length === 0 ? (
           <p className="rounded-2xl bg-stone-50 p-3 text-stone-600">Chưa đủ tin để tính giá. Giá hiện ra khi bà con chốt đơn trên app.</p>
         ) : (

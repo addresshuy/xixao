@@ -11,6 +11,9 @@ type Props = {
   expectedKg: number | null;
   estimatedKg: number | null;
   priceDateLabel: string | null;
+  /** Giá tham khảo quanh đây (bảng giá), để so và bấm dùng. */
+  refPrice?: { price: number; note: string } | null;
+  cropKey?: string;
 };
 
 const k = (n: number) => String(n / 1000).replace(".", ",");
@@ -69,6 +72,14 @@ export function PriceCard(p: Props) {
               <input name="kg" inputMode="decimal" className="input mt-1 text-center text-2xl font-bold" placeholder="500" value={kg} onChange={(e) => setKg(e.target.value)} />
             </label>
           </div>
+          {p.refPrice && (
+            <p className="rounded-xl bg-white px-3 py-2 text-stone-700" data-testid="price-ref">
+              💹 Giá quanh đây: <b>{formatVND(p.refPrice.price)}/ký</b> ({p.refPrice.note}){" "}
+              <button type="button" className="font-semibold text-brand underline" onClick={() => setPrice(k(p.refPrice!.price))}>
+                Dùng giá này
+              </button>
+            </p>
+          )}
           {total != null && <p className="text-center text-stone-700">= {formatVND(total)}</p>}
           {p.estimatedKg != null && <p className="text-sm text-stone-600">Ước theo diện tích khoảng {formatKg(p.estimatedKg)}. Giá do bạn tự nhập theo giá thương lái hôm nay.</p>}
           {state?.error && <p className="font-semibold text-red-700">{state.error}</p>}
@@ -78,6 +89,11 @@ export function PriceCard(p: Props) {
         </form>
       )}
       {state?.ok && !editing && <p className="mt-1 font-semibold text-green-800">✅ Đã lưu giá</p>}
+      {!editing && p.refPrice && (
+        <a href={`/gia/${p.cropKey}`} className="mt-2 block text-stone-700 underline" data-testid="price-ref">
+          💹 Giá quanh đây {formatVND(p.refPrice.price)}/ký ({p.refPrice.note})
+        </a>
+      )}
     </section>
   );
 }

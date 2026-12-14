@@ -4,7 +4,7 @@ import { useState } from "react";
 import { MARKET_CROPS, QUALITY } from "@/lib/market";
 
 /** Chọn loại nông sản bằng icon; "Loại khác" thì hiện ô gõ tên. */
-export function CropPicker({ defaultCrop, defaultOther }: { defaultCrop: string | null; defaultOther?: string | null }) {
+export function CropPicker({ defaultCrop, defaultOther, refs }: { defaultCrop: string | null; defaultOther?: string | null; refs?: Record<string, string> }) {
   const [crop, setCrop] = useState(defaultCrop ?? "");
   return (
     <fieldset>
@@ -23,6 +23,12 @@ export function CropPicker({ defaultCrop, defaultOther }: { defaultCrop: string 
       </div>
       {crop === "khac" && (
         <input name="crop_other" className="input mt-2" placeholder="Tên nông sản, ví dụ: Sầu riêng, Dưa hấu" maxLength={60} defaultValue={defaultOther ?? ""} required aria-label="Tên nông sản" />
+      )}
+      {refs?.[crop] && (
+        <p className="mt-2 rounded-xl bg-mint px-3 py-2 text-brand-dark" data-testid="price-ref">
+          💹 Giá thương lái mua quanh đây: <b>{refs[crop]}</b>{" "}
+          <a href={`/gia/${crop}`} className="underline">Xem bảng giá</a>
+        </p>
       )}
     </fieldset>
   );
