@@ -31,13 +31,13 @@ async function MineContent({ searchParams }: { searchParams: Promise<{ loai?: st
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <HomeHeader name={profile!.full_name} title={farmer ? "Ruộng nhà mình" : "Việc của tôi"} unread={unread ?? 0} />
+      <HomeHeader name={profile!.full_name} title={farmer ? "Ruộng nhà mình" : "Việc của tôi"} unread={unread ?? 0} role={profile!.role} mood={activeMood(profile)} />
       <PushToggle compact />
       {farmer ? (
-        <FarmerOverview supabase={supabase} userId={userId} mood={mood} lat={profile!.lat} lng={profile!.lng} />
+        <FarmerOverview supabase={supabase} userId={userId} lat={profile!.lat} lng={profile!.lng} />
       ) : (
         <section className="flex flex-col gap-4">
-          <WorkerOverview supabase={supabase} me={profile as unknown as Worker} mood={mood} />
+          <WorkerOverview supabase={supabase} me={profile as unknown as Worker} mood={mood} role={profile!.role} />
           <h2 className="text-xl font-bold">👷 Việc gần bạn</h2>
           <JobFeed supabase={supabase} viewer={profile!} skill={skill} basePath="/cua-toi" />
         </section>

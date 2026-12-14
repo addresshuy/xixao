@@ -23,6 +23,8 @@ const clean = () => {
 clean();
 sql(`update profiles set role='buyer', lat=10.33, lng=105.93, district='Châu Thành' where id='${B}'`);
 sql(`update profiles set lat=10.3, lng=105.9, district='Châu Thành' where id='${F}'`);
+// worker.mjs dời người làm về Cần Thơ: đặt lại gần ruộng để bài test không phụ thuộc thứ tự chạy
+sql("update profiles set lat=10.31, lng=105.91, district='Châu Thành' where phone='84987654321'");
 // Gần người làm (10.31, 105.91): việc của F, hàng bán của E, cần mua của B (đặt gần), bài hỏi của E; 1 việc ở xa
 sql(`insert into jobs (owner_id, job_type, work_date, commune, district, lat, lng, note, created_at) values ('${F}','hai_rau',current_date+2,'Tân Phú','Châu Thành',10.3,105.9,'test-home việc gần', now()-interval '3 hours')`);
 sql(`insert into jobs (owner_id, job_type, work_date, commune, district, lat, lng, note) values ('${F}','gat_lua',current_date+2,'Xa Lắm','Xa',11.2,106.8,'test-home việc xa')`);
@@ -76,6 +78,10 @@ try {
   await p.waitForURL(/\/cua-toi/);
   await p.locator("h1:visible", { hasText: "Việc của tôi" }).waitFor();
 ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.locator(":text('test-home việc gần'):visible").count()) >= 1);
+  ok("Người làm: chip Thu chi thay cho Trạng thái", (await p.locator("nav[aria-label^='Thu chi'] a[aria-label^='Thu chi']:visible").count()) === 1);
+  await p.locator('header button[aria-label^="Trạng thái"]:visible').click();
+  ok("Bấm ảnh đại diện mở bảng trạng thái", await p.getByRole("dialog", { name: "Trạng thái tìm việc" }).waitFor().then(() => true, () => false));
+  await p.getByRole("dialog").getByRole("button", { name: "Đóng" }).click();
   await nav.locator("a[href='/dang']").click();
   await p.waitForURL(/\/dang$/);
   await p.locator("[data-testid=post-choices] a:visible").first().waitFor();
@@ -91,6 +97,7 @@ ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.loca
   ok("Menu nông dân: Trang chủ, Ruộng, Đăng, Chợ, Tôi", (await navF.locator("a").allInnerTexts()).map((x) => x.trim().replace(/\s*\d+\+?$/, "")).join("|") === "Trang chủ|Ruộng|Đăng|Chợ|Tôi");
   await navF.locator("a[href='/cua-toi']").click();
   await p.waitForURL(/\/cua-toi/);
+  ok("Nông dân: không còn nút Trạng thái ở hàng nút, có Thu/Chi", (await p.locator("nav button.chip[aria-label^='Trạng thái']:visible").count()) === 0 && (await p.locator("button.chip[aria-label^='Thu']:visible").count()) >= 0);
   ok("Của tôi (nông dân): Ruộng nhà mình", await p.locator("h1:visible", { hasText: "Ruộng nhà mình" }).waitFor().then(() => true, () => false));
   ok("Có lối vào Người làm, Việc đã đăng", (await p.locator("a.chip:visible[href='/nguoi-lam']").count()) === 1 && (await p.locator("a.chip:visible[href='/viec-cua-toi']").count()) === 1);
   await navF.locator("a[href='/dang']").click();
@@ -112,6 +119,7 @@ ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.loca
   ok("Menu thương lái: Trang chủ, Chợ, Đăng, Đơn của tôi, Tôi", (await navB.locator("a").allInnerTexts()).map((x) => x.trim().replace(/\s*\d+\+?$/, "")).join("|") === "Trang chủ|Chợ|Đăng|Đơn của tôi|Tôi");
   await p.goto(BASE + "/cua-toi");
   await p.waitForURL(/\/cho\/cua-toi/);
+  ok("Đơn của tôi có ô Thu chi tháng này", (await p.locator("[data-testid=market-money]:visible").innerText()).includes("Thu chi tháng"));
   ok("Của tôi (thương lái) mở Đơn của tôi", true);
   await p.goto(BASE + "/dang");
   const bc = await p.locator("[data-testid=post-choices] a:visible").allInnerTexts();

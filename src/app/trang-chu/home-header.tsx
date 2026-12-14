@@ -1,15 +1,49 @@
 import Link from "next/link";
+import { TileSheet } from "@/components/tile-sheet";
+import { isLooking, type activeMood } from "@/lib/moods";
+import { MoodCard } from "./mood-card";
 
-/** Đầu trang: ảnh đại diện (mở Hồ sơ), lời chào + tiêu đề, chuông thông báo. */
-export function HomeHeader({ name, title, unread }: { name: string | null; title: string; unread: number }) {
+const avatar = (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src="/nhan-vat/avatar-nam.webp" alt="" className="h-full w-full object-cover" />
+);
+
+/**
+ * Đầu trang: ảnh đại diện (nông dân, người làm: chạm để đổi trạng thái; thương lái: mở Hồ sơ),
+ * lời chào + tiêu đề, chuông thông báo.
+ */
+export function HomeHeader({
+  name,
+  title,
+  unread,
+  role,
+  mood,
+}: {
+  name: string | null;
+  title: string;
+  unread: number;
+  role: string | null;
+  mood: ReturnType<typeof activeMood>;
+}) {
+  const worker = role === "worker";
+  const hasMood = role === "farmer" || worker;
+  const moodText = mood ? (worker ? (isLooking(mood) ? "Đang rảnh" : "Đang bận") : mood.label) : undefined;
   return (
     <header className="flex items-center gap-3">
-      <Link href="/ho-so" className="block h-13 w-13 shrink-0 overflow-hidden rounded-full border-3 border-mint" aria-label="Hồ sơ">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/nhan-vat/avatar-nam.webp" alt="" className="h-full w-full object-cover" />
-      </Link>
+      {hasMood ? (
+        <TileSheet variant="avatar" icon={avatar} label="Trạng thái" value={moodText} sub={mood?.icon} title={worker ? "Trạng thái tìm việc" : "Trạng thái của bạn"}>
+          <MoodCard mood={mood} role={role} />
+        </TileSheet>
+      ) : (
+        <Link href="/ho-so" className="block h-13 w-13 shrink-0 overflow-hidden rounded-full border-3 border-mint" aria-label="Hồ sơ">
+          {avatar}
+        </Link>
+      )}
       <h1 className="min-w-0 flex-1 text-2xl leading-tight font-extrabold text-brand">
-        <span className="block truncate text-base font-medium text-stone-600">Chào {name}</span>
+        <span className="block truncate text-base font-medium text-stone-600">
+          Chào {name}
+          {moodText ? ` · ${moodText}` : ""}
+        </span>
         {title}
       </h1>
       <Link

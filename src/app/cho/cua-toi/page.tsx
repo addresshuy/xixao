@@ -12,7 +12,10 @@ import {
   type Listing,
   type Offer,
 } from "@/lib/market";
+import { todayVN } from "@/lib/constants";
+import { formatMoneyShort } from "@/lib/money";
 import { getCurrentProfile } from "@/lib/supabase/server";
+import { Ledger } from "@/components/ledger/ledger";
 import { OfferRow, type OfferPerson } from "../offer-row";
 
 const PERSON = "id, full_name, phone, rating_avg, rating_count, expert";
@@ -50,6 +53,26 @@ async function MyMarketContent() {
     { key: "done", title: "✅ Đã giao xong", list: offers.filter((o) => o.status === "done") },
   ];
 
+  // Thu (chủ ruộng bán) / chi (thương lái mua) tháng này: đơn đã chốt hoặc đã giao, theo ngày lấy hàng
+  const month = todayVN().slice(0, 7);
+  const deals = offers.filter((o) => (o.status === "accepted" || o.status === "done") && o.pickup_date.startsWith(month));
+  const dealSum = deals.reduce((s, o) => s + o.price_per_kg * Number(o.quantity_kg), 0);
+  const doneSum = deals.filter((o) => o.status === "done").reduce((s, o) => s + o.price_per_kg * Number(o.quantity_kg), 0);
+  const money =
+    role === "buyer" ? (
+      <div data-testid="market-money">
+        <Ledger supabase={supabase} userId={userId} role="buyer" variant="wide" />
+      </div>
+    ) : (
+    <section className="rounded-2xl bg-amber-50 p-4" data-testid="market-money">
+      <p className="text-amber-900">{role === "buyer" ? "🧾 Chi mua hàng" : "💰 Thu bán hàng"} tháng {Number(month.slice(5))}</p>
+      <p className="text-3xl font-bold text-amber-800">{formatMoneyShort(dealSum)}</p>
+      <p className="text-stone-700">
+        {deals.length} đơn đã chốt{doneSum ? ` · đã giao xong ${formatMoneyShort(doneSum)}` : ""}
+      </p>
+    </section>
+    );
+
   let mine: React.ReactNode = null;
   if (role === "farmer") {
     const { data } = await supabase.from("produce_listings").select(LISTING_COLUMNS).eq("owner_id", userId).order("created_at", { ascending: false }).limit(30);
@@ -85,6 +108,7 @@ async function MyMarketContent() {
         <Link href={role === "buyer" ? "/cho" : "/cho/can-mua"} className="text-brand underline">← Chợ</Link>
         <h1 className="mt-2 text-3xl font-extrabold text-brand">Đơn của tôi</h1>
       </div>
+      {money}
       {offers.length === 0 && (
         <p className="rounded-2xl bg-stone-50 p-4 text-lg text-stone-700">
           {role === "buyer" ? "Bạn chưa gửi giá hỏi mua tin nào. Vào chợ, chọn hàng rồi bấm “Gửi giá hỏi mua”." : "Chưa có đề nghị mua bán nào. Đăng bán, hoặc báo có hàng cho thương lái đang cần mua."}

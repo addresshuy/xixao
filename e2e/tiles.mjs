@@ -63,11 +63,11 @@ const first = await p.getByRole("button", { name: /^Tích đã xong/ }).first().
 await p.getByRole("button", { name: /^Tích đã xong/ }).first().click();
 await p.waitForTimeout(1500);
 ok("Tích xong ở trang chủ", !(await p.getByRole("button", { name: first }).count()), first);
-await tile("Trạng thái").click();
+await p.locator('header button[aria-label^="Trạng thái"]:visible').click();
 ok("Bảng trạng thái", await seen(p.getByRole("dialog").getByRole("button", { name: /Giá cao/ })));
 await p.getByRole("dialog").getByRole("button", { name: /Giá cao/ }).click();
 await p.waitForTimeout(1200);
-ok("Đổi trạng thái", await seen(p.locator("button[aria-haspopup=dialog]", { hasText: "Giá cao" })));
+ok("Đổi trạng thái", await seen(p.locator('header button[aria-label*="Giá cao"]:visible')));
 ok("Không lỗi JS", errs.length === 0, errs.join("|"));
 console.log(R.join("\n")); console.log(R.filter((x) => x.startsWith("PASS")).length + "/" + R.length);
 await b.close();

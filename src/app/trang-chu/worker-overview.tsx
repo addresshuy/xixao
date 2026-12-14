@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { TileSheet } from "@/components/tile-sheet";
+import { Ledger } from "@/components/ledger/ledger";
 import { WorkerCard, type Worker } from "@/components/worker-card";
-import { isLooking, type activeMood } from "@/lib/moods";
+import type { activeMood } from "@/lib/moods";
 import { formatRating } from "@/lib/specialties";
 import { todayVN } from "@/lib/constants";
 import type { createClient } from "@/lib/supabase/server";
-import { MoodCard } from "./mood-card";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-/** Đầu trang người lao động: trạng thái tìm việc, sao, hồ sơ; và thẻ "chủ ruộng thấy bạn như vầy". */
-export async function WorkerOverview({ supabase, me, mood }: { supabase: Supabase; me: Worker; mood: ReturnType<typeof activeMood> }) {
+/** Phần riêng người lao động, đội máy: thu chi tháng này (tiền công tự cộng + khoản tự ghi), sao, kinh nghiệm; và thẻ "chủ ruộng thấy bạn như vầy". Trạng thái đổi ở ảnh đại diện. */
+export async function WorkerOverview({ supabase, me, mood, role = "worker" }: { supabase: Supabase; me: Worker; mood: ReturnType<typeof activeMood>; role?: string }) {
   const { data: ratings } = await supabase
     .from("ratings")
     .select("stars, comment, created_at, who:profiles!ratings_from_id_fkey(full_name)")
@@ -30,20 +30,11 @@ export async function WorkerOverview({ supabase, me, mood }: { supabase: Supabas
   );
   const chosenN = apps.filter((a) => a.status === "chosen").length;
   const waitN = apps.filter((a) => a.status === "pending" && a.job!.status === "open").length;
-  const looking = isLooking(mood);
 
   return (
     <>
-      <nav aria-label="Trạng thái, đánh giá, hồ sơ" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
-        <TileSheet
-          variant="chip"
-          icon={mood?.icon ?? "🙂"}
-          label="Trạng thái"
-          value={mood ? (looking ? "Đang rảnh" : "Đang bận") : undefined}
-          title="Trạng thái tìm việc"
-        >
-          <MoodCard mood={mood} role="worker" />
-        </TileSheet>
+      <nav aria-label="Thu chi, đánh giá, kinh nghiệm" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
+        <Ledger supabase={supabase} userId={me.id} role={role} />
         <TileSheet variant="chip" icon="⭐" label="Đánh giá" value={rating ? rating.replace("⭐ ", "") : undefined} title="Chủ ruộng chấm sao bạn">
           {list.length === 0 ? (
             <p className="rounded-2xl bg-white p-4">Làm xong việc, chủ ruộng sẽ chấm sao cho bạn ở đây. Làm kỹ, đúng giờ là được nhiều sao.</p>
@@ -79,7 +70,7 @@ export async function WorkerOverview({ supabase, me, mood }: { supabase: Supabas
 
       {!mood && (
         <p className="rounded-2xl bg-mint p-4 text-brand-dark">
-          👆 Chạm <b>Trạng thái</b> để báo bạn đang rảnh. Người đang rảnh được xếp lên đầu khi chủ ruộng tìm người.
+          👆 Chạm <b>ảnh của bạn</b> ở góc trên để báo đang rảnh. Người đang rảnh được xếp lên đầu khi chủ ruộng tìm người.
         </p>
       )}
 
