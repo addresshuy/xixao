@@ -13,6 +13,7 @@ import { formatArea, planOf, plotProgress, PLOT_COLUMNS, relativeDay, type Plot 
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { readVariety } from "@/lib/variety";
 import { pestsNow } from "@/lib/pests";
+import { loadReports, outbreaksFor, OUTBREAK_DAYS, OUTBREAK_KM } from "@/lib/outbreaks";
 import { aiEnabled } from "@/lib/ai";
 import { PestRow } from "../../so-tay/pest-row";
 import { deletePlot, setPlotStatus, updateHarvest } from "../actions";
@@ -62,6 +63,15 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
   const nextTask = next && plan.find((t) => t.key === next.key)!;
   const profit = revenue != null ? revenue - spent.cash : null;
   const pests = growing ? pestsNow(plot.crop, daysBetween(plot.start_date, today)) : [];
+  const nearby =
+    growing && plot.crop !== "khac"
+      ? outbreaksFor(
+          plot.crop,
+          { lat: plot.lat ?? profile?.lat ?? null, lng: plot.lng ?? profile?.lng ?? null, district: profile?.district ?? null, commune: profile?.commune ?? null },
+          await loadReports(supabase, [plot.crop]),
+          userId,
+        )
+      : [];
 
   return (
     <div className="flex flex-col gap-4 pt-4">
@@ -180,9 +190,21 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
           )}
         </TileSheet>
         {growing && crop && (
-          <TileSheet icon="🐛" label="Sâu bệnh" value={pests.length ? `${pests.length} cần để ý` : "Xem"} tone="bg-lime-50" title="Sâu bệnh cần để ý lúc này" defaultOpen={mo === "sau"}>
+          <TileSheet icon="🐛" label="Sâu bệnh" value={nearby.length ? "🚨 Gần bạn" : pests.length ? `${pests.length} cần để ý` : "Xem"} tone={nearby.length ? "bg-red-50" : "bg-lime-50"} title="Sâu bệnh cần để ý lúc này" defaultOpen={mo === "sau"}>
             {aiEnabled() && (
               <Link href={`/hoi-ai?cay=${crop.value}&thua=${plot.id}`} className="btn-primary text-center">📷 Chụp ảnh hỏi AI</Link>
+            )}
+            {nearby.length > 0 && (
+              <section className="flex flex-col gap-2 rounded-2xl border-2 border-red-200 bg-white p-4" data-testid="pest-nearby">
+                <p className="font-bold text-red-800">🚨 Bà con gần bạn đang báo bị</p>
+                {nearby.slice(0, 3).map((o) => (
+                  <Link key={o.pest.key} href={`/bang-tin/${o.latestPostId}`} className="flex min-h-12 items-center justify-between gap-2 rounded-xl bg-red-50 px-3 text-lg">
+                    <span className="font-semibold">{o.pest.name}</span>
+                    <span className="shrink-0 text-red-800">{o.count} người báo ›</span>
+                  </Link>
+                ))}
+                <p className="text-sm text-stone-600">Trong {OUTBREAK_DAYS} ngày qua, cách thửa này khoảng {OUTBREAK_KM} km. Thăm đồng xem có dấu hiệu không.</p>
+              </section>
             )}
             {pests.length ? (
               <div className="flex flex-col gap-2">

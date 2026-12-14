@@ -14,6 +14,7 @@ Mỗi file là một kịch bản chạy trên app thật (Next.js + Supabase lo
 | `cay-khac.mjs` | "Cây khác": tự gõ tên, gợi ý nhanh, chọn hình, bao lâu thu hoạch, số ký; soạn lịch việc theo giai đoạn (bỏ, thêm, số người); tiến độ theo giai đoạn + thuê người cả giai đoạn; sửa việc; trồng lại dùng lịch cũ |
 | `wiki.mjs` | Sổ tay nhà nông: trang sổ tay, tìm không dấu (bài + sâu bệnh), trang cây, trang bài, mở được hết các bài |
 | `launch.mjs` | Điều khoản + đồng ý, xoá tài khoản, gửi OTP qua eSMS (giả), việc chạy mỗi sáng, trang mất mạng, ghi lỗi app |
+| `pest-alert.mjs` | Cảnh báo sâu bệnh theo thửa: thông báo đầu ngày khi thửa sắp tới giai đoạn hay bị bệnh hoặc bà con trong 15 km báo bị (14 ngày qua), 1 cảnh báo / người / ngày, khung 🚨 Gần bạn trên trang thửa (cần CRON_SECRET như launch.mjs) |
 
 ## Chạy trên máy
 
