@@ -18,7 +18,7 @@ import { PestRow } from "../../so-tay/pest-row";
 import { deletePlot, setPlotStatus, updateHarvest } from "../actions";
 import { CostCard } from "./cost-card";
 import { PriceCard } from "./price-card";
-import { CheckButton, HirePicker, TaskList, type TaskRow } from "./task-list";
+import { CheckButton, HirePicker, StageProgress, TaskList, type TaskRow } from "./task-list";
 import { VarietyCard } from "./variety-card";
 
 async function PlotDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ mo?: string }> }) {
@@ -54,6 +54,7 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
       late: !t.done && n < 0,
       soon: !t.done && n >= 0 && n <= 7,
       isHarvest: t.isHarvest,
+      stage: t.stage,
     };
   });
   const todo = rows.filter((t) => !t.done);
@@ -116,6 +117,8 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
         </section>
       )}
 
+      <StageProgress plotId={plot.id} rows={rows} editable={growing} />
+
       <div className="grid grid-cols-3 gap-2">
         {growing && (
           <WeatherTile lat={plot.lat} lng={plot.lng} crops={[plot.crop]} sprayDays={plan.filter((t) => !t.done && t.job === "phun_thuoc").map((t) => daysBetween(today, t.date))} />
@@ -165,6 +168,9 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
         <TileSheet icon="📋" label="Việc" value={`${todo.length} chưa làm`} sub={`Xong ${rows.length - todo.length}/${rows.length}`} title="Việc của thửa" defaultOpen={mo === "viec"}>
           <TaskList plotId={plot.id} rows={rows} editable={growing} />
           <p className="text-sm text-stone-600">{custom ? "Lịch chung cho cây tự thêm, bạn đánh dấu việc nào đã làm nhé." : `Lịch tham khảo theo ${crop.label.toLowerCase()}, tuỳ giống và thời tiết.`}</p>
+          {custom && growing && (
+            <Link href={`/ruong-cua-toi/${plot.id}/sua-viec`} className="block rounded-2xl bg-white py-3 text-center font-bold text-green-800 shadow-sm">✏️ Sửa việc: bỏ, thêm, chỉnh số người</Link>
+          )}
           {!custom && (
             <Link href={`/so-tay/${crop.value}`} className="block py-2 text-center text-green-800 underline">📖 Cách trồng, bón phân {crop.label.toLowerCase()}</Link>
           )}

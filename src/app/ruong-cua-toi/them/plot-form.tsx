@@ -2,17 +2,21 @@
 
 import { startTransition, useActionState, useState } from "react";
 import { LocationPicker } from "@/components/location-picker";
-import { addDays, CROPS, CUSTOM_ICONS, CUSTOM_SUGGESTIONS, defaultHarvest, findCrop, HARVEST_QUICK, OTHER_CROP } from "@/lib/crops";
+import { addDays, CROP_GROUPS, CROPS, CUSTOM_ICONS, CUSTOM_SUGGESTIONS, daysBetween, defaultHarvest, findCrop, HARVEST_QUICK, OTHER_CROP, stageOf, suggestTasks } from "@/lib/crops";
+import { TaskEditor, type EditTask } from "@/components/task-editor";
 import { createPlot, type PlotFormState } from "../actions";
 
 export function PlotForm({
   today,
   defaultLat,
   defaultLng,
+  previous = [],
 }: {
   today: string;
   defaultLat: number | null;
   defaultLng: number | null;
+  /** Cây tự thêm đã trồng trước đây, kèm lịch việc cũ. */
+  previous?: { name: string; icon: string; days: number; tasks: EditTask[] }[];
 }) {
   const [state, action, pending] = useActionState<PlotFormState, FormData>(createPlot, null);
   const [cropValue, setCropValue] = useState<string | null>(null);
@@ -24,6 +28,9 @@ export function PlotForm({
   const [customName, setCustomName] = useState("");
   const [customIcon, setCustomIcon] = useState<string>("🌱");
   const [quickDays, setQuickDays] = useState<number | null>(null);
+  const [group, setGroup] = useState("la");
+  // Lịch việc đã sửa tay; null = dùng lịch gợi ý (đổi theo tên, nhóm cây, số ngày).
+  const [edited, setEdited] = useState<EditTask[] | null>(null);
 
   /** Chọn "bao lâu thì thu hoạch": điền ngày thu hoạch từ ngày trồng. */
   const pickDays = (days: number) => {
@@ -35,6 +42,9 @@ export function PlotForm({
   // Tự tính ngày thu hoạch theo lịch mẫu, trừ khi chủ ruộng đã tự chỉnh.
   const autoHarvest = crop && start ? defaultHarvest(crop, start) : "";
   const shownHarvest = harvestEdited ? harvest : autoHarvest;
+  const customDays = custom && start && shownHarvest && shownHarvest >= start ? daysBetween(start, shownHarvest) : 0;
+  const tasks: EditTask[] =
+    edited ?? (customDays ? suggestTasks(customName, group, customDays).map((t) => ({ ...t, stage: stageOf(t), on: true })) : []);
 
   return (
     <form
@@ -106,6 +116,28 @@ export function PlotForm({
               value={customName}
               onChange={(e) => setCustomName(e.target.value)}
             />
+            {previous.length > 0 && (
+              <>
+                <p className="mt-2 text-stone-700">Cây bạn đã trồng (dùng lại lịch việc cũ):</p>
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {previous.map((p) => (
+                    <button
+                      key={p.name}
+                      type="button"
+                      className={`rounded-full border-2 px-3 py-2 font-semibold ${customName === p.name ? "border-green-700 bg-white" : "border-green-700/30 bg-white"}`}
+                      onClick={() => {
+                        setCustomName(p.name);
+                        setCustomIcon(p.icon);
+                        pickDays(p.days);
+                        setEdited(p.tasks);
+                      }}
+                    >
+                      {p.icon} {p.name}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
             <p className="mt-2 text-stone-700">Hoặc chạm chọn nhanh:</p>
             <div className="mt-1 flex flex-wrap gap-2">
               {CUSTOM_SUGGESTIONS.map((s) => (
@@ -116,6 +148,8 @@ export function PlotForm({
                   onClick={() => {
                     setCustomName(s.label);
                     setCustomIcon(s.icon);
+                    setGroup(s.group);
+                    setEdited(null);
                     pickDays(s.days);
                   }}
                 >
@@ -152,13 +186,44 @@ export function PlotForm({
                   key={q.days}
                   type="button"
                   className={`rounded-xl border-2 py-3 font-semibold ${quickDays === q.days ? "border-green-700 bg-white" : "border-transparent bg-white/70"}`}
-                  onClick={() => pickDays(q.days)}
+                  onClick={() => {
+                    setEdited(null);
+                    pickDays(q.days);
+                  }}
                 >
                   {q.label}
                 </button>
               ))}
             </div>
             <p className="mt-1 text-stone-600">Không chắc thì chọn gần đúng, sau này sửa ngày thu hoạch được.</p>
+          </div>
+
+          <div>
+            <span className="label">Việc cần làm cho cây này</span>
+            {customDays ? (
+              <>
+                <p className="text-stone-700">Cây thuộc nhóm nào? App gợi ý việc theo nhóm.</p>
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {CROP_GROUPS.map((g) => (
+                    <button
+                      key={g.value}
+                      type="button"
+                      aria-pressed={group === g.value}
+                      className={`rounded-full border-2 px-3 py-2 font-semibold ${group === g.value ? "border-green-700 bg-green-700 text-white" : "border-transparent bg-white/70"}`}
+                      onClick={() => {
+                        setGroup(g.value);
+                        setEdited(null);
+                      }}
+                    >
+                      {g.icon} {g.label}
+                    </button>
+                  ))}
+                </div>
+                <TaskEditor tasks={tasks} onChange={setEdited} />
+              </>
+            ) : (
+              <p className="rounded-xl bg-white/70 p-3 text-stone-700">Chọn trồng bao lâu thì thu hoạch ở trên, app sẽ gợi ý các việc cần làm.</p>
+            )}
           </div>
 
           <div>

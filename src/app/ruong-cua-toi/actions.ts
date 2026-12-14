@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { addDays, buildPlan, cropOf, customCrop, daysBetween, findCrop, isCustomIcon, OTHER_CROP } from "@/lib/crops";
+import { addDays, buildPlan, cropOf, customCrop, daysBetween, findCrop, isCustomIcon, OTHER_CROP, readCustomTasks } from "@/lib/crops";
 import { todayVN } from "@/lib/constants";
 import { readLatLng } from "@/lib/geo";
 import { estimateKg, parseMoneyInput, parsePriceInput } from "@/lib/money";
@@ -22,6 +22,14 @@ async function requireFarmer() {
 
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 
+function parseTasks(raw: FormDataEntryValue | null) {
+  try {
+    return readCustomTasks(JSON.parse(String(raw ?? "")));
+  } catch {
+    return null;
+  }
+}
+
 export async function createPlot(_prev: PlotFormState, formData: FormData): Promise<PlotFormState> {
   const { supabase, userId } = await requireFarmer();
   const { data: profile } = await supabase.from("profiles").select("role, lat, lng").eq("id", userId).single();
@@ -31,16 +39,18 @@ export async function createPlot(_prev: PlotFormState, formData: FormData): Prom
   let crop = findCrop(cropValue);
   let crop_name: string | null = null;
   let crop_icon: string | null = null;
+  let custom_tasks: ReturnType<typeof readCustomTasks> = null;
   if (cropValue === OTHER_CROP) {
     crop_name = String(formData.get("crop_name") ?? "").replace(/\s+/g, " ").trim().slice(0, 40) || null;
     if (!crop_name) return { error: "Bạn gõ tên cây đang trồng giúp mình nhé." };
     const icon = String(formData.get("crop_icon") ?? "");
     crop_icon = isCustomIcon(icon) ? icon : "🌱";
+    custom_tasks = parseTasks(formData.get("custom_tasks"));
   }
   if (!crop && cropValue !== OTHER_CROP) return { error: "Bạn chọn loại cây giúp mình nhé." };
   const start = String(formData.get("start_date") ?? "");
   const harvest = String(formData.get("harvest_date") ?? "");
-  if (!crop) crop = customCrop(crop_name, crop_icon, isDate(start) && isDate(harvest) ? daysBetween(start, harvest) : 60);
+  if (!crop) crop = customCrop(crop_name, crop_icon, isDate(start) && isDate(harvest) ? daysBetween(start, harvest) : 60, custom_tasks);
   const name = String(formData.get("name") ?? "").trim().slice(0, 60) || `${crop.label}`;
   if (!isDate(start)) return { error: `Bạn nhập ${crop.startLabel.toLowerCase()} giúp mình nhé.` };
   if (!isDate(harvest) || harvest < start) return { error: "Ngày thu hoạch phải sau ngày bắt đầu." };
@@ -72,6 +82,7 @@ export async function createPlot(_prev: PlotFormState, formData: FormData): Prom
       crop: crop.value,
       crop_name,
       crop_icon,
+      custom_tasks,
       area,
       area_unit: unit,
       start_date: start,
@@ -92,7 +103,7 @@ export async function toggleTask(formData: FormData) {
   const { supabase, userId } = await requireFarmer();
   const id = String(formData.get("id") ?? "");
   const key = String(formData.get("key") ?? "");
-  const { data: plot } = await supabase.from("plots").select("crop, crop_name, crop_icon, done_tasks").eq("id", id).eq("owner_id", userId).single();
+  const { data: plot } = await supabase.from("plots").select("crop, crop_name, crop_icon, custom_tasks, done_tasks").eq("id", id).eq("owner_id", userId).single();
   const crop = plot && cropOf(plot);
   if (!crop || !crop.tasks.some((t) => t.key === key)) return;
   const done: string[] = plot.done_tasks ?? [];
@@ -205,4 +216,24 @@ export async function deletePlot(formData: FormData) {
   const { supabase, userId } = await requireFarmer();
   await supabase.from("plots").delete().eq("id", String(formData.get("id") ?? "")).eq("owner_id", userId);
   redirect("/ruong-cua-toi");
+}
+
+export type TasksFormState = { error?: string } | null;
+
+/** Sửa lịch việc của thửa trồng cây tự thêm. Việc đã tích xong mà bị bỏ thì bỏ luôn dấu xong. */
+export async function updateCustomTasks(_prev: TasksFormState, formData: FormData): Promise<TasksFormState> {
+  const { supabase, userId } = await requireFarmer();
+  const id = String(formData.get("id") ?? "");
+  const { data: plot } = await supabase.from("plots").select("crop, done_tasks").eq("id", id).eq("owner_id", userId).maybeSingle();
+  if (!plot || plot.crop !== OTHER_CROP) return { error: "Không tìm thấy thửa này." };
+  const tasks = parseTasks(formData.get("custom_tasks"));
+  if (!tasks) return { error: "Bạn chọn ít nhất 1 việc nhé." };
+  const keys = new Set(tasks.map((t) => t.key));
+  const { error } = await supabase
+    .from("plots")
+    .update({ custom_tasks: tasks, done_tasks: (plot.done_tasks ?? []).filter((k: string) => keys.has(k)) })
+    .eq("id", id)
+    .eq("owner_id", userId);
+  if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
+  redirect(`/ruong-cua-toi/${id}?mo=viec`);
 }

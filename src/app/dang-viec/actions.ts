@@ -53,7 +53,7 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
   if (/^[0-9a-f-]{36}$/.test(plotRaw)) {
     const { data: plot } = await supabase
       .from("plots")
-      .select("id, crop, crop_name, crop_icon, start_date, harvest_date, done_tasks")
+      .select("id, crop, crop_name, crop_icon, custom_tasks, start_date, harvest_date, done_tasks")
       .eq("id", plotRaw)
       .eq("owner_id", userId)
       .maybeSingle();

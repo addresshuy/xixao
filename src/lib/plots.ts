@@ -8,6 +8,8 @@ export type Plot = {
   /** Tên và hình của cây tự thêm (crop = "khac"). */
   crop_name: string | null;
   crop_icon: string | null;
+  /** Lịch việc nông dân tự soạn cho cây tự thêm (xem readCustomTasks). */
+  custom_tasks: unknown;
   area: number | null;
   area_unit: "cong" | "ha" | "m2";
   start_date: string;
@@ -24,7 +26,7 @@ export type Plot = {
 };
 
 export const PLOT_COLUMNS =
-  "id, name, crop, crop_name, crop_icon, area, area_unit, start_date, harvest_date, done_tasks, lat, lng, note, status, price_per_kg, price_date, expected_kg, variety";
+  "id, name, crop, crop_name, crop_icon, custom_tasks, area, area_unit, start_date, harvest_date, done_tasks, lat, lng, note, status, price_per_kg, price_date, expected_kg, variety";
 
 export const AREA_UNITS = { cong: "công", ha: "ha", m2: "m²" } as const;
 

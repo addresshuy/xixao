@@ -9,7 +9,7 @@ Mỗi file là một kịch bản chạy trên app thật (Next.js + Supabase lo
 | `tiles.mjs` | Trang chủ chủ ruộng: chip thời tiết, thu, chi, trạng thái, việc cần làm, thuê người |
 | `admin.mjs` | Báo cáo tin / người, trang quản trị, khoá tài khoản, số liệu pilot |
 | `notify.mjs` | Thông báo trong app (chuông) và thông báo đẩy qua máy chủ push giả |
-| `cay-khac.mjs` | Thêm thửa với "Cây khác": tự gõ tên, gợi ý nhanh, chọn hình, bao lâu thu hoạch, số ký; lịch việc chung; cây trong danh sách vẫn như cũ |
+| `cay-khac.mjs` | "Cây khác": tự gõ tên, gợi ý nhanh, chọn hình, bao lâu thu hoạch, số ký; soạn lịch việc theo giai đoạn (bỏ, thêm, số người); tiến độ theo giai đoạn + thuê người cả giai đoạn; sửa việc; trồng lại dùng lịch cũ |
 | `wiki.mjs` | Sổ tay nhà nông: trang sổ tay, tìm không dấu (bài + sâu bệnh), trang cây, trang bài, mở được hết các bài |
 | `launch.mjs` | Điều khoản + đồng ý, xoá tài khoản, gửi OTP qua eSMS (giả), việc chạy mỗi sáng, trang mất mạng, ghi lỗi app |
 
