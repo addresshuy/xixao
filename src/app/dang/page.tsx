@@ -8,6 +8,8 @@ import { getCurrentProfile } from "@/lib/supabase/server";
 
 type Choice = { href: string; icon: string; title: string; sub: string };
 
+const ALERT: Choice = { href: "/bao-nhanh/moi", icon: "🚨", title: "Báo nhanh cho bà con", sub: "Nước mặn, sâu rầy, mưa giông, trộm, giá rớt" };
+
 const BY_ROLE: Record<string, Choice[]> = {
   farmer: [
     { href: "/dang-viec", icon: "👷", title: "Tìm người làm", sub: "Cấy, gặt, phun thuốc, hái trái..." },
@@ -34,7 +36,8 @@ async function PostChooser() {
   if (!userId) redirect("/dang-nhap");
   const next = nextStepFor(profile);
   if (next !== "/trang-chu") redirect(next);
-  const list = BY_ROLE[profile!.role ?? ""] ?? BY_ROLE.worker;
+  const own = BY_ROLE[profile!.role ?? ""] ?? BY_ROLE.worker;
+  const list = [own[0], ALERT, ...own.slice(1)];
   return (
     <ul className="flex flex-col gap-3" data-testid="post-choices">
       {list.map((c) => (

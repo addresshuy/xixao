@@ -85,7 +85,8 @@ ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.loca
   await nav.locator("a[href='/dang']").click();
   await p.waitForURL(/\/dang$/);
   await p.locator("[data-testid=post-choices] a:visible").first().waitFor();
-  ok("Đăng (người làm): hỏi bà con, viết bài", (await p.locator("[data-testid=post-choices] a:visible").allInnerTexts()).length === 2);
+  const wc = await p.locator("[data-testid=post-choices] a:visible").allInnerTexts();
+  ok("Đăng (người làm): hỏi bà con, báo nhanh, viết bài", wc.length === 3 && wc[1].includes("Báo nhanh"), wc.join(" | "));
   await p.context().close();
 
   // 2. Nông dân
@@ -104,7 +105,7 @@ ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.loca
   await p.waitForURL(/\/dang$/);
   await p.locator("[data-testid=post-choices] a:visible").first().waitFor();
   const choices = await p.locator("[data-testid=post-choices] a:visible").allInnerTexts();
-  ok("Đăng (nông dân): 5 lựa chọn", choices.length === 5 && choices[0].includes("Tìm người làm") && choices[1].includes("Bán nông sản"), choices.join(" | "));
+  ok("Đăng (nông dân): 6 lựa chọn", choices.length === 6 && choices[0].includes("Tìm người làm") && choices[1].includes("Báo nhanh") && choices[2].includes("Bán nông sản"), choices.join(" | "));
   await p.locator("[data-testid=post-choices] a:visible", { hasText: "Tìm người làm" }).click();
   await p.waitForURL(/dang-viec/);
   ok("Nút Đăng sáng khi ở trang đăng việc", (await navF.locator("a[aria-current=page]").innerText()).includes("Đăng"));
@@ -123,7 +124,7 @@ ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.loca
   ok("Của tôi (thương lái) mở Đơn của tôi", true);
   await p.goto(BASE + "/dang");
   const bc = await p.locator("[data-testid=post-choices] a:visible").allInnerTexts();
-  ok("Đăng (thương lái): Đăng cần mua đầu tiên", bc[0]?.includes("Đăng cần mua") && bc.length === 4, bc.join(" | "));
+  ok("Đăng (thương lái): Đăng cần mua đầu tiên", bc[0]?.includes("Đăng cần mua") && bc.length === 5, bc.join(" | "));
   ok("Không lỗi trang", errs.length === 0, errs.join(" | "));
 } catch (e) {
   ok("Lỗi", false, e.message.split("\n")[0]);

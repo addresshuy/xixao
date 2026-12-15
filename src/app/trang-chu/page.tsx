@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
 import { Loading } from "@/components/loading";
 import { PushToggle } from "@/components/push-toggle";
+import { AlertCard } from "@/components/alert-card";
+import { loadAlerts } from "@/lib/alerts";
 import { nextStepFor } from "@/lib/constants";
 import { loadBoard } from "@/lib/price-board";
 import { priceCrop, vnd } from "@/lib/prices";
@@ -38,9 +40,10 @@ async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) 
   const all = scope === "tat-ca";
   const members = scope === "ap" && hamlet ? await hamletMemberIds(supabase, hamlet.id) : null;
 
-  const [{ count: unread }, board] = await Promise.all([
+  const [{ count: unread }, board, alerts] = await Promise.all([
     supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null),
     loadBoard(supabase, profile),
+    loadAlerts(supabase, profile!, { limit: 2 }),
   ]);
   const prices = board.filter((r) => r.median != null && priceCrop(r.crop)).slice(0, 6);
 
@@ -55,6 +58,15 @@ async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) 
     <div className="flex flex-1 flex-col gap-4">
       <HomeHeader name={profile!.full_name} title="Tin quanh xóm" unread={unread ?? 0} role={profile!.role} mood={activeMood(profile)} />
       <PushToggle compact />
+
+      {alerts.length > 0 && (
+        <section className="flex flex-col gap-2" aria-label="Báo nhanh quanh đây" data-testid="home-alerts">
+          {alerts.map((a) => (
+            <AlertCard key={a.id} a={a} compact />
+          ))}
+          <Link href="/bao-nhanh" className="text-right font-semibold text-brand underline">Xem tất cả tin báo nhanh ›</Link>
+        </section>
+      )}
 
       <Link href="/gia" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" aria-label="Giá nông sản quanh đây" data-testid="home-prices">
         <span className="flex shrink-0 items-center gap-1 rounded-2xl bg-amber-50 px-3 py-2 font-bold text-amber-900">💹 Giá hôm nay</span>
