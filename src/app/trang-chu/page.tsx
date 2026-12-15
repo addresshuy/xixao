@@ -7,7 +7,9 @@ import { Loading } from "@/components/loading";
 import { PushToggle } from "@/components/push-toggle";
 import { AlertCard } from "@/components/alert-card";
 import { loadAlerts } from "@/lib/alerts";
-import { nextStepFor } from "@/lib/constants";
+import { TaskRow } from "@/components/task-row";
+import { loadUpcoming } from "@/lib/community";
+import { nextStepFor, todayVN } from "@/lib/constants";
 import { loadBoard } from "@/lib/price-board";
 import { priceCrop, vnd } from "@/lib/prices";
 import { activeMood } from "@/lib/moods";
@@ -42,11 +44,14 @@ async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) 
   const all = scope === "tat-ca";
   const members = scope === "ap" && hamlet ? await hamletMemberIds(supabase, hamlet.id) : null;
 
-  const [{ count: unread }, board, alerts] = await Promise.all([
+  const [{ count: unread }, board, alerts, tasks] = await Promise.all([
     supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null),
     loadBoard(supabase, profile),
     loadAlerts(supabase, profile!, { limit: 2 }),
+    profile!.hamlet_id ? loadUpcoming(supabase, todayVN(), 10) : Promise.resolve([]),
   ]);
+  // Việc chung trong ấp mình, 7 ngày tới
+  const soon = tasks.filter((t) => t.hamlet_id === profile!.hamlet_id && t.work_date <= todayVN(7)).slice(0, 2);
   const prices = board.filter((r) => r.median != null && priceCrop(r.crop)).slice(0, 6);
 
   const chip = (to: string, on: boolean, icon: string, text: string) => (
@@ -72,6 +77,13 @@ async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) 
             <AlertCard key={a.id} a={a} compact />
           ))}
           <Link href="/bao-nhanh" className="text-right font-semibold text-brand underline">Xem tất cả tin báo nhanh ›</Link>
+        </section>
+      )}
+      {soon.length > 0 && (
+        <section className="flex flex-col gap-2" aria-label="Việc chung của xóm" data-testid="home-community">
+          {soon.map((t) => (
+            <TaskRow key={t.id} t={t} count={-1} />
+          ))}
         </section>
       )}
 

@@ -26,12 +26,13 @@ async function PersonContent({ params }: { params: Promise<{ id: string }> }) {
   const p = data as unknown as Person | null;
   if (!p || !p.full_name || p.is_banned) notFound();
 
-  const [hamlet, vouchRes, mineRes, myCountRes] = await Promise.all([
+  const [hamlet, vouchRes, mineRes, myCountRes, creditRes] = await Promise.all([
     loadHamlet(supabase, p.hamlet_id),
     supabase.from("vouches").select("from_id, relations, created_at, v:profiles!vouches_from_id_fkey(full_name, hamlet_id)").eq("to_id", id).order("created_at", { ascending: false }).limit(200),
     // Người mình biết, và người biết mình: để chỉ ra "người quen của mình" trong số người bảo lãnh
     supabase.from("vouches").select("from_id, to_id").or(`from_id.eq.${userId},to_id.eq.${userId}`).limit(200),
     supabase.from("vouches").select("to_id", { count: "exact", head: true }).eq("from_id", userId),
+    supabase.rpc("community_credit_count", { p_user: id }),
   ]);
   const vouches = (vouchRes.data ?? []) as unknown as Vouch[];
   const myCircle = new Set((mineRes.data ?? []).map((r) => (r.from_id === userId ? r.to_id : r.from_id) as string));
@@ -63,6 +64,12 @@ async function PersonContent({ params }: { params: Promise<{ id: string }> }) {
           <p className="text-stone-600">{days < 30 ? `Mới vào app ${days || 1} ngày` : "Đã dùng app hơn 1 tháng"}{p.rating_count ? "" : " · chưa có sao"}</p>
         </div>
       </div>
+
+      {Number(creditRes.data) > 0 && (
+        <p className="rounded-2xl bg-amber-50 px-4 py-3 text-lg" data-testid="community-credit">
+          🤝 Đã góp sức <b>{Number(creditRes.data)} việc chung</b> của ấp
+        </p>
+      )}
 
       <section className="flex flex-col gap-3 rounded-3xl bg-mint p-4" data-testid="vouch-box">
         <h2 className="text-xl leading-tight font-extrabold text-brand-dark">

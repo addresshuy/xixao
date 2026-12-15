@@ -11,6 +11,8 @@ type Choice = { href: string; icon: string; title: string; sub: string };
 const HELP: Choice = { href: "/dang-giup", icon: "🤝", title: "Đăng giúp bà con", sub: "Đăng giùm cô chú không rành điện thoại, hoặc nhờ người đăng giùm" };
 const ALERT: Choice = { href: "/bao-nhanh/moi", icon: "🚨", title: "Báo nhanh cho bà con", sub: "Nước mặn, sâu rầy, mưa giông, trộm, giá rớt" };
 
+const COMMON: Choice = { href: "/viec-chung/moi", icon: "🤝", title: "Việc chung của xóm", sub: "Nạo vét kênh, đắp bờ, bơm nước, đám tiệc, đám tang cần phụ" };
+
 const BY_ROLE: Record<string, Choice[]> = {
   farmer: [
     { href: "/dang-viec", icon: "👷", title: "Tìm người làm", sub: "Cấy, gặt, phun thuốc, hái trái..." },
@@ -38,7 +40,7 @@ async function PostChooser() {
   const next = nextStepFor(profile);
   if (next !== "/trang-chu") redirect(next);
   const own = BY_ROLE[profile!.role ?? ""] ?? BY_ROLE.worker;
-  const list = [own[0], ALERT, ...own.slice(1), HELP];
+  const list = [own[0], ALERT, ...own.slice(1), COMMON, HELP];
   return (
     <ul className="flex flex-col gap-3" data-testid="post-choices">
       {list.map((c) => (
