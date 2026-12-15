@@ -1,13 +1,103 @@
 /** Giá nông sản tham khảo: số tổng hợp từ price_board / price_detail (migration 0020). */
-import { CROPS, findCrop } from "./crops";
+import { CROPS, CUSTOM_SUGGESTIONS, findCrop } from "./crops";
+import { norm } from "./pests";
 
 /** Bán kính "gần tôi" và số ngày tính giá hiện tại. */
 export const PRICE_KM = 30;
 export const PRICE_DAYS = 7;
 
-/** Các loại có bảng giá: cây trong lịch mùa vụ (không có "Cây khác" vì tên tự gõ không gộp được). */
-export const PRICE_CROPS = CROPS.map((c) => ({ value: c.value, icon: c.icon, label: c.label }));
-export const priceCrop = (v: string) => (findCrop(v) ? PRICE_CROPS.find((c) => c.value === v) ?? null : null);
+export type PriceCrop = { value: string; icon: string; label: string; custom?: boolean };
+
+/** Khoá không dấu cho tên nông sản: "Cam sành" → "cam_sanh". */
+const slug = (s: string) => norm(s).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+/** So tên không dấu, bỏ khoảng trắng: "Sa pô" = "sapo". */
+export const sameName = (a: string, b: string) => norm(a).replace(/[^a-z0-9]/g, "") === norm(b).replace(/[^a-z0-9]/g, "");
+
+/** Nông sản hay bán ở miền Tây, ngoài 7 cây có lịch mùa vụ. [tên, hình, tên gọi khác] */
+const MORE: [string, string, string[]?][] = [
+  ["Dừa", "🥥", ["dừa xiêm", "dừa khô"]],
+  ["Cam sành", "🍊", ["cam"]],
+  ["Chanh", "🍋", ["chanh không hạt"]],
+  ["Mía", "🎋"],
+  ["Nhãn", "🧺"],
+  ["Chôm chôm", "🧺"],
+  ["Măng cụt", "🧺"],
+  ["Vú sữa", "🧺"],
+  ["Mãng cầu", "🧺", ["na"]],
+  ["Ổi", "🍐"],
+  ["Dưa lưới", "🍈"],
+  ["Cà tím", "🍆"],
+  ["Cà rốt", "🥕"],
+  ["Bắp cải", "🥬"],
+  ["Mồng tơi", "🥬"],
+  ["Rau má", "🌿"],
+  ["Sả", "🌿"],
+  ["Gừng", "🫚"],
+  ["Hành tím", "🧅"],
+  ["Tỏi", "🧄"],
+  ["Khoai môn", "🥔"],
+  ["Đậu xanh", "🫛"],
+  ["Nấm rơm", "🍄"],
+  ["Cà phê", "☕"],
+  ["Tiêu", "🧺", ["hồ tiêu"]],
+];
+
+/**
+ * Danh sách nông sản có bảng giá: 7 cây trong lịch mùa vụ, cây gợi ý khi thêm "Cây khác", và vài loại hay bán.
+ * Loại không có trong danh sách: bà con tự gõ tên, khoá là "x:" + tên (xem customPriceKey).
+ */
+export const PRICE_CATALOG: (PriceCrop & { aka?: string[] })[] = (() => {
+  const out: (PriceCrop & { aka?: string[] })[] = CROPS.map((c) => ({ value: c.value, icon: c.icon, label: c.label }));
+  const add = (label: string, icon: string, aka?: string[]) => {
+    if (out.some((c) => sameName(c.label, label))) return;
+    out.push({ value: slug(label), icon, label, aka });
+  };
+  for (const s of CUSTOM_SUGGESTIONS) add(s.label, s.icon);
+  for (const [label, icon, aka] of MORE) add(label, icon, aka);
+  return out;
+})();
+/** 7 cây có lịch mùa vụ: luôn có trong bảng giá. */
+export const PRICE_CROPS = PRICE_CATALOG.filter((c) => findCrop(c.value));
+/** Thứ tự mặc định cho 6 ô thông dụng ở trang báo giá. */
+export const COMMON_PRICE_CROPS = ["lua", "xoai", "khoai_lang", "bap", "rau_muong", "cai", "mit", "dua_hau", "thanh_long", "sau_rieng"];
+
+const CUSTOM = /^x:(\S.{0,28}\S)$/;
+
+/** Loại nông sản theo khoá: có trong danh sách, hoặc loại bà con tự gõ ("x:Sa pô"). */
+export function priceCrop(v: string): PriceCrop | null {
+  const c = PRICE_CATALOG.find((x) => x.value === v);
+  if (c) return c;
+  const m = CUSTOM.exec(v);
+  return m && !/[\n<>]/.test(m[1]) ? { value: v, icon: "🧺", label: m[1], custom: true } : null;
+}
+
+/** Tìm nông sản theo tên gõ vào: trong danh sách (cả tên gọi khác) rồi tới loại bà con đã thêm. */
+export function findPriceCropByName(name: string, customs: PriceCrop[] = []): PriceCrop | null {
+  if (!name.trim()) return null;
+  return (
+    PRICE_CATALOG.find((c) => sameName(c.label, name) || c.aka?.some((a) => sameName(a, name))) ??
+    customs.find((c) => sameName(c.label, name)) ??
+    null
+  );
+}
+
+/** Khoá cho loại tự gõ, viết hoa chữ đầu: " sa  pô " → "x:Sa pô". Trả null nếu tên không hợp lệ. */
+export function customPriceKey(name: string): string | null {
+  const t = name.replace(/\s+/g, " ").trim();
+  if (t.length < 2 || t.length > 30 || /[<>:]/.test(t) || !/\p{L}/u.test(t)) return null;
+  return "x:" + t[0].toLocaleUpperCase("vi") + t.slice(1);
+}
+
+/** Đường dẫn trang giá của 1 loại (khoá tự gõ có dấu, khoảng trắng). */
+export const priceHref = (crop: string) => `/gia/${encodeURIComponent(crop)}`;
+/** Khoá lấy từ đường dẫn: Next có thể để nguyên %xx. */
+export const cropFromParam = (p: string) => {
+  try {
+    return decodeURIComponent(p);
+  } catch {
+    return p;
+  }
+};
 
 export type BoardRow = {
   crop: string;

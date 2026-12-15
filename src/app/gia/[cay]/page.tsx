@@ -6,14 +6,14 @@ import { Loading } from "@/components/loading";
 import { nextStepFor, todayVN } from "@/lib/constants";
 import { timeAgo } from "@/lib/feed";
 import { loadBoard } from "@/lib/price-board";
-import { PRICE_DAYS, PRICE_KM, priceCrop, SRC_LABEL, sourceNote, trend, vnd, type PriceDetail } from "@/lib/prices";
+import { cropFromParam, PRICE_DAYS, PRICE_KM, priceCrop, priceHref, SRC_LABEL, sourceNote, trend, vnd, type PriceDetail } from "@/lib/prices";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { deleteMyReport, hideReport } from "../actions";
 
 type Search = { xa?: string; "da-bao"?: string };
 
 async function DetailContent({ params, searchParams }: { params: Promise<{ cay: string }>; searchParams: Promise<Search> }) {
-  const { cay } = await params;
+  const cay = cropFromParam((await params).cay);
   const c = priceCrop(cay);
   if (!c) notFound();
   const { supabase, userId, profile } = await getCurrentProfile();
@@ -53,8 +53,8 @@ async function DetailContent({ params, searchParams }: { params: Promise<{ cay: 
     <div className="flex flex-col gap-4">
       {sp["da-bao"] && <p className="rounded-2xl bg-mint p-3 font-semibold text-brand-dark" role="status">✅ Cảm ơn bạn đã báo giá! Bà con quanh đây sẽ thấy.</p>}
       <div className="flex rounded-2xl bg-stone-100 p-1 font-semibold" role="group" aria-label="Phạm vi">
-        <Link href={`/gia/${cay}`} aria-current={!all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${!all ? "bg-white text-brand shadow-sm" : "text-stone-600"}`}>📍 Gần tôi</Link>
-        <Link href={`/gia/${cay}?xa=tat-ca`} aria-current={all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${all ? "bg-white text-brand shadow-sm" : "text-stone-600"}`}>🗺️ Cả nước</Link>
+        <Link href={priceHref(cay)} aria-current={!all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${!all ? "bg-white text-brand shadow-sm" : "text-stone-600"}`}>📍 Gần tôi</Link>
+        <Link href={`${priceHref(cay)}?xa=tat-ca`} aria-current={all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${all ? "bg-white text-brand shadow-sm" : "text-stone-600"}`}>🗺️ Cả nước</Link>
       </div>
       <section className="rounded-2xl bg-white p-4 shadow-sm" data-testid="price-summary">
         {r?.median != null ? (
@@ -78,7 +78,7 @@ async function DetailContent({ params, searchParams }: { params: Promise<{ cay: 
 
       {canReport && (
         <div className="flex flex-col gap-2">
-          <Link href={`/gia/bao?cay=${cay}`} className="btn-primary text-center">{myToday ? "✏️ Sửa giá tôi báo hôm nay" : "📣 Báo giá hôm nay"}</Link>
+          <Link href={`/gia/bao?cay=${encodeURIComponent(cay)}`} className="btn-primary text-center">{myToday ? "✏️ Sửa giá tôi báo hôm nay" : "📣 Báo giá hôm nay"}</Link>
           {myToday && (
             <form action={deleteMyReport} className="flex items-center justify-between gap-2 rounded-2xl bg-stone-50 px-4 py-2">
               <span>Hôm nay bạn báo {vnd(myToday.price_per_kg)}{myToday.variety ? ` (${myToday.variety})` : ""}</span>
@@ -163,6 +163,6 @@ export default function CropPricePage({ params, searchParams }: PageProps<"/gia/
 }
 
 async function Title({ params }: { params: Promise<{ cay: string }> }) {
-  const c = priceCrop((await params).cay);
+  const c = priceCrop(cropFromParam((await params).cay));
   return <h1 className="mt-2 text-3xl font-bold text-brand">{c ? `${c.icon} Giá ${c.label.toLowerCase()}` : "Giá"}</h1>;
 }
