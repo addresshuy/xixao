@@ -16,10 +16,11 @@ export type Job = {
   status: string;
   lat?: number | null;
   lng?: number | null;
+  pay_kind?: string | null;
 };
 
 export const JOB_COLUMNS =
-  "id, job_type, work_date, workers_needed, commune, district, lat, lng, wage_note, wage_amount, wage_unit, note, status";
+  "id, job_type, work_date, workers_needed, commune, district, lat, lng, wage_note, wage_amount, wage_unit, note, status, pay_kind";
 
 /**
  * Card tin việc: tiền công to nhất, rồi ngày, khoảng cách, số người; nút bấm (children) ở dưới.
@@ -47,6 +48,7 @@ export function JobCard({
   const s = SKILLS.find((x) => x.value === job.job_type);
   const wage = formatWage(job.wage_amount, job.wage_unit);
   const open = job.status === "open";
+  const swap = job.pay_kind === "doi_cong" || job.pay_kind === "ca_hai";
   const sub = [ownerName, ownerRating, job.commune].filter(Boolean).join(" · ");
 
   const body = (
@@ -63,7 +65,13 @@ export function JobCard({
           <span className="shrink-0 rounded-full bg-stone-100 px-3 py-1 text-sm font-semibold text-stone-700">{JOB_STATUS_LABEL[job.status] ?? job.status}</span>
         )}
       </div>
-      <p className="text-2xl font-extrabold text-brand">
+      {swap && (
+        <p className="flex flex-wrap items-center gap-2" data-testid="swap-tag">
+          <span className="rounded-full bg-amber-100 px-3 py-1 font-bold text-amber-900">🤝 Đổi công{job.pay_kind === "ca_hai" ? " + tiền" : ""}</span>
+          <span className="text-sm text-stone-600">Chỉ bà con trong ấp thấy</span>
+        </p>
+      )}
+      {job.pay_kind === "doi_cong" ? null : <p className="text-2xl font-extrabold text-brand">
         {wage ? (
           <>
             {wage.amount} <span className="text-base font-semibold text-stone-600">{wage.unit}</span>
@@ -71,8 +79,9 @@ export function JobCard({
         ) : (
           <span className="text-xl">{job.wage_note ? `💰 ${job.wage_note}` : "Tiền công thoả thuận"}</span>
         )}
-      </p>
-      {wage && job.wage_note && <p className="-mt-2 text-stone-700">💰 {job.wage_note}</p>}
+      </p>}
+      {job.pay_kind === "doi_cong" && <p className="text-xl font-extrabold text-amber-900">1 ngày làm = 1 công, giúp lại sau</p>}
+      {job.pay_kind !== "doi_cong" && wage && job.wage_note && <p className="-mt-2 text-stone-700">💰 {job.wage_note}</p>}
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-stone-800">
         <span>📅 {formatDateVN(job.work_date)}</span>
         {distance ? <span>📍 {distance}</span> : !sub.includes(job.commune) && <span>📍 {job.commune}</span>}

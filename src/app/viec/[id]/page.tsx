@@ -11,6 +11,7 @@ import { formatDistance, rankByProximity } from "@/lib/geo";
 import { activeMood } from "@/lib/moods";
 import { formatRating } from "@/lib/specialties";
 import { getCurrentProfile } from "@/lib/supabase/server";
+import { canApply, mineHrefFor } from "@/lib/xom";
 
 type DetailJob = Job & {
   owner_id: string;
@@ -64,9 +65,9 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
         ownerRating={formatRating(job.owner?.rating_avg, job.owner?.rating_count)}
         ownerMood={activeMood(job.owner)}
       >
-        {job.status === "open" && profile?.role === "worker" && (
+        {job.status === "open" && canApply(profile?.role, job.pay_kind) && (
           <div className="flex w-full">
-            <ApplyButton jobId={job.id} status={app?.status ?? null} clash={null} />
+            <ApplyButton jobId={job.id} status={app?.status ?? null} clash={null} mineHref={mineHrefFor(profile?.role)} />
           </div>
         )}
         <ContactButtons toId={job.owner_id} phone={job.owner?.phone ?? null} jobId={job.id} zalo />

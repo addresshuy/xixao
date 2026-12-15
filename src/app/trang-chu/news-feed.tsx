@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ApplyButton } from "@/components/apply-button";
+import { canApply, mineHrefFor } from "@/lib/xom";
 import { ContactButtons } from "@/components/contact-buttons";
 import { JOB_COLUMNS, JobCard, type Job } from "@/components/job-card";
 import { ListingCard, RequestCard } from "@/components/listing-card";
@@ -44,7 +45,20 @@ const LIMIT = 80;
  * Bảng tin trang chủ: việc làm, nông sản đang bán, tin cần mua, bài hỏi đáp / kinh nghiệm / khoe mùa / rao vặt,
  * mới nhất trước. Mặc định chỉ tin gần mình (20 km, không có toạ độ thì cùng xã / huyện).
  */
-export async function NewsFeed({ supabase, viewer, loai, all }: { supabase: Supabase; viewer: Viewer; loai: string | null; all: boolean }) {
+export async function NewsFeed({
+  supabase,
+  viewer,
+  loai,
+  all,
+  members = null,
+}: {
+  supabase: Supabase;
+  viewer: Viewer;
+  loai: string | null;
+  all: boolean;
+  /** Lọc "Trong ấp": chỉ tin của các nhà trong ấp (kể cả mình). */
+  members?: Set<string> | null;
+}) {
   const want = (k: string) => !loai || loai === k;
   const wantPost = !loai || POST_KINDS.some((k) => k.value === loai);
   const since = todayVN(-30);
@@ -93,7 +107,7 @@ export async function NewsFeed({ supabase, viewer, loai, all }: { supabase: Supa
           return q;
         })()
       : empty,
-    viewer.role === "worker" && want("viec")
+    viewer.role !== "buyer" && want("viec")
       ? supabase.from("applications").select("job_id, status").eq("worker_id", viewer.id).in("status", ["pending", "chosen"])
       : empty,
   ]);
@@ -106,6 +120,8 @@ export async function NewsFeed({ supabase, viewer, loai, all }: { supabase: Supa
   ];
   const appStatus = new Map(((apps.data ?? []) as { job_id: string; status: string }[]).map((a) => [a.job_id, a.status]));
 
+  const authorOf = (it: Item) =>
+    it.kind === "viec" ? it.row.owner_id : it.kind === "ban" ? it.row.owner_id : it.kind === "mua" ? it.row.buyer_id : it.row.author_id;
   // Khoảng cách; giữ thứ tự mới nhất trước
   const district = (viewer.district ?? "").trim().toLowerCase();
   const shown = rankByProximity(
@@ -113,6 +129,7 @@ export async function NewsFeed({ supabase, viewer, loai, all }: { supabase: Supa
     items.map((it) => ({ ...it, lat: it.row.lat ?? null, lng: it.row.lng ?? null, commune: it.row.commune ?? null, district: it.row.district ?? null })),
   )
     .filter((r) => {
+      if (members) return members.has(authorOf(r.item));
       if (all || (r.item.kind === "post" && r.item.row.author_id === viewer.id)) return true;
       if (r.km != null) return r.km <= NEAR_KM;
       return r.sameCommune || (district !== "" && district === (r.item.district ?? "").trim().toLowerCase());
@@ -130,7 +147,7 @@ export async function NewsFeed({ supabase, viewer, loai, all }: { supabase: Supa
     <ul className="flex flex-col gap-4" data-testid="home-feed">
       {shown.length === 0 && (
         <li className="rounded-2xl bg-stone-50 p-4 text-lg text-stone-700">
-          Chưa có tin nào {all ? "" : "gần bạn "}. Bạn đăng tin đầu tiên cho xóm nhé!
+          Chưa có tin nào {members ? "trong ấp " : all ? "" : "gần bạn "}. Bạn đăng tin đầu tiên cho xóm nhé!
         </li>
       )}
       {shown.map(({ item: it, km, sameCommune }) => {
@@ -148,7 +165,7 @@ export async function NewsFeed({ supabase, viewer, loai, all }: { supabase: Supa
                 ownerMood={activeMood(j.owner)}
               >
                 <ContactButtons toId={j.owner_id} phone={j.owner?.phone ?? null} jobId={j.id} />
-                {viewer.role === "worker" && <ApplyButton jobId={j.id} status={appStatus.get(j.id) ?? null} clash={null} />}
+                {canApply(viewer.role, j.pay_kind) && <ApplyButton jobId={j.id} status={appStatus.get(j.id) ?? null} clash={null} mineHref={mineHrefFor(viewer.role)} />}
               </JobCard>
             </li>
           );

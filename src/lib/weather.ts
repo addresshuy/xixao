@@ -97,3 +97,22 @@ export function adviceFor(w: Weather, opt: { crops: string[]; sprayDays: number[
   if (tips.length === 0) tips.push("Trời ổn, thuận lợi để làm đồng.");
   return { tone: "ok", title: "Trời thuận lợi", tips };
 }
+
+/** Dự báo mưa 7 ngày (theo ngày), để nhắc nhóm vần công dời lịch. */
+export function rainDaysUrl(lat: number, lng: number) {
+  const q = new URLSearchParams({
+    latitude: lat.toFixed(3),
+    longitude: lng.toFixed(3),
+    daily: "precipitation_probability_max,precipitation_sum",
+    forecast_days: "7",
+    timezone: "Asia/Ho_Chi_Minh",
+  });
+  return `https://api.open-meteo.com/v1/forecast?${q.toString()}`;
+}
+
+/** Ngày mưa lớn: khả năng mưa ≥ 70% và ≥ 10 mm. */
+export function heavyRainDays(j: { daily?: { time: string[]; precipitation_probability_max: (number | null)[]; precipitation_sum: (number | null)[] } }) {
+  const d = j.daily;
+  if (!d) return [] as string[];
+  return d.time.filter((_, i) => (d.precipitation_probability_max[i] ?? 0) >= 70 && (d.precipitation_sum[i] ?? 0) >= 10);
+}

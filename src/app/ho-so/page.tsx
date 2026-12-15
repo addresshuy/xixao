@@ -23,7 +23,9 @@ async function ProfilePageContent() {
     profile.role === "farmer"
       ? [
           { href: "/thong-bao", label: "🔔 Thông báo" },
-          { href: "/bang-tin", label: "🏡 Bảng tin xóm" },
+          { href: "/ap", label: "🏡 Ấp của tôi" },
+          { href: "/van-cong", label: "🤝 Sổ vần công" },
+          { href: "/bang-tin", label: "📰 Bảng tin xóm" },
           { href: "/ho-so/huy-hieu", label: "🌟 Huy hiệu Nông dân giỏi" },
           { href: "/viec-cua-toi", label: "📋 Việc tôi đã đăng" },
           { href: "/so-tay", label: "📖 Sổ tay nhà nông, hỏi AI" },
@@ -34,9 +36,12 @@ async function ProfilePageContent() {
       : profile.role === "buyer"
         ? [
             { href: "/cho/cua-toi", label: "📦 Đơn mua bán của tôi" },
-            { href: "/bang-tin", label: "🏡 Bảng tin xóm" },
+            { href: "/ap", label: "🏡 Ấp của tôi" },
+            { href: "/bang-tin", label: "📰 Bảng tin xóm" },
           ]
         : [
+            { href: "/ap", label: "🏡 Ấp của tôi" },
+            { href: "/van-cong", label: "🤝 Sổ vần công" },
             { href: "/ho-so/huy-hieu", label: "🌟 Huy hiệu Nông dân giỏi" },
             { href: "/so-tay", label: "📖 Sổ tay nhà nông, hỏi AI" },
             { href: "/cho", label: "🧺 Chợ nông sản" },

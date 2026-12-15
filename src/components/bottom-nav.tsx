@@ -51,7 +51,7 @@ export function BottomNav({ role, unread = 0, waiting = 0 }: { role: string | nu
     except: ["/bang-tin/dang", "/gia/bao", "/viec-cua-toi", "/viec-toi-nhan"],
   };
   const post: Item = { href: "/dang", label: "Đăng", icon: ICONS.plus, fab: true, match: ["/dang-viec", "/bang-tin/dang", "/cho/ban", "/cho/can-mua/moi", "/gia/bao"] };
-  const me: Item = { href: "/ho-so", label: "Tôi", icon: ICONS.me, badge: unread, match: ["/thong-bao", "/quan-tri"] };
+  const me: Item = { href: "/ho-so", label: "Tôi", icon: ICONS.me, badge: unread, match: ["/thong-bao", "/quan-tri", "/ap", "/van-cong"] };
   const items: Item[] =
     role === "buyer"
       ? [
