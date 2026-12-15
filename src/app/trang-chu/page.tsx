@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
 import { Loading } from "@/components/loading";
@@ -34,6 +35,7 @@ async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) 
   const next = nextStepFor(profile);
   if (next !== "/trang-chu") redirect(next);
   const sp = await searchParams;
+  const invite = /^[a-z0-9]{10}$/.test((await cookies()).get("xx-nha")?.value ?? "");
   const loai = FEED_KINDS.some((k) => k.value === sp.loai) ? sp.loai! : null;
   const hamlet = await loadHamlet(supabase, profile!.hamlet_id);
   const scope: Scope = sp.xa === "tat-ca" ? "tat-ca" : sp.xa === "ap" && hamlet ? "ap" : "gan";
@@ -57,6 +59,11 @@ async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) 
   return (
     <div className="flex flex-1 flex-col gap-4">
       <HomeHeader name={profile!.full_name} title="Tin quanh xóm" unread={unread ?? 0} role={profile!.role} mood={activeMood(profile)} />
+      {invite && (
+        <Link href="/nha-minh/vao" className="rounded-2xl border-2 border-brand bg-mint px-4 py-3 text-lg font-semibold text-brand-dark" data-testid="family-invite-banner">
+          🏠 Bạn có lời mời vào Nhà mình. Chạm để xem ›
+        </Link>
+      )}
       <PushToggle compact />
 
       {alerts.length > 0 && (

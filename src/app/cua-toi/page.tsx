@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
 import { Loading } from "@/components/loading";
@@ -33,6 +34,14 @@ async function MineContent({ searchParams }: { searchParams: Promise<{ loai?: st
     <div className="flex flex-1 flex-col gap-5">
       <HomeHeader name={profile!.full_name} title={farmer ? "Ruộng nhà mình" : "Việc của tôi"} unread={unread ?? 0} role={profile!.role} mood={activeMood(profile)} />
       <PushToggle compact />
+      <Link href="/nha-minh" className="flex min-h-16 items-center gap-3 rounded-2xl border-2 border-stone-200 bg-white px-4" data-testid="family-card">
+        <span className="text-3xl" aria-hidden>🏠</span>
+        <span className="flex-1">
+          <b className="block text-lg">Nhà mình</b>
+          <span className="text-stone-600">{farmer ? "Cho con cháu ở xa xem ruộng, góp tiền, bán hàng quê" : "Xem ruộng nhà ba mẹ ở quê, bán hàng quê cho bạn bè"}</span>
+        </span>
+        <span aria-hidden>›</span>
+      </Link>
       {farmer ? (
         <FarmerOverview supabase={supabase} userId={userId} lat={profile!.lat} lng={profile!.lng} />
       ) : (

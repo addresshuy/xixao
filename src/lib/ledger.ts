@@ -46,8 +46,12 @@ export const kindsFor = (role: string | null | undefined) => LEDGER_KINDS[role ?
 /** Khoản app tự ghi khi bà con trả tiền thay công (Sổ vần công). */
 export const SWAP_KIND: LedgerKind = { value: "doi_cong", icon: "🤝", label: "Tiền thay công (đổi công)" };
 
+/** Con cháu góp tiền cho nhà (Nhà mình), chuyển khoản bên ngoài app. */
+export const FAMILY_KIND: LedgerKind = { value: "gop_nha", icon: "💚", label: "Góp cho nhà" };
+
 export function findKind(role: string | null | undefined, dir: string, value: string) {
   if (value === SWAP_KIND.value) return SWAP_KIND;
+  if (value === FAMILY_KIND.value) return FAMILY_KIND;
   const k = kindsFor(role);
   return (dir === "thu" ? k.thu : dir === "chi" ? k.chi : []).find((x) => x.value === value) ?? null;
 }
