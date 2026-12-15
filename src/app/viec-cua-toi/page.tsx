@@ -77,6 +77,23 @@ async function MyJobsContent({ searchParams }: { searchParams: Promise<{ moi?: s
     return sortCandidates([...map.values()]);
   };
 
+  // Tin đang tìm người / đã đủ người: ngày làm gần nhất lên trước. Việc đã xong, hết hạn: gọn lại ở cuối.
+  const all = (jobs ?? []) as Job[];
+  const active = all.filter((j) => j.status === "open" || j.status === "filled").sort((a, b) => a.work_date.localeCompare(b.work_date));
+  const past = all.filter((j) => j.status !== "open" && j.status !== "filled");
+  const card = (job: Job) => (
+    <JobCard key={job.id} job={job} full>
+      <Candidates job={job} list={candidatesOf(job.id)} today={today} />
+      {job.status === "open" && <StatusButton id={job.id} status="filled" label="✋ Đã đủ người (đóng tin)" />}
+      {job.status === "filled" && (
+        <>
+          <StatusButton id={job.id} status="done" label="✅ Đã làm xong" primary />
+          <StatusButton id={job.id} status="open" label="Tìm thêm người" />
+        </>
+      )}
+    </JobCard>
+  );
+
   return (
     <div className="flex flex-col gap-5 pt-4">
       <div>
@@ -97,20 +114,24 @@ async function MyJobsContent({ searchParams }: { searchParams: Promise<{ moi?: s
       {!one && <Link href="/dang-viec" className="btn-primary">+ Đăng việc mới</Link>}
 
       {(jobs as Job[] | null)?.length ? (
-        (jobs as Job[]).map((job) => (
-          <JobCard key={job.id} job={job} full>
-            <Candidates job={job} list={candidatesOf(job.id)} today={today} />
-            {job.status === "open" && (
-              <StatusButton id={job.id} status="filled" label="✋ Đã đủ người (đóng tin)" />
-            )}
-            {job.status === "filled" && (
-              <>
-                <StatusButton id={job.id} status="done" label="✅ Đã làm xong" primary />
-                <StatusButton id={job.id} status="open" label="Tìm thêm người" />
-              </>
-            )}
-          </JobCard>
-        ))
+        <>
+          {active.map(card)}
+          {!one && active.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-center text-stone-600">Không có tin nào đang tìm người.</p>}
+          {past.length > 0 &&
+            (one ? (
+              past.map(card)
+            ) : (
+              <details className="group rounded-2xl bg-stone-50 p-3" data-testid="past-jobs">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-1 text-lg font-bold text-stone-700">
+                  <span>✅ Việc đã xong, hết hạn ({past.length})</span>
+                  <span className="text-brand group-open:hidden">Xem ›</span>
+                  <span className="hidden text-brand group-open:inline">Thu gọn</span>
+                </summary>
+                <p className="px-1 pb-2 text-stone-600">Mở ra để chấm sao hoặc báo người không tới.</p>
+                <div className="flex flex-col gap-5">{past.map(card)}</div>
+              </details>
+            ))}
+        </>
       ) : (
         <p className="text-center text-stone-600">Bạn chưa đăng việc nào.</p>
       )}

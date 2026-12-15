@@ -105,7 +105,7 @@ const PLOT = sql(`insert into plots (owner_id, name, crop, area, area_unit, star
 await F.goto(BASE + "/trang-chu");
 ok("Lối vào chợ trên menu chủ ruộng", await seen(F.locator("nav[aria-label='Menu chính'] a[href='/cho']")));
 await F.goto(BASE + `/ruong-cua-toi/${PLOT}`);
-await F.locator("a:visible", { hasText: "Đăng bán nông sản thửa này" }).click();
+await F.locator(`a[href="/cho/ban?thua=${PLOT}"]:visible`).first().click();
 await F.waitForURL(/\/cho\/ban\?thua=/);
 ok("Điền sẵn loại", await F.locator("input[name=crop][value=lua]").isChecked());
 ok("Điền sẵn giống", (await F.locator("#variety:visible").inputValue()) === "OM18");

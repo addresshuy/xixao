@@ -1,5 +1,6 @@
 "use client";
 
+import { DateQuick } from "@/components/date-quick";
 import { ForPersonBox } from "@/components/for-person-box";
 import type { ForPerson } from "@/lib/help";
 
@@ -137,7 +138,7 @@ export function JobForm({
 
       <div>
         <label className="label" htmlFor="work_date">{n(2)}. Ngày làm</label>
-        <input id="work_date" name="work_date" type="date" min={today} defaultValue={defaultDate} className="input" required />
+        <DateQuick id="work_date" name="work_date" today={today} defaultValue={defaultDate} required />
       </div>
 
       <div>

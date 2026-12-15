@@ -1,3 +1,4 @@
+import { aiEnabled } from "@/lib/ai";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import { Loading } from "@/components/loading";
@@ -28,7 +29,7 @@ async function ProfilePageContent() {
           { href: "/bang-tin", label: "📰 Bảng tin xóm" },
           { href: "/ho-so/huy-hieu", label: "🌟 Huy hiệu Nông dân giỏi" },
           { href: "/viec-cua-toi", label: "📋 Việc tôi đã đăng" },
-          { href: "/so-tay", label: "📖 Sổ tay nhà nông, hỏi AI" },
+          { href: "/so-tay", label: aiEnabled() ? "📖 Sổ tay nhà nông, hỏi AI" : "📖 Sổ tay nhà nông" },
           { href: "/doi-dich-vu", label: "🚜 Tìm đội máy gần tôi" },
           { href: "/cho/can-mua", label: "🧺 Chợ nông sản" },
           { href: "/cho/cua-toi", label: "📦 Đơn mua bán của tôi" },
@@ -36,14 +37,16 @@ async function ProfilePageContent() {
       : profile.role === "buyer"
         ? [
             { href: "/cho/cua-toi", label: "📦 Đơn mua bán của tôi" },
+            { href: "/thu-chi", label: "💰 Sổ thu chi" },
             { href: "/ap", label: "🏡 Ấp của tôi" },
             { href: "/bang-tin", label: "📰 Bảng tin xóm" },
           ]
         : [
+            { href: "/thu-chi", label: "💰 Sổ thu chi" },
             { href: "/ap", label: "🏡 Ấp của tôi" },
             { href: "/van-cong", label: "🤝 Sổ vần công" },
             { href: "/ho-so/huy-hieu", label: "🌟 Huy hiệu Nông dân giỏi" },
-            { href: "/so-tay", label: "📖 Sổ tay nhà nông, hỏi AI" },
+            { href: "/so-tay", label: aiEnabled() ? "📖 Sổ tay nhà nông, hỏi AI" : "📖 Sổ tay nhà nông" },
             { href: "/cho", label: "🧺 Chợ nông sản" },
           ];
   const done = !!profile.full_name;
