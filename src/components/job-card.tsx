@@ -2,6 +2,7 @@ import Link from "next/link";
 import { splitJobNote } from "@/lib/job-note";
 import { formatDateVN, JOB_STATUS_LABEL, SKILLS } from "@/lib/constants";
 import { formatWage } from "@/lib/wage";
+import { postedByLine } from "@/lib/help";
 
 export type Job = {
   id: string;
@@ -18,10 +19,12 @@ export type Job = {
   lat?: number | null;
   lng?: number | null;
   pay_kind?: string | null;
+  for_name?: string | null;
+  for_phone?: string | null;
 };
 
 export const JOB_COLUMNS =
-  "id, job_type, work_date, workers_needed, commune, district, lat, lng, wage_note, wage_amount, wage_unit, note, status, pay_kind";
+  "id, job_type, work_date, workers_needed, commune, district, lat, lng, wage_note, wage_amount, wage_unit, note, status, pay_kind, for_name, for_phone";
 
 /**
  * Card tin việc: tiền công to nhất, rồi ngày, khoảng cách, số người; nút bấm (children) ở dưới.
@@ -50,7 +53,7 @@ export function JobCard({
   const wage = formatWage(job.wage_amount, job.wage_unit);
   const open = job.status === "open";
   const swap = job.pay_kind === "doi_cong" || job.pay_kind === "ca_hai";
-  const sub = [ownerName, ownerRating, job.commune].filter(Boolean).join(" · ");
+  const sub = [postedByLine(ownerName, job.for_name), ownerRating, job.commune].filter(Boolean).join(" · ");
   // Tin đăng từ tiến độ mùa vụ: tên việc làm tiêu đề, loại việc lùi xuống dòng phụ
   const { tasks, extra } = splitJobNote(job.note);
 

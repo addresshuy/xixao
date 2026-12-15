@@ -1,5 +1,8 @@
 "use client";
 
+import { ForPersonBox } from "@/components/for-person-box";
+import type { ForPerson } from "@/lib/help";
+
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { LocationPicker } from "@/components/location-picker";
 import { shrinkImage } from "@/lib/shrink-image";
@@ -22,7 +25,7 @@ export type ListingPrefill = {
   quality: string[];
 };
 
-export function ListingForm({ p, today, refs }: { p: ListingPrefill; today: string; refs?: Record<string, string> }) {
+export function ListingForm({ p, today, refs, forPerson = null }: { p: ListingPrefill; today: string; refs?: Record<string, string>; forPerson?: ForPerson | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(createListing, null);
   const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([]);
   const [photoMsg, setPhotoMsg] = useState<string | null>(null);
@@ -56,6 +59,7 @@ export function ListingForm({ p, today, refs }: { p: ListingPrefill; today: stri
       }}
       className="flex flex-col gap-5"
     >
+      {forPerson && <ForPersonBox person={forPerson} back="/cho/ban" />}
       {p.plotId && <input type="hidden" name="plot_id" value={p.plotId} />}
       <CropPicker defaultCrop={p.crop} defaultOther={p.cropOther} refs={refs} />
       <div>

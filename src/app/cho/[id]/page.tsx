@@ -1,3 +1,4 @@
+import { contactPhone } from "@/lib/help";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -85,7 +86,7 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
             </a>
           )}
         </div>
-        {!mine && l.owner && <ContactButtons toId={l.owner_id} phone={l.owner.phone} zalo />}
+        {!mine && l.owner && <ContactButtons toId={l.owner_id} phone={contactPhone(l.for_phone, l.owner.phone)} zalo />}
         {mine && l.status === "open" && <StatusButton id={l.id} kind="listing" to="sold" label="✅ Đã bán hết" />}
         {mine && (l.status === "sold" || l.status === "expired") && <StatusButton id={l.id} kind="listing" to="open" label="🔁 Mở bán lại" />}
       </ListingCard>

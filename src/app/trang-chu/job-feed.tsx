@@ -1,3 +1,4 @@
+import { contactPhone } from "@/lib/help";
 import { ApplyButton } from "@/components/apply-button";
 import { canApply, mineHrefFor } from "@/lib/xom";
 import { ContactButtons } from "@/components/contact-buttons";
@@ -74,7 +75,7 @@ export async function JobFeed({
           ownerRating={formatRating(job.owner?.rating_avg, job.owner?.rating_count)}
           ownerMood={activeMood(job.owner)}
         >
-          <ContactButtons toId={job.owner_id} phone={job.owner?.phone ?? null} jobId={job.id} />
+          <ContactButtons toId={job.owner_id} phone={contactPhone(job.for_phone, job.owner?.phone)} jobId={job.id} />
           {canApply(viewer.role, job.pay_kind) && <ApplyButton jobId={job.id} status={statusOf(job.id)} clash={clashOn(job.id, job.work_date)} mineHref={mineHrefFor(viewer.role)} />}
         </JobCard>
       ))}

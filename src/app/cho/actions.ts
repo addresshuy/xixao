@@ -1,5 +1,7 @@
 "use server";
 
+import { readForPerson } from "@/lib/help";
+
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { todayVN } from "@/lib/constants";
@@ -49,7 +51,8 @@ function readPrice(v: FormDataEntryValue | null) {
 /** Chủ ruộng đăng bán nông sản, kèm tối đa 3 ảnh (đã thu nhỏ trên máy). */
 export async function createListing(_prev: FormState, formData: FormData): Promise<FormState> {
   const { supabase, userId, profile } = await me();
-  if (profile?.role !== "farmer") return { error: "Chỉ chủ ruộng mới đăng bán được." };
+  const helped = readForPerson(formData);
+  if (!profile || (profile.role !== "farmer" && !helped)) return { error: "Chỉ chủ ruộng mới đăng bán được." };
   if (profile.is_banned) redirect("/bi-khoa");
 
   const crop = readCrop(formData);
@@ -75,7 +78,7 @@ export async function createListing(_prev: FormState, formData: FormData): Promi
   let plot_id: string | null = null;
   let pos = readLatLng(formData);
   const plotRaw = String(formData.get("plot_id") ?? "");
-  if (isUuid(plotRaw)) {
+  if (!helped && isUuid(plotRaw)) {
     const { data: plot } = await supabase.from("plots").select("id, lat, lng").eq("id", plotRaw).eq("owner_id", userId).maybeSingle();
     if (plot) {
       plot_id = plot.id;
@@ -114,6 +117,7 @@ export async function createListing(_prev: FormState, formData: FormData): Promi
       commune,
       district: profile.district,
       ...(pos ?? { lat: profile.lat, lng: profile.lng }),
+      ...(helped ?? {}),
     })
     .select("id")
     .single();
