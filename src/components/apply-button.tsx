@@ -8,12 +8,12 @@ import { applyJob, withdrawJob, type ApplyState } from "@/app/viec-toi-nhan/acti
  * Nút "Tôi nhận việc này" trên tin việc. Đã nhận thì hiện trạng thái và nút rút.
  * clash: tên chủ ruộng đã chọn bạn cùng ngày (để nhắc trùng lịch).
  */
-export function ApplyButton({ jobId, status, clash }: { jobId: string; status: string | null; clash: string | null }) {
+export function ApplyButton({ jobId, status, clash, mineHref = "/viec-toi-nhan" }: { jobId: string; status: string | null; clash: string | null; mineHref?: string }) {
   const [state, action, pending] = useActionState<ApplyState, FormData>(applyJob, null);
 
   if (status === "chosen") {
     return (
-      <Link href="/viec-toi-nhan" className="btn-soft w-full">
+      <Link href={mineHref} className="btn-soft w-full">
         🎉 Bạn được chọn · xem chi tiết
       </Link>
     );

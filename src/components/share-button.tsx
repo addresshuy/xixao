@@ -6,7 +6,7 @@ import { useState } from "react";
  * Chia sẻ link qua Zalo (hoặc app khác): trên điện thoại mở bảng chia sẻ của máy, Zalo nằm trong đó.
  * Máy không hỗ trợ thì chép link để dán vào Zalo. Chưa kết nối Zalo OA.
  */
-export function ShareButton({ title, text, path, className }: { title: string; text: string; path: string; className?: string }) {
+export function ShareButton({ title, text, path, className, label = "Gửi qua Zalo" }: { title: string; text: string; path: string; className?: string; label?: string }) {
   const [msg, setMsg] = useState<string | null>(null);
   async function share() {
     const url = new URL(path, window.location.origin).toString();
@@ -29,7 +29,7 @@ export function ShareButton({ title, text, path, className }: { title: string; t
   return (
     <div className="flex flex-col gap-1">
       <button type="button" onClick={share} className={className ?? "flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-sky-100 px-4 font-bold text-sky-900"}>
-        <span aria-hidden>📤</span> Gửi qua Zalo
+        <span aria-hidden>📤</span> {label}
       </button>
       {msg && <p role="status" className="text-sm break-all text-stone-700">{msg}</p>}
     </div>

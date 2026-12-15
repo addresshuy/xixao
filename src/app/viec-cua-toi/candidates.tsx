@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ContactButtons } from "@/components/contact-buttons";
 import { ReportButton } from "@/components/report-button";
 import type { Worker } from "@/components/worker-card";
@@ -95,7 +96,7 @@ export function Candidates({
         return (
           <article key={w.id} className={`rounded-2xl p-3 ${tone}`} aria-label={name}>
             <div className="flex items-start justify-between gap-2">
-              <p className="text-lg font-bold">{name}</p>
+              <Link href={`/nguoi/${w.id}`} className="text-lg font-bold underline decoration-stone-300 underline-offset-4">{name}</Link>
               <span className="shrink-0 font-semibold text-amber-700">{rating ?? "Chưa có sao"}</span>
             </div>
             <p className="flex flex-wrap gap-1 text-sm font-semibold">
@@ -107,6 +108,7 @@ export function Candidates({
               {c.status === "no_show" && <span className="rounded-full bg-red-100 px-2 py-0.5 text-red-800">❌ Không tới</span>}
             </p>
             <ul className="mt-1 text-stone-700">
+              {!!w.vouch_count && <li className="font-semibold text-brand-dark">🏡 {w.vouch_count} nhà quanh đây biết nhà này</li>}
               {exp && <li>🧰 {exp}</li>}
               {rel && <li className={rel.good ? "text-green-800" : "font-semibold text-red-700"}>{rel.good ? "⏰" : "⚠️"} {rel.text}</li>}
               {w.specialties.length > 0 && <li>⭐ {w.specialties.join(" · ")}</li>}

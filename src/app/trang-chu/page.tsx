@@ -10,14 +10,17 @@ import { priceCrop, vnd } from "@/lib/prices";
 import { activeMood } from "@/lib/moods";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { HomeHeader } from "./home-header";
+import { hamletMemberIds, loadHamlet } from "@/lib/xom";
 import { FEED_KINDS, NewsFeed } from "./news-feed";
 
 type Search = { loai?: string; xa?: string };
 
-function href(loai: string | null, all: boolean) {
+type Scope = "gan" | "ap" | "tat-ca";
+
+function href(loai: string | null, scope: Scope) {
   const q = new URLSearchParams();
   if (loai) q.set("loai", loai);
-  if (all) q.set("xa", "tat-ca");
+  if (scope !== "gan") q.set("xa", scope);
   const s = q.toString();
   return s ? `/trang-chu?${s}` : "/trang-chu";
 }
@@ -30,7 +33,10 @@ async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) 
   if (next !== "/trang-chu") redirect(next);
   const sp = await searchParams;
   const loai = FEED_KINDS.some((k) => k.value === sp.loai) ? sp.loai! : null;
-  const all = sp.xa === "tat-ca";
+  const hamlet = await loadHamlet(supabase, profile!.hamlet_id);
+  const scope: Scope = sp.xa === "tat-ca" ? "tat-ca" : sp.xa === "ap" && hamlet ? "ap" : "gan";
+  const all = scope === "tat-ca";
+  const members = scope === "ap" && hamlet ? await hamletMemberIds(supabase, hamlet.id) : null;
 
   const [{ count: unread }, board] = await Promise.all([
     supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null),
@@ -66,19 +72,34 @@ async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) 
       </Link>
 
       <nav className="relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" aria-label="Lọc loại tin">
-        {chip(href(null, all), !loai, "✨", "Tất cả")}
-        {FEED_KINDS.map((k) => chip(href(k.value, all), loai === k.value, k.icon, k.label))}
+        {chip(href(null, scope), !loai, "✨", "Tất cả")}
+        {FEED_KINDS.map((k) => chip(href(k.value, scope), loai === k.value, k.icon, k.label))}
       </nav>
       <div className="flex rounded-2xl bg-stone-100 p-1 font-semibold" role="group" aria-label="Phạm vi">
-        <Link href={href(loai, false)} scroll={false} aria-current={!all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${!all ? "bg-white text-brand shadow-sm" : "text-stone-600"}`}>
-          📍 Gần tôi
-        </Link>
-        <Link href={href(loai, true)} scroll={false} aria-current={all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${all ? "bg-white text-brand shadow-sm" : "text-stone-600"}`}>
-          🗺️ Mọi nơi
-        </Link>
+        {(hamlet ? (["ap", "gan", "tat-ca"] as Scope[]) : (["gan", "tat-ca"] as Scope[])).map((sc) => (
+          <Link
+            key={sc}
+            href={href(loai, sc)}
+            scroll={false}
+            aria-current={scope === sc ? "true" : undefined}
+            className={`flex-1 rounded-xl py-2 text-center ${scope === sc ? "bg-white text-brand shadow-sm" : "text-stone-600"}`}
+          >
+            {sc === "ap" ? "🏡 Trong ấp" : sc === "gan" ? "📍 Gần tôi" : "🗺️ Mọi nơi"}
+          </Link>
+        ))}
       </div>
+      {scope === "ap" && hamlet && (
+        <Link href={`/ap/${hamlet.id}`} className="-mt-2 flex items-center justify-between rounded-2xl bg-mint px-4 py-2 font-semibold text-brand-dark">
+          Tin của bà con {hamlet.name} <span>Trang ấp ›</span>
+        </Link>
+      )}
+      {!hamlet && profile!.role !== "buyer" && (
+        <Link href="/ap/chon" className="-mt-2 rounded-2xl bg-amber-50 px-4 py-3 text-amber-950" data-testid="ask-hamlet">
+          <b>Nhà mình ở ấp nào?</b> Chọn ấp để xem tin trong ấp và đổi công với hàng xóm. <span className="font-semibold text-brand underline">Chọn ấp ›</span>
+        </Link>
+      )}
 
-      <NewsFeed supabase={supabase} viewer={{ ...profile!, id: userId }} loai={loai} all={all} />
+      <NewsFeed supabase={supabase} viewer={{ ...profile!, id: userId }} loai={loai} all={all} members={members} />
     </div>
   );
 }

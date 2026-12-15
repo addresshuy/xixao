@@ -4,6 +4,8 @@ import { startTransition, useActionState, useState } from "react";
 import { LocationPicker } from "@/components/location-picker";
 import { SKILLS } from "@/lib/constants";
 import { WAGE_UNITS } from "@/lib/wage";
+import { PAY_KINDS } from "@/lib/xom";
+import Link from "next/link";
 import { createJob, type JobFormState } from "./actions";
 import { VoiceTextarea } from "./voice-input";
 
@@ -18,6 +20,8 @@ export function JobForm({
   plotId = null,
   tasks = [],
   defaultWage = null,
+  hamletName = null,
+  defaultPay = "tien",
 }: {
   defaultCommune: string;
   defaultLat: number | null;
@@ -30,9 +34,13 @@ export function JobForm({
   tasks?: { key: string; title: string; dateLabel: string }[];
   /** Tiền công lần đăng trước (ngàn đồng), điền sẵn cho nhanh. */
   defaultWage?: number | null;
+  /** Ấp của người đăng: có ấp mới đăng việc đổi công được. */
+  hamletName?: string | null;
+  defaultPay?: string;
 }) {
   const [state, action, pending] = useActionState<JobFormState, FormData>(createJob, null);
   const [workers, setWorkers] = useState(defaultWorkers);
+  const [pay, setPay] = useState(hamletName ? defaultPay : "tien");
 
   return (
     <form
@@ -100,7 +108,37 @@ export function JobForm({
       </div>
 
       <fieldset>
-        <legend className="label">4. Tiền công</legend>
+        <legend className="label">4. Trả công bằng gì?</legend>
+        {hamletName ? (
+          <>
+            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Trả công bằng gì">
+              {PAY_KINDS.map((k) => (
+                <label key={k.value} className="flex min-h-18 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-stone-200 bg-white p-2 text-center has-[:checked]:border-brand has-[:checked]:bg-mint">
+                  <input type="radio" name="pay_kind" value={k.value} checked={pay === k.value} onChange={() => setPay(k.value)} className="sr-only" />
+                  <span className="text-lg font-extrabold">{k.label}</span>
+                  <span className="text-sm text-stone-600">{k.sub}</span>
+                </label>
+              ))}
+            </div>
+            {pay !== "tien" && (
+              <p className="mt-2 rounded-2xl bg-amber-50 p-3 text-amber-950" data-testid="swap-hint">
+                Ai qua làm thì mình nợ người đó <b>1 công mỗi ngày</b>, ghi vào Sổ vần công. Sau này mình qua phụ lại, hoặc trả tiền.
+                <br />
+                <b>Tin đổi công chỉ hiện cho bà con trong {hamletName}.</b>
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="rounded-2xl bg-stone-50 p-3 text-stone-700">
+            <input type="hidden" name="pay_kind" value="tien" />
+            Trả bằng tiền. Muốn đổi công với bà con trong ấp?{" "}
+            <Link href="/ap/chon" className="font-semibold text-brand underline">Chọn ấp nhà mình</Link>
+          </p>
+        )}
+      </fieldset>
+
+      <fieldset hidden={pay === "doi_cong"}>
+        <legend className="label">Tiền công</legend>
         <div className="flex items-center gap-2">
           <input
             id="wage_amount"

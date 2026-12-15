@@ -1,4 +1,5 @@
 import { ApplyButton } from "@/components/apply-button";
+import { canApply, mineHrefFor } from "@/lib/xom";
 import { ContactButtons } from "@/components/contact-buttons";
 import { FilterChips } from "@/components/filter-chips";
 import { JOB_COLUMNS, JobCard, type Job } from "@/components/job-card";
@@ -74,7 +75,7 @@ export async function JobFeed({
           ownerMood={activeMood(job.owner)}
         >
           <ContactButtons toId={job.owner_id} phone={job.owner?.phone ?? null} jobId={job.id} />
-          {viewer.role === "worker" && <ApplyButton jobId={job.id} status={statusOf(job.id)} clash={clashOn(job.id, job.work_date)} />}
+          {canApply(viewer.role, job.pay_kind) && <ApplyButton jobId={job.id} status={statusOf(job.id)} clash={clashOn(job.id, job.work_date)} mineHref={mineHrefFor(viewer.role)} />}
         </JobCard>
       ))}
     </section>

@@ -8,8 +8,9 @@ import { SKILLS, todayVN } from "@/lib/constants";
 import { JobForm } from "./job-form";
 import { jobFromTasks, planOf, PLOT_COLUMNS, type Plot } from "@/lib/plots";
 import { formatDateVN } from "@/lib/constants";
+import { loadHamlet } from "@/lib/xom";
 
-type Prefill = { loai?: string; ngay?: string; so?: string; thua?: string; viec?: string };
+type Prefill = { loai?: string; ngay?: string; so?: string; thua?: string; viec?: string; tra?: string };
 
 async function NewJobContent({ searchParams }: { searchParams: Promise<Prefill> }) {
   const { supabase, userId, profile } = await getCurrentProfile();
@@ -53,6 +54,7 @@ async function NewJobContent({ searchParams }: { searchParams: Promise<Prefill> 
     .limit(1)
     .maybeSingle();
   if (!type && last && !tasks.length) type = last.job_type;
+  const hamlet = await loadHamlet(supabase, profile.hamlet_id);
   const lastWage = last?.wage_amount ? Math.round(last.wage_amount / 1000) : null;
 
   return (
@@ -73,6 +75,8 @@ async function NewJobContent({ searchParams }: { searchParams: Promise<Prefill> 
         today={today}
         plotId={plotId}
         tasks={tasks}
+        hamletName={hamlet?.name ?? null}
+        defaultPay={q.tra === "doi-cong" ? "doi_cong" : "tien"}
       />
     </div>
   );

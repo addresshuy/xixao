@@ -12,7 +12,8 @@ const APPLY_MSG: Record<string, string> = {
   limit: "Bạn đang chờ 5 việc rồi. Đợi chủ ruộng chọn, hoặc rút bớt việc khác trước nhé.",
   not_open: "Tin này đã đủ người hoặc đã qua ngày làm.",
   own: "Đây là tin của bạn.",
-  not_worker: "Chỉ người lao động mới nhận việc được.",
+  not_worker: "Chỉ người lao động mới nhận việc được. Tin đổi công thì bà con cùng ấp nhận được.",
+  not_hamlet: "Tin đổi công này chỉ dành cho bà con cùng ấp.",
 };
 
 /** Người làm bấm "Tôi nhận việc này". */

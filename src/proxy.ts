@@ -2,8 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC_PATHS = ["/", "/dang-nhap", "/chinh-sach", "/dieu-khoan", "/offline.html"];
-// API tự kiểm tra quyền (chữ ký hook, khoá cron), không chuyển hướng về trang đăng nhập
-const PUBLIC_PREFIXES = ["/api/"];
+// API tự kiểm tra quyền (chữ ký hook, khoá cron); link mời /moi/<ấp> chỉ ghi cookie rồi chuyển tiếp
+const PUBLIC_PREFIXES = ["/api/", "/moi/"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

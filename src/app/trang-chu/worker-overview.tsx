@@ -77,7 +77,7 @@ export async function WorkerOverview({ supabase, me, mood, role = "worker" }: { 
       <details className="rounded-2xl bg-stone-50 p-3">
         <summary className="cursor-pointer font-semibold text-brand">👀 Chủ ruộng thấy bạn như vầy</summary>
         <div className="mt-3">
-          <WorkerCard worker={me} contact={false} />
+          <WorkerCard worker={me} contact={false} link={false} />
           {me.specialties.length === 0 && (
             <Link href="/ho-so" className="mt-2 block text-green-800 underline">
               + Thêm sở trường (lặt rau nhanh, chạy máy cày kỹ...) để được gọi nhiều hơn

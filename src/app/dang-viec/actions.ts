@@ -7,6 +7,7 @@ import { SKILLS, todayVN } from "@/lib/constants";
 import { readLatLng } from "@/lib/geo";
 import { isWageUnit, parseWageInput } from "@/lib/wage";
 import { buildPlan, cropOf } from "@/lib/crops";
+import { isPayKind } from "@/lib/xom";
 
 export type JobFormState = { error?: string } | null;
 
@@ -21,7 +22,7 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, district, lat, lng")
+    .select("role, district, lat, lng, hamlet_id")
     .eq("id", userId)
     .single();
   if (profile?.role !== "farmer") return { error: "Chỉ chủ ruộng mới đăng việc được." };
@@ -37,7 +38,11 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
   if (!Number.isFinite(workers_needed) || workers_needed < 1 || workers_needed > 100)
     return { error: "Số người cần từ 1 đến 100." };
 
-  const wageRaw = parseWageInput(String(formData.get("wage_amount") ?? ""));
+  const payRaw = String(formData.get("pay_kind") ?? "tien");
+  const pay_kind = isPayKind(payRaw) ? payRaw : "tien";
+  if (pay_kind !== "tien" && !profile.hamlet_id) return { error: "Bạn chọn ấp nhà mình trước rồi mới đăng việc đổi công được." };
+  const wageRaw0 = parseWageInput(String(formData.get("wage_amount") ?? ""));
+  const wageRaw = pay_kind === "doi_cong" ? null : wageRaw0;
   if (wageRaw === "invalid") return { error: "Tiền công chưa đúng. Ví dụ gõ 350 là 350.000đ." };
   const unitRaw = String(formData.get("wage_unit") ?? "ngay");
   const wage_unit = wageRaw == null ? null : isWageUnit(unitRaw) ? unitRaw : "ngay";
@@ -80,7 +85,8 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
     ...(readLatLng(formData) ?? { lat: profile.lat, lng: profile.lng }),
     wage_amount: wageRaw,
     wage_unit,
-    wage_note: text(formData.get("wage_note"), 100),
+    wage_note: pay_kind === "doi_cong" ? null : text(formData.get("wage_note"), 100),
+    pay_kind,
     note,
     plot_id,
     task_keys,

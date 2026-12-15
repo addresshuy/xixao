@@ -43,7 +43,11 @@ export const LEDGER_KINDS: Record<string, { thu: LedgerKind[]; chi: LedgerKind[]
 
 export const kindsFor = (role: string | null | undefined) => LEDGER_KINDS[role ?? ""] ?? LEDGER_KINDS.worker;
 
+/** Khoản app tự ghi khi bà con trả tiền thay công (Sổ vần công). */
+export const SWAP_KIND: LedgerKind = { value: "doi_cong", icon: "🤝", label: "Tiền thay công (đổi công)" };
+
 export function findKind(role: string | null | undefined, dir: string, value: string) {
+  if (value === SWAP_KIND.value) return SWAP_KIND;
   const k = kindsFor(role);
   return (dir === "thu" ? k.thu : dir === "chi" ? k.chi : []).find((x) => x.value === value) ?? null;
 }
