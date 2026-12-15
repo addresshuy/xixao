@@ -259,7 +259,7 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
               <section className="flex flex-col gap-2 rounded-2xl border-2 border-red-200 bg-white p-4" data-testid="pest-nearby">
                 <p className="font-bold text-red-800">🚨 Bà con gần bạn đang báo bị</p>
                 {nearby.slice(0, 3).map((o) => (
-                  <Link key={o.pest.key} href={`/bang-tin/${o.latestPostId}`} className="flex min-h-12 items-center justify-between gap-2 rounded-xl bg-red-50 px-3 text-lg">
+                  <Link key={o.pest.key} href={o.latestHref} className="flex min-h-12 items-center justify-between gap-2 rounded-xl bg-red-50 px-3 text-lg">
                     <span className="font-semibold">{o.pest.name}</span>
                     <span className="shrink-0 text-red-800">{o.count} người báo ›</span>
                   </Link>
