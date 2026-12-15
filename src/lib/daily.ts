@@ -49,6 +49,7 @@ export async function queueTaskReminders(admin: SupabaseClient) {
   const pests = await pestAlerts(admin, plots, today);
   rows.push(...pests);
   rows.push(...(await familyReminders(admin, plots, pests, today)));
+  rows.push(...(await communityReminders(admin, tomorrow)));
   if (!rows.length) return 0;
   const { data: inserted, error } = await admin
     .from("notifications")
@@ -158,6 +159,31 @@ async function familyReminders(
     const who = plots.find((p) => p.owner_id === a.user_id)?.owner?.full_name ?? "ba mẹ";
     for (const c of kids.get(a.user_id) ?? []) {
       out.push({ user_id: c, kind: "family", title: `${a.title.replace("Gần bạn", "Gần nhà")} (ruộng nhà ${who})`, body: "Gọi nhắc ba mẹ thăm đồng · Chạm để xem ruộng", url: `/nha-minh/${a.user_id}`, dedupe: `fam-${a.dedupe}:${a.user_id}` });
+    }
+  }
+  return out;
+}
+
+/** Việc chung của xóm: nhắc người tham gia (và người rủ) trước 1 ngày. */
+async function communityReminders(admin: SupabaseClient, tomorrow: string) {
+  const { data } = await admin
+    .from("community_tasks")
+    .select("id, author_id, title, work_time, place, members:community_task_members(user_id, role)")
+    .eq("status", "open")
+    .eq("work_date", tomorrow)
+    .limit(1000);
+  const out: { user_id: string; kind: string; title: string; body: string; url: string; dedupe: string }[] = [];
+  for (const t of (data ?? []) as { id: string; author_id: string; title: string; work_time: string | null; place: string | null; members: { user_id: string; role: string }[] }[]) {
+    const who = new Set([t.author_id, ...t.members.filter((m) => m.role === "join").map((m) => m.user_id)]);
+    for (const u of who) {
+      out.push({
+        user_id: u,
+        kind: "community",
+        title: `🤝 Mai: ${t.title}`,
+        body: [t.work_time ? `${t.work_time.slice(0, 5)}` : null, t.place].filter(Boolean).join(" · ") || "Chạm để xem ai tham gia",
+        url: `/viec-chung/${t.id}`,
+        dedupe: `ct-remind:${t.id}`,
+      });
     }
   }
   return out;

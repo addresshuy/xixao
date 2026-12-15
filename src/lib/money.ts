@@ -19,7 +19,7 @@ export function formatKg(kg: number) {
   return `${Math.round(kg).toLocaleString("vi-VN")} kg`;
 }
 
-const CONG_PER_UNIT = { cong: 1, ha: 10, m2: 0.001 } as const;
+export const CONG_PER_UNIT = { cong: 1, ha: 10, m2: 0.001 } as const;
 
 /** Sản lượng ước tính theo diện tích và loại cây (mức tham khảo). */
 export function estimateKg(crop: string, area: number | null, unit: keyof typeof CONG_PER_UNIT) {

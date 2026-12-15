@@ -10,6 +10,8 @@ import { findCrop } from "@/lib/crops";
 import { postKind, timeAgo } from "@/lib/feed";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { initial, isSwap, loadHamlet } from "@/lib/xom";
+import { TaskRow } from "@/components/task-row";
+import { loadUpcoming } from "@/lib/community";
 import { JoinHamlet } from "./join-hamlet";
 
 type Member = { id: string; full_name: string | null; role: string | null; vouch_count: number; expert: boolean | null };
@@ -47,7 +49,7 @@ async function HamletContent({ params }: { params: Promise<{ id: string }> }) {
   const since = todayVN(-30);
 
   const none = Promise.resolve({ data: [] as never[] });
-  const [crops, jobs, posts, listings] = await Promise.all([
+  const [crops, jobs, posts, listings, tasks] = await Promise.all([
     supabase.rpc("hamlet_crops", { p_hamlet: id }),
     ids.length
       ? supabase.from("jobs").select("id, job_type, work_date, workers_needed, pay_kind, wage_amount, created_at, owner_id, note").in("owner_id", ids).eq("status", "open").gte("work_date", todayVN()).order("created_at", { ascending: false }).limit(20)
@@ -58,6 +60,7 @@ async function HamletContent({ params }: { params: Promise<{ id: string }> }) {
     ids.length
       ? supabase.from("produce_listings").select("id, crop_label, quantity_kg, price_per_kg, created_at, owner_id").in("owner_id", ids).eq("status", "open").order("created_at", { ascending: false }).limit(10)
       : none,
+    loadUpcoming(supabase, todayVN(), 30),
   ]);
   const nameOf = (uid: string) => members.find((x) => x.id === uid)?.full_name ?? "Bà con";
 
@@ -156,6 +159,17 @@ async function HamletContent({ params }: { params: Promise<{ id: string }> }) {
             {soon.soon} nhà thu hoạch {soon.label.toLowerCase()} trong 2 tuần tới
           </p>
         )}
+      </section>
+
+      <section className="flex flex-col gap-2" data-testid="hamlet-tasks">
+        <h2 className="text-lg font-extrabold">🤝 Việc chung của ấp</h2>
+        {tasks.filter((t) => t.hamlet_id === id).map((t) => (
+          <TaskRow key={t.id} t={t} count={-1} />
+        ))}
+        {mine && (
+          <Link href="/viec-chung/moi" className="font-semibold text-brand underline">＋ Rủ bà con làm việc chung</Link>
+        )}
+        {!mine && tasks.every((t) => t.hamlet_id !== id) && <p className="text-stone-600">Chưa có việc chung nào sắp tới.</p>}
       </section>
 
       <section className="flex flex-col gap-2" data-testid="hamlet-news">
