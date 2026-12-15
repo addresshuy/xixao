@@ -18,7 +18,7 @@ const clean = () => {
 };
 clean();
 sql(`update profiles set role='farmer', is_banned=false where id='${E}'`);
-sql(`update profiles set is_admin=true where id='${F}'`);
+sql(`update profiles set is_admin=true, commune='Tân Phú' where id='${F}'`);
 
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 async function session(phone) {
@@ -51,12 +51,12 @@ try {
   // 2. Báo giá qua form
   await vis(p, "a[href='/gia/bao']").first().click();
   await p.waitForURL(/\/gia\/bao/);
-  await p.locator("label:has(input[value=lua]):visible").click();
+  await vis(p, "[data-testid=crop-lua]").click();
   await vis(p, "#price").fill("abc");
   await p.getByRole("button", { name: "📣 Báo giá" }).click();
   await vis(p, "form [role=alert]").waitFor();
   const alertText = await vis(p, "form [role=alert]").innerText();
-  const kept = await p.locator("input[name=crop][value=lua]:checked").count();
+  const kept = await p.locator("[data-testid=crop-lua][aria-pressed=true]:visible").count();
   ok("Giá sai báo lỗi, giữ loại đã chọn", alertText.includes("Giá chưa đúng") && kept >= 1, `${alertText} | checked=${kept}`);
   await vis(p, "#price").fill("7,2");
   await vis(p, "#variety").fill("OM 18");
@@ -125,6 +125,39 @@ try {
   await p.locator("form:has(:text('Hôm nay bạn báo')):visible").getByRole("button", { name: "Xoá" }).click();
   await p.waitForFunction(() => !document.body.innerText.includes("Hôm nay bạn báo"));
   ok("Xoá giá mình báo", sql(`select count(*) from price_reports where author_id='${F}'`) === "0");
+
+  // 8b. 6 ô thông dụng có tăng/giảm so với hôm qua, tìm nông sản khác, thêm loại mới không trùng
+  sql(`insert into price_reports (author_id, crop, price_per_kg, district, commune, lat, lng) values ('${E}','xoai',30000,'Châu Thành','Phú Hưng',10.35,105.95)`);
+  sql(`insert into price_reports (author_id, crop, price_per_kg, district, commune, lat, lng, report_date, created_at, updated_at) values ('${E}','xoai',25000,'Châu Thành','Phú Hưng',10.35,105.95,current_date-1,now()-interval '30 hours',now()-interval '30 hours')`);
+  await p.goto(BASE + "/gia/bao");
+  const grid = vis(p, "[data-testid=common-crops]");
+  ok("6 ô nông sản thông dụng + ô Nông sản khác", (await grid.locator("[data-testid^=crop-]").count()) === 6 && (await grid.getByRole("button", { name: /Nông sản khác/ }).count()) === 1);
+  ok("Ô xoài: giá hôm nay, tăng so với hôm qua", (await text(p, "[data-testid=crop-xoai]")).includes("30.000đ") && (await text(p, "[data-testid=crop-xoai]")).includes("▲ 20%"), await text(p, "[data-testid=crop-xoai]"));
+  await grid.getByRole("button", { name: /Nông sản khác/ }).click();
+  const other = vis(p, "[data-testid=other-crops]");
+  await vis(p, "#crop_search").fill("buoi");
+  ok("Tìm không dấu ra Bưởi", (await other.getByRole("button", { name: /Bưởi/ }).count()) === 1);
+  await vis(p, "#crop_search").fill("dừa xiêm");
+  ok("Tên gọi khác ra Dừa, không cho thêm trùng", (await other.getByRole("button", { name: /Dừa/ }).count()) >= 1 && (await other.getByRole("button", { name: /Thêm/ }).count()) === 0);
+  await vis(p, "#crop_search").fill("Sa pô");
+  await other.getByRole("button", { name: "＋ Thêm “Sa pô”" }).click();
+  ok("Loại mới hiện thành ô đã chọn", (await grid.getByRole("button", { name: /Sa pô/ }).getAttribute("aria-pressed")) === "true");
+  await vis(p, "#price").fill("12");
+  await p.getByRole("button", { name: "📣 Báo giá" }).click();
+  await p.waitForURL(/da-bao=1/);
+  ok("Lưu loại mới", sql(`select crop||'|'||price_per_kg from price_reports where author_id='${F}' and crop like 'x:%'`) === "x:Sa pô|12000");
+  ok("Trang giá loại mới", (await text(p, "[data-testid=price-summary]")).includes("12.000đ"), await text(p, "[data-testid=price-summary]"));
+  await p.goto(BASE + "/gia/bao");
+  await vis(p, "[data-testid=common-crops]").getByRole("button", { name: /Nông sản khác/ }).click();
+  await vis(p, "#crop_search").fill("sapo");
+  ok("Gõ lại tên đã có: chọn trong danh sách, không thêm trùng", (await other.getByRole("button", { name: /Sa pô/ }).count()) === 1 && (await other.getByRole("button", { name: /Thêm/ }).count()) === 0);
+  await other.getByRole("button", { name: /Sa pô/ }).click();
+  await vis(p, "#price").fill("13");
+  await p.getByRole("button", { name: "📣 Báo giá" }).click();
+  await p.waitForURL(/da-bao=1/);
+  ok("Báo lại loại tự thêm thì sửa giá cũ", sql(`select count(*)||'|'||max(price_per_kg) from price_reports where author_id='${F}' and crop like 'x:%'`) === "1|13000");
+  await p.goto(BASE + "/gia");
+  ok("Bảng giá có loại tự thêm", (await text(p, "[data-testid=price-board]")).includes("Sa pô"));
   await p.context().close();
 
   // 9. Người làm: xem được, không báo được, không thấy phần quản trị

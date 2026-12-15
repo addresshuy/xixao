@@ -6,7 +6,7 @@ import { Loading } from "@/components/loading";
 import { nextStepFor } from "@/lib/constants";
 import { timeAgo } from "@/lib/feed";
 import { loadBoard } from "@/lib/price-board";
-import { PRICE_CROPS, PRICE_DAYS, PRICE_KM, priceCrop, sourceNote, trend, vnd } from "@/lib/prices";
+import { PRICE_CROPS, PRICE_DAYS, PRICE_KM, priceCrop, priceHref, sourceNote, trend, vnd } from "@/lib/prices";
 import { getCurrentProfile } from "@/lib/supabase/server";
 
 type Search = { xa?: string };
@@ -51,7 +51,7 @@ async function BoardContent({ searchParams }: { searchParams: Promise<Search> })
           const t = trend(r.median, r.prev_median);
           return (
             <li key={r.crop}>
-              <Link href={`/gia/${r.crop}${all ? "?xa=tat-ca" : ""}`} className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+              <Link href={`${priceHref(r.crop)}${all ? "?xa=tat-ca" : ""}`} className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
                 <span className="text-4xl" aria-hidden>{c.icon}</span>
                 <div className="min-w-0 flex-1">
                   <p className="text-lg font-bold">{c.label}</p>
