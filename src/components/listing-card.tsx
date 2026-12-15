@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { postedByLine } from "@/lib/help";
 import { formatDateVN } from "@/lib/constants";
 import {
   cropIcon,
@@ -54,7 +55,8 @@ export function ListingCard({
   link?: boolean;
 }) {
   const title = l.crop_label + (l.variety ? ` · ${l.variety}` : "");
-  const sub = [ownerName && ownerExpert ? `${ownerName} 🌟 Nông dân giỏi` : ownerName, ownerRating, l.commune].filter(Boolean).join(" · ");
+  const owner = ownerName && ownerExpert && !l.for_name ? `${ownerName} 🌟 Nông dân giỏi` : postedByLine(ownerName, l.for_name);
+  const sub = [owner, ownerRating, l.commune].filter(Boolean).join(" · ");
   const body = (
     <>
       <Head icon={cropIcon(l.crop)} photo={l.photos[0]} title={title} sub={sub} badge={l.status !== "open" ? LISTING_STATUS_LABEL[l.status] : null} />

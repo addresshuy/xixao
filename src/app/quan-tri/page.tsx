@@ -1,3 +1,4 @@
+import { HELP_LIMIT, LEADER_LIMIT } from "@/lib/help";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -127,6 +128,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
     supabase.rpc("admin_feed_stats", { p_days: days }),
     supabase.rpc("admin_expert_candidates"),
   ]);
+  const { data: leaders } = await supabase.from("profiles").select("id, full_name, phone, commune, help_limit").gt("help_limit", HELP_LIMIT).limit(50);
   const f = fstats as FeedStats | null;
   const candidates = (cands ?? []) as Candidate[];
   const s = stats as Stats | null;
@@ -248,6 +250,26 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
             </form>
           </div>
         ))}
+      </section>
+
+      <section className="flex flex-col gap-2" aria-label="Tổ trưởng đăng giúp">
+        <h2 className="text-xl font-bold">🤝 Tổ trưởng đăng giúp ({leaders?.length ?? 0})</h2>
+        <p className="text-stone-600">Mỗi người đăng giùm tối đa {HELP_LIMIT} cô chú. Tổ trưởng được {LEADER_LIMIT}.</p>
+        {(leaders ?? []).map((l) => (
+          <div key={l.id} className="flex items-center gap-2 rounded-xl bg-stone-50 p-3">
+            <span className="flex-1"><b>{l.full_name ?? "?"}</b> · {l.commune} · {l.help_limit} người</span>
+            <form action={adminAction}>
+              <input type="hidden" name="kind" value="leader_off" />
+              <input type="hidden" name="id" value={l.id} />
+              <button className="rounded-xl bg-stone-200 px-3 py-2 font-semibold">Trả về {HELP_LIMIT}</button>
+            </form>
+          </div>
+        ))}
+        <form action={adminAction} className="flex gap-2">
+          <input type="hidden" name="kind" value="leader_on" />
+          <input name="id" inputMode="tel" className="input min-w-0 flex-1" placeholder="Số điện thoại tổ trưởng" aria-label="Số điện thoại tổ trưởng" />
+          <button className="rounded-xl bg-amber-100 px-3 py-3 font-semibold text-amber-900">Cho {LEADER_LIMIT} người</button>
+        </form>
       </section>
 
       <section className="flex flex-col gap-3" aria-label="Báo cáo chờ xử lý">

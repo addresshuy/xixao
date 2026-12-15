@@ -1,5 +1,8 @@
 "use client";
 
+import { ForPersonBox } from "@/components/for-person-box";
+import type { ForPerson } from "@/lib/help";
+
 import { startTransition, useActionState, useState } from "react";
 import { LocationPicker } from "@/components/location-picker";
 import { SKILLS } from "@/lib/constants";
@@ -23,6 +26,7 @@ export function JobForm({
   defaultWage = null,
   hamletName = null,
   defaultPay = "tien",
+  forPerson = null,
 }: {
   defaultCommune: string;
   defaultLat: number | null;
@@ -38,6 +42,8 @@ export function JobForm({
   /** Ấp của người đăng: có ấp mới đăng việc đổi công được. */
   hamletName?: string | null;
   defaultPay?: string;
+  /** Đăng giúp cô chú (?cho=id). */
+  forPerson?: ForPerson | null;
 }) {
   const [state, action, pending] = useActionState<JobFormState, FormData>(createJob, null);
   const [workers, setWorkers] = useState(defaultWorkers);
@@ -73,6 +79,7 @@ export function JobForm({
       }}
       className="flex flex-col gap-5"
     >
+      {forPerson && <ForPersonBox person={forPerson} back="/dang-viec" />}
       {plotId && <input type="hidden" name="plot_id" value={plotId} />}
       {tasks.length > 0 && (
         <fieldset className="rounded-2xl bg-amber-50 p-4">

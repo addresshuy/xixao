@@ -1,3 +1,4 @@
+import { contactPhone } from "@/lib/help";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -70,7 +71,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
             <ApplyButton jobId={job.id} status={app?.status ?? null} clash={null} mineHref={mineHrefFor(profile?.role)} />
           </div>
         )}
-        <ContactButtons toId={job.owner_id} phone={job.owner?.phone ?? null} jobId={job.id} zalo />
+        <ContactButtons toId={job.owner_id} phone={contactPhone(job.for_phone, job.owner?.phone)} jobId={job.id} zalo />
       </JobCard>
       <ReportButton jobId={job.id} profileId={job.owner_id} what="tin này" />
     </div>

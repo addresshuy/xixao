@@ -10,13 +10,16 @@ import { refOf, vnd } from "@/lib/prices";
 import { readVariety } from "@/lib/variety";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { ListingForm, type ListingPrefill } from "./listing-form";
+import { loadForPerson } from "@/lib/help";
 
 /** Đăng bán nông sản. Bấm từ thửa ruộng (?thua=id) thì điền sẵn loại, giống, sản lượng, giá, ngày thu hoạch. */
-async function NewListingContent({ searchParams }: { searchParams: Promise<{ thua?: string }> }) {
+async function NewListingContent({ searchParams }: { searchParams: Promise<{ thua?: string; cho?: string }> }) {
   const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
-  if (profile?.role !== "farmer") redirect("/cho");
-  const { thua } = await searchParams;
+  const { thua, cho } = await searchParams;
+  // Đăng bán giùm cô chú (?cho=id)
+  const helped = await loadForPerson(supabase, cho);
+  if (profile?.role !== "farmer" && !helped) redirect("/cho");
   const today = todayVN();
 
   const p: ListingPrefill = {
@@ -28,12 +31,12 @@ async function NewListingContent({ searchParams }: { searchParams: Promise<{ thu
     qtyKg: null,
     price: null,
     readyFrom: today,
-    commune: profile.commune ?? "",
-    lat: profile.lat,
-    lng: profile.lng,
+    commune: helped?.commune ?? profile.commune ?? "",
+    lat: helped?.lat ?? profile.lat,
+    lng: helped?.lng ?? profile.lng,
     quality: [],
   };
-  if (thua && /^[0-9a-f-]{36}$/.test(thua)) {
+  if (!helped && thua && /^[0-9a-f-]{36}$/.test(thua)) {
     const { data: plot } = await supabase
       .from("plots")
       .select("id, name, crop, crop_name, harvest_date, expected_kg, price_per_kg, variety, lat, lng")
@@ -78,7 +81,7 @@ async function NewListingContent({ searchParams }: { searchParams: Promise<{ thu
         <h1 className="mt-2 text-3xl font-extrabold text-brand">Đăng bán nông sản</h1>
         {p.plotName && <p className="mt-1 text-stone-600">Từ thửa: <b>{p.plotName}</b></p>}
       </div>
-      <ListingForm p={p} today={today} refs={refs} />
+      <ListingForm p={p} today={today} refs={refs} forPerson={helped ? { id: helped.id, name: helped.full_name, phone: helped.phone } : null} />
     </div>
   );
 }

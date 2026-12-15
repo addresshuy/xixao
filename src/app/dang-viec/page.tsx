@@ -9,26 +9,28 @@ import { JobForm } from "./job-form";
 import { jobFromTasks, planOf, PLOT_COLUMNS, type Plot } from "@/lib/plots";
 import { formatDateVN } from "@/lib/constants";
 import { loadHamlet } from "@/lib/xom";
+import { loadForPerson } from "@/lib/help";
 
-type Prefill = { loai?: string; ngay?: string; so?: string; thua?: string; viec?: string; tra?: string };
+type Prefill = { loai?: string; ngay?: string; so?: string; thua?: string; viec?: string; tra?: string; cho?: string };
 
 async function NewJobContent({ searchParams }: { searchParams: Promise<Prefill> }) {
   const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
-  if (profile?.role !== "farmer") redirect("/trang-chu");
-
   // Điền sẵn khi bấm "Tìm người" từ kế hoạch mùa vụ
   const q = await searchParams;
+  // Đăng giúp cô chú (?cho=id): ai cũng đăng giùm được, không chỉ chủ ruộng
+  const helped = await loadForPerson(supabase, q.cho);
+  if (profile?.role !== "farmer" && !helped) redirect("/trang-chu");
   const today = todayVN();
   let type = SKILLS.some((s) => s.value === q.loai) ? q.loai! : null;
   let date = q.ngay && /^\d{4}-\d{2}-\d{2}$/.test(q.ngay) && q.ngay >= today ? q.ngay : todayVN(1);
   let workers = Math.min(100, Math.max(1, Number.parseInt(q.so ?? "1", 10) || 1));
   let tasks: { key: string; title: string; dateLabel: string }[] = [];
   let plotId: string | null = null;
-  let lat = profile.lat as number | null;
-  let lng = profile.lng as number | null;
+  let lat = (helped?.lat ?? profile.lat) as number | null;
+  let lng = (helped?.lng ?? profile.lng) as number | null;
   let plotName: string | null = null;
-  if (q.thua && /^[0-9a-f-]{36}$/.test(q.thua)) {
+  if (!helped && q.thua && /^[0-9a-f-]{36}$/.test(q.thua)) {
     const { data } = await supabase.from("plots").select(PLOT_COLUMNS).eq("id", q.thua).maybeSingle();
     const plot = data as Plot | null;
     if (plot) {
@@ -65,7 +67,7 @@ async function NewJobContent({ searchParams }: { searchParams: Promise<Prefill> 
         {plotName && <p className="mt-1 text-stone-600">Cho thửa: <b>{plotName}</b></p>}
       </div>
       <JobForm
-        defaultCommune={profile.commune ?? ""}
+        defaultCommune={helped?.commune ?? profile.commune ?? ""}
         defaultLat={lat}
         defaultLng={lng}
         defaultType={type}
@@ -77,6 +79,7 @@ async function NewJobContent({ searchParams }: { searchParams: Promise<Prefill> 
         tasks={tasks}
         hamletName={hamlet?.name ?? null}
         defaultPay={q.tra === "doi-cong" ? "doi_cong" : "tien"}
+        forPerson={helped ? { id: helped.id, name: helped.full_name, phone: helped.phone } : null}
       />
     </div>
   );

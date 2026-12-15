@@ -9,6 +9,7 @@ import { isWageUnit, parseWageInput } from "@/lib/wage";
 import { buildPlan, cropOf } from "@/lib/crops";
 import { isPayKind } from "@/lib/xom";
 import { buildJobNote } from "@/lib/job-note";
+import { readForPerson } from "@/lib/help";
 
 export type JobFormState = { error?: string } | null;
 
@@ -26,7 +27,8 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
     .select("role, district, lat, lng, hamlet_id")
     .eq("id", userId)
     .single();
-  if (profile?.role !== "farmer") return { error: "Chỉ chủ ruộng mới đăng việc được." };
+  const helped = readForPerson(formData);
+  if (!profile || (profile.role !== "farmer" && !helped)) return { error: "Chỉ chủ ruộng mới đăng việc được." };
 
   const job_type = String(formData.get("job_type") ?? "");
   if (!SKILLS.some((s) => s.value === job_type)) return { error: "Bạn chọn loại việc giúp mình nhé." };
@@ -56,7 +58,7 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
   let task_keys: string[] = [];
   let note = text(formData.get("note"), 500);
   const plotRaw = String(formData.get("plot_id") ?? "");
-  if (/^[0-9a-f-]{36}$/.test(plotRaw)) {
+  if (!helped && /^[0-9a-f-]{36}$/.test(plotRaw)) {
     const { data: plot } = await supabase
       .from("plots")
       .select("id, crop, crop_name, crop_icon, custom_tasks, start_date, harvest_date, done_tasks")
@@ -88,6 +90,7 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
     note,
     plot_id,
     task_keys,
+    ...(helped ?? {}),
   });
   if (error) return { error: "Chưa đăng được. Bạn thử lại nhé." };
 

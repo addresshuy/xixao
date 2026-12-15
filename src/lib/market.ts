@@ -145,10 +145,12 @@ export type Listing = {
   lng: number | null;
   status: string;
   created_at: string;
+  for_name?: string | null;
+  for_phone?: string | null;
 };
 
 export const LISTING_COLUMNS =
-  "id, owner_id, plot_id, crop, crop_label, variety, quantity_kg, min_order_kg, price_per_kg, ready_from, ready_to, quality, note, photos, district, commune, lat, lng, status, created_at";
+  "id, owner_id, plot_id, crop, crop_label, variety, quantity_kg, min_order_kg, price_per_kg, ready_from, ready_to, quality, note, photos, district, commune, lat, lng, status, created_at, for_name, for_phone";
 
 export type BuyRequest = {
   id: string;

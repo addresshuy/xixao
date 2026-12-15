@@ -20,6 +20,7 @@ Mỗi file là một kịch bản chạy trên app thật (Next.js + Supabase lo
 | `xom.mjs` | Kết nối xóm làng: chọn ấp (gõ tên mới, gộp tên không dấu, link mời), trang ấp (đang trồng gì, tin mới, bà con), tab Trong ấp, tin đổi công chỉ người cùng ấp thấy và nông dân nhận được, việc xong tự ghi Sổ vần công, nhắc qua phụ, trả tiền thay công + xác nhận + Sổ thu chi, ghi tay + báo sai, nhóm vần công xoay vòng, bà con biết nhà (5 km / cùng ấp, rút lại) |
 | `tin-viec.mjs` | Đăng việc từ tiến độ mùa vụ: giữ tên việc đã chọn, không hỏi lại loại việc, ghi thêm việc phát sinh (nút bấm nhanh), tin hiện tên việc làm tiêu đề + phần ghi thêm |
 | `bao-nhanh.mjs` | Báo nhanh: 6 loại tin, nhắc khi báo mất trộm, báo hàng xóm 5 km, số đo nước mặn gần nhau (3 km) gộp thành xác nhận, đủ 3 nhà → Đã xác nhận + báo rộng 10 km, đổi ý không thấy, người ở xa không xác nhận được, bảng độ mặn theo ấp, sâu bệnh hiện 🚨 Gần bạn trên thửa, giá rớt vào bảng giá tham khảo, gỡ tin, quản trị ẩn, 5 tin / ngày |
+| `dang-giup.mjs` | Đăng giúp: thêm cô chú (đã hỏi ý, số sai), danh sách riêng tư, người làm đăng việc giùm + chọn gọi thẳng cô chú, tin hiện "… đăng giúp", đăng bán giùm, không đăng giùm người của người khác, giới hạn 5, quản trị cho tổ trưởng 30, bật nhận lời nhờ, Nhờ đăng giùm từ người cùng ấp → thông báo → Đăng giùm → Đã đăng xong báo lại, bỏ khỏi danh sách vẫn giữ tên trên tin cũ |
 
 ## Chạy trên máy
 

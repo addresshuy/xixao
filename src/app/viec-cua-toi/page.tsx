@@ -27,7 +27,11 @@ function StatusButton({ id, status, label, primary }: { id: string; status: stri
 async function MyJobsContent({ searchParams }: { searchParams: Promise<{ moi?: string; tin?: string }> }) {
   const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
-  if (profile?.role !== "farmer") redirect("/trang-chu");
+  if (profile?.role !== "farmer") {
+    // Người làm / thương lái đăng việc giùm cô chú vẫn vào đây để chọn người
+    const { count } = await supabase.from("jobs").select("id", { count: "exact", head: true }).eq("owner_id", userId).not("for_person", "is", null);
+    if (!count) redirect("/trang-chu");
+  }
   const { moi, tin } = await searchParams;
   // ?tin=<id>: chỉ hiện 1 tin (mở từ trang chủ hoặc thông báo)
   const one = tin && /^[0-9a-f-]{36}$/.test(tin) ? tin : null;
