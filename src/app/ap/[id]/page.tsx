@@ -1,3 +1,4 @@
+import { jobTitle } from "@/lib/job-note";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -49,7 +50,7 @@ async function HamletContent({ params }: { params: Promise<{ id: string }> }) {
   const [crops, jobs, posts, listings] = await Promise.all([
     supabase.rpc("hamlet_crops", { p_hamlet: id }),
     ids.length
-      ? supabase.from("jobs").select("id, job_type, work_date, workers_needed, pay_kind, wage_amount, created_at, owner_id").in("owner_id", ids).eq("status", "open").gte("work_date", todayVN()).order("created_at", { ascending: false }).limit(20)
+      ? supabase.from("jobs").select("id, job_type, work_date, workers_needed, pay_kind, wage_amount, created_at, owner_id, note").in("owner_id", ids).eq("status", "open").gte("work_date", todayVN()).order("created_at", { ascending: false }).limit(20)
       : none,
     ids.length
       ? supabase.from("posts").select("id, kind, body, like_count, created_at, author_id").in("author_id", ids).neq("status", "hidden").gte("created_at", since).order("created_at", { ascending: false }).limit(20)
@@ -68,12 +69,12 @@ async function HamletContent({ params }: { params: Promise<{ id: string }> }) {
   const soon = cropRows.filter((c) => c.soon > 0).sort((a, b) => b.soon - a.soon)[0];
 
   const rows: Row[] = [
-    ...((jobs.data ?? []) as { id: string; job_type: string; work_date: string; workers_needed: number; pay_kind: string; created_at: string; owner_id: string }[]).map((j) => ({
+    ...((jobs.data ?? []) as { id: string; job_type: string; work_date: string; workers_needed: number; pay_kind: string; created_at: string; owner_id: string; note: string | null }[]).map((j) => ({
       key: "j" + j.id,
       at: j.created_at,
       tag: isSwap(j.pay_kind) ? "Đổi công" : "Cần người",
       tone: isSwap(j.pay_kind) ? TONE.swap : TONE.job,
-      title: `${nameOf(j.owner_id)} cần ${j.workers_needed} người ${(SKILLS.find((s) => s.value === j.job_type)?.label ?? "làm").toLowerCase()}`,
+      title: `${nameOf(j.owner_id)} cần ${j.workers_needed} người: ${jobTitle(j, SKILLS.find((s) => s.value === j.job_type)?.label ?? "làm").toLowerCase()}`,
       sub: formatDateVN(j.work_date),
       href: j.owner_id === userId ? `/viec-cua-toi?tin=${j.id}` : `/viec/${j.id}`,
     })),

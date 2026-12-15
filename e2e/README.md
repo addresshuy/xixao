@@ -18,6 +18,7 @@ Mỗi file là một kịch bản chạy trên app thật (Next.js + Supabase lo
 | `launch.mjs` | Điều khoản + đồng ý, xoá tài khoản, gửi OTP qua eSMS (giả), việc chạy mỗi sáng, trang mất mạng, ghi lỗi app |
 | `pest-alert.mjs` | Cảnh báo sâu bệnh theo thửa: thông báo đầu ngày khi thửa sắp tới giai đoạn hay bị bệnh hoặc bà con trong 15 km báo bị (14 ngày qua), 1 cảnh báo / người / ngày, khung 🚨 Gần bạn trên trang thửa (cần CRON_SECRET như launch.mjs) |
 | `xom.mjs` | Kết nối xóm làng: chọn ấp (gõ tên mới, gộp tên không dấu, link mời), trang ấp (đang trồng gì, tin mới, bà con), tab Trong ấp, tin đổi công chỉ người cùng ấp thấy và nông dân nhận được, việc xong tự ghi Sổ vần công, nhắc qua phụ, trả tiền thay công + xác nhận + Sổ thu chi, ghi tay + báo sai, nhóm vần công xoay vòng, bà con biết nhà (5 km / cùng ấp, rút lại) |
+| `tin-viec.mjs` | Đăng việc từ tiến độ mùa vụ: giữ tên việc đã chọn, không hỏi lại loại việc, ghi thêm việc phát sinh (nút bấm nhanh), tin hiện tên việc làm tiêu đề + phần ghi thêm |
 
 ## Chạy trên máy
 
