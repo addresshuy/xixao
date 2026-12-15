@@ -108,6 +108,7 @@ async function MyMarketContent() {
         <Link href={role === "buyer" ? "/cho" : "/cho/can-mua"} className="text-brand underline">← Chợ</Link>
         <h1 className="mt-2 text-3xl font-extrabold text-brand">Đơn của tôi</h1>
       </div>
+      <Link href="/nha-minh" className="rounded-2xl border-2 border-stone-200 bg-white px-4 py-3 text-lg font-semibold" data-testid="family-card">🏠 Nhà mình: xem ruộng nhà ba mẹ, bán hàng quê ›</Link>
       {money}
       {offers.length === 0 && (
         <p className="rounded-2xl bg-stone-50 p-4 text-lg text-stone-700">

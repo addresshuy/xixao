@@ -14,12 +14,12 @@ export async function queueTaskReminders(admin: SupabaseClient) {
   const tomorrow = todayVN(1);
   const { data } = await admin
     .from("plots")
-    .select(`${PLOT_COLUMNS}, owner_id, owner:profiles!plots_owner_id_fkey(is_banned, district, commune, lat, lng)`)
+    .select(`${PLOT_COLUMNS}, owner_id, owner:profiles!plots_owner_id_fkey(full_name, is_banned, district, commune, lat, lng)`)
     .eq("status", "growing")
     .limit(5000);
   const plots = (data ?? []) as unknown as (Plot & {
     owner_id: string;
-    owner: { is_banned: boolean; district: string | null; commune: string | null; lat: number | null; lng: number | null } | null;
+    owner: { full_name?: string | null; is_banned: boolean; district: string | null; commune: string | null; lat: number | null; lng: number | null } | null;
   })[];
 
   const byOwner = new Map<string, { plot: Plot; title: string; date: string }[]>();
@@ -46,7 +46,9 @@ export async function queueTaskReminders(admin: SupabaseClient) {
       dedupe: `tasks:${today}`,
     };
   });
-  rows.push(...(await pestAlerts(admin, plots, today)));
+  const pests = await pestAlerts(admin, plots, today);
+  rows.push(...pests);
+  rows.push(...(await familyReminders(admin, plots, pests, today)));
   if (!rows.length) return 0;
   const { data: inserted, error } = await admin
     .from("notifications")
@@ -63,7 +65,7 @@ export async function queueTaskReminders(admin: SupabaseClient) {
  */
 async function pestAlerts(
   admin: SupabaseClient,
-  plots: (Plot & { owner_id: string; owner: { is_banned: boolean; district: string | null; commune: string | null; lat: number | null; lng: number | null } | null })[],
+  plots: (Plot & { owner_id: string; owner: { full_name?: string | null; is_banned: boolean; district: string | null; commune: string | null; lat: number | null; lng: number | null } | null })[],
   today: string,
 ) {
   const live = plots.filter((p) => !p.owner?.is_banned && p.crop !== "khac");
@@ -112,6 +114,50 @@ async function pestAlerts(
         url: `/ruong-cua-toi/${p.id}?mo=sau`,
         dedupe: `pest:${today}`,
       });
+    }
+  }
+  return out;
+}
+
+/**
+ * Nhà mình: nhắc con cháu ở xa khi ruộng nhà sắp thu (trong 7 ngày) và khi gần nhà có dịch.
+ * Mỗi thửa nhắc thu 1 lần cho mỗi ngày thu; cảnh báo dịch theo đúng cảnh báo của ba mẹ.
+ */
+async function familyReminders(
+  admin: SupabaseClient,
+  plots: (Plot & { owner_id: string; owner: { full_name?: string | null; is_banned: boolean } | null })[],
+  pests: { user_id: string; title: string; body: string; dedupe: string; url: string }[],
+  today: string,
+) {
+  const owners = [...new Set(plots.map((p) => p.owner_id))];
+  if (!owners.length) return [];
+  const { data } = await admin.from("family_links").select("parent_id, child_id").in("parent_id", owners).limit(10000);
+  const kids = new Map<string, string[]>();
+  for (const l of data ?? []) kids.set(l.parent_id, [...(kids.get(l.parent_id) ?? []), l.child_id]);
+  const out: { user_id: string; kind: string; title: string; body: string; url: string; dedupe: string }[] = [];
+  for (const p of plots) {
+    const children = kids.get(p.owner_id);
+    if (!children || p.owner?.is_banned) continue;
+    const left = daysBetween(today, p.harvest_date);
+    if (left < 0 || left > 7) continue;
+    const crop = cropOf(p);
+    const who = p.owner?.full_name ?? "ba mẹ";
+    for (const c of children) {
+      out.push({
+        user_id: c,
+        kind: "family",
+        title: left === 0 ? `🧺 Ruộng nhà ${who}: hôm nay thu ${crop.label.toLowerCase()}` : `🧺 Ruộng nhà ${who}: còn ${left} ngày thu ${crop.label.toLowerCase()}`,
+        body: "Gọi hỏi thăm, hay mở đợt bán hàng quê cho bạn bè · Chạm để xem",
+        url: `/nha-minh/${p.owner_id}`,
+        dedupe: `fam-harvest:${p.id}:${p.harvest_date}`,
+      });
+    }
+  }
+  for (const a of pests) {
+    if (!a.dedupe.startsWith("pestwk:")) continue; // chỉ dịch thật quanh nhà, không nhắc giai đoạn
+    const who = plots.find((p) => p.owner_id === a.user_id)?.owner?.full_name ?? "ba mẹ";
+    for (const c of kids.get(a.user_id) ?? []) {
+      out.push({ user_id: c, kind: "family", title: `${a.title.replace("Gần bạn", "Gần nhà")} (ruộng nhà ${who})`, body: "Gọi nhắc ba mẹ thăm đồng · Chạm để xem ruộng", url: `/nha-minh/${a.user_id}`, dedupe: `fam-${a.dedupe}:${a.user_id}` });
     }
   }
   return out;
