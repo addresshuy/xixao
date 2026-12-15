@@ -8,6 +8,7 @@ import { PAY_KINDS } from "@/lib/xom";
 import Link from "next/link";
 import { createJob, type JobFormState } from "./actions";
 import { VoiceTextarea } from "./voice-input";
+import { addChore, EXTRA_CHORES } from "@/lib/job-note";
 
 export function JobForm({
   defaultCommune,
@@ -41,6 +42,25 @@ export function JobForm({
   const [state, action, pending] = useActionState<JobFormState, FormData>(createJob, null);
   const [workers, setWorkers] = useState(defaultWorkers);
   const [pay, setPay] = useState(hamletName ? defaultPay : "tien");
+  const [extra, setExtra] = useState("");
+  const fromPlan = tasks.length > 0;
+  // Đi từ tiến độ mùa vụ thì không hỏi "Cần làm việc gì?" nữa, các mục sau lùi số lại
+  const n = (k: number) => (fromPlan ? k - 1 : k);
+  const skill = SKILLS.find((s) => s.value === defaultType);
+  const typeGrid = (
+    <div className="grid grid-cols-2 gap-3">
+      {SKILLS.map((s) => (
+        <label
+          key={s.value}
+          className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-stone-200 bg-white p-3 text-center has-[:checked]:border-brand has-[:checked]:bg-mint"
+        >
+          <input type="radio" name="job_type" value={s.value} className="sr-only" required defaultChecked={defaultType === s.value} />
+          <span className="text-4xl">{s.icon}</span>
+          <span className="font-semibold leading-tight">{s.label}</span>
+        </label>
+      ))}
+    </div>
+  );
 
   return (
     <form
@@ -73,33 +93,48 @@ export function JobForm({
             ))}
           </ul>
           {tasks.length > 1 && (
-            <p className="mt-2 text-sm text-stone-600">Ngày làm điền sẵn là ngày của việc sớm nhất. Bạn ghi thêm trong ghi chú nếu làm nhiều ngày.</p>
+            <p className="mt-2 text-sm text-stone-600">Ngày làm điền sẵn là ngày của việc sớm nhất. Làm nhiều ngày thì ghi thêm bên dưới.</p>
           )}
+          <label className="mt-4 block text-lg font-bold" htmlFor="note">Ghi thêm việc phát sinh (nếu có)</label>
+          <p className="text-stone-600">Để người xem tin hình dung được công việc. Bấm để thêm nhanh:</p>
+          <div className="mt-2 flex flex-wrap gap-2" data-testid="extra-chores">
+            {EXTRA_CHORES.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className="min-h-11 rounded-full bg-white px-4 font-semibold text-brand-dark shadow-sm"
+                onClick={() => setExtra((v) => addChore(v, c))}
+              >
+                + {c}
+              </button>
+            ))}
+          </div>
+          <div className="mt-2">
+            <VoiceTextarea id="note" name="note" value={extra} onValueChange={setExtra} placeholder="Ví dụ: tưới nước sau khi thắp đèn, mang theo bình xịt" />
+          </div>
+          <details className="mt-3">
+            <summary className="cursor-pointer py-2 text-stone-700">
+              Loại việc: <b>{skill ? `${skill.icon} ${skill.label}` : "chưa chọn"}</b> · <span className="text-brand underline">Đổi</span>
+            </summary>
+            <p className="mb-2 text-sm text-stone-600">Dùng để báo cho người làm có nghề này.</p>
+            {typeGrid}
+          </details>
         </fieldset>
       )}
-      <fieldset>
-        <legend className="label">1. Cần làm việc gì?</legend>
-        <div className="grid grid-cols-2 gap-3">
-          {SKILLS.map((s) => (
-            <label
-              key={s.value}
-              className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-stone-200 bg-white p-3 text-center has-[:checked]:border-brand has-[:checked]:bg-mint"
-            >
-              <input type="radio" name="job_type" value={s.value} className="sr-only" required defaultChecked={defaultType === s.value} />
-              <span className="text-4xl">{s.icon}</span>
-              <span className="font-semibold leading-tight">{s.label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {!fromPlan && (
+        <fieldset>
+          <legend className="label">1. Cần làm việc gì?</legend>
+          {typeGrid}
+        </fieldset>
+      )}
 
       <div>
-        <label className="label" htmlFor="work_date">2. Ngày làm</label>
+        <label className="label" htmlFor="work_date">{n(2)}. Ngày làm</label>
         <input id="work_date" name="work_date" type="date" min={today} defaultValue={defaultDate} className="input" required />
       </div>
 
       <div>
-        <span className="label">3. Cần mấy người?</span>
+        <span className="label">{n(3)}. Cần mấy người?</span>
         <div className="flex items-center gap-3">
           <button type="button" className="h-14 w-14 shrink-0 rounded-full bg-mint text-3xl text-brand-dark" onClick={() => setWorkers((n) => Math.max(1, n - 1))} aria-label="Bớt 1 người">−</button>
           <input name="workers_needed" type="number" min={1} max={100} inputMode="numeric" className="input text-center text-2xl font-bold" value={workers} onChange={(e) => setWorkers(Math.max(1, Number(e.target.value) || 1))} />
@@ -108,7 +143,7 @@ export function JobForm({
       </div>
 
       <fieldset>
-        <legend className="label">4. Trả công bằng gì?</legend>
+        <legend className="label">{n(4)}. Trả công bằng gì?</legend>
         {hamletName ? (
           <>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Trả công bằng gì">
@@ -164,7 +199,7 @@ export function JobForm({
       </fieldset>
 
       <div>
-        <label className="label" htmlFor="commune">5. Ở xã</label>
+        <label className="label" htmlFor="commune">{n(5)}. Ở xã</label>
         <input id="commune" name="commune" className="input" defaultValue={defaultCommune} required />
       </div>
 
@@ -175,10 +210,12 @@ export function JobForm({
         hint="Mặc định là vị trí trong hồ sơ. Chọn trên bản đồ nếu ruộng cần làm ở chỗ khác."
       />
 
-      <div>
-        <span className="label">Ghi chú (bấm 🎤 để nói)</span>
-        <VoiceTextarea name="note" placeholder="Ví dụ: 3 công lúa, có bao cơm trưa" />
-      </div>
+      {!fromPlan && (
+        <div>
+          <span className="label">Ghi chú (bấm 🎤 để nói)</span>
+          <VoiceTextarea name="note" placeholder="Ví dụ: 3 công lúa, có bao cơm trưa" />
+        </div>
+      )}
 
       {state?.error && <p className="font-semibold text-red-700">{state.error}</p>}
       <button className="btn-primary" disabled={pending}>

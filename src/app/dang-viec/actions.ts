@@ -8,6 +8,7 @@ import { readLatLng } from "@/lib/geo";
 import { isWageUnit, parseWageInput } from "@/lib/wage";
 import { buildPlan, cropOf } from "@/lib/crops";
 import { isPayKind } from "@/lib/xom";
+import { buildJobNote } from "@/lib/job-note";
 
 export type JobFormState = { error?: string } | null;
 
@@ -68,10 +69,7 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
       const keys = formData.getAll("task_keys").map(String);
       const chosen = buildPlan(crop, plot.start_date, plot.harvest_date, []).filter((t) => keys.includes(t.key));
       task_keys = chosen.map((t) => t.key);
-      if (chosen.length) {
-        const list = chosen.map((t) => `• ${t.title}`).join("\n");
-        note = (`Việc cần làm:\n${list}` + (note ? `\n${note}` : "")).slice(0, 1000);
-      }
+      if (chosen.length) note = buildJobNote(chosen.map((t) => t.title), note);
     }
   }
 

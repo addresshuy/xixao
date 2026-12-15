@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { jobTitle } from "@/lib/job-note";
 import { TileSheet } from "@/components/tile-sheet";
 import { WeatherTile } from "@/components/weather-card";
 import { cropOf, daysBetween } from "@/lib/crops";
@@ -239,12 +240,12 @@ export function PostJobBanner() {
 async function OpenJobs({ supabase, userId }: { supabase: Supabase; userId: string }) {
   const { data } = await supabase
     .from("jobs")
-    .select("id, job_type, work_date, workers_needed, applications(status)")
+    .select("id, job_type, work_date, workers_needed, note, applications(status)")
     .eq("owner_id", userId)
     .eq("status", "open")
     .order("work_date", { ascending: true })
     .limit(3);
-  const jobs = (data ?? []) as unknown as { id: string; job_type: string; work_date: string; workers_needed: number; applications: { status: string }[] }[];
+  const jobs = (data ?? []) as unknown as { id: string; job_type: string; work_date: string; workers_needed: number; note: string | null; applications: { status: string }[] }[];
   if (!jobs.length) return null;
   return (
     <section className="flex flex-col gap-3">
@@ -261,7 +262,7 @@ async function OpenJobs({ supabase, userId }: { supabase: Supabase; userId: stri
             <span className="flex items-center gap-3">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-mint text-3xl" aria-hidden>{s?.icon ?? "🧑‍🌾"}</span>
               <span className="min-w-0">
-                <b className="block text-lg leading-tight">{s?.label ?? j.job_type}</b>
+                <b className="block text-lg leading-tight">{jobTitle(j, s?.label ?? j.job_type)}</b>
                 <span className="text-stone-600">{formatDateVN(j.work_date)} · cần {j.workers_needed} người</span>
               </span>
             </span>

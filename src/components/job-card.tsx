@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { splitJobNote } from "@/lib/job-note";
 import { formatDateVN, JOB_STATUS_LABEL, SKILLS } from "@/lib/constants";
 import { formatWage } from "@/lib/wage";
 
@@ -50,6 +51,8 @@ export function JobCard({
   const open = job.status === "open";
   const swap = job.pay_kind === "doi_cong" || job.pay_kind === "ca_hai";
   const sub = [ownerName, ownerRating, job.commune].filter(Boolean).join(" · ");
+  // Tin đăng từ tiến độ mùa vụ: tên việc làm tiêu đề, loại việc lùi xuống dòng phụ
+  const { tasks, extra } = splitJobNote(job.note);
 
   const body = (
     <>
@@ -58,7 +61,8 @@ export function JobCard({
           {s?.icon ?? "🧑‍🌾"}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg leading-tight font-bold">{s?.label ?? job.job_type}</h3>
+          <h3 className="line-clamp-2 text-lg leading-tight font-bold">{tasks.length ? tasks.join(" · ") : (s?.label ?? job.job_type)}</h3>
+          {tasks.length > 0 && <p className="truncate text-sm text-stone-600">{s?.label ?? job.job_type}</p>}
           <p className="truncate text-stone-600">{sub}</p>
         </div>
         {!open && (
@@ -100,7 +104,17 @@ export function JobCard({
       {full ? (
         <>
           {body}
-          {job.note && <p className="rounded-2xl bg-stone-50 p-3 whitespace-pre-line">{job.note}</p>}
+          {tasks.length > 0 ? (
+            <div className="rounded-2xl bg-stone-50 p-3" data-testid="job-tasks">
+              <p className="font-bold">📋 Việc cần làm</p>
+              <ul className="mt-1 list-disc pl-6">
+                {tasks.map((t) => <li key={t}>{t}</li>)}
+              </ul>
+              {extra && <p className="mt-2 whitespace-pre-line"><b>Ghi thêm:</b> {extra}</p>}
+            </div>
+          ) : (
+            job.note && <p className="rounded-2xl bg-stone-50 p-3 whitespace-pre-line">{job.note}</p>
+          )}
           {job.lat != null && job.lng != null && (
             <a
               href={`https://www.google.com/maps/dir/?api=1&destination=${job.lat},${job.lng}`}
@@ -115,7 +129,9 @@ export function JobCard({
       ) : (
         <Link href={`/viec/${job.id}`} className="flex flex-col gap-3">
           {body}
-          {job.note && <p className="line-clamp-2 text-stone-600">{job.note}</p>}
+          {tasks.length > 0
+            ? extra && <p className="line-clamp-2 text-stone-600">Ghi thêm: {extra}</p>
+            : job.note && <p className="line-clamp-2 text-stone-600">{job.note}</p>}
         </Link>
       )}
       {children && <div className="flex flex-wrap gap-2">{children}</div>}

@@ -14,8 +14,27 @@ type SpeechRecognitionLike = {
 };
 
 /** Ô ghi chú có nút micro: dùng Web Speech API (Chrome Android hỗ trợ tiếng Việt). */
-export function VoiceTextarea({ name, placeholder }: { name: string; placeholder?: string }) {
-  const [value, setValue] = useState("");
+export function VoiceTextarea({
+  name,
+  placeholder,
+  value: controlled,
+  onValueChange,
+  id,
+}: {
+  name: string;
+  placeholder?: string;
+  /** Muốn điều khiển từ ngoài (ví dụ bấm nút thêm chữ) thì truyền value + onValueChange. */
+  value?: string;
+  onValueChange?: (v: string | ((prev: string) => string)) => void;
+  id?: string;
+}) {
+  const [own, setOwn] = useState("");
+  const value = controlled ?? own;
+  const setValue = onValueChange ?? setOwn;
+  const setRef = useRef(setValue);
+  useEffect(() => {
+    setRef.current = setValue;
+  }, [setValue]);
   const [listening, setListening] = useState(false);
   const [supported, setSupported] = useState(false);
   const recRef = useRef<SpeechRecognitionLike | null>(null);
@@ -34,7 +53,7 @@ export function VoiceTextarea({ name, placeholder }: { name: string; placeholder
       const said = Array.from(e.results)
         .map((r) => r[0].transcript)
         .join(" ");
-      setValue((v) => (v ? `${v} ${said}` : said));
+      setRef.current((v) => (v ? `${v} ${said}` : said));
     };
     rec.onend = () => setListening(false);
     rec.onerror = () => setListening(false);
@@ -56,6 +75,7 @@ export function VoiceTextarea({ name, placeholder }: { name: string; placeholder
   return (
     <div className="flex gap-2">
       <textarea
+        id={id}
         name={name}
         rows={3}
         className="input flex-1"
