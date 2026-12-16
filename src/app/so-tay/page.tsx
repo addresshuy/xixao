@@ -30,7 +30,7 @@ async function Search({ searchParams }: { searchParams: Promise<{ q?: string }> 
       </form>
       {query && (
         <section className="flex flex-col gap-2" aria-live="polite">
-          {found.length + articles.length + tips.length === 0 && <p className="rounded-2xl bg-white p-4 text-stone-600">Không thấy “{query}”. Thử chụp ảnh hỏi AI ở trên.</p>}
+          {found.length + articles.length + tips.length === 0 && <p className="rounded-2xl bg-white p-4 text-stone-600">Không thấy “{query}”. {aiEnabled() ? "Thử chụp ảnh hỏi AI ở trên, hoặc hỏi bà con trong xóm." : "Thử hỏi bà con trong xóm ở dưới."}</p>}
           {tips.map((t) => (
             <Link key={t.id} href={`/so-tay/kinh-nghiem/${t.id}`} className="flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm">
               <span className="text-3xl" aria-hidden>🌟</span>

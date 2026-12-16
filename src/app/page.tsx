@@ -20,12 +20,13 @@ async function HomeContent() {
         </div>
         <h1 className="text-4xl font-extrabold text-brand">🌾 Xì Xào</h1>
         <p className="mt-3 text-xl">
-          Tìm người làm và đội máy <b>gần nhà</b>, kịp mùa vụ.
+          Việc làm, bán nông sản, hỏi han bà con <b>gần nhà</b>.
         </p>
         <ul className="mt-8 space-y-4 text-lg">
-          <li>🌾 Chủ ruộng đăng việc trong 1 phút</li>
+          <li>🌾 Chủ ruộng đăng việc trong 1 phút, nhắc lịch bón phân, thu hoạch</li>
           <li>🧑‍🌾 Người lao động có việc đều quanh xã</li>
           <li>🚜 Đội máy gặt, drone có thêm khách</li>
+          <li>🧺 Bán nông sản thẳng cho thương lái, xem giá quanh đây</li>
         </ul>
       </div>
       <div className="flex flex-col gap-3">

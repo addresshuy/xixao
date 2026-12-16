@@ -60,3 +60,27 @@ body {
 .label {
   @apply mb-1 block font-semibold;
 }
+
+/* Ô chọn dạng nút (input ẩn trong label): thêm dấu ✓ ở góc để cô chú nhìn là biết đã chọn,
+   không chỉ dựa vào đổi màu viền. */
+label:has(> input.sr-only:checked):not(.absolute, .fixed, .sticky) {
+  position: relative;
+}
+label:has(> input.sr-only:checked):not(.absolute, .fixed, .sticky)::after {
+  content: "✓";
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--color-brand, #007e2f);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 0 2px #fff;
+}
