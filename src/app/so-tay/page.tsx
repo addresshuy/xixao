@@ -2,6 +2,7 @@ import { CropThumb } from "@/components/crop-thumb";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
+import { PestThumb } from "@/components/pest-thumb";
 import { CROPS, findCrop } from "@/lib/crops";
 import { pestsOf, searchPests } from "@/lib/pests";
 import { aiEnabled } from "@/lib/ai";
@@ -44,7 +45,7 @@ async function Search({ searchParams }: { searchParams: Promise<{ q?: string }> 
           {articles.map((a) => <ArticleRow key={a.slug} a={a} />)}
           {found.map((p) => (
             <Link key={`${p.crop}-${p.key}`} href={`/so-tay/${p.crop}/${p.key}`} className="flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm">
-              <span className="text-3xl" aria-hidden>{p.icon}</span>
+              <PestThumb k={p.key} icon={p.icon} />
               <span className="min-w-0 flex-1">
                 <b className="block text-lg leading-tight">{p.name}</b>
                 <span className="text-stone-600">{findCrop(p.crop)?.icon} {findCrop(p.crop)?.label}</span>

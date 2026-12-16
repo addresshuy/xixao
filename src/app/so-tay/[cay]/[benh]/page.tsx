@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { findCrop } from "@/lib/crops";
 import { findPest, PESTS, SAFETY } from "@/lib/pests";
 import { aiEnabled } from "@/lib/ai";
+import { pestPhotos } from "@/lib/pest-photos";
+import { PestGallery } from "@/components/pest-gallery";
 
 export function generateStaticParams() {
   return PESTS.map((p) => ({ cay: p.crop, benh: p.key }));
@@ -34,6 +36,7 @@ export default async function PestPage({ params }: PageProps<"/so-tay/[cay]/[ben
         <h1 className="mt-2 text-3xl font-bold text-green-800">{p.icon} {p.name}</h1>
         <p className="text-stone-600">{crop.icon} {crop.label}{p.aka?.length ? ` · còn gọi: ${p.aka.join(", ")}` : ""}</p>
       </div>
+      <PestGallery photos={pestPhotos(p.key)} name={p.name} />
       <Block icon="👀" title="Dấu hiệu" items={p.signs} />
       <Block icon="📅" title="Hay gặp khi" items={[p.when]} />
       <Block icon="🛡️" title="Cách phòng" items={p.prevent} tone="bg-green-50" />
