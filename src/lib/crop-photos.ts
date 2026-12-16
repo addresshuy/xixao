@@ -33,6 +33,7 @@ const BY_NAME: Record<string, string> = {
   "hung que": "hung_que",
   "dua leo": "dua_leo",
   "ca rot": "ca_rot",
+  "sau rieng": "sau_rieng",
   "xoai": "xoai",
   "mit": "mit",
   "dua chuot": "dua_leo",
