@@ -38,7 +38,7 @@ export async function FarmerOverview({
   const costs = (costRows ?? []) as { plot_id: string; kind: string; amount: number }[];
   const today = todayVN();
   const tasks = upcomingTasks(plots, 14).slice(0, 5);
-  const openJobs = <OpenJobs supabase={supabase} userId={userId} />;
+  const openJobs = <OpenJobs supabase={supabase} userId={userId} bannerIfEmpty />;
 
   // Hàng chip cuộn ngang: thời tiết, trạng thái, thu, chi, người làm, việc đã đăng, giá, sổ tay
   const navBar = (children: React.ReactNode) => (
@@ -71,7 +71,6 @@ export async function FarmerOverview({
             <WeatherTile variant="chip" lat={lat} lng={lng} crops={[]} sprayDays={[]} />
             </>,
         )}
-        <PostJobBanner />
         {openJobs}
         <Link href="/ruong-cua-toi/them" className="rounded-3xl border-2 border-dashed border-brand bg-white p-5 text-center">
           <p className="text-lg font-bold text-brand">🌱 Thêm ruộng / vườn của bạn</p>
@@ -117,7 +116,7 @@ export async function FarmerOverview({
           crops={plots.map((p) => p.crop)}
           sprayDays={plots.flatMap((p) => planOf(p).filter((t) => !t.done && t.job === "phun_thuoc").map((t) => daysBetween(today, t.date)))}
         />
-        <TileSheet variant="chip" icon="💰" label="Thu" value={priced.length ? formatMoneyShort(revenue) : undefined} title="Tiền thu dự kiến mùa này">
+        <TileSheet variant="chip" icon="💰" label="Dự kiến thu" value={priced.length ? formatMoneyShort(revenue) : undefined} title="Tiền thu dự kiến mùa này">
           <p className="text-3xl font-bold text-amber-800">{formatMoneyShort(revenue)}</p>
           {plotList((p) => rowLink(p, "thu", plotValue(p) != null ? formatMoneyShort(plotValue(p)!) : <span className="text-amber-800">Nhập giá →</span>))}
           <section className="rounded-2xl bg-white p-4 text-lg">
@@ -137,7 +136,33 @@ export async function FarmerOverview({
         </>,
       )}
 
-      <PostJobBanner />
+      <section className="card">
+        <h2 className="text-xl font-bold">📋 Việc cần làm</h2>
+        <p className="text-stone-600">Chạm ô vuông khi làm xong, chạm 👥 để thuê người.</p>
+        {tasks.length === 0 ? (
+          <p className="mt-3 text-lg">🎉 Không có việc gì trong 2 tuần tới.</p>
+        ) : (
+          <ul className="mt-3 flex flex-col gap-2">
+            {tasks.map(({ plot, task }) => {
+              const n = daysBetween(today, task.date);
+              return (
+                <li key={plot.id + task.key} className={`flex items-center gap-3 rounded-2xl bg-stone-50 p-3 ${n < 0 ? "border-l-8 border-red-500" : n <= 3 ? "border-l-8 border-amber-400" : ""}`}>
+                  <CheckButton plotId={plot.id} t={{ key: task.key, title: task.title, done: false }} />
+                  <Link href={`/ruong-cua-toi/${plot.id}`} className="min-w-0 flex-1">
+                    <p className="text-lg font-semibold leading-tight">{task.title}</p>
+                    <p className="text-stone-600">
+                      {cropOf(plot).icon} {plot.name} · <span className={n < 0 ? "font-semibold text-red-700" : ""}>{relativeDay(task.date)}</span>
+                    </p>
+                  </Link>
+                  <Link href={findWorkersHref(plot, task)} aria-label={`Thuê người: ${task.title}`} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-2xl">
+                    👥
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
       <div className="flex items-baseline justify-between">
         <h2 className="text-xl font-bold">Nông sản của tôi</h2>
@@ -189,33 +214,6 @@ export async function FarmerOverview({
 
       {openJobs}
 
-      <section className="card">
-        <h2 className="text-xl font-bold">📋 Việc cần làm</h2>
-        <p className="text-stone-600">Chạm ô vuông khi làm xong, chạm 👥 để thuê người.</p>
-        {tasks.length === 0 ? (
-          <p className="mt-3 text-lg">🎉 Không có việc gì trong 2 tuần tới.</p>
-        ) : (
-          <ul className="mt-3 flex flex-col gap-2">
-            {tasks.map(({ plot, task }) => {
-              const n = daysBetween(today, task.date);
-              return (
-                <li key={plot.id + task.key} className={`flex items-center gap-3 rounded-2xl bg-stone-50 p-3 ${n < 0 ? "border-l-8 border-red-500" : n <= 3 ? "border-l-8 border-amber-400" : ""}`}>
-                  <CheckButton plotId={plot.id} t={{ key: task.key, title: task.title, done: false }} />
-                  <Link href={`/ruong-cua-toi/${plot.id}`} className="min-w-0 flex-1">
-                    <p className="text-lg font-semibold leading-tight">{task.title}</p>
-                    <p className="text-stone-600">
-                      {cropOf(plot).icon} {plot.name} · <span className={n < 0 ? "font-semibold text-red-700" : ""}>{relativeDay(task.date)}</span>
-                    </p>
-                  </Link>
-                  <Link href={findWorkersHref(plot, task)} aria-label={`Thuê người: ${task.title}`} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-2xl">
-                    👥
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
     </section>
   );
 }
@@ -246,7 +244,7 @@ export function PostJobBanner() {
 }
 
 /** Tin còn mở của chủ ruộng, kèm số người muốn làm, để vào chọn người. */
-async function OpenJobs({ supabase, userId }: { supabase: Supabase; userId: string }) {
+async function OpenJobs({ supabase, userId, bannerIfEmpty }: { supabase: Supabase; userId: string; bannerIfEmpty?: boolean }) {
   const { data } = await supabase
     .from("jobs")
     .select("id, job_type, work_date, workers_needed, note, applications(status)")
@@ -255,7 +253,8 @@ async function OpenJobs({ supabase, userId }: { supabase: Supabase; userId: stri
     .order("work_date", { ascending: true })
     .limit(3);
   const jobs = (data ?? []) as unknown as { id: string; job_type: string; work_date: string; workers_needed: number; note: string | null; applications: { status: string }[] }[];
-  if (!jobs.length) return null;
+  // Chưa có tin nào đang tìm người thì mới hiện banner mời đăng việc
+  if (!jobs.length) return bannerIfEmpty ? <PostJobBanner /> : null;
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between">

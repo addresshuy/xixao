@@ -37,7 +37,7 @@ async function MyApplicationsContent() {
   const { data } = await supabase
     .from("applications")
     .select(
-      "status, job:jobs(id, owner_id, job_type, work_date, workers_needed, commune, district, lat, lng, wage_note, note, status, for_name, for_phone, owner:profiles!jobs_owner_id_fkey(full_name, phone))",
+      "status, job:jobs(id, owner_id, job_type, work_date, workers_needed, commune, district, lat, lng, wage_note, wage_amount, wage_unit, pay_kind, note, status, for_name, for_phone, owner:profiles!jobs_owner_id_fkey(full_name, phone))",
     )
     .eq("worker_id", userId)
     .order("updated_at", { ascending: false })
