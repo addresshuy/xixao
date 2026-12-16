@@ -31,6 +31,8 @@ const BY_NAME: Record<string, string> = {
   "ot chi thien": "ot",
   "ot chuong": "ot_chuong",
   "hung que": "hung_que",
+  "dua leo": "dua_leo",
+  "dua chuot": "dua_leo",
   "rau que": "hung_que",
   "rau hung que": "hung_que",
   "cai cuc": "tan_o",
