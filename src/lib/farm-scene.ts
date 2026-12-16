@@ -212,8 +212,12 @@ function plantGlyph(crop: string, stage: number, x: number, y: number): string {
       const tuber = stage === 3 ? `<ellipse cx="${x + 4}" cy="${y + 1}" rx="4" ry="2.4" fill="#b4533b"/>` : "";
       return `${tuber}<path d="M${x - r},${y - 1} q${r},-${r * 1.6} ${r * 2},0" fill="#4c9a3f"/><path d="M${x - r / 2},${y - 3} q${r / 2},-${r} ${r},0" fill="#6cc04a"/>`;
     }
-    default:
-      return `<circle cx="${x}" cy="${y - 3}" r="3" fill="${g}"/>`;
+    default: {
+      // Cây khác: bụi lá lớn dần, ra trái đỏ khi gần thu hoạch
+      const r = stage === 1 ? 3 : stage === 2 ? 5 : 6;
+      const fruit = stage === 3 ? `<circle cx="${x - 2}" cy="${y - r - 1}" r="1.8" fill="#e2553a"/><circle cx="${x + 3}" cy="${y - r + 1}" r="1.8" fill="#e2553a"/>` : "";
+      return `<ellipse cx="${x}" cy="${y - r}" rx="${r + 1.5}" ry="${r}" fill="${g}"/><ellipse cx="${x - 1}" cy="${y - r - 1.5}" rx="${r / 2}" ry="${r / 3}" fill="#ffffff40"/>${fruit}`;
+    }
   }
 }
 
@@ -330,3 +334,4 @@ export function farmScene(plots: ScenePlot[]): {
   const [fx, fy] = iso(...FARMER);
   return { svg, labels, viewBox: [VW, VH], farmer: { x: (fx / VW) * 100, y: ((fy - VY) / VH) * 100, ux: 100 / VW, uy: 100 / VH } };
 }
+

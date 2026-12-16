@@ -1,4 +1,4 @@
-import { buildPlan, cropOf, daysBetween, type PlanItem } from "./crops";
+import { buildPlan, cropOf, daysBetween, STAGES, type PlanItem } from "./crops";
 import { todayVN } from "./constants";
 
 export type Plot = {
@@ -48,6 +48,17 @@ export function plotProgress(p: Plot) {
   const total = Math.max(1, daysBetween(p.start_date, p.harvest_date));
   const gone = daysBetween(p.start_date, todayVN());
   return Math.min(100, Math.max(0, Math.round((gone / total) * 100)));
+}
+
+/**
+ * Giai đoạn hiện tại của thửa (chỉ số trong STAGES), theo lịch: việc gần nhất đã tới ngày,
+ * nông dân quên tick vẫn thấy đúng. Còn ≤ 7 ngày tới thu hoạch thì là Thu hoạch.
+ */
+export function plotStage(p: Plot, today = todayVN()) {
+  if (p.status === "harvested" || daysBetween(today, p.harvest_date) <= 7) return STAGES.length - 1;
+  const plan = planOf(p);
+  const key = (plan.filter((t) => t.date <= today).at(-1) ?? plan[0])?.stage ?? "th";
+  return Math.max(0, STAGES.findIndex((s) => s.value === key));
 }
 
 export function planOf(p: Plot): PlanItem[] {
