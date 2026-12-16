@@ -4,7 +4,7 @@ import { norm } from "./pests";
  * Ảnh nông sản theo giai đoạn (public/nong-san/<loại>/<1|2|3>.webp):
  * 1 = mới trồng, 2 = đang lớn, 3 = có nông sản. Ảnh do chủ app cung cấp.
  */
-const BY_CROP: Record<string, string> = { lua: "lua", bap: "bap", khoai_lang: "khoai_lang", cai: "cai_xanh" };
+const BY_CROP: Record<string, string> = { lua: "lua", bap: "bap", khoai_lang: "khoai_lang", cai: "cai_xanh", rau_muong: "rau_muong" };
 
 /** Cây tự thêm: so theo tên (bỏ dấu). */
 const BY_NAME: Record<string, string> = {
@@ -23,6 +23,13 @@ const BY_NAME: Record<string, string> = {
   "rau mui": "ngo_ri",
   "tan o": "tan_o",
   "ca chua": "ca_chua",
+  "rau muong": "rau_muong",
+  "bi do": "bi_do",
+  "bi ngo": "bi_do",
+  "ot": "ot",
+  "ot hiem": "ot",
+  "ot chi thien": "ot",
+  "ot chuong": "ot_chuong",
   "cai cuc": "tan_o",
   "rau tan o": "tan_o",
 };
