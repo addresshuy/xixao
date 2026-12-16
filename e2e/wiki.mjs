@@ -42,7 +42,24 @@ await p.goto(BASE + "/so-tay/lua");
 ok("trang lúa có mục Cách làm", await seen(p.getByRole("heading", { name: /Cách làm/ })));
 ok("trang lúa có 3 bài", (await p.locator("a[href^='/so-tay/bai/']:visible").count()) === 3);
 ok("trang lúa vẫn có sâu bệnh", await seen(p.locator("a[href='/so-tay/lua/ray-nau']:visible")));
+ok("dòng rầy nâu có ảnh thật", await seen(p.locator("a[href='/so-tay/lua/ray-nau']:visible img[src^='/sau-benh/']")));
 await p.screenshot({ path: SHOT + "wiki-3-lua.png", fullPage: true });
+
+// 3b. Trang sâu bệnh: ảnh thật + ghi nguồn, ảnh tải được
+await p.goto(BASE + "/so-tay/lua/ray-nau");
+const gal = p.locator("[data-testid='pest-photos']:visible");
+ok("trang rầy nâu có ảnh thật", (await gal.locator("img").count()) >= 2);
+ok("ảnh có ghi tác giả + giấy phép", await seen(gal.getByText(/Ảnh: .+ · CC/).first()));
+const broken = await p.evaluate(async () => {
+  const imgs = [...document.querySelectorAll("img[src^='/sau-benh/']")];
+  await Promise.all(imgs.map((i) => (i.loading = "eager", i.decode().catch(() => {}))));
+  return imgs.filter((i) => !i.naturalWidth).map((i) => i.getAttribute("src"));
+});
+ok("ảnh sâu bệnh tải được", broken.length === 0, broken.join(","));
+await p.screenshot({ path: SHOT + "wiki-3b-ray-nau.png", fullPage: true });
+await p.goto(BASE + "/so-tay/lua/kho-van");
+ok("loại chưa có ảnh vẫn hiện bình thường", (await p.locator("[data-testid='pest-photos']").count()) === 0 && await seen(p.getByRole("heading", { name: /Dấu hiệu/ })));
+await p.goto(BASE + "/so-tay/lua");
 
 // 4. Trang bài
 await p.locator("a[href='/so-tay/bai/lua-phan']:visible").click();
