@@ -22,6 +22,7 @@ const BY_NAME: Record<string, string> = {
   "ngo ri": "ngo_ri",
   "rau mui": "ngo_ri",
   "tan o": "tan_o",
+  "ca chua": "ca_chua",
   "cai cuc": "tan_o",
   "rau tan o": "tan_o",
 };
