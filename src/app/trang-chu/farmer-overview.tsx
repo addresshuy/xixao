@@ -2,6 +2,7 @@ import Link from "next/link";
 import { jobTitle } from "@/lib/job-note";
 import { TileSheet } from "@/components/tile-sheet";
 import { artStage, cropArt, hasCropArt } from "@/lib/crop-art";
+import { cropPhoto } from "@/lib/crop-photos";
 import { WeatherTile } from "@/components/weather-card";
 import { cropOf, daysBetween } from "@/lib/crops";
 import { formatDateVN, SKILLS, todayVN } from "@/lib/constants";
@@ -181,7 +182,12 @@ export async function FarmerOverview({
               aria-label={`${p.name}: ${left <= 0 ? "tới ngày thu" : `còn ${left} ngày thu`}, ${todo.length} việc cần làm`}
               className="flex flex-col gap-1 active:scale-95"
             >
-              {hasCropArt(p.crop) ? (
+              {cropPhoto(p, artStage(plotStage(p, today))) ? (
+                <span className={`flex h-28 items-center justify-center rounded-3xl ${cropTone(p.crop)}`} aria-hidden>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={cropPhoto(p, artStage(plotStage(p, today)))!} alt="" className="h-24 w-24 object-contain" />
+                </span>
+              ) : hasCropArt(p.crop) ? (
                 <span
                   className={`flex h-28 items-center justify-center rounded-3xl ${cropTone(p.crop)} [&>svg]:h-24 [&>svg]:w-24`}
                   aria-hidden

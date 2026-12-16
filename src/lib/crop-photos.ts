@@ -1,0 +1,33 @@
+import { norm } from "./pests";
+
+/**
+ * Ảnh nông sản theo giai đoạn (public/nong-san/<loại>/<1|2|3>.webp):
+ * 1 = mới trồng, 2 = đang lớn, 3 = có nông sản. Ảnh do chủ app cung cấp.
+ */
+const BY_CROP: Record<string, string> = { lua: "lua", bap: "bap", khoai_lang: "khoai_lang", cai: "cai_xanh" };
+
+/** Cây tự thêm: so theo tên (bỏ dấu). */
+const BY_NAME: Record<string, string> = {
+  "lua": "lua",
+  "bap": "bap",
+  "ngo bap": "bap",
+  "khoai lang": "khoai_lang",
+  "khoai mon": "khoai_mon",
+  "hanh la": "hanh_la",
+  "cai xanh": "cai_xanh",
+  "cai be xanh": "cai_xanh",
+  "cai ngot": "cai_ngot",
+  "tia to": "tia_to",
+  "que": "que",
+  "ngo ri": "ngo_ri",
+  "rau mui": "ngo_ri",
+  "tan o": "tan_o",
+  "cai cuc": "tan_o",
+  "rau tan o": "tan_o",
+};
+
+export function cropPhoto(p: { crop: string; crop_name?: string | null }, artStage: number): string | null {
+  const slug = p.crop === "khac" ? (p.crop_name ? BY_NAME[norm(p.crop_name).replace(/\s+/g, " ")] : undefined) : BY_CROP[p.crop];
+  if (!slug) return null;
+  return `/nong-san/${slug}/${Math.min(2, Math.max(0, artStage)) + 1}.webp`;
+}

@@ -6,6 +6,7 @@ import { Loading } from "@/components/loading";
 import { cropOf, daysBetween, STAGES } from "@/lib/crops";
 import { formatDateVN, todayVN } from "@/lib/constants";
 import { artStage, cropArt, hasCropArt } from "@/lib/crop-art";
+import { cropPhoto } from "@/lib/crop-photos";
 import { formatMoneyShort, plotValue } from "@/lib/money";
 import { findWorkersHref, formatArea, planOf, plotProgress, plotStage, PLOT_COLUMNS, relativeDay, type Plot } from "@/lib/plots";
 import { getCurrentProfile } from "@/lib/supabase/server";
@@ -36,6 +37,7 @@ function toCarousel(p: Plot, today: string): CarouselPlot {
     value: v != null ? formatMoneyShort(v) : null,
     next: todo.slice(0, 3).map((t) => ({ title: t.title, when: relativeDay(t.date), late: daysBetween(today, t.date) < 0 })),
     hireHref: todo[0] ? findWorkersHref(p, todo[0]) : null,
+    photo: cropPhoto(p, artStage(stage)),
     art: hasCropArt(p.crop) ? cropArt(p.crop, artStage(stage), crop.label) : null,
   };
 }

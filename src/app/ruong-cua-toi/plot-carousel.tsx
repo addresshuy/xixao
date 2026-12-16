@@ -21,6 +21,8 @@ export type CarouselPlot = {
   hireHref: string | null;
   /** Hình minh hoạ nông sản theo giai đoạn (SVG do app vẽ, không có chữ người dùng nhập); null = cây tự thêm, dùng biểu tượng. */
   art: string | null;
+  /** Ảnh nông sản theo giai đoạn (ưu tiên hơn `art`). */
+  photo: string | null;
 };
 
 type Stage = { icon: string; label: string };
@@ -100,7 +102,10 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
               </div>
               <button type="button" onClick={() => setOpen(p)} className="relative block w-full active:scale-[.98]" aria-label={`Xem cây ở ${p.name}`}>
                 <div className="mx-auto flex h-52 items-center justify-center pt-8">
-                  {p.art ? (
+                  {p.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.photo} alt="" className="block h-full w-auto object-contain drop-shadow-sm" />
+                  ) : p.art ? (
                     <div className="h-full [&>svg]:block [&>svg]:h-full [&>svg]:w-auto" dangerouslySetInnerHTML={{ __html: p.art }} />
                   ) : (
                     <span className="text-[7rem] leading-none drop-shadow-sm" aria-hidden>{p.icon}</span>
@@ -146,7 +151,11 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
         <div className="fixed inset-0 z-50 flex items-end bg-black/40" onClick={() => setOpen(null)}>
           <div role="dialog" aria-modal="true" aria-label={`Cây ở ${open.name}`} className="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 pb-8" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start gap-3">
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-mint text-4xl [&>svg]:h-14 [&>svg]:w-14" aria-hidden {...(open.art ? { dangerouslySetInnerHTML: { __html: open.art } } : { children: open.icon })} />
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-mint text-4xl [&>svg]:h-14 [&>svg]:w-14" aria-hidden {...(open.photo
+                  ? { children: <img src={open.photo} alt="" className="h-14 w-14 object-contain" /> } // eslint-disable-line @next/next/no-img-element
+                  : open.art
+                    ? { dangerouslySetInnerHTML: { __html: open.art } }
+                    : { children: open.icon })} />
               <div className="min-w-0 flex-1">
                 <h3 className="text-2xl leading-tight font-extrabold">{open.cropLabel}{open.variety ? ` · ${open.variety}` : ""}</h3>
                 <p className="text-stone-600">{open.name}{open.area ? ` · ${open.area}` : ""}</p>
