@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { jobTitle } from "@/lib/job-note";
 import { TileSheet } from "@/components/tile-sheet";
+import { artStage, cropArt, hasCropArt } from "@/lib/crop-art";
 import { WeatherTile } from "@/components/weather-card";
 import { cropOf, daysBetween } from "@/lib/crops";
 import { formatDateVN, SKILLS, todayVN } from "@/lib/constants";
 import { sumCosts } from "@/lib/costs";
 import { formatMoneyShort, plotValue } from "@/lib/money";
-import { findWorkersHref, planOf, PLOT_COLUMNS, relativeDay, upcomingTasks, type Plot } from "@/lib/plots";
+import { findWorkersHref, planOf, plotStage, PLOT_COLUMNS, relativeDay, upcomingTasks, type Plot } from "@/lib/plots";
 import type { createClient } from "@/lib/supabase/server";
 import { CheckButton } from "../ruong-cua-toi/[id]/task-list";
 
@@ -155,9 +156,17 @@ export async function FarmerOverview({
               aria-label={`${p.name}: ${left <= 0 ? "tới ngày thu" : `còn ${left} ngày thu`}, ${todo.length} việc cần làm`}
               className="flex flex-col gap-1 active:scale-95"
             >
-              <span className={`flex h-28 items-center justify-center rounded-3xl text-6xl leading-none ${cropTone(p.crop)}`} aria-hidden>
-                {crop?.icon}
-              </span>
+              {hasCropArt(p.crop) ? (
+                <span
+                  className={`flex h-28 items-center justify-center rounded-3xl ${cropTone(p.crop)} [&>svg]:h-24 [&>svg]:w-24`}
+                  aria-hidden
+                  dangerouslySetInnerHTML={{ __html: cropArt(p.crop, artStage(plotStage(p, today)), crop.label) }}
+                />
+              ) : (
+                <span className={`flex h-28 items-center justify-center rounded-3xl text-6xl leading-none ${cropTone(p.crop)}`} aria-hidden>
+                  {crop?.icon}
+                </span>
+              )}
               <span className="mt-1 truncate text-lg font-bold leading-tight">{p.name}</span>
               <span className="flex flex-wrap gap-1 text-sm font-semibold">
                 <span className={`rounded-full px-2 py-0.5 ${left <= 0 ? "bg-red-100 text-red-900" : left <= 14 ? "bg-amber-100 text-amber-900" : "bg-mint text-brand-dark"}`}>

@@ -335,36 +335,3 @@ export function farmScene(plots: ScenePlot[]): {
   return { svg, labels, viewBox: [VW, VH], farmer: { x: (fx / VW) * 100, y: ((fy - VY) / VH) * 100, ux: 100 / VW, uy: 100 / VH } };
 }
 
-/**
- * Cảnh một thửa riêng (cho dải cuộn ngang ở trang Ruộng): thửa nằm trên bãi cỏ nhỏ,
- * cây vẽ theo giai đoạn, thêm cây dừa, bụi chuối cho có không khí miền Tây. Chỉ có hình, không có chữ.
- */
-export function plotScene(p: ScenePlot, seed = 0): string {
-  const m = 0.55; // bãi cỏ quanh thửa
-  const things: Thing[] = [];
-  let flat = slab(-m, -m, PS + 2 * m, PS + 2 * m, "#8ccf5f", "#8a5d36", 16);
-  flat += `<polygon points="${quad(-m, -m, PS + 2 * m, PS + 2 * m)}" fill="url(#grass${seed})"/>`;
-  // mương nước nhỏ chạy dọc bên trái
-  flat += `<polygon points="${quad(-m + 0.08, -m + 0.1, 0.28, PS + 2 * m - 0.2)}" fill="#5fb4df"/>`;
-  const r = plotThings(p, 0, 0);
-  flat += r.flat;
-  things.push(...r.things);
-  things.push(coconut(PS + 0.3, -0.25, 0.75));
-  if (seed % 2 === 0) things.push(banana(PS + 0.3, PS * 0.7));
-  else things.push(tree(PS + 0.3, PS * 0.75, 0.55, null));
-  things.sort((a, b) => a.depth - b.depth);
-
-  const [x0] = iso(-m, PS + m);
-  const [x1] = iso(PS + m, -m);
-  const [, y0] = iso(-m, -m);
-  const [, y1] = iso(PS + m, PS + m);
-  const top = y0 - 70;
-  const vb = `${(x0 - 4).toFixed(0)} ${top.toFixed(0)} ${(x1 - x0 + 8).toFixed(0)} ${(y1 + 20 - top).toFixed(0)}`;
-  return (
-    `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">` +
-    `<defs><pattern id="grass${seed}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#8ccf5f"/><path d="M3 10 l1 -4 M9 5 l1 -4" stroke="#79bd4f" stroke-width="1.6"/></pattern></defs>` +
-    flat +
-    things.map((t) => t.svg).join("") +
-    `</svg>`
-  );
-}

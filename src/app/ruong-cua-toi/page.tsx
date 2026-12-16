@@ -5,22 +5,21 @@ import { redirect } from "next/navigation";
 import { Loading } from "@/components/loading";
 import { cropOf, daysBetween, STAGES } from "@/lib/crops";
 import { formatDateVN, todayVN } from "@/lib/constants";
-import { plotScene } from "@/lib/farm-scene";
+import { artStage, cropArt, hasCropArt } from "@/lib/crop-art";
 import { formatMoneyShort, plotValue } from "@/lib/money";
-import { findWorkersHref, formatArea, planOf, plotProgress, PLOT_COLUMNS, relativeDay, type Plot } from "@/lib/plots";
+import { findWorkersHref, formatArea, planOf, plotProgress, plotStage, PLOT_COLUMNS, relativeDay, type Plot } from "@/lib/plots";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { PlotCard } from "./plot-card";
 import { PlotCarousel, type CarouselPlot } from "./plot-carousel";
 
 /** Dữ liệu cho dải thửa cuộn ngang: cảnh vẽ, giai đoạn, việc sắp tới. */
-function toCarousel(p: Plot, k: number, today: string): CarouselPlot {
+function toCarousel(p: Plot, today: string): CarouselPlot {
   const crop = cropOf(p);
   const plan = planOf(p);
   const todo = plan.filter((t) => !t.done);
-  // Giai đoạn theo lịch: việc gần nhất đã tới ngày (nông dân quên tick vẫn thấy đúng cây đang ở đâu)
-  const reached = plan.filter((t) => t.date <= today);
-  const stageKey = (reached.at(-1) ?? plan[0])?.stage ?? "th";
+  const daysLeft = daysBetween(today, p.harvest_date);
   const progress = plotProgress(p);
+  const stage = plotStage(p, today);
   const v = plotValue(p);
   const variety = p.variety && typeof p.variety === "object" && "name" in p.variety ? String((p.variety as { name: unknown }).name ?? "") || null : null;
   return {
@@ -30,14 +29,14 @@ function toCarousel(p: Plot, k: number, today: string): CarouselPlot {
     cropLabel: crop.label,
     variety,
     area: formatArea(p),
-    daysLeft: daysBetween(today, p.harvest_date),
+    daysLeft,
     harvestDate: formatDateVN(p.harvest_date),
     progress,
-    stage: Math.max(0, STAGES.findIndex((s) => s.value === stageKey)),
+    stage,
     value: v != null ? formatMoneyShort(v) : null,
     next: todo.slice(0, 3).map((t) => ({ title: t.title, when: relativeDay(t.date), late: daysBetween(today, t.date) < 0 })),
     hireHref: todo[0] ? findWorkersHref(p, todo[0]) : null,
-    svg: plotScene({ id: p.id, crop: p.crop, progress, harvested: false }, k),
+    art: hasCropArt(p.crop) ? cropArt(p.crop, artStage(stage), crop.label) : null,
   };
 }
 
@@ -63,7 +62,7 @@ async function MyPlotsContent() {
         <h1 className="mt-2 text-3xl font-bold text-green-800">Ruộng của tôi</h1>
       </div>
       {growing.length > 0 ? (
-        <PlotCarousel plots={growing.map((p, k) => toCarousel(p, k, today))} stages={STAGES.map((s) => ({ icon: s.icon, label: s.label }))} />
+        <PlotCarousel plots={growing.map((p) => toCarousel(p, today))} stages={STAGES.map((s) => ({ icon: s.icon, label: s.label }))} />
       ) : (
         <>
           <Link href="/ruong-cua-toi/them" className="btn-primary text-center">+ Thêm thửa ruộng / vườn</Link>

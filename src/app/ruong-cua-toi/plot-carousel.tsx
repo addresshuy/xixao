@@ -19,8 +19,8 @@ export type CarouselPlot = {
   value: string | null;
   next: { title: string; when: string; late: boolean }[];
   hireHref: string | null;
-  /** Hình cảnh thửa (SVG do app vẽ, không có chữ người dùng nhập). */
-  svg: string;
+  /** Hình minh hoạ nông sản theo giai đoạn (SVG do app vẽ, không có chữ người dùng nhập); null = cây tự thêm, dùng biểu tượng. */
+  art: string | null;
 };
 
 type Stage = { icon: string; label: string };
@@ -91,7 +91,7 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
         {plots.map((p, k) => {
           const badge = harvestBadge(p.daysLeft);
           return (
-            <article key={p.id} className="w-[86%] shrink-0 snap-start overflow-hidden rounded-3xl bg-gradient-to-b from-sky-100 to-mint shadow-sm" aria-label={`${p.name}, ${p.cropLabel}`} data-plot={p.id}>
+            <article key={p.id} className="w-[86%] shrink-0 snap-start overflow-hidden rounded-3xl bg-gradient-to-b from-amber-50 to-mint shadow-sm" aria-label={`${p.name}, ${p.cropLabel}`} data-plot={p.id}>
               <div className="flex items-start justify-between gap-2 px-4 pt-3">
                 <h2 className="min-w-0 text-xl leading-tight font-extrabold text-stone-900">
                   <span aria-hidden>{p.icon}</span> {p.name}
@@ -99,9 +99,15 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
                 {p.area && <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 font-semibold text-stone-700">{p.area}</span>}
               </div>
               <button type="button" onClick={() => setOpen(p)} className="relative block w-full active:scale-[.98]" aria-label={`Xem cây ở ${p.name}`}>
-                <div className="px-2 [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: p.svg }} />
+                <div className="mx-auto flex h-52 items-center justify-center pt-8">
+                  {p.art ? (
+                    <div className="h-full [&>svg]:block [&>svg]:h-full [&>svg]:w-auto" dangerouslySetInnerHTML={{ __html: p.art }} />
+                  ) : (
+                    <span className="text-[7rem] leading-none drop-shadow-sm" aria-hidden>{p.icon}</span>
+                  )}
+                </div>
                 <span className={`absolute top-1 left-3 rounded-full px-3 py-1 text-base font-bold shadow ${badge.tone}`}>{badge.text}</span>
-                {k === 0 && <span className="absolute right-3 bottom-2 rounded-full bg-stone-900/70 px-3 py-1 text-sm font-semibold text-white">👆 Chạm để xem cây</span>}
+                {k === 0 && <span className="absolute top-1 right-3 rounded-full bg-stone-900/70 px-3 py-1 text-sm font-semibold text-white">👆 Chạm xem</span>}
               </button>
               <div className="px-4 pb-4">
                 <ol className="flex justify-between gap-1" aria-label={`Giai đoạn: ${stages[p.stage]?.label}`}>
@@ -140,7 +146,7 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
         <div className="fixed inset-0 z-50 flex items-end bg-black/40" onClick={() => setOpen(null)}>
           <div role="dialog" aria-modal="true" aria-label={`Cây ở ${open.name}`} className="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 pb-8" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start gap-3">
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-mint text-4xl" aria-hidden>{open.icon}</span>
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-mint text-4xl [&>svg]:h-14 [&>svg]:w-14" aria-hidden {...(open.art ? { dangerouslySetInnerHTML: { __html: open.art } } : { children: open.icon })} />
               <div className="min-w-0 flex-1">
                 <h3 className="text-2xl leading-tight font-extrabold">{open.cropLabel}{open.variety ? ` · ${open.variety}` : ""}</h3>
                 <p className="text-stone-600">{open.name}{open.area ? ` · ${open.area}` : ""}</p>
