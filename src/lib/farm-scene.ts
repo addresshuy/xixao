@@ -208,11 +208,9 @@ function plantGlyph(crop: string, stage: number, x: number, y: number): string {
       return `<path d="M${x},${y} l0,-${h}" stroke="#3f9b3a" stroke-width="2.4"/><path d="M${x},${y - h * 0.4} q-7,-2 -9,3 M${x},${y - h * 0.7} q7,-2 9,3" stroke="${g}" stroke-width="2.4" fill="none"/>${cob}${tassel}`;
     }
     case "khoai_lang": {
-      // Dây khoai bò kín luống, gần thu thì lá ngả vàng và lộ củ tím đỏ
-      const r = stage === 1 ? 3.5 : stage === 2 ? 7 : 8;
-      const leaf = stage === 3 ? "#7fa83a" : "#4c9a3f";
-      const tuber = stage === 3 ? `<ellipse cx="${x + 5}" cy="${y + 1}" rx="4.4" ry="2.6" fill="#a8434f"/>` : "";
-      return `${tuber}<path d="M${x - r},${y - 1} q${r},-${r * 1.5} ${r * 2},0" fill="${leaf}"/><path d="M${x - r * 0.6},${y - 3} q${r * 0.6},-${r} ${r * 1.2},0" fill="#6cc04a"/><path d="M${x - r * 1.1},${y + 1} q${r * 0.4},-${r * 0.7} ${r * 0.9},-${r * 0.2}" fill="#5aae45"/>`;
+      const r = stage === 1 ? 3 : 5.5;
+      const tuber = stage === 3 ? `<ellipse cx="${x + 4}" cy="${y + 1}" rx="4" ry="2.4" fill="#b4533b"/>` : "";
+      return `${tuber}<path d="M${x - r},${y - 1} q${r},-${r * 1.6} ${r * 2},0" fill="#4c9a3f"/><path d="M${x - r / 2},${y - 3} q${r / 2},-${r} ${r},0" fill="#6cc04a"/>`;
     }
     default: {
       // Cây khác: bụi lá lớn dần, ra trái đỏ khi gần thu hoạch
@@ -246,10 +244,7 @@ function plotThings(p: ScenePlot, i: number, j: number): { flat: string; things:
   if (p.crop === "xoai" || p.crop === "mit") {
     const fruit = stage >= 2 && stage < 4 ? (p.crop === "xoai" ? (stage === 3 ? "#f6b833" : "#9ccc4a") : "#c3b23a") : null;
     const s = 0.78;
-    [[0.5, 0.5], [1.5, 0.5], [0.5, 1.5], [1.5, 1.5]].forEach(([u, v], k) => {
-      const t = tree(i + u, j + v, s, fruit);
-      things.push({ depth: t.depth, svg: `<g class="xx-tree" style="animation-delay:-${k * 0.9}s">${t.svg}</g>` });
-    });
+    for (const [u, v] of [[0.5, 0.5], [1.5, 0.5], [0.5, 1.5], [1.5, 1.5]]) things.push(tree(i + u, j + v, s, fruit));
     return { flat, things };
   }
   const n = 6;
@@ -258,10 +253,7 @@ function plotThings(p: ScenePlot, i: number, j: number): { flat: string; things:
       const u = i + inset + ((a + 0.5) * (PS - 2 * inset)) / n;
       const v = j + inset + ((b + 0.5) * (PS - 2 * inset)) / n;
       const [x, y] = iso(u, v);
-      const g = plantGlyph(p.crop, stage, x, y);
-      // Cây đung đưa theo gió, lệch nhịp theo vị trí cho giống làn sóng; gốc rạ đứng yên
-      const cls = stage === 0 ? "xx-sprout" : stage === 4 ? "" : stage === 1 ? "xx-sway-s" : "xx-sway";
-      things.push({ depth: u + v, svg: cls ? `<g class="${cls}" style="animation-delay:-${((a * 0.37 + b * 0.23) % 3).toFixed(2)}s">${g}</g>` : g });
+      things.push({ depth: u + v, svg: plantGlyph(p.crop, stage, x, y) });
     }
   return { flat, things };
 }
@@ -358,30 +350,11 @@ export function plotScene(p: ScenePlot, seed = 0): string {
   flat += r.flat;
   things.push(...r.things);
   things.push(coconut(PS + 0.3, -0.25, 0.75));
-  // Gà mổ thóc trên bãi cỏ phía trước, lệch nhịp nhau
-  things.push(chicken(PS * 0.25, PS + 0.32, seed % 2 ? "#f4e6c8" : "#c9773a", 0));
-  things.push(chicken(PS * 0.55, PS + 0.38, "#fff7e8", 1.3));
-  if (seed % 3 === 0) things.push(chicken(PS * 0.85, PS + 0.3, "#b5652d", 2.1, true));
   if (seed % 2 === 0) things.push(banana(PS + 0.3, PS * 0.7));
   else things.push(tree(PS + 0.3, PS * 0.75, 0.55, null));
   things.sort((a, b) => a.depth - b.depth);
 
   const [x0] = iso(-m, PS + m);
-  const [x1b] = iso(PS + m, -m);
-  const [, y0b] = iso(-m, -m);
-  const stage = stageOf(p);
-  // Bầu trời: mây trôi, chim bay ngang; lúa chín có chim sẻ sà xuống, cây ra hoa có bướm
-  let sky = cloud(x0 + 40, y0b - 52, 1, 0) + cloud(x1b - 90, y0b - 38, 0.8, 7);
-  sky += bird(x0, y0b - 60, x1b - x0, 0) + bird(x0, y0b - 45, x1b - x0, 6);
-  const [cx, cy] = iso(PS / 2, PS / 2);
-  if (stage === 3 && p.crop === "lua") sky += sparrow(cx - 30, cy - 18, 0) + sparrow(cx + 25, cy - 4, 1.6);
-  if (stage === 2 || (stage === 3 && p.crop !== "lua")) sky += butterfly(cx - 20, cy - 30, "#f6b833", 0) + butterfly(cx + 30, cy - 10, "#f2f2f2", 2.5);
-  // Nước mương lấp lánh
-  const [wx0, wy0] = iso(-m + 0.22, -m + 0.3);
-  const [wx1, wy1] = iso(-m + 0.22, PS + m - 0.3);
-  const shimmer = [0.15, 0.45, 0.75]
-    .map((t, k) => `<ellipse class="xx-glint" style="animation-delay:-${k * 0.8}s" cx="${(wx0 + (wx1 - wx0) * t).toFixed(1)}" cy="${(wy0 + (wy1 - wy0) * t).toFixed(1)}" rx="6" ry="1.6" fill="#ffffff"/>`)
-    .join("");
   const [x1] = iso(PS + m, -m);
   const [, y0] = iso(-m, -m);
   const [, y1] = iso(PS + m, PS + m);
@@ -391,62 +364,7 @@ export function plotScene(p: ScenePlot, seed = 0): string {
     `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">` +
     `<defs><pattern id="grass${seed}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#8ccf5f"/><path d="M3 10 l1 -4 M9 5 l1 -4" stroke="#79bd4f" stroke-width="1.6"/></pattern></defs>` +
     flat +
-    shimmer +
     things.map((t) => t.svg).join("") +
-    sky +
     `</svg>`
-  );
-}
-
-// ---------- con vật, mây (chuyển động bằng CSS trong globals.css, tắt khi máy bật giảm chuyển động) ----------
-function chicken(i: number, j: number, color: string, delay: number, flip = false): Thing {
-  const [x, y] = iso(i, j);
-  const f = flip ? -1 : 1;
-  return {
-    depth: i + j,
-    svg:
-      `<g class="xx-walk" style="animation-delay:-${delay}s"><g transform="translate(${x} ${y}) scale(${f} 1)">` +
-      `<ellipse cx="0" cy="1" rx="7" ry="2.4" fill="#00000022"/>` +
-      `<path d="M-2,0 l-1,4 M2,0 l1,4" stroke="#e0a030" stroke-width="1.4"/>` +
-      `<g class="xx-peck" style="animation-delay:-${delay}s">` +
-      `<ellipse cx="0" cy="-6" rx="8" ry="6" fill="${color}" stroke="#00000022"/>` +
-      `<path d="M-7,-8 q-5,-4 -3,-9 q2,4 4,5z" fill="${color}" stroke="#00000022"/>` +
-      `<circle cx="6" cy="-12" r="4" fill="${color}" stroke="#00000022"/>` +
-      `<path d="M5,-16 q1,-3 3,-1 q1,-2 2,1z" fill="#d63a2a"/>` +
-      `<path d="M10,-12 l4,1 l-4,1.5z" fill="#f0a020"/>` +
-      `<circle cx="7.2" cy="-12.6" r=".9" fill="#222"/>` +
-      `</g></g></g>`,
-  };
-}
-
-function cloud(x: number, y: number, s: number, delay: number) {
-  return (
-    `<g class="xx-cloud" style="animation-delay:-${delay}s" opacity=".9">` +
-    `<ellipse cx="${x}" cy="${y}" rx="${22 * s}" ry="${9 * s}" fill="#fff"/>` +
-    `<ellipse cx="${x - 14 * s}" cy="${y + 3 * s}" rx="${13 * s}" ry="${7 * s}" fill="#fff"/>` +
-    `<ellipse cx="${x + 15 * s}" cy="${y + 3 * s}" rx="${14 * s}" ry="${7 * s}" fill="#fff"/></g>`
-  );
-}
-
-function bird(x: number, y: number, span: number, delay: number) {
-  return (
-    `<g class="xx-fly" style="--span:${span.toFixed(0)}px;animation-delay:-${delay}s"><g transform="translate(${x} ${y})">` +
-    `<path class="xx-flap" d="M-7,0 q3.5,-5 7,0 q3.5,-5 7,0" stroke="#3b3b3b" stroke-width="1.8" fill="none" stroke-linecap="round"/></g></g>`
-  );
-}
-
-function sparrow(x: number, y: number, delay: number) {
-  return (
-    `<g class="xx-hop" style="animation-delay:-${delay}s"><g transform="translate(${x} ${y})">` +
-    `<ellipse cx="0" cy="0" rx="5" ry="3.6" fill="#8a5a33"/><circle cx="4" cy="-3" r="2.6" fill="#7a4d2a"/>` +
-    `<path d="M6.3,-3 l2.4,.6 l-2.4,.8z" fill="#3b3b3b"/><path d="M-4,-1 l-5,-2 l1,3z" fill="#6b4226"/></g></g>`
-  );
-}
-
-function butterfly(x: number, y: number, color: string, delay: number) {
-  return (
-    `<g class="xx-flutter" style="animation-delay:-${delay}s"><g transform="translate(${x} ${y})"><g class="xx-wing">` +
-    `<ellipse cx="-3" cy="0" rx="3.4" ry="2.4" fill="${color}" stroke="#00000033"/><ellipse cx="3" cy="0" rx="3.4" ry="2.4" fill="${color}" stroke="#00000033"/>` +
-    `<path d="M0,-2 l0,4" stroke="#333" stroke-width="1"/></g></g></g>`
   );
 }

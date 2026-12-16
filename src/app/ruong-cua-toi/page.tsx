@@ -19,8 +19,7 @@ function toCarousel(p: Plot, k: number, today: string): CarouselPlot {
   const todo = plan.filter((t) => !t.done);
   // Giai đoạn theo lịch: việc gần nhất đã tới ngày (nông dân quên tick vẫn thấy đúng cây đang ở đâu)
   const reached = plan.filter((t) => t.date <= today);
-  const daysLeft = daysBetween(today, p.harvest_date);
-  const stageKey = daysLeft <= 7 ? "th" : ((reached.at(-1) ?? plan[0])?.stage ?? "th");
+  const stageKey = (reached.at(-1) ?? plan[0])?.stage ?? "th";
   const progress = plotProgress(p);
   const v = plotValue(p);
   const variety = p.variety && typeof p.variety === "object" && "name" in p.variety ? String((p.variety as { name: unknown }).name ?? "") || null : null;
@@ -31,7 +30,7 @@ function toCarousel(p: Plot, k: number, today: string): CarouselPlot {
     cropLabel: crop.label,
     variety,
     area: formatArea(p),
-    daysLeft,
+    daysLeft: daysBetween(today, p.harvest_date),
     harvestDate: formatDateVN(p.harvest_date),
     progress,
     stage: Math.max(0, STAGES.findIndex((s) => s.value === stageKey)),
