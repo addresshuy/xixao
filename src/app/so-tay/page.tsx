@@ -1,3 +1,4 @@
+import { CropThumb } from "@/components/crop-thumb";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -87,7 +88,7 @@ export default function HandbookPage({ searchParams }: PageProps<"/so-tay">) {
       <div className="grid grid-cols-2 gap-3">
         {CROPS.map((c) => (
           <Link key={c.value} href={`/so-tay/${c.value}`} className="flex flex-col items-center gap-1 rounded-2xl bg-white p-4 text-center shadow-sm active:scale-95">
-            <span className="text-4xl" aria-hidden>{c.icon}</span>
+            <CropThumb k={c.value} icon={c.icon} size="h-20 w-20" text="text-4xl" />
             <b className="text-lg leading-tight">{c.label}</b>
             <span className="text-stone-600">{articlesOf(c.value).length} bài · {pestsOf(c.value).length} sâu bệnh</span>
           </Link>

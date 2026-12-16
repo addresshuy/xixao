@@ -8,6 +8,7 @@ import { KIND_LABEL, pestsOf } from "@/lib/pests";
 import { PestRow } from "../pest-row";
 import { ArticleRow } from "../article-row";
 import { articlesOf } from "@/lib/wiki";
+import { CropThumb } from "@/components/crop-thumb";
 
 export function generateStaticParams() {
   return CROPS.map((c) => ({ cay: c.value }));
@@ -25,7 +26,10 @@ export default async function CropPestsPage({ params }: PageProps<"/so-tay/[cay]
     <div className="flex flex-col gap-5 pt-4">
       <div>
         <Link href="/so-tay" className="text-green-800 underline">← Sổ tay</Link>
-        <h1 className="mt-2 text-3xl font-bold text-green-800">{crop.icon} {crop.label}</h1>
+        <h1 className="mt-2 flex items-center gap-2 text-3xl font-bold text-green-800">
+          <CropThumb k={crop.value} icon={crop.icon} size="h-14 w-14" />
+          {crop.label}
+        </h1>
         <p className="text-stone-600">Cách trồng, bón phân, thu hoạch và sâu bệnh hay gặp.</p>
       </div>
       {articles.length > 0 && (

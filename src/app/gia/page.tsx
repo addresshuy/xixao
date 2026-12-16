@@ -1,3 +1,4 @@
+import { CropThumb } from "@/components/crop-thumb";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -52,7 +53,7 @@ async function BoardContent({ searchParams }: { searchParams: Promise<Search> })
           return (
             <li key={r.crop}>
               <Link href={`${priceHref(r.crop)}${all ? "?xa=tat-ca" : ""}`} className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-                <span className="text-4xl" aria-hidden>{c.icon}</span>
+                <CropThumb k={c.value} icon={c.icon} size="h-14 w-14" text="text-4xl" />
                 <div className="min-w-0 flex-1">
                   <p className="text-lg font-bold">{c.label}</p>
                   {r.median != null ? (

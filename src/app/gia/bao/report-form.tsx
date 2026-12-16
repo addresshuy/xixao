@@ -1,5 +1,6 @@
 "use client";
 
+import { CropThumb } from "@/components/crop-thumb";
 import { startTransition, useActionState, useState } from "react";
 import { norm } from "@/lib/pests";
 import { sameName, vnd } from "@/lib/prices";
@@ -36,7 +37,7 @@ function Tile({ c, on, pick }: { c: PriceItem; on: boolean; pick: () => void }) 
       data-testid={`crop-${c.value}`}
       className="flex min-h-28 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-stone-200 bg-white p-2 text-center aria-pressed:border-brand aria-pressed:bg-mint"
     >
-      <span className="text-3xl" aria-hidden>{c.icon}</span>
+      <CropThumb k={c.value} icon={c.icon} size="h-12 w-12" />
       <span className="font-semibold leading-tight">{c.label}</span>
       {c.price != null ? (
         <span className="text-sm font-bold text-brand-dark">{vnd(c.price)}</span>
@@ -155,7 +156,7 @@ export function ReportForm({
               {found.map((c) => (
                 <li key={c.value}>
                   <button type="button" className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-white px-3 text-left" onClick={() => pick(c.value)}>
-                    <span className="text-2xl" aria-hidden>{c.icon}</span>
+                    <CropThumb k={c.value} icon={c.icon} size="h-9 w-9" text="text-2xl" />
                     <span className="flex-1 font-semibold">{c.label}</span>
                     {c.price != null && <span className="text-sm text-stone-600">{vnd(c.price)}</span>}
                   </button>
