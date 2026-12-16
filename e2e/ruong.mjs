@@ -41,7 +41,7 @@ try {
   const imgL = strip.locator("article").nth(iL).locator('img[src^="/nong-san/lua/"]');
   ok("Lúa dùng ảnh nông sản theo giai đoạn (sắp thu = ảnh 3)", (await imgL.count()) === 1 && (await imgL.getAttribute("src")) === "/nong-san/lua/3.webp");
   ok("Ảnh tải được", await imgL.evaluate((i) => i.complete && i.naturalWidth > 0));
-  ok("Xoài chưa có ảnh thì dùng hình vẽ", (await strip.locator("article").nth(iX).locator("svg").count()) === 1);
+  ok("Xoài cũng có ảnh nông sản", (await strip.locator("article").nth(iX).locator('img[src^="/nong-san/xoai/"]').count()) === 1);
   ok("Nhãn còn mấy ngày thu", (await strip.locator("article").nth(iL).innerText()).includes("Còn 5 ngày thu"));
   ok("Ô cuối là Thêm thửa", (await strip.locator("> a").last().getAttribute("href")) === "/ruong-cua-toi/them");
   // Bấm › tới thửa xoài
