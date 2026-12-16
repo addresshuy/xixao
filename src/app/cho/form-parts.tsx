@@ -1,5 +1,6 @@
 "use client";
 
+import { CropThumb } from "@/components/crop-thumb";
 import { useState } from "react";
 import { MARKET_CROPS, QUALITY } from "@/lib/market";
 
@@ -16,7 +17,7 @@ export function CropPicker({ defaultCrop, defaultOther, refs }: { defaultCrop: s
             className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-stone-200 bg-white p-2 text-center has-[:checked]:border-brand has-[:checked]:bg-mint"
           >
             <input type="radio" name="crop" value={c.value} className="sr-only" required checked={crop === c.value} onChange={() => setCrop(c.value)} />
-            <span className="text-3xl" aria-hidden>{c.icon}</span>
+            <CropThumb k={c.value} icon={c.icon} size="h-12 w-12" />
             <span className="leading-tight font-semibold">{c.label}</span>
           </label>
         ))}

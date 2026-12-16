@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { findCrop } from "@/lib/crops";
 import { ARTICLES, findArticle, TOPIC_LABEL, type WikiSection } from "@/lib/wiki";
 import { aiEnabled } from "@/lib/ai";
+import { produceImage } from "@/lib/crop-photos";
 import { ArticleRow } from "../../article-row";
 
 export function generateStaticParams() {
@@ -25,6 +26,9 @@ export default async function ArticlePage({ params }: PageProps<"/so-tay/bai/[sl
   const related = (a.related ?? []).map(findArticle).filter((r) => r !== undefined);
   const back = crop ? { href: `/so-tay/${crop.value}`, label: `${crop.label}` } : { href: "/so-tay", label: "Sổ tay" };
 
+  // Bài trồng, bón phân: ảnh cây đang lớn; bài thu hoạch: cây có nông sản.
+  const hero = a.crop ? produceImage(a.crop, a.topic === "thu" ? 3 : 2) : null;
+
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
@@ -35,6 +39,12 @@ export default async function ArticlePage({ params }: PageProps<"/so-tay/bai/[sl
         </p>
         <p className="mt-2 text-lg">{a.summary}</p>
       </div>
+      {hero && (
+        <div className="flex justify-center rounded-3xl bg-gradient-to-b from-amber-50 to-mint py-3" data-testid="article-hero">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={hero} alt={crop ? `Cây ${crop.label.toLowerCase()}` : ""} className="h-44 w-auto object-contain" />
+        </div>
+      )}
       {a.sections.map((s) => (
         <section key={s.title} className={`rounded-2xl p-4 ${TONE[s.tone ?? "none"]}`}>
           <h2 className="text-xl font-bold">{s.icon} {s.title}</h2>

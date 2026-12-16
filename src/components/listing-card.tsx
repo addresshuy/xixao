@@ -1,3 +1,4 @@
+import { CropThumb } from "@/components/crop-thumb";
 import Link from "next/link";
 import { postedByLine } from "@/lib/help";
 import { formatDateVN } from "@/lib/constants";
@@ -15,7 +16,7 @@ import {
   type Listing,
 } from "@/lib/market";
 
-function Head({ icon, photo, title, sub, badge }: { icon: string; photo?: string | null; title: string; sub: string; badge?: string | null }) {
+function Head({ icon, crop, photo, title, sub, badge }: { icon: string; crop?: string; photo?: string | null; title: string; sub: string; badge?: string | null }) {
   return (
     <div className="flex items-center gap-3">
       {photo ? (
@@ -23,7 +24,7 @@ function Head({ icon, photo, title, sub, badge }: { icon: string; photo?: string
         <img src={photoUrl(photo)} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-2xl object-cover" />
       ) : (
         <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-mint text-4xl" aria-hidden>
-          {icon}
+          <CropThumb k={crop} icon={icon} size="h-14 w-14" text="text-4xl" />
         </span>
       )}
       <div className="min-w-0 flex-1">
@@ -59,7 +60,7 @@ export function ListingCard({
   const sub = [owner, ownerRating, l.commune].filter(Boolean).join(" · ");
   const body = (
     <>
-      <Head icon={cropIcon(l.crop)} photo={l.photos[0]} title={title} sub={sub} badge={l.status !== "open" ? LISTING_STATUS_LABEL[l.status] : null} />
+      <Head icon={cropIcon(l.crop)} crop={l.crop === "khac" ? l.crop_label : l.crop} photo={l.photos[0]} title={title} sub={sub} badge={l.status !== "open" ? LISTING_STATUS_LABEL[l.status] : null} />
       <p className="text-2xl font-extrabold text-brand">{formatPricePerKg(l.price_per_kg)}</p>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-stone-800">
         <span>⚖️ {formatQty(l.quantity_kg)}</span>

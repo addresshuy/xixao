@@ -48,3 +48,14 @@ export function cropPhoto(p: { crop: string; crop_name?: string | null }, artSta
   if (!slug) return null;
   return `/nong-san/${slug}/${Math.min(2, Math.max(0, artStage)) + 1}.webp`;
 }
+
+/**
+ * Ảnh nông sản (giai đoạn có nông sản) theo khoá cây trong crops.ts, khoá giá ("dua_hau", "x:Sa pô")
+ * hoặc tên gõ tay. Null khi chưa có ảnh: chỗ gọi giữ biểu tượng.
+ */
+export function produceImage(keyOrName: string | null | undefined, stage: 1 | 2 | 3 = 3): string | null {
+  if (!keyOrName) return null;
+  const name = keyOrName.startsWith("x:") ? keyOrName.slice(2) : keyOrName;
+  const slug = BY_CROP[name] ?? BY_NAME[norm(name).replace(/[_\s]+/g, " ").trim()];
+  return slug ? `/nong-san/${slug}/${stage}.webp` : null;
+}
