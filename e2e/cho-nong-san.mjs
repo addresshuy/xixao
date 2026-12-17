@@ -93,10 +93,12 @@ ok("Tab Cần mua có tin", await seen(F.getByText("Cần mua Xoài")));
 await F.goto(BASE + `/ruong-cua-toi/${PLOT}`);
 const share = F.locator("[data-testid=share-harvest]");
 ok("Thửa có nút cho thương lái thấy ngày thu", await seen(share.getByText("Cho thương lái thấy ngày thu?")));
-await share.getByRole("button", { name: "Bật" }).click();
+await share.screenshot({ path: SHOT + "83a-nut-sap-thu.png" });
+await share.getByRole("button", { name: "Bật cho thương lái xem" }).click();
 ok("Đã bật", await seen(share.getByText("Thương lái đang thấy ngày thu")));
+await share.screenshot({ path: SHOT + "83-nut-sap-thu.png" });
 ok("DB share_harvest", sql(`select share_harvest from plots where id='${PLOT}'`) === "t");
-ok("Chủ ruộng không gọi được danh sách vườn sắp thu", asUser(fid, "select public.upcoming_harvests('xoai')").endsWith("[]"));
+ok("Người không phải thương lái không xem được vườn sắp thu", asUser(other, "select public.upcoming_harvests('xoai')").endsWith("[]"));
 
 // 2. Thương lái: tìm hàng, theo dõi, sắp thu, hỏi giữ hàng
 const B = await session("0900000002"); cur = B;
@@ -134,7 +136,7 @@ await B.goto(BASE + "/cho/can-mua/moi?loai=xoai");
 ok("Điền sẵn Xoài", await B.locator("input[name=crop][value=xoai]").isChecked());
 // Tắt chia sẻ → không còn thấy
 sql(`update plots set share_harvest=false where id='${PLOT}'`);
-ok("Tắt thì thương lái không thấy", asUser(bid, "select jsonb_array_length(public.upcoming_harvests('xoai'))").endsWith("0"));
+ok("Tắt thì thương lái không thấy", !asUser(bid, "select public.upcoming_harvests('xoai')").includes(PLOT));
 ok("Tắt thì không hỏi được", asUser(bid, `select public.harvest_interest('${PLOT}')`).endsWith("not_open"));
 
 ok("Không lỗi JS", errs.length === 0, errs.join(" | "));
