@@ -66,7 +66,7 @@ export default function BadgePage() {
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href="/ho-so" className="text-brand underline">← Hồ sơ</Link>
+        <Link href="/ho-so" className="back text-brand underline">← Hồ sơ</Link>
         <h1 className="mt-2 text-3xl font-bold text-brand">🌟 Nông dân giỏi</h1>
         <p className="text-stone-600">Người có kinh nghiệm, có thành quả, chịu chỉ cho bà con.</p>
       </div>

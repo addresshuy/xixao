@@ -56,7 +56,7 @@ async function AskContent() {
 export default function AskPage() {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/dang" className="text-brand underline">← Đăng tin</Link>
+      <Link href="/dang" className="back text-brand underline">← Đăng tin</Link>
       <h1 className="text-3xl font-extrabold text-brand">🙏 Nhờ đăng giùm</h1>
       <p className="text-stone-700">Không rành gõ chữ? Nói một câu, người trong ấp đăng giùm cho.</p>
       <Suspense fallback={<Loading />}>

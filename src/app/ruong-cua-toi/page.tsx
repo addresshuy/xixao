@@ -60,7 +60,7 @@ async function MyPlotsContent() {
   return (
     <div className="flex flex-col gap-5 pt-4">
       <div>
-        <Link href="/cua-toi" className="text-green-800 underline">← Ruộng nhà mình</Link>
+        <Link href="/cua-toi" className="back text-green-800 underline">← Ruộng nhà mình</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">Ruộng của tôi</h1>
       </div>
       {growing.length > 0 ? (

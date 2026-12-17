@@ -32,7 +32,7 @@ export default async function PestPage({ params }: PageProps<"/so-tay/[cay]/[ben
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href={`/so-tay/${crop.value}`} className="text-green-800 underline">← Sâu bệnh {crop.label.toLowerCase()}</Link>
+        <Link href={`/so-tay/${crop.value}`} className="back text-green-800 underline">← Sâu bệnh {crop.label.toLowerCase()}</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">{p.icon} {p.name}</h1>
         <p className="text-stone-600">{crop.icon} {crop.label}{p.aka?.length ? ` · còn gọi: ${p.aka.join(", ")}` : ""}</p>
       </div>

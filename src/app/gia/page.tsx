@@ -7,7 +7,7 @@ import { Loading } from "@/components/loading";
 import { nextStepFor } from "@/lib/constants";
 import { timeAgo } from "@/lib/feed";
 import { loadBoard } from "@/lib/price-board";
-import { PRICE_CROPS, PRICE_DAYS, PRICE_KM, priceCrop, priceHref, sourceNote, trend, vnd } from "@/lib/prices";
+import { PRICE_CROPS, PRICE_DAYS, PRICE_KM, priceCrop, priceHref, sourceNote, trend, vnd, vnd100 } from "@/lib/prices";
 import { getCurrentProfile } from "@/lib/supabase/server";
 
 type Search = { xa?: string };
@@ -62,7 +62,7 @@ async function BoardContent({ searchParams }: { searchParams: Promise<Search> })
                         {vnd(r.median)}<span className="text-base font-semibold text-stone-600">/ký</span>
                       </p>
                       {r.low != null && r.high != null && r.high > r.low && (
-                        <p className="text-stone-700">Từ {vnd(r.low)} đến {vnd(r.high)}</p>
+                        <p className="text-stone-700">Từ {vnd100(r.low)} đến {vnd100(r.high)}</p>
                       )}
                       <p className="text-sm text-stone-600">
                         {sourceNote(r)}

@@ -77,7 +77,7 @@ async function NewListingContent({ searchParams }: { searchParams: Promise<{ thu
   return (
     <div className="flex flex-col gap-6 pt-4">
       <div>
-        <Link href="/cho" className="text-brand underline">← Chợ</Link>
+        <Link href="/cho" className="back text-brand underline">← Chợ</Link>
         <h1 className="mt-2 text-3xl font-extrabold text-brand">Đăng bán nông sản</h1>
         {p.plotName && <p className="mt-1 text-stone-600">Từ thửa: <b>{p.plotName}</b></p>}
       </div>

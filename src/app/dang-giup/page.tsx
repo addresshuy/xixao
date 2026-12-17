@@ -51,7 +51,7 @@ async function HelpContent({ searchParams }: { searchParams: Promise<{ loi?: str
               <article key={r.id} className="flex flex-col gap-2 rounded-2xl border-2 border-amber-300 bg-amber-50 p-3">
                 <p className="font-bold">{r.from?.full_name ?? "Bà con"} · {k?.icon} {k?.label} <span className="font-normal text-stone-600">· {timeAgo(r.created_at)}</span></p>
                 <p className="text-lg">“{r.body}”</p>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {r.kind !== "khac" && (
                     <form action={postForRequest} className="flex-1">
                       <input type="hidden" name="id" value={r.id} />
@@ -63,7 +63,7 @@ async function HelpContent({ searchParams }: { searchParams: Promise<{ loi?: str
                     <input type="hidden" name="status" value="done" />
                     <button className="min-h-12 w-full rounded-xl border-2 border-brand font-bold text-brand">Đã đăng xong</button>
                   </form>
-                  <form action={answerRequest}>
+                  <form action={answerRequest} className="basis-full text-right">
                     <input type="hidden" name="id" value={r.id} />
                     <input type="hidden" name="status" value="declined" />
                     <button className="min-h-12 px-2 text-stone-600 underline">Không giúp được</button>
@@ -140,7 +140,7 @@ async function HelpContent({ searchParams }: { searchParams: Promise<{ loi?: str
 export default function HelpPage({ searchParams }: PageProps<"/dang-giup">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/dang" className="text-brand underline">← Đăng tin</Link>
+      <Link href="/dang" className="back text-brand underline">← Đăng tin</Link>
       <h1 className="text-3xl font-extrabold text-brand">🤝 Đăng giúp bà con</h1>
       <Suspense fallback={<Loading />}>
         <HelpContent searchParams={searchParams as Promise<{ loi?: string }>} />

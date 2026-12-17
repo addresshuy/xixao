@@ -107,14 +107,17 @@ function expired(iso: string) {
   return new Date(iso).getTime() <= Date.now();
 }
 
+/** "20:42 ngày 19/12" (Intl vi-VN in ra "20:42 19-12", dễ đọc nhầm). */
 function untilVN(iso: string) {
-  return new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }).format(new Date(iso));
+  const parts = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", hourCycle: "h23" }).formatToParts(new Date(iso));
+  const v = (t: string) => parts.find((x) => x.type === t)?.value ?? "";
+  return `${v("hour")}:${v("minute")} ngày ${v("day")}/${v("month")}`;
 }
 
 export default function AlertPage({ params, searchParams }: PageProps<"/bao-nhanh/[id]">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/bao-nhanh" className="text-brand underline">← Báo nhanh quanh xóm</Link>
+      <Link href="/bao-nhanh" className="back text-brand underline">← Báo nhanh quanh xóm</Link>
       <Suspense fallback={<Loading />}>
         <AlertDetail params={params} searchParams={searchParams as Promise<{ moi?: string; gop?: string }>} />
       </Suspense>

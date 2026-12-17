@@ -24,7 +24,7 @@ export function ApplyButton({ jobId, status, clash, mineHref = "/viec-toi-nhan" 
         <span className="font-semibold text-amber-900">✅ Đã nhận · đang chờ chủ ruộng chọn</span>
         <form action={withdrawJob}>
           <input type="hidden" name="job_id" value={jobId} />
-          <button className="py-2 text-stone-600 underline">Rút</button>
+          <button className="min-h-11 px-2 text-stone-600 underline">Rút việc</button>
         </form>
       </div>
     );

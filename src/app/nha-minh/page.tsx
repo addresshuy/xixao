@@ -8,6 +8,7 @@ import { localPhone, nextStepFor, todayVN } from "@/lib/constants";
 import { dong, FAMILY_ERRORS, FAMILY_MAX, loadFamily, SHOP_STATUS } from "@/lib/family";
 import { timeAgo } from "@/lib/feed";
 import { getCurrentProfile } from "@/lib/supabase/server";
+import { initial } from "@/lib/xom";
 import { leaveFamily, makeInvite, setEdit, setShopStatus } from "./actions";
 
 /** Nhà mình: ba mẹ mời con cháu ở xa; con cháu thấy ruộng nhà, góp tiền, mở trang bán hàng quê. */
@@ -55,7 +56,7 @@ async function FamilyContent({ searchParams }: { searchParams: Promise<{ vao?: s
           {children.map((l) => (
             <div key={l.child_id} className="flex flex-col gap-2 rounded-2xl border-2 border-stone-200 bg-white p-3" data-testid="child">
               <p className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sky-100 font-bold text-sky-900">{(l.person?.full_name ?? "?").split(" ").pop()?.[0]}</span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sky-100 font-bold text-sky-900">{initial(l.person?.full_name)}</span>
                 <span className="flex-1">
                   <b className="text-lg">{l.person?.full_name ?? "Người nhà"}</b>
                   <br />
@@ -155,7 +156,7 @@ async function FamilyContent({ searchParams }: { searchParams: Promise<{ vao?: s
 export default function FamilyPage({ searchParams }: PageProps<"/nha-minh">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/cua-toi" className="text-brand underline">← Của tôi</Link>
+      <Link href="/cua-toi" className="back text-brand underline">← Của tôi</Link>
       <h1 className="text-3xl font-extrabold text-brand">🏠 Nhà mình</h1>
       <p className="-mt-2 text-stone-600">Con cháu đi làm xa vẫn thấy ruộng nhà, nhắc nhau đúng lúc.</p>
       <Suspense fallback={<Loading />}>

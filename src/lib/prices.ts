@@ -121,6 +121,8 @@ export const SRC_LABEL = { bao: "Bà con báo", chot: "Đã chốt trên chợ",
 
 /** 7.200đ, 12.500đ */
 export const vnd = (n: number) => `${n.toLocaleString("vi-VN")}đ`;
+/** Khoảng giá làm tròn 100đ: "Từ 8.110đ" → "Từ 8.100đ" cho dễ đọc. */
+export const vnd100 = (n: number) => vnd(Math.round(n / 100) * 100);
 /** 7,2 (ngàn) để điền vào ô giá */
 export const thousands = (n: number) => String(n / 1000).replace(".", ",");
 

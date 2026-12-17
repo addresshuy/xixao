@@ -98,9 +98,9 @@ async function MyJobsContent({ searchParams }: { searchParams: Promise<{ moi?: s
     <div className="flex flex-col gap-5 pt-4">
       <div>
         {one ? (
-          <Link href="/viec-cua-toi" className="text-brand underline">← Tất cả việc tôi đăng</Link>
+          <Link href="/viec-cua-toi" className="back text-brand underline">← Tất cả việc tôi đăng</Link>
         ) : (
-          <Link href="/cua-toi" className="text-brand underline">← Ruộng nhà mình</Link>
+          <Link href="/cua-toi" className="back text-brand underline">← Ruộng nhà mình</Link>
         )}
         <h1 className="mt-2 text-3xl font-extrabold text-brand">{one ? "Chọn người làm" : "Việc tôi đã đăng"}</h1>
       </div>

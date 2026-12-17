@@ -51,7 +51,7 @@ async function PersonContent({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/nguoi-lam" className="text-brand underline">← Người làm gần tôi</Link>
+      <Link href="/nguoi-lam" className="back text-brand underline">← Người làm gần tôi</Link>
       <div className="flex items-center gap-4">
         <span className="flex h-19 w-19 shrink-0 items-center justify-center rounded-full border-3 border-brand bg-mint text-3xl font-extrabold text-brand-dark" aria-hidden>
           {initial(p.full_name)}
@@ -102,7 +102,7 @@ async function PersonContent({ params }: { params: Promise<{ id: string }> }) {
             <p className="font-bold text-brand-dark">✅ Bạn đã xác nhận biết nhà này{myVouch.relations.length ? `: ${myVouch.relations.map(relationLabel).join(", ")}` : ""}.</p>
             <form action={unvouch}>
               <input type="hidden" name="to" value={p.id} />
-              <button className="py-1 text-stone-600 underline">Rút lại</button>
+              <button className="min-h-11 text-stone-600 underline">Rút lại</button>
             </form>
           </div>
         ) : eligible ? (

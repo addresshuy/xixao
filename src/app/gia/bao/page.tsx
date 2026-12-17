@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Loading } from "@/components/loading";
 import { nextStepFor } from "@/lib/constants";
 import { loadBoard, loadCustomCrops } from "@/lib/price-board";
-import { COMMON_PRICE_CROPS, cropFromParam, findPriceCropByName, PRICE_CATALOG, priceCrop, trend, vnd, type PriceCrop } from "@/lib/prices";
+import { COMMON_PRICE_CROPS, cropFromParam, findPriceCropByName, PRICE_CATALOG, priceCrop, trend, vnd, vnd100, type PriceCrop } from "@/lib/prices";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { ReportForm, type PriceItem } from "./report-form";
 
@@ -37,7 +37,7 @@ async function ReportContent({ searchParams }: { searchParams: Promise<{ cay?: s
   const item = (c: PriceCrop): PriceItem => {
     const r = board.find((x) => x.crop === c.value);
     const d = day.find((x) => x.crop === c.value);
-    const ref = r?.median != null ? (r.low != null && r.high != null && r.high > r.low ? `${vnd(r.low)} – ${vnd(r.high)}` : vnd(r.median)) : null;
+    const ref = r?.median != null ? (r.low != null && r.high != null && r.high > r.low ? `${vnd100(r.low)} – ${vnd100(r.high)}` : vnd(r.median)) : null;
     const t = trend(d?.median ?? null, d?.prev_median ?? null);
     return { value: c.value, icon: c.icon, label: c.label, ref, price: d?.median ?? r?.median ?? null, today: d?.median != null, dir: t?.dir ?? null, pct: t?.pct ?? 0 };
   };
@@ -55,7 +55,7 @@ export default function ReportPage({ searchParams }: PageProps<"/gia/bao">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href="/gia" className="text-green-800 underline">← Giá nông sản</Link>
+        <Link href="/gia" className="back text-green-800 underline">← Giá nông sản</Link>
         <h1 className="mt-2 text-3xl font-bold text-brand">📣 Báo giá hôm nay</h1>
         <p className="text-stone-600">Thương lái mua ở chỗ bạn giá bao nhiêu? Báo để bà con khỏi bị ép giá.</p>
       </div>

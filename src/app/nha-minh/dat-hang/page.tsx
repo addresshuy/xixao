@@ -59,7 +59,7 @@ async function OpenShop({ searchParams }: { searchParams: Promise<{ nha?: string
 export default function OpenShopPage({ searchParams }: PageProps<"/nha-minh/dat-hang">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/nha-minh" className="text-brand underline">← Nhà mình</Link>
+      <Link href="/nha-minh" className="back text-brand underline">← Nhà mình</Link>
       <div>
         <h1 className="text-2xl font-extrabold text-brand">🧺 Đặt hàng nhà mình</h1>
         <p className="text-stone-600">Mở một trang để bạn bè, đồng nghiệp đặt hàng quê. Không cần cài app, chuyển khoản trực tiếp cho bạn.</p>

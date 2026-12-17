@@ -15,7 +15,7 @@ async function NewRequestContent() {
   return (
     <div className="flex flex-col gap-6 pt-4">
       <div>
-        <Link href="/cho/can-mua" className="text-brand underline">← Chợ</Link>
+        <Link href="/cho/can-mua" className="back text-brand underline">← Chợ</Link>
         <h1 className="mt-2 text-3xl font-extrabold text-brand">Đăng tin cần mua</h1>
         <p className="mt-1 text-stone-600">Chủ ruộng gần đó đang trồng loại này sẽ được báo, họ bấm “Tôi có hàng” để gửi giá cho bạn.</p>
       </div>

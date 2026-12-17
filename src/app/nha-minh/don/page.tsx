@@ -128,7 +128,7 @@ async function Orders({ searchParams }: { searchParams: Promise<{ id?: string; m
 export default function OrdersPage({ searchParams }: PageProps<"/nha-minh/don">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/nha-minh" className="text-brand underline">← Nhà mình</Link>
+      <Link href="/nha-minh" className="back text-brand underline">← Nhà mình</Link>
       <Suspense fallback={<Loading />}>
         <Orders searchParams={searchParams as Promise<{ id?: string; moi?: string }>} />
       </Suspense>

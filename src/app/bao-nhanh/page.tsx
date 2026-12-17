@@ -48,7 +48,7 @@ export default function AlertsPage() {
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href="/trang-chu" className="text-brand underline">← Trang chủ</Link>
+        <Link href="/trang-chu" className="back text-brand underline">← Trang chủ</Link>
         <h1 className="mt-2 text-3xl font-extrabold text-brand">Báo nhanh quanh xóm</h1>
       </div>
       <Suspense fallback={<Loading />}>

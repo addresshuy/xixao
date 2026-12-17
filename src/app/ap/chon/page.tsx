@@ -34,7 +34,7 @@ async function ChooseContent({ searchParams }: { searchParams: Promise<{ ve?: st
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href={profile!.hamlet_id ? `/ap/${profile!.hamlet_id}` : "/trang-chu"} className="text-brand underline">← Quay lại</Link>
+        <Link href={profile!.hamlet_id ? `/ap/${profile!.hamlet_id}` : "/trang-chu"} className="back text-brand underline">← Quay lại</Link>
         <h1 className="mt-2 text-3xl leading-tight font-extrabold text-brand">Nhà mình ở ấp nào?</h1>
         <p className="mt-1 text-stone-600">
           Xã {profile!.commune}

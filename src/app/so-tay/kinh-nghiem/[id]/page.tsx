@@ -104,7 +104,7 @@ async function TipContent({ params }: { params: Promise<{ id: string }> }) {
 export default function TipPage({ params }: PageProps<"/so-tay/kinh-nghiem/[id]">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/so-tay" className="text-green-800 underline">← Sổ tay nhà nông</Link>
+      <Link href="/so-tay" className="back text-green-800 underline">← Sổ tay nhà nông</Link>
       <Suspense fallback={<Loading />}>
         <TipContent params={params} />
       </Suspense>

@@ -20,8 +20,10 @@ export function VoiceTextarea({
   value: controlled,
   onValueChange,
   id,
+  "aria-label": ariaLabel,
 }: {
   name: string;
+  "aria-label"?: string;
   placeholder?: string;
   /** Muốn điều khiển từ ngoài (ví dụ bấm nút thêm chữ) thì truyền value + onValueChange. */
   value?: string;
@@ -75,6 +77,7 @@ export function VoiceTextarea({
   return (
     <div className="flex gap-2">
       <textarea
+        aria-label={ariaLabel}
         id={id}
         name={name}
         rows={3}

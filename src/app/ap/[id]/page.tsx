@@ -107,9 +107,9 @@ async function HamletContent({ params }: { params: Promise<{ id: string }> }) {
     <div className="flex flex-col gap-5">
       <header className="-mx-5 -mt-4 flex flex-col gap-1 bg-brand px-5 pt-5 pb-5 text-white">
         {mine ? (
-          <Link href="/ap/chon" className="font-semibold text-mint underline">‹ Đổi ấp</Link>
+          <Link href="/ap/chon" className="back font-semibold text-mint underline">‹ Đổi ấp</Link>
         ) : (
-          <Link href="/trang-chu" className="font-semibold text-mint underline">‹ Trang chủ</Link>
+          <Link href="/trang-chu" className="back font-semibold text-mint underline">‹ Trang chủ</Link>
         )}
         <h1 className="text-3xl leading-tight font-extrabold">{hamlet.name}</h1>
         <p className="opacity-90">

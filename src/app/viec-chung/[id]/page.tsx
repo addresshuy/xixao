@@ -134,7 +134,7 @@ async function TaskDetail({ params, searchParams }: { params: Promise<{ id: stri
 export default function TaskPage({ params, searchParams }: PageProps<"/viec-chung/[id]">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/viec-chung" className="text-brand underline">← Việc chung của xóm</Link>
+      <Link href="/viec-chung" className="back text-brand underline">← Việc chung của xóm</Link>
       <Suspense fallback={<Loading />}>
         <TaskDetail params={params} searchParams={searchParams as Promise<{ moi?: string }>} />
       </Suspense>

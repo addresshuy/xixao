@@ -16,7 +16,7 @@ async function NewGroupContent() {
   return (
     <div className="flex flex-col gap-4 pt-1">
       <div>
-        <Link href="/van-cong" className="text-brand underline">‹ Sổ vần công</Link>
+        <Link href="/van-cong" className="back text-brand underline">‹ Sổ vần công</Link>
         <h1 className="mt-1 text-3xl font-extrabold text-brand">Lập nhóm vần công</h1>
         <p className="text-stone-600">Vài nhà trong {hamlet.name} xoay vòng làm ruộng từng nhà. Mỗi nhà chọn ngày ruộng mình sẵn sàng.</p>
       </div>

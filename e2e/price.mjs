@@ -79,7 +79,7 @@ try {
   await p.goto(BASE + "/gia");
   let board = await text(p, "[data-testid=price-board]");
   ok("Gần tôi: trung vị 7.500đ, không tính giá ở xa", board.includes("7.500đ") && board.includes("2 bà con báo") && !board.includes("20.000"), board);
-  ok("Khoảng giá", board.includes("Từ 7.340đ đến 7.660đ"), board);
+  ok("Khoảng giá", board.includes("Từ 7.300đ đến 7.700đ"), board);
   ok("Xu hướng so tuần trước", board.includes("▲ Tăng 15%"), board);
   await p.goto(BASE + "/gia?xa=tat-ca");
   board = await text(p, "[data-testid=price-board]");
