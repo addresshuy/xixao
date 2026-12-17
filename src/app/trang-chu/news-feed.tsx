@@ -138,6 +138,13 @@ export async function NewsFeed({
     .sort((a, b) => b.item.at.localeCompare(a.item.at))
     .slice(0, LIMIT);
 
+  // Bài mình đã bấm Hay (nút Hay trên thẻ sáng lên)
+  const postIds = shown.filter((r) => r.item.kind === "post").map((r) => r.item.row.id as string);
+  const { data: likedRows } = postIds.length
+    ? await supabase.from("post_likes").select("post_id").eq("user_id", viewer.id).in("post_id", postIds)
+    : { data: [] };
+  const liked = new Set((likedRows ?? []).map((x) => x.post_id as string));
+
   const tag = (icon: string, text: string) => (
     <p className="mb-1 flex items-center gap-1 text-sm font-semibold text-stone-600">
       <span aria-hidden>{icon}</span> {text}
@@ -198,7 +205,7 @@ export async function NewsFeed({
         const p = it.row;
         return (
           <li key={`p${p.id}`} data-kind={p.kind}>
-            <PostCard p={p} author={p.author} distance={distance} />
+            <PostCard p={p} author={p.author} distance={distance} liked={liked.has(p.id)} />
           </li>
         );
       })}

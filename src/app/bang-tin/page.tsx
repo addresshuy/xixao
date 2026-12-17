@@ -49,6 +49,12 @@ async function FeedContent({ searchParams }: { searchParams: Promise<Search> }) 
     return r.sameCommune || (district !== "" && district === (p.district ?? "").trim().toLowerCase());
   });
 
+  // Bài mình đã bấm Hay (để nút Hay trên thẻ sáng lên)
+  const { data: likedRows } = shown.length
+    ? await supabase.from("post_likes").select("post_id").eq("user_id", userId).in("post_id", shown.map((p) => p.id))
+    : { data: [] };
+  const liked = new Set((likedRows ?? []).map((x) => x.post_id as string));
+
   const chip = (to: string, on: boolean, icon: string, text: string) => (
     <Link key={to + text} href={to} scroll={false} aria-current={on ? "true" : undefined} className={`chip ${on ? "bg-brand! text-white!" : ""}`}>
       <span className="chip-icon" aria-hidden>{icon}</span>
@@ -90,7 +96,7 @@ async function FeedContent({ searchParams }: { searchParams: Promise<Search> }) 
           const r = near.get(p.id)!;
           return (
             <li key={p.id}>
-              <PostCard p={p} author={p.author} distance={p.author_id === userId ? null : formatDistance(r.km, r.sameCommune)} />
+              <PostCard p={p} author={p.author} liked={liked.has(p.id)} distance={p.author_id === userId ? null : formatDistance(r.km, r.sameCommune)} />
             </li>
           );
         })}

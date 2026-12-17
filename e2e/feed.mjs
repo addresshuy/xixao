@@ -134,12 +134,12 @@ ok("Thẻ bài có loại + cây", await seen(W.getByText("🙋 Hỏi bà con"))
 await W.getByText("vết bệnh hình thoi").click();
 await W.waitForURL(`**/bang-tin/${pid}`);
 ok("Sổ tay gợi ý bài giống ngay dưới câu hỏi", await seen(W.getByText("Sổ tay có bài giống câu hỏi này")) && await seen(W.locator("a[href='/so-tay/lua/dao-on']")));
-await W.locator("#comment-body").fill("Đạo ôn đó. Rút nước bớt, ngưng bón đạm, phun thuốc có hoạt chất Tricyclazole lúc chiều mát, 5 ngày sau phun lại. Ruộng tui hết sau 1 tuần.");
+await W.locator("textarea[name=body]:visible").fill("Đạo ôn đó. Rút nước bớt, ngưng bón đạm, phun thuốc có hoạt chất Tricyclazole lúc chiều mát, 5 ngày sau phun lại. Ruộng tui hết sau 1 tuần.");
 await W.locator("input[name=photo_pick]").setInputFiles(photo);
 await W.getByRole("button", { name: "Gửi", exact: true }).click();
 ok("Trả lời hiện ra", await seen(W.getByText("Ruộng tui hết sau 1 tuần")));
 ok("Trả lời có ảnh", await seen(W.locator("img[alt='Ảnh kèm trả lời']")));
-ok("Ô trả lời được xoá sau khi gửi", (await W.locator("#comment-body").inputValue()) === "");
+ok("Ô trả lời được xoá sau khi gửi", (await W.locator("textarea[name=body]:visible").inputValue()) === "");
 ok("Đếm 1 trả lời", sql(`select comment_count from posts where id='${pid}'`) === "1");
 ok("Người hỏi được báo có trả lời", sql(`select count(*) from notifications where user_id='${aid}' and kind='post_comment' and url='/bang-tin/${pid}'`) === "1");
 // Trả lời thêm khi thông báo cũ chưa đọc thì không báo lặp
