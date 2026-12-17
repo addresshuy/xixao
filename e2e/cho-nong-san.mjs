@@ -43,6 +43,8 @@ process.on("uncaughtException", async (e) => {
 const fid = sql("select id from profiles where phone='84912345678'");
 const bid = sql("select id from profiles where phone='84900000002'");
 const other = sql("select id from profiles where phone='84987654321'");
+// Giữ vị trí cũ để trả lại cuối bài (bộ khác như price.mjs dựa vào)
+const before = sql(`select id||'|'||coalesce(lat::text,'null')||'|'||coalesce(lng::text,'null')||'|'||coalesce(district,'')||'|'||coalesce(commune,'') from profiles where id in ('${fid}','${bid}')`).split("\n");
 // Vị trí: cùng vùng Phong Điền, cách nhau vài km
 sql(`update profiles set role='farmer', lat=10.031, lng=105.781, district='Phong Điền', commune='Tân Phú', is_banned=false where id='${fid}'`);
 sql(`update profiles set role='buyer', lat=10.035, lng=105.785, district='Phong Điền', buy_crops='{}', buy_radius_km=30, is_banned=false where id='${bid}'`);
@@ -110,6 +112,7 @@ await bx.click();
 await B.waitForURL(/\/cho\/loai\/xoai/);
 ok("Trang Xoài có giá + so tuần trước", await seen(B.locator("[data-testid=crop-price]").getByText(/Tăng \d+% so với tuần trước/)));
 ok("Tab Đang bán 2 tin", (await B.locator("article").count()) === 2);
+ok("Giá từng ngày dễ đọc", await seen(B.locator("[data-testid=price-days]").getByText(/Giá lên 1.500đ\/ký/)));
 await B.getByRole("button", { name: "☆ Theo dõi" }).click();
 ok("Đang theo dõi", await seen(B.getByRole("button", { name: "⭐ Đã theo dõi" })));
 ok("buy_crops có xoài", sql(`select array_to_string(buy_crops, ',') from profiles where id='${bid}'`) === "xoai");
@@ -144,6 +147,10 @@ sql(`delete from plots where id='${PLOT}'`);
 sql(`update profiles set buy_crops='{}' where id='${bid}'`);
 sql(`delete from price_reports where author_id in ('${fid}','${bid}','${other}')`);
 sql("delete from produce_listings; delete from buy_requests");
+for (const r of before) {
+  const [id, lat, lng, district, commune] = r.split("|");
+  sql(`update profiles set lat=${lat}, lng=${lng}, district='${district}', commune='${commune}' where id='${id}'`);
+}
 await b.close();
 console.log(R.join("\n"));
 console.log(`${R.filter((x) => x.startsWith("PASS")).length}/${R.length}`);

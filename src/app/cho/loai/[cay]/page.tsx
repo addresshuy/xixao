@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
+import { PriceDays } from "@/components/price-days";
 import { ContactButtons } from "@/components/contact-buttons";
 import { CropThumb } from "@/components/crop-thumb";
 import { ListingCard, RequestCard } from "@/components/listing-card";
@@ -76,11 +77,6 @@ async function CropContent({ params, searchParams }: { params: Promise<{ cay: st
   const followed = followable && ((p.buy_crops ?? []) as string[]).includes(key);
   const today = todayVN();
 
-  // Biểu đồ 7 ngày: cột cao theo giá, cột thấp nhất vẫn thấy được
-  const max = Math.max(...days.map((x) => x.median), 1);
-  const min = Math.min(...days.map((x) => x.median), max);
-  const floor = Math.max(0, min - (max - min) * 0.5);
-  const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
   const price = row?.median ?? row?.ask_median ?? null;
 
   return (
@@ -129,21 +125,10 @@ async function CropContent({ params, searchParams }: { params: Promise<{ cay: st
         ) : (
           <p className="text-lg">Tuần này chưa có giá {info.label.toLowerCase()} {km == null ? "" : "quanh đây"}.</p>
         )}
-        {days.length > 1 && (
-          <div className="mt-3">
-            <div className="flex h-20 items-end gap-1.5" role="img" aria-label={`Giá từ ${vnd(days[0].median)} ngày ${ddmm(days[0].day)} đến ${vnd(days.at(-1)!.median)} ngày ${ddmm(days.at(-1)!.day)}`}>
-              {days.map((x) => (
-                <div key={x.day} className="flex-1 rounded-t bg-brand/80" style={{ height: `${Math.max(10, ((x.median - floor) / (max - floor)) * 100)}%` }} title={`${ddmm(x.day)}: ${vnd(x.median)}`} />
-              ))}
-            </div>
-            <div className="mt-1 flex justify-between text-sm text-stone-600">
-              <span>{ddmm(days[0].day)}</span>
-              <span>{ddmm(days.at(-1)!.day)}</span>
-            </div>
-          </div>
-        )}
         <Link href={priceHref(key)} className="mt-2 inline-flex min-h-11 items-center font-semibold text-brand underline">Xem bảng giá 30 ngày ›</Link>
       </section>
+
+      <PriceDays days={days} title="📅 Giá các ngày gần đây" />
 
       <div className="grid grid-cols-2 gap-2">
         {followable && (
