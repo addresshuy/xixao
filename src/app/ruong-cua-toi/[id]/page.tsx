@@ -159,18 +159,18 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
       {market && <MarketPulse {...market} />}
 
       {growing && (
-        <form action={setShareHarvest} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm" data-testid="share-harvest">
+        <form action={setShareHarvest} className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm" data-testid="share-harvest">
           <input type="hidden" name="id" value={plot.id} />
           <input type="hidden" name="on" value={plot.share_harvest ? "0" : "1"} />
-          <p className="min-w-0 flex-1">
-            <b>{plot.share_harvest ? "🛻 Thương lái đang thấy ngày thu" : "🛻 Cho thương lái thấy ngày thu?"}</b>
-            <span className="block text-sm text-stone-600">
+          <p>
+            <b className="text-lg">{plot.share_harvest ? "🛻 Thương lái đang thấy ngày thu" : "🛻 Cho thương lái thấy ngày thu?"}</b>
+            <span className="mt-1 block text-stone-600">
               {plot.share_harvest
                 ? "Họ thấy tên bạn, xã, ngày thu dự kiến và sản lượng ước để gọi hỏi giữ hàng. Không thấy vị trí ruộng."
                 : "Thương lái quanh đây thấy ngày thu dự kiến, sản lượng ước và gọi hỏi giữ hàng trước."}
             </span>
           </p>
-          <button className={plot.share_harvest ? "btn-soft shrink-0 px-4" : "btn-primary shrink-0 px-4"}>{plot.share_harvest ? "Tắt" : "Bật"}</button>
+          <button className={plot.share_harvest ? "btn-soft w-full" : "btn-primary w-full"}>{plot.share_harvest ? "Tắt, không cho xem nữa" : "Bật cho thương lái xem"}</button>
         </form>
       )}
 
