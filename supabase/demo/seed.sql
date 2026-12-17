@@ -409,4 +409,8 @@ begin
      350000, false, now() - interval '5 hours');
 end $$;
 
+-- Vườn mẫu cho thương lái thấy ngày thu (chợ → Sắp thu, migration 0027)
+update public.plots set share_harvest = true
+ where owner_id::text like 'd0000000-0000-4000-8000-%' and status = 'growing';
+
 commit;

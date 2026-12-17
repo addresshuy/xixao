@@ -14,6 +14,7 @@ export function RequestForm({
   lng,
   radius,
   defaultCrop,
+  defaultOther = null,
 }: {
   today: string;
   commune: string;
@@ -21,6 +22,7 @@ export function RequestForm({
   lng: number | null;
   radius: number;
   defaultCrop: string | null;
+  defaultOther?: string | null;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(createRequest, null);
   return (
@@ -32,7 +34,7 @@ export function RequestForm({
       }}
       className="flex flex-col gap-5"
     >
-      <CropPicker defaultCrop={defaultCrop} />
+      <CropPicker defaultCrop={defaultCrop} defaultOther={defaultOther} />
       <div>
         <label className="label" htmlFor="variety">Giống / loại (không bắt buộc)</label>
         <input id="variety" name="variety" className="input" placeholder="Ví dụ: OM18, ST25, Mít Thái" maxLength={60} />

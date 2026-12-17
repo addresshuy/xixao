@@ -12,13 +12,14 @@ export async function MarketTop({
   lng,
   tab,
 }: {
-  supabase: Supabase;
+  supabase?: Supabase;
   role: string;
-  lat: number | null;
-  lng: number | null;
+  lat?: number | null;
+  lng?: number | null;
   tab: "ban" | "mua";
 }) {
-  const { data } = await supabase.rpc("market_prices", { p_lat: lat, p_lng: lng, p_km: 50, p_days: 30 });
+  // Trang theo nông sản đã có giá trên từng thẻ: chỉ trang Cần mua còn dải giá
+  const { data } = supabase ? await supabase.rpc("market_prices", { p_lat: lat ?? null, p_lng: lng ?? null, p_km: 50, p_days: 30 }) : { data: null };
   const prices = ((data ?? []) as MarketPrice[]).filter((p) => p.deal_median != null || p.ask_median != null).slice(0, 8);
   const tabCls = (on: boolean) =>
     `flex min-h-12 flex-1 items-center justify-center rounded-full text-lg font-bold ${on ? "bg-brand text-white" : "text-brand-dark"}`;
@@ -26,7 +27,7 @@ export async function MarketTop({
   return (
     <>
       <header className="flex items-end justify-between gap-3">
-        <h1 className="text-3xl font-extrabold text-brand">Chợ nông sản</h1>
+        <h1 className="text-3xl font-extrabold text-brand">{role === "buyer" && tab === "ban" ? "Tìm hàng" : "Chợ nông sản"}</h1>
         {(role === "farmer" || role === "buyer") && (
           <Link href="/cho/cua-toi" className="shrink-0 rounded-full bg-mint px-4 py-2 font-semibold text-brand-dark">
             📦 Đơn của tôi
@@ -36,13 +37,14 @@ export async function MarketTop({
 
       <nav className="flex gap-1 rounded-full bg-mint p-1" aria-label="Xem">
         <Link href="/cho" className={tabCls(tab === "ban")} aria-current={tab === "ban" ? "page" : undefined}>
-          🧺 Hàng đang bán
+          🧺 Theo nông sản
         </Link>
         <Link href="/cho/can-mua" className={tabCls(tab === "mua")} aria-current={tab === "mua" ? "page" : undefined}>
           🛻 Cần mua
         </Link>
       </nav>
 
+      {supabase && (
       <section aria-labelledby="bang-gia" className="flex flex-col gap-2">
         <div className="flex items-end justify-between gap-2">
           <h2 id="bang-gia" className="text-lg font-bold">💹 Giá trên Xì Xào (30 ngày, quanh 50 km)</h2>
@@ -73,6 +75,7 @@ export async function MarketTop({
           </ul>
         )}
       </section>
+      )}
 
       {role === "farmer" && (
         <Link href="/cho/ban" className="btn-primary">

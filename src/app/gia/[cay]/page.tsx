@@ -121,7 +121,7 @@ async function DetailContent({ params, searchParams }: { params: Promise<{ cay: 
         </section>
       )}
 
-      <Link href={`/cho?loai=${cay}`} className="block py-2 text-center font-semibold text-brand underline">🧺 Xem {c.label.toLowerCase()} đang bán trên chợ</Link>
+      <Link href={`/cho/loai/${encodeURIComponent(cay)}`} className="block py-2 text-center font-semibold text-brand underline">🧺 Xem {c.label.toLowerCase()} đang bán trên chợ</Link>
 
       {admin.length > 0 && (
         <section className="flex flex-col gap-2 rounded-2xl border-2 border-dashed border-stone-300 p-3">
