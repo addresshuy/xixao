@@ -89,7 +89,7 @@ try {
   await p.goto(BASE + "/gia/lua");
   const recent = await text(p, "[data-testid=price-recent]");
   ok("Mới báo: giá, giống, xã, không tên", recent.includes("7.300đ") && recent.includes("OM 18") && recent.includes("Phú Hưng") && !recent.includes("0912") && !recent.includes("8491"), recent);
-  ok("Biểu đồ 30 ngày", (await p.locator(":text('Giá 30 ngày qua'):visible").count()) > 0);
+  ok("Giá từng ngày", (await p.locator("[data-testid=price-days]:visible").count()) > 0);
   ok("Thấy giá mình báo hôm nay + nút sửa", (await p.locator(":text('Hôm nay bạn báo 7.300đ'):visible").count()) > 0);
 
   // 5. Quản trị ẩn tin sai

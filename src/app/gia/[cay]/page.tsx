@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
+import { PriceDays } from "@/components/price-days";
 import { Loading } from "@/components/loading";
 import { nextStepFor, todayVN } from "@/lib/constants";
 import { timeAgo } from "@/lib/feed";
@@ -39,10 +40,6 @@ async function DetailContent({ params, searchParams }: { params: Promise<{ cay: 
   const t = r ? trend(r.median, r.prev_median) : null;
   const canReport = profile!.role === "farmer" || profile!.role === "buyer";
   const myToday = mine?.[0]?.report_date === todayVN() ? mine[0] : null;
-  const max = Math.max(...d.days.map((x) => x.median), 1);
-  const min = Math.min(...d.days.map((x) => x.median), max);
-  const floor = Math.max(0, min - (max - min) * 0.5); // cột thấp nhất vẫn thấy được
-  const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
   // Quản trị: tin báo gần đây có tên để ẩn tin sai
   const admin = profile!.is_admin
@@ -89,20 +86,7 @@ async function DetailContent({ params, searchParams }: { params: Promise<{ cay: 
         </div>
       )}
 
-      {d.days.length > 1 && (
-        <section aria-labelledby="bieu-do" className="rounded-2xl bg-white p-4 shadow-sm">
-          <h2 id="bieu-do" className="mb-2 text-lg font-bold">📈 Giá 30 ngày qua</h2>
-          <div className="flex h-36 items-end gap-1" role="img" aria-label={`Giá từ ${vnd(d.days[0].median)} ngày ${ddmm(d.days[0].day)} đến ${vnd(d.days.at(-1)!.median)} ngày ${ddmm(d.days.at(-1)!.day)}`}>
-            {d.days.map((x) => (
-              <div key={x.day} className="flex-1 rounded-t bg-brand/80" style={{ height: `${Math.max(8, ((x.median - floor) / (max - floor)) * 100)}%` }} title={`${ddmm(x.day)}: ${vnd(x.median)}`} />
-            ))}
-          </div>
-          <div className="mt-1 flex justify-between text-sm text-stone-600">
-            <span>{ddmm(d.days[0].day)} · {vnd(d.days[0].median)}</span>
-            <span>{ddmm(d.days.at(-1)!.day)} · {vnd(d.days.at(-1)!.median)}</span>
-          </div>
-        </section>
-      )}
+      <PriceDays days={d.days} title="📅 Giá từng ngày (30 ngày qua)" limit={10} />
 
       {d.recent.length > 0 && (
         <section aria-labelledby="moi-bao" className="flex flex-col gap-2">
