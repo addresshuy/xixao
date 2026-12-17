@@ -6,7 +6,7 @@ import { PhotoPicker, usePhotos } from "@/components/photo-picker";
 import { addComment, markSolved, type FormState, type SolveState } from "../actions";
 
 /** Ô trả lời / bình luận, kèm 1 ảnh. */
-export function CommentForm({ postId, question }: { postId: string; question: boolean }) {
+export function CommentForm({ postId, question, onSent, autoFocus = false }: { postId: string; question: boolean; onSent?: () => void; autoFocus?: boolean }) {
   const photos = usePhotos(1);
   const formRef = useRef<HTMLFormElement>(null);
   const clearPhotos = photos.clear;
@@ -15,6 +15,7 @@ export function CommentForm({ postId, question }: { postId: string; question: bo
     if (!r?.error) {
       formRef.current?.reset();
       clearPhotos();
+      onSent?.();
     }
     return r;
   }, null);
@@ -31,8 +32,8 @@ export function CommentForm({ postId, question }: { postId: string; question: bo
       className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm"
     >
       <input type="hidden" name="post_id" value={postId} />
-      <label className="label" htmlFor="comment-body">{question ? "Bạn biết cách? Trả lời giúp bà con" : "Viết bình luận"}</label>
-      <textarea id="comment-body" name="body" rows={3} maxLength={1000} required className="input" placeholder={question ? "Mình từng bị vậy, mình làm thế này..." : "Viết gì đó..."} />
+      <label className="label" htmlFor={`comment-body-${postId}`}>{question ? "Bạn biết cách? Trả lời giúp bà con" : "Viết bình luận"}</label>
+      <textarea id={`comment-body-${postId}`} name="body" rows={3} autoFocus={autoFocus} maxLength={1000} required className="input" placeholder={question ? "Mình từng bị vậy, mình làm thế này..." : "Viết gì đó..."} />
       <PhotoPicker state={photos} label="Thêm ảnh" small />
       {state?.error && <p role="alert" className="font-semibold text-red-700">{state.error}</p>}
       <button disabled={pending} className="btn-primary">{pending ? "Đang gửi..." : "Gửi"}</button>

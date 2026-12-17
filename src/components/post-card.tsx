@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { ExpertBadge } from "@/components/expert-badge";
+import { PostActions } from "@/app/bang-tin/post-actions";
 import { cropLabelOf, postKind, postPhotoUrl, timeAgo, type Author, type Post } from "@/lib/feed";
 
-/** Thẻ bài trên bảng tin xóm. Chạm vào để xem và bình luận. */
-export function PostCard({ p, author, distance }: { p: Post; author: Author | null; distance?: string | null }) {
+/** Thẻ bài trên bảng tin xóm. Chạm nội dung để xem cả bài; bấm Hay / Bình luận ngay tại chỗ. */
+export function PostCard({ p, author, distance, liked = false }: { p: Post; author: Author | null; distance?: string | null; liked?: boolean }) {
   const k = postKind(p.kind);
   const crop = cropLabelOf(p);
   const shown = p.photos.slice(0, 4);
   return (
-    <Link href={`/bang-tin/${p.id}`} className="card flex flex-col gap-3 active:scale-[.99]">
+    <article className="card flex flex-col gap-3">
+    <Link href={`/bang-tin/${p.id}`} className="flex flex-col gap-3 active:scale-[.99]">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-lg leading-tight font-bold">
@@ -36,10 +38,10 @@ export function PostCard({ p, author, distance }: { p: Post; author: Author | nu
           ))}
         </div>
       )}
-      <p className="flex gap-5 font-semibold text-stone-600">
-        <span>👍 {p.like_count} Hay</span>
-        <span>💬 {p.comment_count} {p.kind === "hoi" ? "trả lời" : "bình luận"}</span>
-      </p>
     </Link>
+      {p.status !== "hidden" && (
+        <PostActions postId={p.id} likes={p.like_count} comments={p.comment_count} liked={liked} question={p.kind === "hoi"} />
+      )}
+    </article>
   );
 }

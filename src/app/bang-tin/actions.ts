@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { findCrop, OTHER_CROP } from "@/lib/crops";
-import { MAX_POST_PHOTOS, POST_KINDS } from "@/lib/feed";
+import { AUTHOR_COLUMNS, COMMENT_COLUMNS, MAX_POST_PHOTOS, POST_KINDS } from "@/lib/feed";
 import { findPest } from "@/lib/pests";
 import { pushAfter } from "@/lib/push-after";
 import { createClient } from "@/lib/supabase/server";
@@ -180,4 +180,39 @@ export async function setNotifyQuestions(formData: FormData) {
   const { supabase, userId } = await me();
   await supabase.from("profiles").update({ notify_questions: formData.get("on") === "1" }).eq("id", userId);
   refresh();
+}
+
+export type SheetComment = {
+  id: number;
+  author: string;
+  expert: boolean;
+  body: string;
+  photo: string | null;
+  created_at: string;
+  solution: boolean;
+};
+
+/** Bình luận của 1 bài, để mở khung bình luận ngay trên bảng tin (không chuyển trang). */
+export async function loadComments(postId: string): Promise<SheetComment[]> {
+  if (!isUuid(postId)) return [];
+  const { supabase, userId } = await me();
+  const { data } = await supabase
+    .from("post_comments")
+    .select(`${COMMENT_COLUMNS}, author:profiles!post_comments_author_id_fkey(${AUTHOR_COLUMNS})`)
+    .eq("post_id", postId)
+    .order("created_at", { ascending: true })
+    .limit(200);
+  type Row = { id: number; author_id: string; body: string; photo: string | null; is_solution: boolean; status: string; created_at: string; author: { full_name: string | null; expert: boolean } | null };
+  return ((data ?? []) as unknown as Row[])
+    .filter((c) => c.status === "ok" || c.author_id === userId)
+    .sort((a, b) => Number(b.is_solution) - Number(a.is_solution) || a.created_at.localeCompare(b.created_at))
+    .map((c) => ({
+      id: c.id,
+      author: c.author?.full_name ?? "Bà con",
+      expert: !!c.author?.expert,
+      body: c.body,
+      photo: c.photo,
+      created_at: c.created_at,
+      solution: c.is_solution,
+    }));
 }
