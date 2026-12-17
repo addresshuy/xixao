@@ -212,6 +212,15 @@ export async function setPlotStatus(formData: FormData) {
   refresh();
 }
 
+/** Bật / tắt cho thương lái thấy ngày thu dự kiến của thửa (chợ → Sắp thu). */
+export async function setShareHarvest(formData: FormData) {
+  const { supabase, userId } = await requireFarmer();
+  const id = String(formData.get("id") ?? "");
+  const on = formData.get("on") === "1";
+  await supabase.from("plots").update({ share_harvest: on }).eq("id", id).eq("owner_id", userId);
+  refresh();
+}
+
 export async function deletePlot(formData: FormData) {
   const { supabase, userId } = await requireFarmer();
   await supabase.from("plots").delete().eq("id", String(formData.get("id") ?? "")).eq("owner_id", userId);

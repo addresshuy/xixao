@@ -47,7 +47,7 @@ export function MarketPulse({
         <p className="mt-1 text-lg text-stone-700">Tuần này chưa ai báo giá {cropLabel.toLowerCase()} gần bạn.</p>
       )}
       <div className="mt-2 flex flex-col gap-1 text-lg">
-        <Link href={`/cho?loai=${crop}`} className="flex min-h-11 items-center justify-between rounded-xl bg-white px-3">
+        <Link href={`/cho/loai/${crop}`} className="flex min-h-11 items-center justify-between rounded-xl bg-white px-3">
           <span>🧺 Bà con đang chào bán</span>
           <b>{sellers} tin ›</b>
         </Link>

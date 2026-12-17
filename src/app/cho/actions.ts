@@ -9,6 +9,7 @@ import { readLatLng } from "@/lib/geo";
 import { FREQUENCIES, marketCrop, OFFER_ERRORS, parseQtyInput, QUALITY } from "@/lib/market";
 import { parsePriceInput } from "@/lib/money";
 import { pushAfter } from "@/lib/push-after";
+import { HARVEST_ERRORS } from "@/lib/market-crops";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string } | null;
@@ -276,4 +277,34 @@ export async function rateOffer(formData: FormData) {
   if (existing) await supabase.from("ratings").update({ stars, comment }).eq("id", existing.id);
   else await supabase.from("ratings").insert({ offer_id: id, from_id: userId, to_id: to, stars, comment });
   refresh();
+}
+
+/** Thương lái theo dõi / bỏ theo dõi 1 loại (buy_crops): có tin bán mới loại này quanh họ thì được báo. */
+export async function toggleFollow(formData: FormData) {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (!userId) redirect("/dang-nhap");
+  const crop = String(formData.get("crop") ?? "");
+  if (!marketCrop(crop) || crop === "khac") return;
+  const { data: p } = await supabase.from("profiles").select("role, buy_crops").eq("id", userId).maybeSingle();
+  if (p?.role !== "buyer") return;
+  const cur = (p.buy_crops ?? []) as string[];
+  const next = cur.includes(crop) ? cur.filter((c) => c !== crop) : [...cur, crop].slice(0, 20);
+  await supabase.from("profiles").update({ buy_crops: next }).eq("id", userId);
+  refresh();
+}
+
+/** Thương lái hỏi giữ hàng 1 vườn sắp thu: báo chủ vườn. */
+export async function askHarvest(_prev: OfferState, formData: FormData): Promise<OfferState> {
+  const supabase = await createClient();
+  const id = String(formData.get("plot") ?? "");
+  if (!isUuid(id)) return { ok: false, msg: "Không tìm thấy vườn." };
+  const { data, error } = await supabase.rpc("harvest_interest", { p_plot: id });
+  if (error) return { ok: false, msg: "Chưa gửi được, bạn thử lại nhé." };
+  if (data === "ok") {
+    pushAfter();
+    return { ok: true, msg: "Đã báo chủ vườn. Họ sẽ gọi lại cho bạn." };
+  }
+  return { ok: data === "already", msg: HARVEST_ERRORS[data as string] ?? "Chưa gửi được." };
 }

@@ -126,7 +126,7 @@ ok("Báo thương lái có hàng mới", sql(`select count(*) from notifications
 
 // 3. Thương lái xem chợ, gửi giá
 cur = B;
-await B.goto(BASE + "/cho");
+await B.goto(BASE + "/cho/loai/lua");
 const card = B.locator("article").filter({ hasText: "Lúa · OM18" });
 ok("Tin hiện trên chợ, có khoảng cách", await seen(card.getByText(/km/)));
 await B.screenshot({ path: SHOT + "51-cho.png", fullPage: true });

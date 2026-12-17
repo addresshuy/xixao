@@ -19,7 +19,7 @@ import { distanceKm } from "@/lib/geo";
 import { loadReports, outbreaksFor, OUTBREAK_DAYS, OUTBREAK_KM } from "@/lib/outbreaks";
 import { aiEnabled } from "@/lib/ai";
 import { PestRow } from "../../so-tay/pest-row";
-import { deletePlot, setPlotStatus, updateHarvest } from "../actions";
+import { deletePlot, setPlotStatus, setShareHarvest, updateHarvest } from "../actions";
 import { CostCard } from "./cost-card";
 import { PriceCard } from "./price-card";
 import { CheckButton, HirePicker, StageProgress, type StagePest, type TaskRow } from "./task-list";
@@ -157,6 +157,22 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
       </div>
 
       {market && <MarketPulse {...market} />}
+
+      {growing && (
+        <form action={setShareHarvest} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm" data-testid="share-harvest">
+          <input type="hidden" name="id" value={plot.id} />
+          <input type="hidden" name="on" value={plot.share_harvest ? "0" : "1"} />
+          <p className="min-w-0 flex-1">
+            <b>{plot.share_harvest ? "🛻 Thương lái đang thấy ngày thu" : "🛻 Cho thương lái thấy ngày thu?"}</b>
+            <span className="block text-sm text-stone-600">
+              {plot.share_harvest
+                ? "Họ thấy tên bạn, xã, ngày thu dự kiến và sản lượng ước để gọi hỏi giữ hàng. Không thấy vị trí ruộng."
+                : "Thương lái quanh đây thấy ngày thu dự kiến, sản lượng ước và gọi hỏi giữ hàng trước."}
+            </span>
+          </p>
+          <button className={plot.share_harvest ? "btn-soft shrink-0 px-4" : "btn-primary shrink-0 px-4"}>{plot.share_harvest ? "Tắt" : "Bật"}</button>
+        </form>
+      )}
 
       {growing && (
         <section className="rounded-3xl bg-white p-4 shadow-sm ring-2 ring-green-700/20">
