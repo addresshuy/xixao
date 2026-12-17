@@ -82,7 +82,7 @@ export function TileSheet({
             {icon}
           </span>
           {value != null && <span className="max-w-full truncate text-sm font-bold leading-tight">{value}</span>}
-          <span className="max-w-full truncate text-xs font-semibold leading-tight text-stone-600">{sub ?? label}</span>
+          <span className="max-w-full truncate text-sm font-semibold leading-tight text-stone-600">{sub ?? label}</span>
         </button>
       ) : variant === "wide" ? (
         <button
@@ -113,7 +113,7 @@ export function TileSheet({
         </span>
         <span className="text-sm font-semibold text-stone-700">{label}</span>
         {value != null && <span className="text-lg font-bold leading-tight">{value}</span>}
-        {sub != null && <span className="text-xs leading-tight text-stone-600">{sub}</span>}
+        {sub != null && <span className="text-sm leading-tight text-stone-600">{sub}</span>}
         </button>
       )}
       <dialog

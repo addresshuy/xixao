@@ -118,7 +118,7 @@ export function JobForm({
             ))}
           </div>
           <div className="mt-2">
-            <VoiceTextarea id="note" name="note" value={extra} onValueChange={setExtra} placeholder="Ví dụ: tưới nước sau khi thắp đèn, mang theo bình xịt" />
+            <VoiceTextarea id="note" name="note" aria-label="Ghi thêm việc" value={extra} onValueChange={setExtra} placeholder="Ví dụ: tưới nước sau khi thắp đèn, mang theo bình xịt" />
           </div>
           <details className="mt-3">
             <summary className="cursor-pointer py-2 text-stone-700">
@@ -145,7 +145,7 @@ export function JobForm({
         <span className="label">{n(3)}. Cần mấy người?</span>
         <div className="flex items-center gap-3">
           <button type="button" className="h-14 w-14 shrink-0 rounded-full bg-mint text-3xl text-brand-dark" onClick={() => setWorkers((n) => Math.max(1, n - 1))} aria-label="Bớt 1 người">−</button>
-          <input name="workers_needed" type="number" min={1} max={100} inputMode="numeric" className="input text-center text-2xl font-bold" value={workers} onChange={(e) => setWorkers(Math.max(1, Number(e.target.value) || 1))} />
+          <input name="workers_needed" aria-label="Số người cần" type="number" min={1} max={100} inputMode="numeric" className="input text-center text-2xl font-bold" value={workers} onChange={(e) => setWorkers(Math.max(1, Number(e.target.value) || 1))} />
           <button type="button" className="h-14 w-14 shrink-0 rounded-full bg-mint text-3xl text-brand-dark" onClick={() => setWorkers((n) => Math.min(100, n + 1))} aria-label="Thêm 1 người">+</button>
         </div>
       </div>
@@ -186,6 +186,7 @@ export function JobForm({
           <input
             id="wage_amount"
             name="wage_amount"
+            aria-label="Tiền công (ngàn đồng)"
             inputMode="decimal"
             className="input text-2xl font-bold"
             placeholder="350"
@@ -203,7 +204,7 @@ export function JobForm({
             </label>
           ))}
         </div>
-        <input name="wage_note" className="input mt-2" placeholder="Ghi thêm: bao cơm trưa, trả cuối ngày..." maxLength={100} />
+        <input name="wage_note" aria-label="Ghi thêm về tiền công" className="input mt-2" placeholder="Ghi thêm: bao cơm trưa, trả cuối ngày..." maxLength={100} />
       </fieldset>
 
       <div>
@@ -221,7 +222,7 @@ export function JobForm({
       {!fromPlan && (
         <div>
           <span className="label">Ghi chú (bấm 🎤 để nói)</span>
-          <VoiceTextarea name="note" placeholder="Ví dụ: 3 công lúa, có bao cơm trưa" />
+          <VoiceTextarea name="note" aria-label="Ghi chú" placeholder="Ví dụ: 3 công lúa, có bao cơm trưa" />
         </div>
       )}
 

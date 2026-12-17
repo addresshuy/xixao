@@ -30,7 +30,7 @@ const PROCESSORS = [
 export default function PrivacyPage() {
   return (
     <article className="flex flex-col gap-4 pb-8 leading-relaxed">
-      <Link href="/" className="text-brand underline">← Xì Xào</Link>
+      <Link href="/" className="back text-brand underline">← Xì Xào</Link>
       <h1 className="text-3xl font-extrabold text-brand">Chính sách quyền riêng tư</h1>
       <p className="text-stone-600">Phiên bản {TERMS_VERSION}. Áp dụng theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.</p>
 

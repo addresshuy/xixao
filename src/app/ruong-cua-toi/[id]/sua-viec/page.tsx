@@ -24,7 +24,7 @@ async function EditTasks({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href={`/ruong-cua-toi/${id}`} className="text-green-800 underline">← {plot.name}</Link>
+        <Link href={`/ruong-cua-toi/${id}`} className="back text-green-800 underline">← {plot.name}</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">
           {crop.icon} Việc cho {crop.label.toLowerCase()}
         </h1>

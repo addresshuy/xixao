@@ -61,7 +61,7 @@ async function SwapContent() {
   return (
     <div className="flex flex-col gap-5 pt-1">
       <div>
-        <Link href="/cua-toi" className="text-brand underline">‹ Của tôi</Link>
+        <Link href="/cua-toi" className="back text-brand underline">‹ Của tôi</Link>
         <h1 className="mt-1 text-3xl font-extrabold text-brand">Sổ vần công</h1>
         <p className="text-stone-600">Đổi công với bà con{hamlet ? ` ${hamlet.name}` : ""}: tính bằng công (ngày làm), không giữ tiền.</p>
       </div>
@@ -161,7 +161,7 @@ async function SwapContent() {
             </span>
             <form action={cancelSwap}>
               <input type="hidden" name="id" value={e.id} />
-              <button className="py-1 underline">Huỷ</button>
+              <button className="min-h-11 px-2 underline">Huỷ</button>
             </form>
           </div>
         ))}

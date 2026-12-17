@@ -32,7 +32,7 @@ export default async function ArticlePage({ params }: PageProps<"/so-tay/bai/[sl
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href={back.href} className="text-green-800 underline">← {back.label}</Link>
+        <Link href={back.href} className="back text-green-800 underline">← {back.label}</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">{a.icon} {a.title}</h1>
         <p className="text-stone-600">
           {crop ? `${crop.icon} ${crop.label} · ` : ""}{TOPIC_LABEL[a.topic].label}

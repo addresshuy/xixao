@@ -135,7 +135,7 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
           {mine && (
             <form action={deletePost}>
               <input type="hidden" name="id" value={p.id} />
-              <button className="py-1 text-sm text-stone-600 underline">🗑️ Xoá bài</button>
+              <button className="min-h-11 text-stone-600 underline">🗑️ Xoá bài</button>
             </form>
           )}
         </div>
@@ -222,7 +222,7 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
               {c.author_id === userId && !c.is_solution && (
                 <form action={deleteComment}>
                   <input type="hidden" name="id" value={c.id} />
-                  <button className="py-1 text-sm text-stone-600 underline">🗑️ Xoá</button>
+                  <button className="min-h-11 px-1 text-stone-600 underline">🗑️ Xoá</button>
                 </form>
               )}
               {c.author_id !== userId && <ReportButton commentId={c.id} what="bình luận" />}
@@ -238,7 +238,7 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
 export default function PostPage({ params, searchParams }: PageProps<"/bang-tin/[id]">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/bang-tin" className="text-brand underline">← Bảng tin xóm</Link>
+      <Link href="/bang-tin" className="back text-brand underline">← Bảng tin xóm</Link>
       <Suspense fallback={<Loading />}>
         <PostContent params={params} searchParams={searchParams as Promise<{ moi?: string }>} />
       </Suspense>

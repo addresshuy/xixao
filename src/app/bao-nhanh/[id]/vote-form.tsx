@@ -10,10 +10,12 @@ export function VoteForm({ id, salt, mine }: { id: string; salt: boolean; mine: 
     <form action={action} className="flex flex-col gap-2" data-testid="vote-form">
       <input type="hidden" name="id" value={id} />
       {salt && (
-        <label className="flex items-center gap-2 rounded-2xl bg-sky-50 p-3">
-          <span className="flex-1 font-semibold">Chỗ bạn đo được bao nhiêu? (nếu có máy)</span>
-          <input name="measure" inputMode="decimal" aria-label="Độ mặn chỗ tôi" className="input w-24 text-center text-xl font-bold" placeholder="2,5" />
-          <b>‰</b>
+        <label className="flex flex-col gap-2 rounded-2xl bg-sky-50 p-3">
+          <span className="font-semibold">Chỗ bạn đo được bao nhiêu? (nếu có máy)</span>
+          <span className="flex items-center gap-2">
+            <input name="measure" inputMode="decimal" aria-label="Độ mặn chỗ tôi" className="input max-w-32 text-center text-xl font-bold" placeholder="2,5" />
+            <b className="text-xl">‰</b>
+          </span>
         </label>
       )}
       <div className="flex gap-2">

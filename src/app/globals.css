@@ -57,6 +57,11 @@ body {
   @apply w-full rounded-2xl border-2 border-stone-300 bg-white px-4 py-3 text-lg outline-none focus:border-brand;
 }
 
+/* Link quay lại (← …): vùng bấm cao 44px cho ngón tay cô chú, chữ không nhỏ hơn. */
+.back {
+  @apply inline-flex min-h-11 items-center self-start pr-3;
+}
+
 .label {
   @apply mb-1 block font-semibold;
 }

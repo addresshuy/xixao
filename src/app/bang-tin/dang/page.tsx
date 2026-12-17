@@ -29,7 +29,7 @@ export default function NewPostPage({ searchParams }: PageProps<"/bang-tin/dang"
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href="/bang-tin" className="text-brand underline">← Bảng tin xóm</Link>
+        <Link href="/bang-tin" className="back text-brand underline">← Bảng tin xóm</Link>
         <h1 className="mt-2 text-3xl font-bold text-brand">✏️ Viết bài</h1>
       </div>
       <Suspense fallback={<Loading />}>

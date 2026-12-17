@@ -33,7 +33,7 @@ async function NotificationsContent() {
   return (
     <div className="flex flex-col gap-5 pt-4">
       <div>
-        <Link href="/trang-chu" className="text-green-800 underline">← Trang chủ</Link>
+        <Link href="/trang-chu" className="back text-green-800 underline">← Trang chủ</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">Thông báo</h1>
       </div>
 

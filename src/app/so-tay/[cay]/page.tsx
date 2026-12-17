@@ -25,7 +25,7 @@ export default async function CropPestsPage({ params }: PageProps<"/so-tay/[cay]
   return (
     <div className="flex flex-col gap-5 pt-4">
       <div>
-        <Link href="/so-tay" className="text-green-800 underline">← Sổ tay</Link>
+        <Link href="/so-tay" className="back text-green-800 underline">← Sổ tay</Link>
         <h1 className="mt-2 flex items-center gap-2 text-3xl font-bold text-green-800">
           <CropThumb k={crop.value} icon={crop.icon} size="h-14 w-14" />
           {crop.label}

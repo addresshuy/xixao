@@ -6,7 +6,7 @@ import { Loading } from "@/components/loading";
 import { nextStepFor, todayVN } from "@/lib/constants";
 import { timeAgo } from "@/lib/feed";
 import { loadBoard } from "@/lib/price-board";
-import { cropFromParam, PRICE_DAYS, PRICE_KM, priceCrop, priceHref, SRC_LABEL, sourceNote, trend, vnd, type PriceDetail } from "@/lib/prices";
+import { cropFromParam, PRICE_DAYS, PRICE_KM, priceCrop, priceHref, SRC_LABEL, sourceNote, trend, vnd, vnd100, type PriceDetail } from "@/lib/prices";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { deleteMyReport, hideReport } from "../actions";
 
@@ -61,7 +61,7 @@ async function DetailContent({ params, searchParams }: { params: Promise<{ cay: 
           <>
             <p className="text-stone-600">Giá tham khảo {PRICE_DAYS} ngày qua</p>
             <p className="text-4xl font-extrabold text-brand">{vnd(r.median)}<span className="text-lg font-semibold text-stone-600">/ký</span></p>
-            {r.low != null && r.high != null && r.high > r.low && <p className="text-lg">Từ {vnd(r.low)} đến {vnd(r.high)}</p>}
+            {r.low != null && r.high != null && r.high > r.low && <p className="text-lg">Từ {vnd100(r.low)} đến {vnd100(r.high)}</p>}
             <p className="text-stone-600">{sourceNote(r)}</p>
             {t && <p className={`mt-1 font-bold ${t.dir === "up" ? "text-green-800" : t.dir === "down" ? "text-red-800" : "text-stone-700"}`}>{t.text} so với tuần trước ({vnd(r.prev_median!)})</p>}
             {r.ask_median != null && <p className="mt-1 text-stone-700">Giá chào bán trên chợ: {vnd(r.ask_median)} ({r.ask_n} tin)</p>}
@@ -149,7 +149,7 @@ export default function CropPricePage({ params, searchParams }: PageProps<"/gia/
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href="/gia" className="text-green-800 underline">← Giá nông sản</Link>
+        <Link href="/gia" className="back text-green-800 underline">← Giá nông sản</Link>
         <Suspense fallback={<h1 className="mt-2 text-3xl font-bold text-brand">Giá</h1>}>
           <Title params={params} />
         </Suspense>

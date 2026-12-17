@@ -37,7 +37,7 @@ async function AskContent({ searchParams }: { searchParams: Promise<{ cay?: stri
   return (
     <div className="flex flex-col gap-5 pt-4">
       <div>
-        <Link href={plot ? `/ruong-cua-toi/${plot.id}` : "/so-tay"} className="text-green-800 underline">← Quay lại</Link>
+        <Link href={plot ? `/ruong-cua-toi/${plot.id}` : "/so-tay"} className="back text-green-800 underline">← Quay lại</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">📷 Hỏi AI về sâu bệnh</h1>
       </div>
       <AskForm

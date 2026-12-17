@@ -62,7 +62,7 @@ async function NewJobContent({ searchParams }: { searchParams: Promise<Prefill> 
   return (
     <div className="flex flex-col gap-6 pt-4">
       <div>
-        <Link href="/trang-chu" className="text-brand underline">← Quay lại</Link>
+        <Link href="/trang-chu" className="back text-brand underline">← Quay lại</Link>
         <h1 className="mt-2 text-3xl font-extrabold text-brand">Đăng việc cần người</h1>
         {plotName && <p className="mt-1 text-stone-600">Cho thửa: <b>{plotName}</b></p>}
       </div>

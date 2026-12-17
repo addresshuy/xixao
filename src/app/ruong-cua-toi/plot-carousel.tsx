@@ -117,7 +117,7 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
               <div className="px-4 pb-4">
                 <ol className="flex justify-between gap-1" aria-label={`Giai đoạn: ${stages[p.stage]?.label}`}>
                   {stages.map((s, i) => (
-                    <li key={s.label} className={`flex flex-1 flex-col items-center rounded-xl py-1 text-center text-xs font-semibold leading-tight ${i === p.stage ? "bg-brand text-white" : i < p.stage ? "bg-white/80 text-brand-dark" : "bg-white/40 text-stone-500"}`}>
+                    <li key={s.label} className={`flex flex-1 flex-col items-center rounded-xl py-1 text-center text-sm font-semibold leading-tight ${i === p.stage ? "bg-brand text-white" : i < p.stage ? "bg-white/80 text-brand-dark" : "bg-white/40 text-stone-500"}`}>
                       <span className="text-xl leading-none" aria-hidden>{s.icon}</span>
                       {s.label}
                     </li>

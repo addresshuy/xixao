@@ -33,7 +33,8 @@ export const VOUCH_LIMIT = 30;
 
 /** Chữ cái đầu của tên gọi (chữ cuối trong tên), để vẽ ảnh đại diện tròn. */
 export function initial(name: string | null | undefined) {
-  const w = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  // Bỏ phần trong ngoặc: "Minh (con chú Bảy)" → M, "Ba Tân (vựa trái cây)" → T.
+  const w = (name ?? "").replace(/\([^)]*\)?/g, " ").trim().split(/\s+/).filter(Boolean);
   return (w[w.length - 1]?.[0] ?? "?").toUpperCase();
 }
 

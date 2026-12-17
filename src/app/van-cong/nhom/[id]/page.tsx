@@ -12,7 +12,8 @@ import { RainNote } from "./rain-note";
 
 type Turn = { user_id: string; work_date: string | null; cong: number | null; note: string | null; p: { full_name: string | null } | null };
 
-const WEEKDAY = ["CN", "Th 2", "Th 3", "Th 4", "Th 5", "Th 6", "Th 7"];
+// Ghi rõ "Thứ 4" (không viết tắt "Th 4" dễ đọc nhầm thành tháng 4).
+const WEEKDAY = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
 
 /** Nhóm vần công: lịch làm ruộng từng nhà theo ngày, mỗi nhà chọn ngày của mình, báo cả nhóm. */
 async function GroupContent({ params }: { params: Promise<{ id: string }> }) {
@@ -41,7 +42,7 @@ async function GroupContent({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="flex flex-col gap-4 pt-1">
       <div>
-        <Link href="/van-cong" className="text-brand underline">‹ Sổ vần công</Link>
+        <Link href="/van-cong" className="back text-brand underline">‹ Sổ vần công</Link>
         <h1 className="mt-1 text-3xl leading-tight font-extrabold text-brand">{group.name}</h1>
         <p className="text-stone-600">
           {turns.length} nhà{group.hamlet ? ` · ${group.hamlet.name}` : ""} · cả nhóm làm ruộng từng nhà
@@ -66,8 +67,8 @@ async function GroupContent({ params }: { params: Promise<{ id: string }> }) {
           return (
             <li key={x.user_id} className={`rounded-2xl p-3 ${isNext ? "bg-mint" : done ? "bg-stone-50" : "border border-stone-200 bg-white"}`}>
               <div className="flex items-center gap-3">
-                <span className="flex w-14 shrink-0 flex-col items-center">
-                  <b className="text-xl leading-none">{d ? d.getDate() : "?"}</b>
+                <span className="flex w-16 shrink-0 flex-col items-center">
+                  <b className="text-xl leading-none">{d ? `${d.getDate()}/${d.getMonth() + 1}` : "?"}</b>
                   <span className="text-sm text-stone-600">{d ? WEEKDAY[d.getDay()] : "chưa chọn"}</span>
                 </span>
                 <span className="min-w-0 flex-1">

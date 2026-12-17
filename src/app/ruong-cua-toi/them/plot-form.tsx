@@ -241,8 +241,8 @@ export function PlotForm({
       <div>
         <span className="label">3. Diện tích</span>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-          <input name="area" inputMode="decimal" className="input" placeholder="Ví dụ: 5" />
-          <select name="area_unit" className="input w-28" defaultValue="cong">
+          <input name="area" aria-label="Diện tích" inputMode="decimal" className="input" placeholder="Ví dụ: 5" />
+          <select name="area_unit" aria-label="Đơn vị diện tích" className="input w-28" defaultValue="cong">
             <option value="cong">công</option>
             <option value="ha">ha</option>
             <option value="m2">m²</option>

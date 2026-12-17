@@ -47,7 +47,7 @@ async function WorkersContent({ searchParams }: { searchParams: Promise<{ loai?:
   return (
     <div className="flex flex-col gap-5 pt-4">
       <div>
-        <Link href="/cua-toi" className="text-green-800 underline">← Ruộng nhà mình</Link>
+        <Link href="/cua-toi" className="back text-green-800 underline">← Ruộng nhà mình</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">Người làm gần bạn</h1>
         {ranked.length > 0 && (
           <p className="mt-1 text-stone-600">

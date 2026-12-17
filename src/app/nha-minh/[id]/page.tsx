@@ -147,7 +147,7 @@ async function HomeFarm({ params }: { params: Promise<{ id: string }> }) {
 export default function HomeFarmPage({ params }: PageProps<"/nha-minh/[id]">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/nha-minh" className="text-brand underline">← Nhà mình</Link>
+      <Link href="/nha-minh" className="back text-brand underline">← Nhà mình</Link>
       <Suspense fallback={<Loading />}>
         <HomeFarm params={params} />
       </Suspense>

@@ -49,7 +49,7 @@ async function Board() {
 export default function SalinityPage() {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/bao-nhanh" className="text-brand underline">← Báo nhanh quanh xóm</Link>
+      <Link href="/bao-nhanh" className="back text-brand underline">← Báo nhanh quanh xóm</Link>
       <h1 className="text-2xl font-extrabold">🌊 Độ mặn hôm nay quanh đây</h1>
       <p className="text-stone-700">Số bà con tự đo trong 24 giờ qua, trong khoảng 20 km. Trên 2‰ thì đừng lấy nước tưới lúa.</p>
       <Suspense fallback={<Loading />}>

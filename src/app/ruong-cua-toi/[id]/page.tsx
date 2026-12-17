@@ -131,7 +131,7 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href="/ruong-cua-toi" className="text-green-800 underline">← Ruộng của tôi</Link>
+        <Link href="/ruong-cua-toi" className="back text-green-800 underline">← Ruộng của tôi</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">
           {crop?.icon} {plot.name}
         </h1>

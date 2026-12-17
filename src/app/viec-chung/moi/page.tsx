@@ -26,7 +26,7 @@ async function NewTask() {
 export default function NewTaskPage() {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/viec-chung" className="text-brand underline">← Việc chung của xóm</Link>
+      <Link href="/viec-chung" className="back text-brand underline">← Việc chung của xóm</Link>
       <div>
         <h1 className="text-2xl font-extrabold text-brand">🤝 Rủ bà con làm việc chung</h1>
         <p className="text-stone-600">Nạo vét kênh, đắp bờ bao, bơm nước, sửa cầu, đám tiệc, đám tang cần phụ.</p>

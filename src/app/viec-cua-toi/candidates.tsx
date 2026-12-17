@@ -18,7 +18,9 @@ const ORDER: Record<string, number> = { chosen: 0, pending: 1, none: 2, later: 3
 export const sortCandidates = (list: Candidate[]) => list.sort((a, b) => ORDER[a.status ?? "none"] - ORDER[b.status ?? "none"]);
 
 const timeVN = (iso: string) =>
-  new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(iso));
+  new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", timeZone: "Asia/Ho_Chi_Minh", hourCycle: "h23" })
+    .format(new Date(iso))
+    .replace(/-/g, "/");
 
 function Decide({ jobId, workerId, decision, label, primary, danger }: { jobId: string; workerId: string; decision: string; label: string; primary?: boolean; danger?: boolean }) {
   return (

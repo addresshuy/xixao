@@ -93,7 +93,8 @@ export function timeAgo(iso: string, now = Date.now()) {
   if (d === 1) return "Hôm qua";
   if (d < 7) return `${d} ngày trước`;
   const dt = new Date(iso);
-  return dt.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", timeZone: "Asia/Ho_Chi_Minh" });
+  // vi-VN in ra "07-12"; bà con quen viết "07/12".
+  return dt.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).replace(/-/g, "/");
 }
 
 export const cropLabelOf = (p: { crop: string | null; crop_label: string | null }) =>

@@ -20,7 +20,7 @@ const RULES = [
 export default function TermsPage() {
   return (
     <article className="flex flex-col gap-4 pb-8 leading-relaxed">
-      <Link href="/" className="text-brand underline">← Xì Xào</Link>
+      <Link href="/" className="back text-brand underline">← Xì Xào</Link>
       <h1 className="text-3xl font-extrabold text-brand">Điều khoản sử dụng</h1>
       <p className="text-stone-600">Phiên bản {TERMS_VERSION}. Đơn vị vận hành: {OPERATOR.name}.</p>
       <ol className="flex flex-col gap-3">
