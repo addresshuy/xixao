@@ -46,6 +46,7 @@ export default async function PestPage({ params }: PageProps<"/so-tay/[cay]/[ben
           <h2 className="text-xl font-bold">🧪 Hoạt chất tham khảo</h2>
           <p className="mt-1 text-lg">{p.actives.join(" · ")}</p>
           <p className="mt-1 text-stone-600">Đưa tên hoạt chất cho đại lý thuốc để chọn thuốc phù hợp.</p>
+          <Link href={`/thuoc/${crop.value}/${p.key}`} className="btn-soft mt-3">💊 Xem thuốc, giá, ngày cách ly</Link>
         </section>
       )}
       <section className="rounded-2xl bg-red-50 p-4 text-red-950">

@@ -15,6 +15,7 @@ import { getCurrentProfile } from "@/lib/supabase/server";
 import { OfferForm } from "../offer-form";
 import { OfferRow, type OfferPerson } from "../offer-row";
 import { StatusButton } from "../status-button";
+import { FarmDiary } from "../farm-diary";
 
 const PERSON = "id, full_name, phone, rating_avg, rating_count, expert";
 type Row = Listing & { owner: OfferPerson | null };
@@ -43,6 +44,7 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
     .eq("listing_id", l.id)
     .order("created_at", { ascending: false });
   const offers = (offerData ?? []) as unknown as OfferWithPeople[];
+  const { data: diary } = l.plot_id ? await supabase.rpc("listing_inputs", { p_listing: l.id }) : { data: null };
   const { data: rated } = await supabase.from("ratings").select("offer_id, stars").eq("from_id", userId).in("offer_id", offers.map((o) => o.id));
   const starsOf = (oid: string) => rated?.find((r) => r.offer_id === oid)?.stars ?? null;
 
@@ -90,6 +92,8 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
         {mine && l.status === "open" && <StatusButton id={l.id} kind="listing" to="sold" label="✅ Đã bán hết" />}
         {mine && (l.status === "sold" || l.status === "expired") && <StatusButton id={l.id} kind="listing" to="open" label="🔁 Mở bán lại" />}
       </ListingCard>
+
+      <FarmDiary diary={diary} crop={l.crop} readyFrom={l.ready_from > today ? l.ready_from : today} mine={mine} plotId={l.plot_id} />
 
       {mine ? (
         <section className="flex flex-col gap-3">

@@ -25,10 +25,12 @@ import { PriceCard } from "./price-card";
 import { CheckButton, HirePicker, StageProgress, type StagePest, type TaskRow } from "./task-list";
 import { MarketPulse } from "./market-pulse";
 import { VarietyCard } from "./variety-card";
+import { InputLogCard } from "./input-log";
+import { INPUT_LOG_COLUMNS, safeFrom, type InputLog } from "@/lib/thuoc";
 
-async function PlotDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ mo?: string }> }) {
+async function PlotDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ mo?: string; "da-ghi"?: string }> }) {
   const { id } = await params;
-  const { mo } = await searchParams;
+  const { mo, "da-ghi": daGhi } = await searchParams;
   const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
   if (profile?.role !== "farmer") redirect("/trang-chu");
@@ -39,6 +41,9 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
   const plot = data as Plot;
   const { data: costRows } = await supabase.from("plot_costs").select(COST_COLUMNS).eq("plot_id", plot.id).order("spent_on", { ascending: false });
   const costs = (costRows ?? []) as Cost[];
+  const { data: inputRows } = await supabase.from("plot_inputs").select(INPUT_LOG_COLUMNS).eq("plot_id", plot.id).order("used_on", { ascending: false }).order("created_at", { ascending: false });
+  const inputs = (inputRows ?? []) as InputLog[];
+  const safe = safeFrom(inputs);
   const crop = cropOf(plot);
   const custom = isCustom(crop);
   const plan = planOf(plot);
@@ -298,6 +303,18 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
             )}
           </TileSheet>
         )}
+        {(
+          <TileSheet
+            icon="💊"
+            label="Thuốc, phân"
+            value={safe && growing ? (safe <= plot.harvest_date ? "✅ Đủ cách ly" : "⚠️ Chưa đủ") : inputs.length ? `${inputs.length} lần` : "Ghi"}
+            tone={safe && growing && safe > plot.harvest_date ? "bg-red-50" : "bg-sky-50"}
+            title="Nhật ký thuốc, phân"
+            defaultOpen={mo === "nhat-ky"}
+          >
+            <InputLogCard plotId={plot.id} crop={plot.crop} logs={inputs} harvest={plot.harvest_date} justSaved={!!daGhi} />
+          </TileSheet>
+        )}
         {growing && (
           <TileSheet icon="👥" label="Thuê người" value={todo.length ? "Chọn việc" : "—"} tone="bg-amber-50" title="Thuê người làm" defaultOpen={mo === "thue"}>
             <HirePicker plotId={plot.id} rows={rows} preselect={next ? [next.key] : []} />
@@ -344,7 +361,7 @@ export default function PlotPage({ params, searchParams }: PageProps<"/ruong-cua
   return (
     <>
       <Suspense fallback={<Loading />}>
-        <PlotDetail params={params} searchParams={searchParams as Promise<{ mo?: string }>} />
+        <PlotDetail params={params} searchParams={searchParams as Promise<{ mo?: string; "da-ghi"?: string }>} />
       </Suspense>
       <AppNav />
     </>

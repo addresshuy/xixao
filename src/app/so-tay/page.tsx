@@ -82,6 +82,13 @@ export default function HandbookPage({ searchParams }: PageProps<"/so-tay">) {
           <span className="text-stone-700">Người đã gặp rồi sẽ chỉ cách</span>
         </span>
       </Link>
+      <Link href="/thuoc" className="flex items-center gap-4 rounded-3xl bg-white p-4 shadow-sm" data-testid="thuoc-entry">
+        <span className="text-4xl" aria-hidden>💊</span>
+        <span>
+          <b className="block text-xl leading-tight">Thuốc & phân, giá thuốc</b>
+          <span className="text-stone-700">Thuốc cho từng sâu bệnh, lịch bón phân, giá quanh đây</span>
+        </span>
+      </Link>
       <Suspense>
         <Search searchParams={searchParams as Promise<{ q?: string }>} />
       </Suspense>
