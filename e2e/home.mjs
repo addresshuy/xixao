@@ -21,6 +21,8 @@ const clean = () => {
   sql("delete from posts where body like 'test-home%'");
 };
 clean();
+// Ghi lại vị trí / huyện / vai trò trước khi đổi, để chạy xong trả về như cũ (viec-chung.mjs chạy sau vẫn đúng)
+const saved = sql("select coalesce(string_agg(format('update profiles set role=%L, lat=%L, lng=%L, district=%L, commune=%L where id=%L;', role, lat, lng, district, commune, id), ' '), '') from profiles where phone in ('84900000002','84912345678','84987654321')");
 sql(`update profiles set role='buyer', lat=10.33, lng=105.93, district='Châu Thành' where id='${B}'`);
 sql(`update profiles set lat=10.3, lng=105.9, district='Châu Thành' where id='${F}'`);
 // worker.mjs dời người làm về Cần Thơ: đặt lại gần ruộng để bài test không phụ thuộc thứ tự chạy
@@ -132,6 +134,7 @@ ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.loca
 }
 await b.close();
 clean();
+execSync(`psql -qAt ${DB}`, { input: saved });
 console.log(R.join("\n"));
 console.log(`${R.filter((x) => x.startsWith("PASS")).length}/${R.length}`);
 process.exit(R.some((x) => x.startsWith("FAIL")) ? 1 : 0);

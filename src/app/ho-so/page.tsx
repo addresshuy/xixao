@@ -45,7 +45,8 @@ async function ProfilePageContent() {
             { href: "/thu-chi", label: "💰 Sổ thu chi" },
             { href: "/ap", label: "🏡 Ấp của tôi" },
             { href: "/van-cong", label: "🤝 Sổ vần công" },
-            { href: "/ho-so/huy-hieu", label: "🌟 Huy hiệu Nông dân giỏi" },
+            // Huy hiệu dành cho người làm ruộng giỏi: đội máy không cần thấy
+            ...(profile.role === "worker" || profile.expert ? [{ href: "/ho-so/huy-hieu", label: "🌟 Huy hiệu Nông dân giỏi" }] : []),
             { href: "/so-tay", label: aiEnabled() ? "📖 Sổ tay nhà nông, hỏi AI" : "📖 Sổ tay nhà nông" },
             { href: "/cho", label: "🧺 Chợ nông sản" },
           ];

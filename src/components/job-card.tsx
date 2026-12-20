@@ -39,6 +39,7 @@ export function JobCard({
   ownerMood,
   spotsLeft,
   full = false,
+  main = false,
 }: {
   job: Job;
   children?: React.ReactNode;
@@ -48,6 +49,8 @@ export function JobCard({
   ownerMood?: { icon: string; label: string; note: string | null } | null;
   spotsLeft?: number | null;
   full?: boolean;
+  /** Trang chi tiết của tin: tên việc là tiêu đề chính (h1). */
+  main?: boolean;
 }) {
   const s = SKILLS.find((x) => x.value === job.job_type);
   const wage = formatWage(job.wage_amount, job.wage_unit);
@@ -56,6 +59,8 @@ export function JobCard({
   const sub = [postedByLine(ownerName, job.for_name), ownerRating, job.commune].filter(Boolean).join(" · ");
   // Tin đăng từ tiến độ mùa vụ: tên việc làm tiêu đề, loại việc lùi xuống dòng phụ
   const { tasks, extra } = splitJobNote(job.note);
+  // Trang chi tiết: tên việc là tiêu đề chính của trang
+  const Heading = main ? "h1" : "h3";
 
   const body = (
     <>
@@ -64,7 +69,7 @@ export function JobCard({
           {s?.icon ?? "🧑‍🌾"}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="line-clamp-2 text-lg leading-tight font-bold">{tasks.length ? tasks.join(" · ") : (s?.label ?? job.job_type)}</h3>
+          <Heading className="line-clamp-2 text-lg leading-tight font-bold">{tasks.length ? tasks.join(" · ") : (s?.label ?? job.job_type)}</Heading>
           {tasks.length > 0 && <p className="truncate text-sm text-stone-600">{s?.label ?? job.job_type}</p>}
           <p className="truncate text-stone-600">{sub}</p>
         </div>

@@ -41,6 +41,8 @@ type Item =
   | { kind: "post"; at: string; row: FeedPost };
 
 const LIMIT = 80;
+/** Mỗi lần hiện 15 tin, bấm "Xem thêm" hiện thêm 15 (trang chủ đỡ dài, đỡ vuốt). */
+export const PAGE = 15;
 
 /**
  * Bảng tin trang chủ: việc làm, nông sản đang bán, tin cần mua, bài hỏi đáp / kinh nghiệm / khoe mùa / rao vặt,
@@ -52,6 +54,8 @@ export async function NewsFeed({
   loai,
   all,
   members = null,
+  pages = 1,
+  moreHref,
 }: {
   supabase: Supabase;
   viewer: Viewer;
@@ -59,6 +63,10 @@ export async function NewsFeed({
   all: boolean;
   /** Lọc "Trong ấp": chỉ tin của các nhà trong ấp (kể cả mình). */
   members?: Set<string> | null;
+  /** Số lần đã bấm "Xem thêm" + 1. */
+  pages?: number;
+  /** Link hiện thêm tin (trang kế). */
+  moreHref?: string;
 }) {
   const want = (k: string) => !loai || loai === k;
   const wantPost = !loai || POST_KINDS.some((k) => k.value === loai);
@@ -137,9 +145,11 @@ export async function NewsFeed({
     })
     .sort((a, b) => b.item.at.localeCompare(a.item.at))
     .slice(0, LIMIT);
+  const total = shown.length;
+  const visible = shown.slice(0, PAGE * pages);
 
   // Bài mình đã bấm Hay (nút Hay trên thẻ sáng lên)
-  const postIds = shown.filter((r) => r.item.kind === "post").map((r) => r.item.row.id as string);
+  const postIds = visible.filter((r) => r.item.kind === "post").map((r) => r.item.row.id as string);
   const { data: likedRows } = postIds.length
     ? await supabase.from("post_likes").select("post_id").eq("user_id", viewer.id).in("post_id", postIds)
     : { data: [] };
@@ -158,7 +168,7 @@ export async function NewsFeed({
           Chưa có tin nào {members ? "trong ấp " : all ? "" : "gần bạn "}. Bạn đăng tin đầu tiên cho xóm nhé!
         </li>
       )}
-      {shown.map(({ item: it, km, sameCommune }) => {
+      {visible.map(({ item: it, km, sameCommune }) => {
         const distance = it.kind === "post" && it.row.author_id === viewer.id ? null : formatDistance(km, sameCommune);
         if (it.kind === "viec") {
           const j = it.row;
@@ -209,7 +219,14 @@ export async function NewsFeed({
           </li>
         );
       })}
-      {shown.length === LIMIT && (
+      {visible.length < total && moreHref && (
+        <li>
+          <Link href={moreHref} scroll={false} className="btn-soft w-full" data-testid="feed-more">
+            Xem thêm tin ({Math.min(PAGE, total - visible.length)} tin nữa)
+          </Link>
+        </li>
+      )}
+      {visible.length === total && total === LIMIT && (
         <li className="text-center">
           <Link href="/bang-tin" className="font-semibold text-brand underline">Xem thêm bài trên Bảng tin xóm</Link>
         </li>

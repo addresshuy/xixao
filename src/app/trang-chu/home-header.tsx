@@ -29,7 +29,7 @@ export function HomeHeader({
   const hasMood = role === "farmer" || worker;
   const moodText = mood ? (worker ? (isLooking(mood) ? "Đang rảnh" : "Đang bận") : mood.label) : undefined;
   return (
-    <header className="flex items-center gap-3">
+    <header className="flex items-start gap-3">
       {hasMood ? (
         <TileSheet variant="avatar" icon={avatar} label="Trạng thái" value={moodText} sub={mood?.icon} title={worker ? "Trạng thái tìm việc" : "Trạng thái của bạn"}>
           <MoodCard mood={mood} role={role} />
@@ -39,13 +39,17 @@ export function HomeHeader({
           {avatar}
         </Link>
       )}
-      <h1 className="min-w-0 flex-1 text-2xl leading-tight font-extrabold text-brand">
-        <span className="block truncate text-base font-medium text-stone-600">
-          Chào {name}
-          {moodText ? ` · ${moodText}` : ""}
-        </span>
-        {title}
-      </h1>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-base font-medium text-stone-600">Chào {name}</p>
+        <h1 className="text-2xl leading-tight font-extrabold text-brand">{title}</h1>
+        {moodText && (
+          // Trạng thái thành nhãn riêng, xuống dòng được, không bị cắt chữ
+          <p className="mt-1 inline-flex max-w-full items-start gap-1 rounded-2xl bg-mint px-2 py-0.5 text-sm font-semibold text-brand-dark" data-testid="header-mood">
+            {mood?.icon && <span aria-hidden>{mood.icon}</span>}
+            <span>{moodText}</span>
+          </p>
+        )}
+      </div>
       <Link
         href="/thong-bao"
         className="relative flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-mint text-brand"

@@ -16,7 +16,9 @@ import {
   type Listing,
 } from "@/lib/market";
 
-function Head({ icon, crop, photo, title, sub, badge }: { icon: string; crop?: string; photo?: string | null; title: string; sub: string; badge?: string | null }) {
+function Head({ icon, crop, photo, title, sub, badge, main }: { icon: string; crop?: string; photo?: string | null; title: string; sub: string; badge?: string | null; main?: boolean }) {
+  // Trang chi tiết (không phải thẻ trong danh sách): tên hàng là tiêu đề chính
+  const Heading = main ? "h1" : "h3";
   return (
     <div className="flex items-center gap-3">
       {photo ? (
@@ -28,7 +30,7 @@ function Head({ icon, crop, photo, title, sub, badge }: { icon: string; crop?: s
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <h3 className="text-lg leading-tight font-bold">{title}</h3>
+        <Heading className="text-lg leading-tight font-bold">{title}</Heading>
         <p className="truncate text-stone-600">{sub}</p>
       </div>
       {badge && <span className="shrink-0 rounded-full bg-stone-100 px-3 py-1 text-sm font-semibold text-stone-700">{badge}</span>}
@@ -60,7 +62,7 @@ export function ListingCard({
   const sub = [owner, ownerRating, l.commune].filter(Boolean).join(" · ");
   const body = (
     <>
-      <Head icon={cropIcon(l.crop)} crop={l.crop === "khac" ? l.crop_label : l.crop} photo={l.photos[0]} title={title} sub={sub} badge={l.status !== "open" ? LISTING_STATUS_LABEL[l.status] : null} />
+      <Head icon={cropIcon(l.crop)} crop={l.crop === "khac" ? l.crop_label : l.crop} photo={l.photos[0]} title={title} sub={sub} badge={l.status !== "open" ? LISTING_STATUS_LABEL[l.status] : null} main={!link} />
       <p className="text-2xl font-extrabold text-brand">{formatPricePerKg(l.price_per_kg)}</p>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-stone-800">
         <span>⚖️ {formatQty(l.quantity_kg)}</span>
@@ -113,7 +115,7 @@ export function RequestCard({
   const sub = [buyerName, buyerRating, r.commune].filter(Boolean).join(" · ");
   const body = (
     <>
-      <Head icon="🛻" title={title} sub={sub} badge={r.status !== "open" ? REQUEST_STATUS_LABEL[r.status] : null} />
+      <Head icon="🛻" title={title} sub={sub} badge={r.status !== "open" ? REQUEST_STATUS_LABEL[r.status] : null} main={!link} />
       <p className="text-2xl font-extrabold text-brand">{formatPriceRange(r.price_min, r.price_max)}</p>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-stone-800">
         <span>⚖️ {formatQty(r.quantity_kg)}</span>
