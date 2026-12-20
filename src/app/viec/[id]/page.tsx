@@ -61,6 +61,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
       <JobCard
         job={job}
         full
+        main
         distance={distance}
         ownerName={job.owner?.full_name}
         ownerRating={formatRating(job.owner?.rating_avg, job.owner?.rating_count)}

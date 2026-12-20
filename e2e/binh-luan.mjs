@@ -39,6 +39,8 @@ async function session(phone) {
 const fid = sql("select id from profiles where phone='84912345678'");
 const wid = sql("select id from profiles where phone='84987654321'");
 sql(`delete from posts where body like 'test-bl%'`);
+// Đặt người làm gần chủ ruộng (bài nằm trong "Gần tôi"), không phụ thuộc bộ test nào chạy trước
+sql(`update profiles w set lat=f.lat + 0.01, lng=f.lng + 0.01, commune=f.commune, district=f.district from profiles f where f.id='${fid}' and w.id='${wid}'`);
 const P = sql(`insert into posts (author_id, kind, body, commune, district, lat, lng) select '${fid}', 'hoi', 'test-bl Lúa bị vàng lá, bà con chỉ giùm', commune, district, lat, lng from profiles where id='${fid}' returning id`).split("\n")[0];
 sql(`insert into post_comments (post_id, author_id, body) values ('${P}', '${fid}', 'test-bl Ruộng tui ở Tân Phú')`);
 

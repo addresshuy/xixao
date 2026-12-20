@@ -77,7 +77,8 @@ await f.goto(BASE + "/nguoi-lam");
 const cards = f.locator("article");
 await cards.first().waitFor();
 const firstName = await cards.first().locator("h3").innerText();
-ok("Người đang rảnh lên trước", firstName === "Anh Bảy", firstName);
+// Tên có thể kèm huy hiệu / nhãn phía sau: so phần đầu
+ok("Người đang rảnh lên trước", firstName.trim().startsWith("Anh Bảy"), firstName);
 ok("Thấy câu trạng thái", await seen(f.getByText("Đang đói meo râu, cần bơm ít máu")));
 ok("Thấy người đang bận", await seen(f.getByText("Đang bận làm cho ông Tư rồi, gọi lại sau đi")));
 ok("Thấy sở trường + kinh nghiệm", await seen(cards.first().getByText("Chạy máy cày kỹ")) && await seen(cards.first().getByText("7 năm kinh nghiệm")));

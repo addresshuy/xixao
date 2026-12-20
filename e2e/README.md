@@ -46,6 +46,6 @@ node e2e/worker.mjs
 
 Biến môi trường: `BASE_URL` (mặc định `http://localhost:3123`), `CHROME_PATH` (đường dẫn Chrome nếu không dùng trình duyệt của Playwright), `SHOT_DIR` (nơi lưu ảnh chụp, mặc định `/tmp/xixao-shots/`).
 
-Số test trong config Supabase: `0912345678` (chủ ruộng), `0987654321` (người làm), `0900000001` (tài khoản để thử xoá; `feed.mjs` dùng làm Nông dân giỏi), `0900000002` (thương lái, cho `market.mjs`), mã OTP `123456`. `market.mjs` và `feed.mjs` cần storage-api, nên khi chạy nó bỏ `storage-api` khỏi danh sách `-x`. `pest-alert.mjs` và `price.mjs` dùng `0900000001` làm nông dân thứ hai: nếu vừa chạy `launch.mjs` (xoá tài khoản này) thì chạy `feed.mjs` trước để tạo lại. Kịch bản `tiles.mjs` cần sẵn vài thửa ruộng của chủ ruộng test.
+Số test trong config Supabase: `0912345678` (chủ ruộng), `0987654321` (người làm), `0900000001` (tài khoản để thử xoá; `feed.mjs` dùng làm Nông dân giỏi), `0900000002` (thương lái, cho `market.mjs`), mã OTP `123456`. `market.mjs` và `feed.mjs` cần storage-api, nên khi chạy nó bỏ `storage-api` khỏi danh sách `-x`. `thu-chi.mjs` chạy sau `market.mjs` (cần lô hàng đã giao của thương lái). Giữa hai lần đăng nhập cùng số cần cách nhau 5 giây (giới hạn gửi OTP). `pest-alert.mjs` và `price.mjs` dùng `0900000001` làm nông dân thứ hai: nếu vừa chạy `launch.mjs` (xoá tài khoản này) thì chạy `feed.mjs` trước để tạo lại. Kịch bản `tiles.mjs` cần sẵn vài thửa ruộng của chủ ruộng test.
 
 Mỗi kịch bản in `PASS` / `FAIL` từng bước và dòng cuối là số bước đạt, ví dụ `22/22`.

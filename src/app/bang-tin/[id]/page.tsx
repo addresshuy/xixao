@@ -98,6 +98,7 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
       )}
 
       <article className="card flex flex-col gap-3">
+        <h1 className="sr-only">{k.label}: {defaultTitle}</h1>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-lg leading-tight"><Name a={p.author} /></p>

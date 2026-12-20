@@ -18,14 +18,15 @@ import { HomeHeader } from "./home-header";
 import { hamletMemberIds, loadHamlet } from "@/lib/xom";
 import { FEED_KINDS, NewsFeed } from "./news-feed";
 
-type Search = { loai?: string; xa?: string };
+type Search = { loai?: string; xa?: string; xem?: string };
 
 type Scope = "gan" | "ap" | "tat-ca";
 
-function href(loai: string | null, scope: Scope) {
+function href(loai: string | null, scope: Scope, pages = 1) {
   const q = new URLSearchParams();
   if (loai) q.set("loai", loai);
   if (scope !== "gan") q.set("xa", scope);
+  if (pages > 1) q.set("xem", String(pages));
   const s = q.toString();
   return s ? `/trang-chu?${s}` : "/trang-chu";
 }
@@ -42,6 +43,7 @@ async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) 
   const hamlet = await loadHamlet(supabase, profile!.hamlet_id);
   const scope: Scope = sp.xa === "tat-ca" ? "tat-ca" : sp.xa === "ap" && hamlet ? "ap" : "gan";
   const all = scope === "tat-ca";
+  const pages = Math.min(Math.max(1, Number.parseInt(sp.xem ?? "1", 10) || 1), 6);
   const members = scope === "ap" && hamlet ? await hamletMemberIds(supabase, hamlet.id) : null;
 
   const [{ count: unread }, board, alerts, tasks] = await Promise.all([
@@ -130,7 +132,7 @@ async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) 
         </Link>
       )}
 
-      <NewsFeed supabase={supabase} viewer={{ ...profile!, id: userId }} loai={loai} all={all} members={members} />
+      <NewsFeed supabase={supabase} viewer={{ ...profile!, id: userId }} loai={loai} all={all} members={members} pages={pages} moreHref={href(loai, scope, pages + 1)} />
     </div>
   );
 }
