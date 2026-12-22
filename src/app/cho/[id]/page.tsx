@@ -16,18 +16,19 @@ import { OfferForm } from "../offer-form";
 import { OfferRow, type OfferPerson } from "../offer-row";
 import { StatusButton } from "../status-button";
 import { FarmDiary } from "../farm-diary";
+import { BuyersNear, NeedTruckBanner } from "./buyers-near";
 
 const PERSON = "id, full_name, phone, rating_avg, rating_count, expert";
 type Row = Listing & { owner: OfferPerson | null };
 type OfferWithPeople = Offer & { buyer: OfferPerson | null; farmer: OfferPerson | null };
 
 /** Chi tiết tin bán: ảnh, giá, chất lượng; thương lái gửi giá; chủ tin xem và trả lời các đề nghị. */
-async function ListingDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ moi?: string }> }) {
+async function ListingDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ moi?: string; xe?: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
-  const { moi } = await searchParams;
+  const { moi, xe } = await searchParams;
 
   const { data } = await supabase
     .from("produce_listings")
@@ -102,8 +103,13 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
           {offers.map((o) => (
             <OfferRow key={o.id} o={o} viewerId={userId} other={o.buyer} myStars={starsOf(o.id)} />
           ))}
+          <NeedTruckBanner supabase={supabase} listingId={l.id} buyerIds={offers.filter((o) => o.status === "accepted").map((o) => o.buyer_id)} />
         </section>
-      ) : (
+      ) : null}
+      {mine && l.status === "open" && (
+        <BuyersNear supabase={supabase} l={l} tab={xe === "khong" ? "khong" : "co"} offered={new Set(offers.map((o) => o.buyer_id))} />
+      )}
+      {!mine && (
         <>
           {offers.map((o) => (
             <OfferRow key={o.id} o={o} viewerId={userId} other={o.farmer} myStars={starsOf(o.id)} />
@@ -133,7 +139,7 @@ export default function ListingPage({ params, searchParams }: PageProps<"/cho/[i
   return (
     <>
       <Suspense fallback={<Loading />}>
-        <ListingDetail params={params} searchParams={searchParams as Promise<{ moi?: string }>} />
+        <ListingDetail params={params} searchParams={searchParams as Promise<{ moi?: string; xe?: string }>} />
       </Suspense>
       <AppNav />
     </>

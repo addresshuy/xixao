@@ -25,6 +25,7 @@ Mỗi file là một kịch bản chạy trên app thật (Next.js + Supabase lo
 | `viec-chung.mjs` | Việc chung của xóm: rủ nạo vét kênh (báo người cùng ấp), đám tang chỉ trong ấp, cả xã thấy việc khác, chưa chọn ấp thì nhắc, tham gia + nhà góp, trang chủ + trang ấp hiện việc sắp tới, xong việc ghi công (trừ người không tới) + hồ sơ "Đã góp sức", bơm nước chia phí theo công, cron nhắc trước 1 ngày, hoãn báo người tham gia, tối đa 5 việc/24 giờ |
 | `ruong.mjs` | Trang Ruộng kiểu cảnh nông trại: mỗi thửa một cảnh vẽ, thửa sắp thu trước, nhãn còn mấy ngày thu, bấm ‹ › qua thửa, chạm cảnh mở bảng xem cây (giai đoạn, việc sắp tới), đóng, mở thửa từ bảng, ô cuối Thêm thửa |
 | `thuoc.mjs` | Thuốc & phân: thuốc cho từng sâu bệnh (giá, tiền / công, cách ly, xếp rẻ / cách ly ngắn / ít độc), chất cấm, lịch bón phân theo thửa (số công, đợt đang tới), báo giá thuốc / phân + đại lý rẻ nhất, ghi lần phun / bón vào thửa (tự tính tiền, cộng vào Chi, ngày hết cách ly), nhật ký hiện trên tin bán ở chợ, ẩn / xoá, RLS |
+| `xe-cho.mjs` | Xe chở hàng: tin bán hiện thương lái quanh đây chia Có xe / Chưa có xe (lọc theo loại thương lái mua), đơn chốt với thương lái chưa có xe thì nhắc tìm xe, đăng chuyến điền sẵn từ tin bán + đơn, người có xe trong bán kính được báo (ở xa / chưa bật thì không), Tôi chở được kèm giá, xe có phù hiệu hiện trước, chọn xe (xe khác được báo), chở xong + chấm sao hai bên, hồ sơ xe + tiền tháng, giá tham khảo từ chuyến xong, sắp thu hoạch 10 ngày tới, huỷ chuyến báo người đã nhận, RLS |
 
 ## Chạy trên máy
 

@@ -33,6 +33,7 @@ async function ProfilePageContent() {
           { href: "/doi-dich-vu", label: "🚜 Tìm đội máy gần tôi" },
           { href: "/cho/can-mua", label: "🧺 Chợ nông sản" },
           { href: "/cho/cua-toi", label: "📦 Đơn mua bán của tôi" },
+          { href: "/xe-cho", label: "🚚 Xe chở hàng" },
         ]
       : profile.role === "buyer"
         ? [
@@ -40,6 +41,7 @@ async function ProfilePageContent() {
             { href: "/thu-chi", label: "💰 Sổ thu chi" },
             { href: "/ap", label: "🏡 Ấp của tôi" },
             { href: "/bang-tin", label: "📰 Bảng tin xóm" },
+            { href: "/xe-cho", label: "🚚 Xe chở hàng" },
           ]
         : [
             { href: "/thu-chi", label: "💰 Sổ thu chi" },
@@ -49,6 +51,7 @@ async function ProfilePageContent() {
             ...(profile.role === "worker" || profile.expert ? [{ href: "/ho-so/huy-hieu", label: "🌟 Huy hiệu Nông dân giỏi" }] : []),
             { href: "/so-tay", label: aiEnabled() ? "📖 Sổ tay nhà nông, hỏi AI" : "📖 Sổ tay nhà nông" },
             { href: "/cho", label: "🧺 Chợ nông sản" },
+            { href: "/xe-cho", label: profile.haul_on ? "🚚 Chuyến hàng cần xe" : "🚚 Có xe? Nhận chở hàng thuê" },
           ];
   const done = !!profile.full_name;
 
