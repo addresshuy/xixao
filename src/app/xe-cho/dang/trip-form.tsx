@@ -1,0 +1,95 @@
+"use client";
+
+import { startTransition, useActionState } from "react";
+import { DateQuick } from "@/components/date-quick";
+import { TRIP_TIMES } from "@/lib/haul";
+import { postTrip, type HaulState } from "../actions";
+
+export type TripPrefill = {
+  listing: string | null;
+  goods: string;
+  quantity: string;
+  from: string;
+  to: string;
+  date: string;
+  hint: { n: number; min: number | null; max: number | null } | null;
+};
+
+const k = (n: number) => `${Math.round(n / 1000).toLocaleString("vi-VN")} ngàn`;
+
+/** Đăng chuyến cần xe chở: hàng gì, bao nhiêu, lấy ở đâu, giao tới đâu, ngày nào. Giá tự thỏa. */
+export function TripForm({ p, today }: { p: TripPrefill; today: string }) {
+  const [state, action, pending] = useActionState<HaulState, FormData>(postTrip, null);
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+      className="flex flex-col gap-4"
+      aria-label="Tìm xe chở hàng"
+    >
+      <input type="hidden" name="listing" value={p.listing ?? ""} />
+      <label className="flex flex-col gap-1">
+        <span className="label">Hàng gì</span>
+        <input name="goods" className="input" defaultValue={p.goods} placeholder="VD: Khoai lang 24 bao" maxLength={80} required />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="label">Khoảng bao nhiêu</span>
+        <input name="quantity" className="input" defaultValue={p.quantity} placeholder="VD: 1,2 tấn hoặc 600" />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="label">📍 Lấy hàng ở đâu</span>
+        <input name="from_place" className="input" defaultValue={p.from} placeholder="VD: Ruộng nhà tôi, ấp Phú Hòa" maxLength={120} required />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="label">🏠 Giao tới đâu</span>
+        <input name="to_place" className="input" defaultValue={p.to} placeholder="VD: Vựa Năm Tèo, chợ xã" maxLength={120} required />
+      </label>
+      <div>
+        <label className="label" htmlFor="trip_date">Ngày chở</label>
+        <DateQuick id="trip_date" name="trip_date" today={today} defaultValue={p.date} required />
+      </div>
+      <fieldset>
+        <legend className="label">Giờ nào</legend>
+        <div className="flex flex-wrap gap-2">
+          {TRIP_TIMES.map((t, i) => (
+            <label key={t} className="chip cursor-pointer has-[:checked]:bg-brand has-[:checked]:text-white">
+              <input type="radio" name="trip_time" value={t} defaultChecked={i === 1} className="sr-only" />
+              {t}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="label">Cần thêm</legend>
+        <label className="flex min-h-13 items-center gap-3 rounded-2xl bg-stone-50 px-3 text-lg">
+          <input type="checkbox" name="need_helper" className="h-6 w-6 accent-brand" /> Phụ bốc xếp
+        </label>
+        <label className="flex min-h-13 items-center gap-3 rounded-2xl bg-stone-50 px-3 text-lg">
+          <input type="checkbox" name="need_cover" className="h-6 w-6 accent-brand" /> Có bạt che nắng mưa
+        </label>
+      </fieldset>
+      {p.hint && p.hint.n > 0 && p.hint.min != null && p.hint.max != null && (
+        <p className="rounded-2xl bg-amber-50 p-3 text-lg" data-testid="haul-hint">
+          💡 Chuyến quanh đây đã chở giá <b>{p.hint.min === p.hint.max ? k(p.hint.min) : `${k(p.hint.min)} – ${k(p.hint.max)}`}</b> / chuyến ({p.hint.n} chuyến, 3 tháng qua).
+        </p>
+      )}
+      <label className="flex flex-col gap-1">
+        <span className="label">Giá bạn muốn trả (không bắt buộc)</span>
+        <input name="price" inputMode="decimal" className="input" placeholder="VD: 500 ngàn" />
+        <span className="text-stone-600">Bạn và tài xế tự thỏa giá, tự trả với nhau. App không thu tiền.</span>
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="label">Ghi thêm</span>
+        <textarea name="note" className="input min-h-20" maxLength={500} placeholder="VD: Đường đất, xe nhỏ mới vô tới bờ ruộng" />
+      </label>
+      {state?.error && <p className="font-semibold text-red-700" role="alert">{state.error}</p>}
+      <button disabled={pending} className="min-h-14 rounded-full bg-brand text-xl font-bold text-white disabled:opacity-50">
+        {pending ? "Đang đăng…" : "🚚 Đăng tìm xe"}
+      </button>
+      <p className="-mt-2 text-center text-stone-600">Người có xe quanh đây sẽ được báo ngay.</p>
+    </form>
+  );
+}
