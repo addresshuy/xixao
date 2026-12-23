@@ -37,7 +37,7 @@ update profiles set is_admin = true where phone = '84xxxxxxxxx';
 
 ## 3. Lưu ý trước khi mở rộng
 
-- **Pháp lý:** nội dung Chính sách quyền riêng tư (`/chinh-sach`) và Điều khoản (`/dieu-khoan`) viết theo Nghị định 13/2023 về bảo vệ dữ liệu cá nhân, nhưng chưa được luật sư xem. Nên nhờ người có chuyên môn đọc lại trước khi mở rộng ngoài xã pilot. Sửa nội dung quan trọng thì tăng `TERMS_VERSION` trong `src/lib/legal.ts`.
+- **Pháp lý:** nội dung Chính sách quyền riêng tư (`/chinh-sach`) và Điều khoản (`/dieu-khoan`) viết dựa theo Luật 91/2025/QH15 và Nghị định 356/2025 về bảo vệ dữ liệu cá nhân, nhưng chưa được luật sư xem. Nên nhờ người có chuyên môn đọc lại trước khi mở rộng ngoài xã pilot. Sửa nội dung quan trọng thì tăng `TERMS_VERSION` trong `src/lib/legal.ts`.
 - **Xoá tài khoản** cần `SUPABASE_SECRET_KEY` trên Vercel (dùng chung với thông báo đẩy).
 - **Lỗi app** được ghi vào bảng `app_errors` và hiện ở cuối Trang quản trị (7 ngày gần nhất). Lỗi phía server xem ở Vercel → Logs.
 
