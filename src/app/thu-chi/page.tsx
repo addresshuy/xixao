@@ -1,3 +1,4 @@
+import { Ico, Txt } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -11,12 +12,10 @@ import { loadLedger, type LedgerItem } from "@/lib/ledger-load";
 import { formatMoneyShort } from "@/lib/money";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { deleteEntry } from "./actions";
+import { FarmLedgerPage } from "./farm-ledger";
+import { MonthNav, pickMonth, SumCard } from "./parts";
 
 const signed = (n: number) => `${n < 0 ? "Lỗ" : "Lời"} ${formatMoneyShort(Math.abs(n))}`;
-const shift = (month: string, by: number) => {
-  const d = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1 + by, 1));
-  return d.toISOString().slice(0, 7);
-};
 const ROLE_TITLE: Record<string, string> = { buyer: "Lô hàng", service: "Việc máy", worker: "Việc làm" };
 
 function EntryRow({ e, role }: { e: LedgerEntry; role: string }) {
@@ -25,11 +24,11 @@ function EntryRow({ e, role }: { e: LedgerEntry; role: string }) {
     <li className="flex items-center gap-2 rounded-2xl bg-white px-4 py-2">
       <span className="min-w-0 flex-1">
         <b>
-          {k?.icon} {k?.label ?? e.kind}
+          <Ico e={k?.icon} /> {k?.label ?? e.kind}
         </b>
         <span className="block text-sm text-stone-600">
           {e.spent_on.slice(8, 10)}/{e.spent_on.slice(5, 7)}
-          {e.note ? ` · ${e.note}` : ""}
+          {e.note ? `, ${e.note}` : ""}
         </span>
       </span>
       <b className={`shrink-0 ${e.dir === "thu" ? "text-green-800" : "text-red-800"}`}>
@@ -63,7 +62,7 @@ function ItemCard({ it, role, groupKey, today }: { it: LedgerItem; role: string;
         <section className="rounded-2xl bg-white p-4 text-lg" data-testid="item-sum">
           <p className="flex justify-between gap-2">
             <span>
-              {it.base.dir === "thu" ? "💰" : "🧾"} {it.base.label}
+              {it.base.dir === "thu" ? <Ico e="💰" /> : <Ico e="🧾" />} {it.base.label}
             </span>
             <b className={it.base.dir === "thu" ? "text-green-800" : "text-red-800"}>
               {it.base.amount == null ? (it.base.note ?? "Thoả thuận") : `${it.base.dir === "thu" ? "+" : "−"} ${formatMoneyShort(it.base.amount)}`}
@@ -123,54 +122,23 @@ async function LedgerContent({ searchParams }: { searchParams: Promise<{ thang?:
   const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
   const role = profile?.role ?? "worker";
-  if (role === "farmer") redirect("/cua-toi");
   const today = todayVN();
   const { thang } = await searchParams;
-  const month = thang && /^\d{4}-\d{2}$/.test(thang) && thang <= today.slice(0, 7) ? thang : today.slice(0, 7);
+  const month = pickMonth(thang);
+  if (role === "farmer") return <FarmLedgerPage supabase={supabase} userId={userId} month={month} />;
   const d = await loadLedger(supabase, userId, role, month);
   const t = d.totals;
-  const isNow = month === today.slice(0, 7);
 
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href={role === "buyer" ? "/cho/cua-toi" : "/cua-toi"} className="text-brand underline">
-          ← {role === "buyer" ? "Đơn của tôi" : "Của tôi"}
+        <Link href={role === "buyer" ? "/cho/cua-toi" : "/cua-toi"} className="back">
+          <Ico e="←" /> {role === "buyer" ? "Đơn của tôi" : "Của tôi"}
         </Link>
         <h1 className="mt-2 text-3xl font-extrabold text-brand">Sổ thu chi</h1>
       </div>
-      <nav aria-label="Chọn tháng" className="flex items-center justify-between">
-        <Link href={`/thu-chi?thang=${shift(month, -1)}`} className="rounded-xl bg-stone-100 px-3 py-2 font-semibold whitespace-nowrap">
-          ‹ Tháng {Number(shift(month, -1).slice(5))}
-        </Link>
-        <b className="text-xl whitespace-nowrap">
-          Tháng {Number(month.slice(5))}/{month.slice(0, 4)}
-        </b>
-        {isNow ? (
-          <span className="w-20" />
-        ) : (
-          <Link href={`/thu-chi?thang=${shift(month, 1)}`} className="rounded-xl bg-stone-100 px-3 py-2 font-semibold whitespace-nowrap">
-            Tháng {Number(shift(month, 1).slice(5))} ›
-          </Link>
-        )}
-      </nav>
-
-      <section className="rounded-3xl bg-white p-4 text-lg shadow-sm" data-testid="ledger-sum">
-        <div className="grid grid-cols-2 gap-2">
-          <div className="rounded-2xl bg-green-50 p-3">
-            <p className="text-stone-700">💰 Tổng thu</p>
-            <p className="text-2xl font-extrabold text-green-800">{formatMoneyShort(t.thu)}</p>
-          </div>
-          <div className="rounded-2xl bg-red-50 p-3">
-            <p className="text-stone-700">🧾 Tổng chi</p>
-            <p className="text-2xl font-extrabold text-red-800">{formatMoneyShort(t.chi)}</p>
-          </div>
-        </div>
-        <p className="mt-3 flex items-baseline justify-between text-2xl">
-          <span>{t.loi < 0 ? "Lỗ" : "Lời"} tháng này</span>
-          <b className={`text-3xl ${t.loi < 0 ? "text-red-700" : "text-green-800"}`}>{formatMoneyShort(Math.abs(t.loi))}</b>
-        </p>
-      </section>
+      <MonthNav month={month} base="/thu-chi" />
+      <SumCard thu={t.thu} chi={t.chi} />
 
       <TileSheet
         variant="wide"
@@ -180,14 +148,14 @@ async function LedgerContent({ searchParams }: { searchParams: Promise<{ thang?:
         tone="bg-mint"
         title={role === "service" ? "Ghi việc máy, khoản chung" : "Ghi khoản thu chi"}
       >
-        <EntryForm kinds={kindsFor(role)} today={today} title={role === "service" ? "Việc máy: chọn Khoản thu → Tiền làm máy" : "Chọn thu hay chi, rồi loại khoản"} startDir={role === "service" ? "thu" : "chi"} />
+        <EntryForm kinds={kindsFor(role)} today={today} title={role === "service" ? "Việc máy: chọn Tiền thu, rồi Tiền làm máy" : "Chọn thu hay chi, rồi loại khoản"} startDir={role === "service" ? "thu" : "chi"} />
       </TileSheet>
 
       <h2 className="mt-2 text-2xl font-bold">{ROLE_TITLE[role] ?? "Việc làm"}</h2>
       {d.groups.map((g) => (
         <section key={g.key} className="flex flex-col gap-2" aria-label={g.title}>
           <h3 className="text-xl font-bold">
-            {g.title} ({g.items.length})
+            <Txt t={g.title} /> ({g.items.length})
           </h3>
           {g.items.length === 0 ? (
             <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">{g.empty}</p>
@@ -202,7 +170,7 @@ async function LedgerContent({ searchParams }: { searchParams: Promise<{ thang?:
       ))}
 
       <section className="flex flex-col gap-2" aria-label="Khoản chung">
-        <h3 className="text-xl font-bold">📒 Khoản chung ({d.general.length})</h3>
+        <h3 className="text-xl font-bold"><Ico e="📒" /> Khoản chung ({d.general.length})</h3>
         {d.general.length === 0 ? (
           <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Các khoản không thuộc lô / việc nào (như mua đồ nghề, xăng đi lại) ghi ở ô trên.</p>
         ) : (
