@@ -157,7 +157,7 @@ export async function FarmerOverview({
                   <Link href={`/ruong-cua-toi/${plot.id}`} className="min-w-0 flex-1">
                     <p className="text-lg font-semibold leading-tight">{task.title}</p>
                     <p className="text-stone-600">
-                      {cropOf(plot).icon} {plot.name}, <span className={n < 0 ? "font-semibold text-red-700" : ""}>{relativeDay(task.date)}</span>
+                      {cropOf(plot).icon} {plot.name}, <span className={n < 0 ? "font-semibold text-red-700" : ""}>{relativeDay(task.date).toLowerCase()}</span>
                     </p>
                   </Link>
                   <Link href={findWorkersHref(plot, task)} aria-label={`Thuê người: ${task.title}`} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-2xl">

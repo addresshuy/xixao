@@ -90,7 +90,7 @@ async function Haul() {
       {p.haul_on ? (
         <>
           <Link href="/xe-cho/xe-cua-toi" className="flex items-center justify-between rounded-2xl bg-mint p-3" data-testid="my-truck">
-            <span className="font-semibold">{vehicleLine(p)}, chạy trong {p.haul_radius_km} cây số</span>
+            <span className="font-semibold"><Txt t={vehicleLine(p)} />, chạy trong {p.haul_radius_km} cây số</span>
             <span className="text-brand underline">Sửa</span>
           </Link>
           <section className="flex flex-col gap-2" data-testid="trips-near">

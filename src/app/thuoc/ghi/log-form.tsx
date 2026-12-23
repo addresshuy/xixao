@@ -106,7 +106,7 @@ export function LogForm({ plots, items, today, init }: { plots: LogPlot[]; items
           <p className="text-lg font-bold">Cách ly {cur!.phi} ngày: thu hoạch được từ {dm(safe)}</p>
           <p>
             {safe <= plot.harvest
-              ? `Dự kiến thu ngày ${plot.harvestLabel}, đã qua ngưng thuốc đủ ngày.`
+              ? `Dự kiến thu ngày ${plot.harvestLabel}, đã ngưng thuốc đủ ngày.`
               : `Dự kiến thu ngày ${plot.harvestLabel}, CHƯA ngưng thuốc đủ ngày. Nên lùi ngày thu hoặc chọn thuốc cách ly ngắn hơn.`}
           </p>
         </section>

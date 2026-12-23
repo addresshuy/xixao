@@ -23,7 +23,7 @@ export async function MarketTop({
   const { data } = supabase ? await supabase.rpc("market_prices", { p_lat: lat ?? null, p_lng: lng ?? null, p_km: 50, p_days: 30 }) : { data: null };
   const prices = ((data ?? []) as MarketPrice[]).filter((p) => p.deal_median != null || p.ask_median != null).slice(0, 8);
   const tabCls = (on: boolean) =>
-    `flex min-h-12 flex-1 items-center justify-center rounded-full text-lg font-bold ${on ? "bg-brand text-white" : "text-brand-dark"}`;
+    `flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full text-lg font-bold ${on ? "bg-brand text-white" : "text-brand-dark"}`;
 
   return (
     <>

@@ -15,7 +15,7 @@ export function InputLogCard({ plotId, crop, logs, harvest, justSaved }: { plotI
       {safe ? (
         <p className={`rounded-2xl p-4 text-lg ${safe <= harvest ? "bg-green-50 text-green-950" : "bg-red-50 text-red-950"}`} data-testid="safe-from">
           <b>Thu hoạch an toàn từ {formatDateVN(safe)}</b>
-          <span className="block">{safe <= harvest ? `Dự kiến thu ${formatDateVN(harvest)}: đã qua ngưng thuốc đủ ngày.` : `Dự kiến thu ${formatDateVN(harvest)}: chưa ngưng thuốc đủ ngày, nên lùi ngày thu.`}</span>
+          <span className="block">{safe <= harvest ? `Dự kiến thu ${formatDateVN(harvest)}: đã ngưng thuốc đủ ngày.` : `Dự kiến thu ${formatDateVN(harvest)}: chưa ngưng thuốc đủ ngày, nên lùi ngày thu.`}</span>
         </p>
       ) : (
         <p className="rounded-2xl bg-white p-4 text-stone-700">Chưa ghi lần phun thuốc nào cho thửa này.</p>

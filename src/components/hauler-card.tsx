@@ -1,4 +1,4 @@
-import { Ico } from "@/components/ico";
+import { Ico, Txt } from "@/components/ico";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { vehicleLine, type Hauler } from "@/lib/haul";
@@ -18,7 +18,7 @@ export function HaulerCard({ h, distance, price, note, children }: { h: Hauler; 
           <Link href={`/nguoi/${h.id}`} className="block text-lg leading-tight font-bold">
             {h.full_name ?? "Người có xe"}
           </Link>
-          <p className="text-stone-700">{vehicleLine(h)}</p>
+          <p className="text-stone-700"><Txt t={vehicleLine(h)} /></p>
         </div>
       </div>
       {price && <p className="text-2xl font-extrabold text-brand-dark">{price} <span className="text-base font-semibold text-stone-600">cả chuyến</span></p>}
