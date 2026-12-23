@@ -3,8 +3,10 @@ import Link from "next/link";
 import { Ico } from "@/components/ico";
 import { ContactButtons } from "@/components/contact-buttons";
 import { AnswerButtons } from "@/components/job-contact";
-import { formatDateVN, localPhone } from "@/lib/constants";
+import { SlotLine } from "@/components/slot-editor";
+import { formatDateVN, localPhone, todayVN } from "@/lib/constants";
 import { formatDistance, rankByProximity, type Place } from "@/lib/geo";
+import type { SlotItem } from "@/lib/gio";
 import type { WorkEntry } from "@/lib/lich";
 import { formatWage } from "@/lib/wage";
 import { deleteOwnJob } from "./actions";
@@ -31,7 +33,7 @@ export function StateTag({ e }: { e: WorkEntry }) {
 }
 
 /** Một việc trong lịch: làm gì, cho ai, ở đâu, tiền công; nút gọi, chỉ đường, chốt hẹn. */
-export function WorkCard({ e, viewer, showDate = false }: { e: WorkEntry; viewer: Place; showDate?: boolean }) {
+export function WorkCard({ e, viewer, showDate = false, slot, busy = [] }: { e: WorkEntry; viewer: Place; showDate?: boolean; slot?: SlotItem; busy?: SlotItem[] }) {
   const [r] = rankByProximity(viewer, [{ lat: e.lat, lng: e.lng, commune: e.place, district: null }]);
   const dist = e.kind === "app" ? formatDistance(r.km, false) : null;
   const wage = formatWage(e.amount, e.unit);
@@ -51,6 +53,7 @@ export function WorkCard({ e, viewer, showDate = false }: { e: WorkEntry; viewer
           {showDate && <p className="font-semibold text-amber-900">{formatDateVN(e.date)}</p>}
         </div>
       </div>
+      {slot && booked && <SlotLine item={slot} busy={busy} isToday={e.date === todayVN()} />}
       {e.swap ? (
         <p className="text-lg font-bold text-amber-900">Đổi công, giúp lại sau</p>
       ) : (

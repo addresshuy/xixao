@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
 import { ContactButtons } from "@/components/contact-buttons";
+import { BusyList } from "@/components/slot-fields";
 import { TripContact } from "@/components/trip-contact";
 import { Row } from "../../cho/don/[id]/parts";
 import { HaulerCard } from "@/components/hauler-card";
@@ -14,6 +15,7 @@ import { ReportButton } from "@/components/report-button";
 import { dayMonth, formatDateFull, formatDateVN, todayVN } from "@/lib/constants";
 import { formatDistance, rankByProximity } from "@/lib/geo";
 import { BID_COLUMNS, formatLoad, HAULER_COLUMNS, TRIP_COLUMNS, TRIP_STATUS, tripTitle, vehicleLine, type HaulBid, type Hauler, type HaulTrip } from "@/lib/haul";
+import { loadBusy } from "@/lib/lich-ban";
 import { lunarShort } from "@/lib/lunar";
 import { formatMoneyShort, formatVND } from "@/lib/money";
 import { formatRating } from "@/lib/specialties";
@@ -62,6 +64,8 @@ async function TripDetail({ params, searchParams }: { params: Promise<{ id: stri
   const driver = person(t.driver_id);
   const myBid = bids.find((b) => b.driver_id === userId) ?? null;
   const isDriver = t.driver_id === userId;
+  // Người có xe coi chuyến còn trống: ngày đó mình đã hẹn gì chưa
+  const busy = !mine && !isDriver && t.status === "open" && t.trip_date >= todayVN() ? (await loadBusy(supabase, userId, t.trip_date, t.trip_date)).filter((x) => x.sure && x.ref !== `trip:${id}`) : [];
   const st = TRIP_STATUS[t.status] ?? TRIP_STATUS.open;
   const today = todayVN();
   const late = t.status === "open" && t.trip_date < today;
@@ -195,6 +199,13 @@ async function TripDetail({ params, searchParams }: { params: Promise<{ id: stri
           <>
             {myBid?.status === "pending" && myBid.claimed_at && (
               <p className="rounded-2xl bg-amber-50 p-4 text-amber-950" data-testid="claim-wait">Đã ghi <b>{formatVND(Number(myBid.price ?? 0))}</b>, {formatDateFull(myBid.trip_date ?? t.trip_date).toLowerCase()}. Chờ {owner?.full_name ?? "chủ hàng"} bấm “Đúng rồi”.</p>
+            )}
+            {busy.length > 0 && (
+              <div className="rounded-2xl bg-amber-50 p-3 text-amber-950" data-testid="clash">
+                <b>Ngày này bạn đã hẹn:</b>
+                <BusyList items={busy} />
+                <p>Gọi thì hỏi rõ mấy giờ tới lấy, chở chừng bao lâu.</p>
+              </div>
             )}
             {owner && <TripContact trip={t.id} toId={owner.id} phone={owner.phone} name={owner.full_name} detail={`${tripTitle(t)}, ${formatDateFull(t.trip_date).toLowerCase()}`} again={myBid?.status === "pending"} />}
             {myBid?.status === "pending" && <Link href={`/xe-cho/${t.id}/ghi`} className="btn-soft"><Pencil aria-hidden className="h-6 w-6" /> {myBid.claimed_at ? "Sửa giá, ngày chở" : "Nhận rồi, ghi giá"}</Link>}

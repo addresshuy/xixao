@@ -4,8 +4,11 @@ import { CalendarCheck } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { answerJob, callJob, type Answer } from "@/app/lien-he/actions";
+import { NO_SLOT, type SlotItem } from "@/lib/gio";
 import type { MyJobState } from "@/lib/lich";
 import { ContactButtons } from "./contact-buttons";
+import { SlotForm } from "./slot-editor";
+import { BusyList } from "./slot-fields";
 
 /** Nhãn "Đã hẹn làm" / "Đã gọi, chưa chốt" của mình trên một tin việc. */
 export function JobTag({ mine }: { mine: MyJobState }) {
@@ -50,20 +53,23 @@ export function AnswerButtons({ jobId, later = false, onDone }: { jobId: string;
 
 /**
  * Gọi / Zalo trên tin việc. Bấm là bên thuê nhận được tên và số của mình; xong app hỏi một câu "Hẹn làm chưa?".
- * `clash`: ngày đó đã hẹn làm cho người khác, nhắc để khỏi nhận trùng.
+ * `clash`: việc, chuyến đã hẹn cùng ngày đó, nhắc để khỏi nhận trùng. Hẹn xong hỏi luôn giờ giấc.
  * Không trả lời cũng được: việc vẫn nằm trong Lịch làm, ghi "chưa chốt".
  */
-export function JobContact({ jobId, toId, phone, ownerName, mine = null, clash = null, note = false }: { jobId: string; toId: string; phone: string | null; ownerName?: string | null; mine?: MyJobState; clash?: string | null; note?: boolean }) {
+export function JobContact({ jobId, toId, phone, ownerName, mine = null, clash = [], note = false }: { jobId: string; toId: string; phone: string | null; ownerName?: string | null; mine?: MyJobState; clash?: SlotItem[]; note?: boolean }) {
   const [ask, setAsk] = useState<"hoi" | Answer | null>(null);
   const who = ownerName ?? "bên thuê";
+  const [timed, setTimed] = useState(false);
   const settled = mine && (mine.status === "chosen" || mine.booked);
   return (
     <div className="flex w-full flex-col gap-2" data-testid="job-contact">
       <JobTag mine={mine} />
-      {clash && !settled && (
-        <p className="rounded-2xl bg-amber-50 p-3 text-amber-950" data-testid="clash">
-          Ngày này bạn đã hẹn làm cho <b>{clash}</b>.
-        </p>
+      {clash.length > 0 && !settled && ask !== "booked" && (
+        <div className="rounded-2xl bg-amber-50 p-3 text-amber-950" data-testid="clash">
+          <b>Ngày này bạn đã hẹn:</b>
+          <BusyList items={clash} />
+          <p>Gọi thì hỏi rõ mấy giờ làm, chừng bao lâu xong.</p>
+        </div>
       )}
       <ContactButtons
         toId={toId}
@@ -85,9 +91,12 @@ export function JobContact({ jobId, toId, phone, ownerName, mine = null, clash =
         </section>
       )}
       {ask === "booked" && (
-        <p className="rounded-2xl bg-mint p-3 font-semibold text-brand-dark" role="status">
-          Đã ghi vào lịch, app nhắc bạn tối hôm trước. <Link href="/lich-lam" className="underline">Xem lịch làm</Link>
-        </p>
+        <>
+          <p className="rounded-2xl bg-mint p-3 font-semibold text-brand-dark" role="status">
+            {timed ? "Đã ghi vào lịch, có giờ rồi." : "Đã ghi vào lịch, app nhắc bạn tối hôm trước."} <Link href="/lich-lam" className="underline">Xem lịch làm</Link>
+          </p>
+          {!timed && <SlotForm item={{ ...NO_SLOT, ref: `job:${jobId}` }} busy={clash} onDone={() => setTimed(true)} />}
+        </>
       )}
       {ask === "open" && (
         <p className="rounded-2xl bg-amber-50 p-3 text-amber-950" role="status">

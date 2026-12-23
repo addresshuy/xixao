@@ -3,6 +3,8 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { addDays, todayVN } from "@/lib/constants";
+import { hasSlot, readSlot } from "@/lib/gio";
+import { saveSlotRow } from "@/lib/gio-luu";
 import { parseMoneyInput } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 
@@ -31,17 +33,24 @@ export async function addOwnJob(_prev: OwnState, formData: FormData): Promise<Ow
   if (rawPhone && !/^0\d{9}$/.test(rawPhone)) return { error: "Số điện thoại cần đủ 10 số, bắt đầu bằng 0." };
   const amount = parseMoneyInput(String(formData.get("amount") ?? ""));
   if (amount === "invalid" || (amount != null && (amount <= 0 || amount > 1e9))) return { error: "Tiền công chưa đúng. Gõ 300 là 300 ngàn." };
-  const { error } = await supabase
+  const { data: row, error } = await supabase
     .from("own_jobs")
-    .insert({ owner_id: userId, work_date: date, title, who: text(formData.get("who"), 60), phone: rawPhone || null, place: text(formData.get("place"), 120), amount });
+    .insert({ owner_id: userId, work_date: date, title, who: text(formData.get("who"), 60), phone: rawPhone || null, place: text(formData.get("place"), 120), amount })
+    .select("id")
+    .single();
   if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
+  const slot = readSlot(formData);
+  if (hasSlot(slot)) await saveSlotRow(supabase, userId, "own_job", row.id, slot);
   redirect(date < today ? "/lich-lam/da-lam" : `/lich-lam?ngay=${date}`);
 }
 
 export async function deleteOwnJob(formData: FormData) {
   const { supabase, userId } = await client();
   const id = String(formData.get("id") ?? "");
-  if (isUuid(id)) await supabase.from("own_jobs").delete().eq("id", id).eq("owner_id", userId);
+  if (isUuid(id)) {
+    await supabase.from("own_jobs").delete().eq("id", id).eq("owner_id", userId);
+    await supabase.from("work_times").delete().eq("user_id", userId).eq("kind", "own_job").eq("ref", id);
+  }
   refresh();
 }
 

@@ -3,9 +3,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppNav } from "@/components/app-nav";
+import { DayNotes } from "@/components/day-notes";
 import { Loading } from "@/components/loading";
 import { addDays, formatDateFull, formatDateVN, nextStepFor, todayVN } from "@/lib/constants";
-import { loadTrips } from "@/lib/lich-cho";
+import { byTime, checkDay } from "@/lib/gio";
+import { loadBusy, loadSlots, tripItem } from "@/lib/lich-ban";
+import { loadTrips, type TripEntry } from "@/lib/lich-cho";
 import { lunarShort } from "@/lib/lunar";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { DayButtons } from "../lich-lam/day-buttons";
@@ -38,8 +41,16 @@ async function Calendar({ searchParams }: { searchParams: Promise<{ ngay?: strin
     { label: "Bữa kia", date: todayVN(3) },
   ];
   const day = ngay && /^\d{4}-\d{2}-\d{2}$/.test(ngay) && ngay >= today ? ngay : quick[0].date;
-  const all = await loadTrips(supabase, userId, addDays(today, -30), day > quick[2].date ? day : quick[2].date);
-  const live = all.filter((e) => e.state !== "done");
+  const end = day > quick[2].date ? day : quick[2].date;
+  const [all, busy, slots] = await Promise.all([loadTrips(supabase, userId, addDays(today, -30), end), loadBusy(supabase, userId, today, end), loadSlots(supabase, userId)]);
+  const live = all.filter((e) => e.state !== "done").sort((a, b) => a.date.localeCompare(b.date) || byTime(tripItem(a, slots), tripItem(b, slots)));
+  // Vừa chở hàng vừa đi làm thì coi chung một ngày
+  const itemsOf = (d: string) => busy.filter((x) => x.date === d);
+  const check = (d: string) => (live.some((e) => e.date === d) ? checkDay(itemsOf(d)) : null);
+  const card = (e: TripEntry) => {
+    const slot = tripItem(e, slots);
+    return <HaulCard key={e.key} e={e} viewer={profile!} slot={slot} busy={itemsOf(e.date).filter((x) => x.sure && x.ref !== slot.ref)} />;
+  };
   const list = live.filter((e) => e.date === day);
   // Hôm nay và chuyến cũ chưa bấm giao xong: đứng trên cùng để khỏi quên ghi tiền
   const now = day === today ? [] : live.filter((e) => e.date === today);
@@ -59,20 +70,22 @@ async function Calendar({ searchParams }: { searchParams: Promise<{ ngay?: strin
       {now.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-bold">Hôm nay</h2>
-          {now.map((e) => <HaulCard key={e.key} e={e} viewer={profile!} />)}
+          <DayNotes check={check(today)} />
+          {now.map(card)}
         </section>
       )}
-      <DayButtons base="/lich-cho" unit="chuyến" active={day} days={quick.map((q) => ({ ...q, count: live.filter((e) => e.date === q.date).length }))} />
+      <DayButtons base="/lich-cho" unit="chuyến" active={day} days={quick.map((q) => ({ ...q, count: live.filter((e) => e.date === q.date).length, level: check(q.date)?.level }))} />
       {!quick.some((q) => q.date === day) && <p className="text-lg font-semibold">{formatDateFull(day)} ({lunarShort(day)})</p>}
       {list.length > 0 ? (
         <>
           <h2 className="text-xl font-bold">Chuyến {label.toLowerCase()}</h2>
-          {list.map((e) => <HaulCard key={e.key} e={e} viewer={profile!} />)}
+          <DayNotes check={check(day)} />
+          {list.map(card)}
         </>
       ) : (
         <>
-          <div className="rounded-3xl border-2 border-dashed border-stone-400 bg-stone-50 p-4" data-testid="empty-day">
-            <p className="text-lg font-bold">{label} bạn chưa có chuyến</p>
+          <div className="rounded-3xl border border-dashed border-stone-300 p-4" data-testid="empty-day">
+            <p className="text-lg font-bold">{label} bạn đang rảnh</p>
             <p className="text-stone-600">Dưới đây là hàng của người khác đang cần xe. Bạn chưa nhận chuyến nào.</p>
           </div>
           <TripSuggestions day={day} taken={new Set(all.filter((e) => e.kind === "app").map((e) => e.id))} />

@@ -6,7 +6,7 @@ Mỗi file là một kịch bản chạy trên app thật (Next.js + Supabase lo
 |---|---|
 | `worker.mjs` | Hồ sơ người làm (kinh nghiệm, sở trường), trạng thái tìm việc, chấm sao |
 | `apply.mjs` | Bấm Gọi trên tin việc: bên thuê nhận tên + số điện thoại, hỏi "Hẹn làm chưa?", nhắc ngày đã hẹn chỗ khác, "Đã hẹn người này", tự đủ người, báo không đi được, "Không tới", quyền (RLS) |
-| `lich-lam.mjs` | Lịch làm: ba nút ngày mai / mốt / bữa kia có ngày âm, ngày trống gợi ý việc CẦN GẤP, ghi việc ngoài app, cả tháng, đã gọi, đã làm + đã nhận tiền, nhắc 6 giờ tối (cần CRON_SECRET), Sổ thu chi theo từng nông sản |
+| `lich-lam.mjs` | Lịch làm: ba nút ngày mai / mốt / bữa kia có ngày âm, ngày rảnh gợi ý việc CẦN GẤP, hai việc một ngày (chưa rõ giờ / trùng / sát / đủ giờ, làm lâu hơn), ghi việc ngoài app, cả tháng, đã gọi, đã làm + đã nhận tiền, nhắc 6 giờ tối (cần CRON_SECRET), Sổ thu chi theo từng nông sản |
 | `tiles.mjs` | Trang chủ chủ ruộng: chip thời tiết, thu, chi, trạng thái, việc cần làm, thuê người |
 | `admin.mjs` | Báo cáo tin / người, trang quản trị, khoá tài khoản, số liệu pilot |
 | `notify.mjs` | Thông báo trong app (chuông) và thông báo đẩy qua máy chủ push giả |
@@ -28,7 +28,7 @@ Mỗi file là một kịch bản chạy trên app thật (Next.js + Supabase lo
 | `thuoc.mjs` | Thuốc & phân: thuốc cho từng sâu bệnh (giá, tiền / công, cách ly, xếp rẻ / cách ly ngắn / ít độc), chất cấm, lịch bón phân theo thửa (số công, đợt đang tới), báo giá thuốc / phân + đại lý rẻ nhất, ghi lần phun / bón vào thửa (tự tính tiền, cộng vào Chi, ngày hết cách ly), nhật ký hiện trên tin bán ở chợ, ẩn / xoá, RLS |
 | `xe-cho.mjs` | Xe chở hàng: tin bán hiện thương lái quanh đây chia Có xe / Chưa có xe (lọc theo loại thương lái mua), đơn chủ ruộng lo xe thì nhắc tìm xe, đăng chuyến điền sẵn từ tin bán + đơn, người có xe trong bán kính được báo (ở xa / chưa bật thì không), bấm Gọi rồi ghi giá, chủ hàng bấm Đúng rồi, xe có phù hiệu hiện trước, mỗi xe chỉ có Gọi + Zalo, "Tôi đã có xe" (xe khác được báo, hoặc xe ngoài app), chở xong + chấm sao hai bên, hồ sơ xe + tiền tháng, giá tham khảo từ chuyến xong, sắp thu hoạch 10 ngày tới, huỷ chuyến báo người đã nhận, RLS |
 | `don-hang.mjs` | Đơn mua bán từ cuộc gọi tới lúc trả đủ: Tin xóm thương lái có giá trước, hỏi "Chốt giá được chưa?" tới khi trả lời, ghi giá, hai bên xác nhận, cân từng bao có số lẻ (bao lạ hỏi lại, mất sóng vẫn cân, sửa / thêm bao có lịch sử), trả tiền từng lần có ảnh, đơn chưa đủ / đã đủ, đã gọi đã nhắn, lô mua ngoài app, cân cả xe, ai lo xe, nhắc 6 giờ chiều (cần CRON_SECRET), RLS |
-| `nguoi-co-xe.mjs` | Vai trò Người có xe: khai xe, chuyến cần xe, Lịch chở 3 ngày tới (ngày trống gợi ý chuyến), gọi rồi ghi giá, chủ hàng xác nhận / chưa đúng, chuyến ngoài app, lịch tháng, giao xong ghi xăng + người phụ, chưa trả tiền thì chưa tính vào Thu, nhắc 6 giờ chiều (cần CRON_SECRET), RLS |
+| `nguoi-co-xe.mjs` | Vai trò Người có xe: khai xe, chuyến cần xe, Lịch chở 3 ngày tới (ngày rảnh gợi ý chuyến, báo trùng giờ ngay lúc ghi), gọi rồi ghi giá, chủ hàng xác nhận / chưa đúng, chuyến ngoài app, lịch tháng, giao xong ghi xăng + người phụ, chưa trả tiền thì chưa tính vào Thu, nhắc 6 giờ chiều (cần CRON_SECRET), RLS |
 
 ## Chạy trên máy
 

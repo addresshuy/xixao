@@ -147,19 +147,3 @@ export async function loadSpots(supabase: SupabaseClient, ids: string[]) {
   const { data } = await supabase.rpc("job_spots", { p_jobs: ids.slice(0, 200) });
   return new Map(((data ?? []) as { job_id: string; spots: number }[]).map((r) => [r.job_id, r.spots]));
 }
-
-export type MyCalls = { of: (jobId: string) => MyJobState; clash: (job: { id: string; work_date: string }) => string | null };
-
-/** Các tin mình đã gọi: trạng thái từng tin, và "ngày đó đã hẹn làm cho ai" để nhắc trùng lịch. */
-export async function loadMyCalls(supabase: SupabaseClient, userId: string): Promise<MyCalls> {
-  const today = todayVN();
-  const list = (await loadWork(supabase, userId, today, "2999-12-31")).filter((e) => e.state !== "off");
-  const byJob = new Map(list.filter((e) => e.kind === "app").map((e) => [e.id, { status: e.confirmed ? "chosen" : "pending", booked: e.state === "booked" }]));
-  return {
-    of: (id) => byJob.get(id) ?? null,
-    clash: (job) => {
-      const other = list.find((e) => e.state === "booked" && e.date === job.work_date && e.id !== job.id);
-      return other ? (other.who ?? other.title) : null;
-    },
-  };
-}

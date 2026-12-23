@@ -1,9 +1,28 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { dayMonth, skillLabel, todayVN, weekdayVN } from "@/lib/constants";
+import { byTime, checkDay, formatTime, LEVEL_TITLE, NO_SLOT, shiftFromText, type Slot, type SlotItem, type SlotKind } from "@/lib/gio";
 import { jobTitle } from "@/lib/job-note";
 import { lunarShort } from "@/lib/lunar";
 import { deliverPush } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
+
+type TimeRow = { user_id: string; kind: SlotKind; ref: string; shift: Slot["shift"]; start_min: number | null; dur_min: number | null };
+/** Giờ mỗi người tự ghi cho việc, chuyến của ngày mai. */
+async function loadTimes(admin: SupabaseClient, refs: string[]) {
+  const out = new Map<string, Slot>();
+  for (let i = 0; i < refs.length; i += 200) {
+    const { data, error } = await admin.from("work_times").select("user_id, kind, ref, shift, start_min, dur_min").in("ref", refs.slice(i, i + 200));
+    if (error) throw error;
+    for (const r of (data ?? []) as TimeRow[]) out.set(`${r.user_id}:${r.kind}:${r.ref}`, { shift: r.shift, start: r.start_min, dur: r.dur_min });
+  }
+  return out;
+}
+const slotItem = (ref: SlotItem["ref"], s: Slot): SlotItem => ({ ...s, ref, date: "", name: "", who: null, phone: null, lat: null, lng: null, sure: true, dayPaid: false });
+/** Ngày mai có việc đụng giờ thì nói ngay trên đầu tin nhắc. */
+const warnOf = (items: SlotItem[]) => {
+  const level = checkDay(items)?.level;
+  return level === "clash" || level === "tight" ? `${LEVEL_TITLE[level]}, mở lịch coi lại nhé. ` : "";
+};
 
 /** Nhắc người đã hẹn làm ngày mai: làm cho ai, việc gì, ở đâu. Mỗi người một thông báo, không gửi trùng. */
 async function queueTomorrow(admin: SupabaseClient) {
@@ -11,11 +30,11 @@ async function queueTomorrow(admin: SupabaseClient) {
   const [{ data: apps, error }, { data: own, error: ownError }] = await Promise.all([
     admin
       .from("applications")
-      .select("worker_id, status, worker_booked_at, worker:profiles!applications_worker_id_fkey(is_banned), job:jobs!inner(job_type, note, commune, for_name, status, work_date, owner:profiles!jobs_owner_id_fkey(full_name))")
+      .select("worker_id, status, worker_booked_at, worker:profiles!applications_worker_id_fkey(is_banned), job:jobs!inner(id, job_type, note, commune, for_name, status, work_date, owner:profiles!jobs_owner_id_fkey(full_name))")
       .eq("job.work_date", day)
       .in("status", ["pending", "later", "chosen"])
       .limit(5000),
-    admin.from("own_jobs").select("owner_id, title, who, place").eq("work_date", day).limit(5000),
+    admin.from("own_jobs").select("id, owner_id, title, who, place").eq("work_date", day).limit(5000),
   ]);
   if (error || ownError) throw error ?? ownError;
   type App = {
@@ -23,20 +42,24 @@ async function queueTomorrow(admin: SupabaseClient) {
     status: string;
     worker_booked_at: string | null;
     worker: { is_banned: boolean } | null;
-    job: { job_type: string; note: string | null; commune: string; for_name: string | null; status: string; owner: { full_name: string | null } | null };
+    job: { id: string; job_type: string; note: string | null; commune: string; for_name: string | null; status: string; owner: { full_name: string | null } | null };
   };
-  const by = new Map<string, { title: string; who: string | null; place: string | null }[]>();
-  const add = (id: string, x: { title: string; who: string | null; place: string | null }) => by.set(id, [...(by.get(id) ?? []), x]);
+  type Item = { title: string; who: string | null; place: string | null; at: SlotItem };
+  const times = await loadTimes(admin, [...((apps ?? []) as unknown as App[]).map((a) => a.job.id), ...(own ?? []).map((o) => o.id as string)]);
+  const at = (user: string, kind: SlotKind, id: string) => slotItem(`${kind}:${id}`, times.get(`${user}:${kind}:${id}`) ?? NO_SLOT);
+  const by = new Map<string, Item[]>();
+  const add = (id: string, x: Item) => by.set(id, [...(by.get(id) ?? []), x]);
   for (const a of (apps ?? []) as unknown as App[]) {
     if (a.worker?.is_banned || a.job.status === "hidden" || !(a.status === "chosen" || a.worker_booked_at)) continue;
-    add(a.worker_id, { title: jobTitle(a.job, skillLabel(a.job.job_type)), who: a.job.for_name ?? a.job.owner?.full_name ?? null, place: a.job.commune });
+    add(a.worker_id, { title: jobTitle(a.job, skillLabel(a.job.job_type)), who: a.job.for_name ?? a.job.owner?.full_name ?? null, place: a.job.commune, at: at(a.worker_id, "job", a.job.id) });
   }
-  for (const o of own ?? []) add(o.owner_id, o);
+  for (const o of own ?? []) add(o.owner_id, { title: o.title, who: o.who, place: o.place, at: at(o.owner_id, "own_job", o.id) });
+  for (const l of by.values()) l.sort((a, b) => byTime(a.at, b.at));
   const rows = [...by].map(([user_id, list]) => ({
     user_id,
     kind: "work_tomorrow",
     title: (list.length > 1 ? `📅 Mai bạn có ${list.length} việc` : `📅 Mai bạn làm${list[0].who ? ` cho ${list[0].who}` : ""}`).slice(0, 120),
-    body: `${list.map((x) => [x.title, list.length > 1 && x.who ? `cho ${x.who}` : null, x.place ? `ở ${x.place}` : null].filter(Boolean).join(" ")).join("; ")}. ${weekdayVN(day)} ${dayMonth(day)} (${lunarShort(day)}).`.slice(0, 200),
+    body: `${warnOf(list.map((x) => x.at))}${list.map((x) => [x.at.start != null ? `${formatTime(x.at.start)}:` : null, x.title, list.length > 1 && x.who ? `cho ${x.who}` : null, x.place ? `ở ${x.place}` : null].filter(Boolean).join(" ")).join("; ")}. ${weekdayVN(day)} ${dayMonth(day)} (${lunarShort(day)}).`.slice(0, 200),
     url: `/lich-lam?ngay=${day}`,
     dedupe: `mai:${day}`,
   }));
@@ -108,24 +131,27 @@ async function queueWeigh(admin: SupabaseClient) {
 async function queueTrips(admin: SupabaseClient) {
   const day = todayVN(1);
   const [app, own] = await Promise.all([
-    admin.from("haul_trips").select("driver_id, goods, from_place, trip_time, owner:profiles!haul_trips_owner_id_fkey(full_name)").eq("status", "booked").eq("trip_date", day).not("driver_id", "is", null).limit(5000),
-    admin.from("own_trips").select("owner_id, goods, from_place, trip_time, who").eq("trip_date", day).is("done_at", null).limit(5000),
+    admin.from("haul_trips").select("id, driver_id, goods, from_place, trip_time, owner:profiles!haul_trips_owner_id_fkey(full_name)").eq("status", "booked").eq("trip_date", day).not("driver_id", "is", null).limit(5000),
+    admin.from("own_trips").select("id, owner_id, goods, from_place, trip_time, who").eq("trip_date", day).is("done_at", null).limit(5000),
   ]);
   if (app.error || own.error) throw app.error ?? own.error;
-  type T = { user: string; goods: string; from_place: string | null; trip_time: string | null; who: string | null };
+  type T = { at: SlotItem; user: string; goods: string; from_place: string | null; trip_time: string | null; who: string | null };
+  const times = await loadTimes(admin, [...(app.data ?? []), ...(own.data ?? [])].map((t) => t.id as string));
+  const at = (user: string, kind: SlotKind, id: string, said: string | null) => slotItem(`${kind}:${id}`, times.get(`${user}:${kind}:${id}`) ?? { ...NO_SLOT, shift: shiftFromText(said) });
   const all: T[] = [
-    ...((app.data ?? []) as unknown as { driver_id: string; goods: string; from_place: string; trip_time: string | null; owner: { full_name: string | null } | null }[]).map((t) => ({ ...t, user: t.driver_id, who: t.owner?.full_name ?? null })),
-    ...((own.data ?? []) as { owner_id: string; goods: string; from_place: string | null; trip_time: string | null; who: string | null }[]).map((t) => ({ ...t, user: t.owner_id })),
+    ...((app.data ?? []) as unknown as { id: string; driver_id: string; goods: string; from_place: string; trip_time: string | null; owner: { full_name: string | null } | null }[]).map((t) => ({ ...t, at: at(t.driver_id, "trip", t.id, t.trip_time), user: t.driver_id, who: t.owner?.full_name ?? null })),
+    ...((own.data ?? []) as { id: string; owner_id: string; goods: string; from_place: string | null; trip_time: string | null; who: string | null }[]).map((t) => ({ ...t, at: at(t.owner_id, "own_trip", t.id, t.trip_time), user: t.owner_id })),
   ];
   const by = new Map<string, T[]>();
   for (const t of all) by.set(t.user, [...(by.get(t.user) ?? []), t]);
+  for (const l of by.values()) l.sort((a, b) => byTime(a.at, b.at));
   return push(
     admin,
     [...by].map(([user_id, l]) => ({
       user_id,
       kind: "trip_tomorrow",
       title: l.length > 1 ? `🚚 Mai bạn có ${l.length} chuyến` : `🚚 Mai bạn chở hàng${l[0].who ? ` cho ${l[0].who}` : ""}`,
-      body: `${l.map((t) => [t.goods, t.trip_time?.toLowerCase(), t.from_place ? `lấy ở ${t.from_place}` : null].filter(Boolean).join(", ")).join("; ")}. ${weekdayVN(day)} ${dayMonth(day)} (${lunarShort(day)}).`,
+      body: `${warnOf(l.map((t) => t.at))}${l.map((t) => [t.goods, t.at.start != null ? formatTime(t.at.start) : t.trip_time?.toLowerCase(), t.from_place ? `lấy ở ${t.from_place}` : null].filter(Boolean).join(", ")).join("; ")}. ${weekdayVN(day)} ${dayMonth(day)} (${lunarShort(day)}).`,
       url: `/lich-cho?ngay=${day}`,
       dedupe: `cho:${day}`,
     })),

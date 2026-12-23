@@ -12,7 +12,8 @@ import { formatDistance, rankByProximity } from "@/lib/geo";
 import { activeMood } from "@/lib/moods";
 import { formatRating } from "@/lib/specialties";
 import { getCurrentProfile } from "@/lib/supabase/server";
-import { loadMyCalls, loadSpots } from "@/lib/lich";
+import { loadSpots } from "@/lib/lich";
+import { loadMyCalls } from "@/lib/lich-ban";
 
 type DetailJob = Job & {
   owner_id: string;

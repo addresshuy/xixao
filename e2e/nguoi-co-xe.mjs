@@ -54,6 +54,8 @@ const saved = sql(`select json_agg(row_to_json(p)) from (select id, ${cols} from
 const clean = () =>
   sql(`delete from haul_trips where owner_id in (${ALL});
        delete from own_trips where owner_id in (${ALL});
+       delete from own_jobs where owner_id in (${ALL});
+       delete from work_times where user_id in (${ALL});
        delete from money_entries where owner_id in (${ALL});
        delete from contacts where from_id='${H}' and trip_id is not null;
        delete from notifications where user_id in (${ALL}) and (kind like 'haul%' or kind in ('trip_tomorrow','ask_call','call'));`);
@@ -89,7 +91,7 @@ try {
 
   // 2. Lịch chở: mai trống thì gợi ý, gọi thử ở đó
   await ph.goto(BASE + "/lich-cho");
-  ok("Ngày trống ghi rõ chưa có chuyến", await seen(vis(ph, "[data-testid=empty-day]", { hasText: "Ngày mai bạn chưa có chuyến" })));
+  ok("Ngày trống ghi rõ chưa có chuyến", await seen(vis(ph, "[data-testid=empty-day]", { hasText: "Ngày mai bạn đang rảnh" })));
   const sug = vis(ph, "[data-testid=trip-suggestions] [data-testid=trip-card]", { hasText: "lúa OM18" });
   ok("Gợi ý chuyến đang cần xe đúng ngày", await seen(sug));
   await shot(ph, "04-lich-trong");
@@ -103,10 +105,33 @@ try {
   await ph.waitForURL(/\/ghi/);
   await vis(ph, "input[name=price]").fill("550");
   await btn(ph, "Sáng").click();
+  await vis(ph, "[data-testid=slot-start]").selectOption({ label: "6 giờ sáng" });
+  await vis(ph, "[data-testid=slot-dur]").selectOption({ label: "3 tiếng" });
   await shot(ph, "05-ghi-gia-cho");
   await btn(ph, "Ghi vào lịch chở").click();
   await ph.waitForURL(/lich-cho/);
   ok("Lịch ghi chờ chủ hàng", await seen(vis(ph, "[data-testid=haul-entry][data-state=wait]", { hasText: "550.000đ" })));
+
+  ok("Chủ hàng thấy giờ tới lấy", sql(`select trip_time from haul_bids where trip_id='${A}'`) === "6 giờ sáng");
+
+  // 2b. Chuyến thứ hai cùng ngày: báo trùng ngay lúc ghi
+  const tomorrow = sql(`select ${VN} + 1`);
+  await ph.goto(`${BASE}/lich-cho/ghi?ngay=${tomorrow}`);
+  await vis(ph, "input[name=goods]").fill("Dừa 500 trái");
+  await vis(ph, "input[name=who]").fill("Dì Sáu");
+  await btn(ph, "Sáng").click();
+  await vis(ph, "[data-testid=slot-start]").selectOption({ label: "8 giờ sáng" });
+  await vis(ph, "[data-testid=slot-dur]").selectOption({ label: "2 tiếng" });
+  ok("Chưa ghi đã báo trùng giờ", await seen(vis(ph, "[data-testid=day-check][data-level=clash]", { hasText: "9 giờ sáng mới xong" })));
+  await shot(ph, "11-ghi-trung-gio");
+  await btn(ph, "Ghi vào lịch chở").click();
+  await ph.waitForURL(/lich-cho\?ngay/);
+  ok("Lịch chở báo trùng giờ", await seen(vis(ph, "[data-testid=day-check][data-level=clash]")));
+  await shot(ph, "12-lich-trung-gio");
+  await ph.goto(`${BASE}/lich-cho/thang?ngay=${tomorrow}`);
+  ok("Lịch tháng ghi trùng giờ", await seen(vis(ph, "[data-testid=month] a[aria-label*='2 chuyến, trùng giờ']")));
+  await shot(ph, "13-thang-trung-gio");
+  sql(`delete from own_trips where owner_id='${H}'`);
 
   // 3. Chủ hàng: chưa đúng, rồi đúng
   await pf.goto(BASE + "/trang-chu");

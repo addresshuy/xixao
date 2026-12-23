@@ -4,6 +4,8 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { HAUL_ERRORS, HAUL_VEHICLES } from "@/lib/haul";
 import { parseQtyInput } from "@/lib/market";
+import { hasSlot, readSlot, slotLabel } from "@/lib/gio";
+import { saveSlotRow } from "@/lib/gio-luu";
 import { parseMoneyInput } from "@/lib/money";
 import { pushAfter } from "@/lib/push-after";
 import { createClient } from "@/lib/supabase/server";
@@ -75,15 +77,17 @@ export async function callTrip(tripId: string, channel: "call" | "zalo"): Promis
 
 /** Nhận chở rồi: ghi giá, ngày giờ hai bên vừa chốt qua điện thoại. */
 export async function claimTrip(_prev: HaulState, formData: FormData): Promise<HaulState> {
-  const { supabase } = await client();
+  const { supabase, userId } = await client();
   const trip = String(formData.get("trip") ?? "");
   if (!isUuid(trip)) return { error: HAUL_ERRORS.not_open };
   const price = readPrice(formData.get("price"));
   if (price == null || price === "invalid") return { error: "Giá chưa đúng. Gõ 550 là 550 ngàn đồng." };
   const date = String(formData.get("trip_date") ?? "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "Bạn chọn ngày chở nhé." };
-  const { data } = await supabase.rpc("claim_trip", { p_trip: trip, p_price: price, p_date: date, p_time: text(formData.get("trip_time"), 40), p_later: formData.get("pay") === "sau" });
+  const slot = readSlot(formData);
+  const { data } = await supabase.rpc("claim_trip", { p_trip: trip, p_price: price, p_date: date, p_time: slotLabel(slot), p_later: formData.get("pay") === "sau" });
   if (data !== "ok") return { error: HAUL_ERRORS[String(data)] ?? "Chưa lưu được, bạn thử lại nhé." };
+  if (hasSlot(slot)) await saveSlotRow(supabase, userId, "trip", trip, slot);
   pushAfter();
   redirect(`/lich-cho?ngay=${date}&ghi=1`);
 }

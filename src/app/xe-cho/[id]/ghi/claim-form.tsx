@@ -4,16 +4,15 @@ import { CalendarCheck } from "lucide-react";
 import { startTransition, useActionState, useState } from "react";
 import { Pick } from "@/app/cho/chot/deal-form";
 import { DateQuick } from "@/components/date-quick";
+import { SlotFields } from "@/components/slot-fields";
+import type { Slot, SlotItem } from "@/lib/gio";
 import { formatVND, parseMoneyInput } from "@/lib/money";
 import { claimTrip, type HaulState } from "../../actions";
 
-const TIMES = [{ v: "Buổi sáng", t: "Sáng" }, { v: "Buổi trưa", t: "Trưa" }, { v: "Buổi chiều", t: "Chiều" }] as const;
-type Time = (typeof TIMES)[number]["v"];
-
-export function ClaimForm({ trip, price, date, time, later, today }: { trip: string; price: string; date: string; time: string | null; later: boolean; today: string }) {
+export function ClaimForm({ trip, price, date, slot, busy, place, later, today }: { trip: string; price: string; date: string; slot: Slot; busy: SlotItem[]; place: { lat: number | null; lng: number | null }; later: boolean; today: string }) {
   const [state, action, pending] = useActionState<HaulState, FormData>(claimTrip, null);
   const [p, setP] = useState(price);
-  const [t, setT] = useState<Time | null>(TIMES.find((x) => time?.toLowerCase().includes(x.t.toLowerCase()))?.v ?? null);
+  const [day, setDay] = useState(date);
   const [pay, setPay] = useState<"xong" | "sau">(later ? "sau" : "xong");
   const v = parseMoneyInput(p);
   return (
@@ -34,12 +33,9 @@ export function ClaimForm({ trip, price, date, time, later, today }: { trip: str
       </label>
       <div>
         <span className="label text-lg!">Ngày nào chở?</span>
-        <DateQuick label="Ngày chở" name="trip_date" today={today} min={today} defaultValue={date} required />
+        <DateQuick label="Ngày chở" name="trip_date" today={today} min={today} defaultValue={date} onChange={setDay} required />
       </div>
-      <div>
-        <span className="label text-lg!">Mấy giờ tới lấy?</span>
-        <Pick label="Mấy giờ tới lấy" name="trip_time" value={t} onPick={setT} options={[...TIMES]} />
-      </div>
+      <SlotFields trip value={slot} busy={busy.filter((x) => x.date === day)} self={place} />
       <div>
         <span className="label text-lg!">Chủ hàng trả lúc nào?</span>
         <Pick label="Chủ hàng trả lúc nào" name="pay" value={pay} onPick={setPay} options={[{ v: "xong", t: "Giao xong trả" }, { v: "sau", t: "Trả sau" }]} />

@@ -1,15 +1,16 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
-import { Pick } from "@/app/cho/chot/deal-form";
 import { DateQuick } from "@/components/date-quick";
+import { SlotFields } from "@/components/slot-fields";
+import type { SlotItem } from "@/lib/gio";
 import { formatVND, parseMoneyInput } from "@/lib/money";
 import { addOwnTrip, type LichState } from "../actions";
 
-export function OwnTripForm({ today, min, date }: { today: string; min: string; date: string }) {
+export function OwnTripForm({ today, min, date, busy }: { today: string; min: string; date: string; busy: SlotItem[] }) {
   const [state, action, pending] = useActionState<LichState, FormData>(addOwnTrip, null);
   const [amount, setAmount] = useState("");
-  const [time, setTime] = useState<string | null>(null);
+  const [day, setDay] = useState(date);
   const v = parseMoneyInput(amount);
   return (
     <form
@@ -22,8 +23,8 @@ export function OwnTripForm({ today, min, date }: { today: string; min: string; 
       aria-label="Ghi chuyến nhận ngoài app"
     >
       <label><span className="label text-lg!">Chở gì?</span><input name="goods" className="input" placeholder="Ví dụ: Lúa 2 tấn" maxLength={80} required /></label>
-      <div><span className="label text-lg!">Ngày nào chở?</span><DateQuick label="Ngày chở" name="trip_date" today={today} min={min} defaultValue={date} required /></div>
-      <div><span className="label text-lg!">Mấy giờ tới lấy?</span><Pick label="Mấy giờ tới lấy" name="trip_time" value={time} onPick={setTime} options={[{ v: "Buổi sáng", t: "Sáng" }, { v: "Buổi trưa", t: "Trưa" }, { v: "Buổi chiều", t: "Chiều" }]} /></div>
+      <div><span className="label text-lg!">Ngày nào chở?</span><DateQuick label="Ngày chở" name="trip_date" today={today} min={min} defaultValue={date} onChange={setDay} required /></div>
+      <SlotFields trip busy={busy.filter((x) => x.date === day)} />
       <label>
         <span className="label text-lg!">Giá cả chuyến</span>
         <span className="flex items-center gap-3"><input name="amount" inputMode="decimal" className="input w-40! text-2xl font-bold" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="550" /> <span className="font-semibold">ngàn đồng</span></span>

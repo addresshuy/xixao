@@ -3,6 +3,8 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { addDays, todayVN } from "@/lib/constants";
+import { hasSlot, readSlot, slotLabel } from "@/lib/gio";
+import { saveSlotRow } from "@/lib/gio-luu";
 import { parseMoneyInput } from "@/lib/money";
 import { pushAfter } from "@/lib/push-after";
 import { createClient } from "@/lib/supabase/server";
@@ -31,25 +33,30 @@ export async function addOwnTrip(_prev: LichState, fd: FormData): Promise<LichSt
   if (phone && !/^0\d{9}$/.test(phone)) return { error: "Số điện thoại cần đủ 10 số, bắt đầu bằng 0." };
   const amount = parseMoneyInput(String(fd.get("amount") ?? ""));
   if (amount === "invalid" || (amount != null && (amount <= 0 || amount > 1e9))) return { error: "Giá chở chưa đúng. Gõ 550 là 550 ngàn." };
-  const { error } = await supabase.from("own_trips").insert({
+  const slot = readSlot(fd);
+  const { data: row, error } = await supabase.from("own_trips").insert({
     owner_id: userId,
     trip_date: date,
-    trip_time: text(fd.get("trip_time"), 40),
+    trip_time: slotLabel(slot),
     goods,
     who: text(fd.get("who"), 60),
     phone: phone || null,
     from_place: text(fd.get("from_place"), 120),
     to_place: text(fd.get("to_place"), 120),
     amount,
-  });
+  }).select("id").single();
   if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
+  if (hasSlot(slot)) await saveSlotRow(supabase, userId, "own_trip", row.id, slot);
   redirect(`/lich-cho?ngay=${date < today ? today : date}`);
 }
 
 export async function deleteOwnTrip(fd: FormData) {
   const { supabase, userId } = await client();
   const id = String(fd.get("id") ?? "");
-  if (isUuid(id)) await supabase.from("own_trips").delete().eq("id", id).eq("owner_id", userId);
+  if (isUuid(id)) {
+    await supabase.from("own_trips").delete().eq("id", id).eq("owner_id", userId);
+    await supabase.from("work_times").delete().eq("user_id", userId).eq("kind", "own_trip").eq("ref", id);
+  }
   refresh();
 }
 

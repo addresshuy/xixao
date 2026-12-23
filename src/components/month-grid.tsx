@@ -1,12 +1,13 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { addDays, formatDateFull, todayVN } from "@/lib/constants";
+import { LEVEL_SHORT, type Level } from "@/lib/gio";
 import { lunarOf, lunarShort } from "@/lib/lunar";
 
 export const shiftMonth = (ym: string, n: number) => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 7);
 
-/** Lịch cả tháng: ngày dương to, ngày âm nhỏ bên dưới, rằm và mùng một màu đỏ. Dùng cho Lịch làm và Lịch chở. */
-export function MonthGrid({ base, unit, ym, active, dayOf }: { base: string; unit: string; ym: string; active: string | null; dayOf: (date: string) => { count: number; booked: boolean } }) {
+/** Lịch cả tháng: ngày dương to, ngày âm nhỏ bên dưới, rằm và mùng một màu đỏ. Ngày có việc nổi lên, ngày rảnh để nhạt. Dùng cho Lịch làm và Lịch chở. */
+export function MonthGrid({ base, unit, ym, active, dayOf }: { base: string; unit: string; ym: string; active: string | null; dayOf: (date: string) => { count: number; booked: boolean; level?: Level | null } }) {
   const today = todayVN();
   const first = `${ym}-01`;
   const last = addDays(`${shiftMonth(ym, 1)}-01`, -1);
@@ -34,20 +35,23 @@ export function MonthGrid({ base, unit, ym, active, dayOf }: { base: string; uni
         {Array.from({ length: total }, (_, i) => {
           const date = addDays(first, i);
           const l = lunarOf(date);
-          const { count, booked } = dayOf(date);
+          const { count, booked, level } = dayOf(date);
+          const warn = date >= today && (level === "clash" || level === "tight") ? level : null;
           const big = l.day === 1 || l.day === 15;
-          const tone = !count ? "border-stone-200 bg-white" : !booked ? "border-amber-300 bg-amber-100" : date < today ? "border-stone-300 bg-stone-200" : "border-brand bg-mint";
+          const tone = !count ? "border-transparent" : !booked ? "border-amber-300 bg-amber-100" : date < today ? "border-stone-300 bg-stone-200" : "border-brand bg-mint";
           return (
             <Link
               key={date}
               href={`${base}?ngay=${date}`}
               scroll={false}
-              aria-label={`${formatDateFull(date)}, ${lunarShort(date)}${count ? `, ${count} ${unit}` : ""}`}
+              aria-label={`${formatDateFull(date)}, ${lunarShort(date)}${count ? `, ${count} ${unit}${warn ? `, ${LEVEL_SHORT[warn]!.toLowerCase()}` : ""}` : ", đang rảnh"}`}
               aria-current={date === active ? "date" : undefined}
-              className={`flex min-h-14 flex-col items-center justify-center rounded-xl border ${tone} ${date === active ? "ring-2 ring-brand-dark" : ""}`}
+              className={`relative flex min-h-14 flex-col items-center justify-center rounded-xl border ${tone} ${date === active ? "ring-2 ring-brand-dark" : ""}`}
             >
-              <b className={`text-lg leading-tight ${date === today ? "underline decoration-2 underline-offset-4" : ""}`}>{i + 1}</b>
+              {warn && <span aria-hidden className={`absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full text-sm leading-none font-extrabold ${warn === "clash" ? "bg-red-700 text-white" : "bg-amber-400 text-amber-950"}`}>!</span>}
+              <span className={`text-lg leading-tight ${count ? "font-extrabold" : "font-normal text-stone-600"} ${date === today ? "underline decoration-2 underline-offset-4" : ""}`}>{i + 1}</span>
               <span className={`text-xs leading-tight ${big ? "font-bold text-red-700" : "text-stone-600"}`}>{l.day === 1 || i === 0 ? `${l.day}/${l.month}` : l.day}</span>
+              {count > 1 && <span aria-hidden className="text-xs leading-tight font-bold whitespace-nowrap text-brand-dark">{count} việc</span>}
             </Link>
           );
         })}

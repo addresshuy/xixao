@@ -2,12 +2,15 @@
 
 import { startTransition, useActionState, useState } from "react";
 import { DateQuick } from "@/components/date-quick";
+import { SlotFields } from "@/components/slot-fields";
+import type { SlotItem } from "@/lib/gio";
 import { formatVND, parseMoneyInput } from "@/lib/money";
 import { addOwnJob, type OwnState } from "../actions";
 
 /** Ghi nhanh một việc hẹn ngoài app: ngày, việc gì là đủ; cho ai, số điện thoại, tiền công thì tuỳ. */
-export function OwnJobForm({ today, min, date }: { today: string; min: string; date: string }) {
+export function OwnJobForm({ today, min, date, busy }: { today: string; min: string; date: string; busy: SlotItem[] }) {
   const [state, action, pending] = useActionState<OwnState, FormData>(addOwnJob, null);
+  const [day, setDay] = useState(date);
   const [amount, setAmount] = useState("");
   const money = parseMoneyInput(amount);
   return (
@@ -22,8 +25,9 @@ export function OwnJobForm({ today, min, date }: { today: string; min: string; d
     >
       <div>
         <span className="label">Ngày nào làm?</span>
-        <DateQuick label="Ngày làm" name="work_date" today={today} min={min} defaultValue={date} required />
+        <DateQuick label="Ngày làm" name="work_date" today={today} min={min} defaultValue={date} onChange={setDay} required />
       </div>
+      <SlotFields busy={busy.filter((x) => x.date === day)} />
       <label>
         <span className="label">Làm việc gì?</span>
         <input name="title" className="input" placeholder="Ví dụ: Gặt lúa" maxLength={80} required />

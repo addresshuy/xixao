@@ -1,7 +1,8 @@
 import { contactPhone } from "@/lib/help";
 import { JobContact } from "@/components/job-contact";
 import { FilterChips } from "@/components/filter-chips";
-import { loadMyCalls, loadSpots } from "@/lib/lich";
+import { loadSpots } from "@/lib/lich";
+import { loadMyCalls } from "@/lib/lich-ban";
 import { JOB_COLUMNS, JobCard, type Job } from "@/components/job-card";
 import { formatRating } from "@/lib/specialties";
 import { SKILLS, todayVN } from "@/lib/constants";
