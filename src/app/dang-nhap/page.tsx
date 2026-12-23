@@ -55,7 +55,7 @@ export default function LoginPage() {
       setError("Mã chưa đúng hoặc đã hết hạn.");
       return;
     }
-    // Lưu lại thời điểm đồng ý điều khoản (Nghị định 13/2023)
+    // Lưu lại thời điểm đồng ý điều khoản (Luật 91/2025/QH15)
     await supabase.rpc("accept_terms", { p_version: TERMS_VERSION });
     setLoading(false);
     // Trang chủ sẽ tự chuyển tới bước tiếp theo (chọn vai trò / hồ sơ).
