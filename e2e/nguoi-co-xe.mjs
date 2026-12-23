@@ -36,7 +36,11 @@ const vis = (p, s, o) => p.locator(`${s}:visible`, o);
 const seen = (l) => l.first().waitFor().then(() => true, () => false);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (f, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end; await wait(200)) if (f()) return true; return false; };
-const shot = (p, n) => p.screenshot({ path: `${SHOT}xe-${n}.png`, fullPage: true });
+// Chụp trọn trang: đưa menu dưới về cuối trang để không che giữa hình
+const shot = async (p, n) => {
+  await p.addStyleTag({ content: "nav[aria-label='Menu chính'] { position: static !important }" });
+  await p.screenshot({ path: `${SHOT}xe-${n}.png`, fullPage: true });
+};
 const btn = (p, name) => p.getByRole("button", { name, exact: typeof name === "string" }).filter({ visible: true }).first();
 const link = (p, name) => p.getByRole("link", { name, exact: typeof name === "string" }).filter({ visible: true }).first();
 

@@ -37,7 +37,11 @@ const vis = (p, s, o) => p.locator(`${s}:visible`, o);
 const seen = (l) => l.first().waitFor().then(() => true, () => false);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (f, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end; await wait(200)) if (f()) return true; return false; };
-const shot = (p, n) => p.screenshot({ path: `${SHOT}don-${n}.png`, fullPage: true });
+// Chụp trọn trang: đưa menu dưới về cuối trang để không che giữa hình
+const shot = async (p, n) => {
+  await p.addStyleTag({ content: "nav[aria-label='Menu chính'] { position: static !important }" });
+  await p.screenshot({ path: `${SHOT}don-${n}.png`, fullPage: true });
+};
 const btn = (p, name) => p.getByRole("button", { name, exact: typeof name === "string" }).filter({ visible: true }).first();
 
 const pf = await session("0900000001");
@@ -49,7 +53,7 @@ const cols = "role, full_name, commune, district, lat, lng, vehicles, buy_crops,
 const saved = sql(`select json_agg(row_to_json(p)) from (select id, ${cols} from profiles where id in (${ALL})) p`);
 const clean = () =>
   sql(`delete from produce_offers where buyer_id='${T}' and (farmer_id='${F}' or farmer_id is null);
-       delete from produce_listings where owner_id='${F}' and note='e2e don-hang';
+       delete from produce_listings where owner_id='${F}' and note='Lúa khô, xe vô tới ruộng';
        delete from contacts where from_id in (${ALL}) and to_id in (${ALL});
        delete from money_entries where owner_id in (${ALL});
        delete from notifications where user_id in (${ALL}) and kind in ('call','deal','ask_call','offer_new','offer_accepted','offer_done');`);
@@ -57,7 +61,7 @@ clean();
 sql(`update profiles set role='farmer', full_name='Chú Bảy Lợi', commune='Phú Hòa', district='Thoại Sơn', lat=10.30, lng=105.30, haul_on=false where id='${F}';
      update profiles set role='buyer', full_name='Vựa Ba Tâm', commune='Phú Hòa', district='Thoại Sơn', lat=10.32, lng=105.31, vehicles='{}', buy_crops='{lua}', buy_radius_km=30, buy_truck=null, buy_truck_kg=null, haul_on=false where id='${T}';`);
 const L = sql(`insert into produce_listings (owner_id, crop, crop_label, variety, quantity_kg, price_per_kg, ready_from, commune, district, lat, lng, note)
-               values ('${F}', 'lua', 'Lúa', 'OM18', 2000, 8600, (now() at time zone 'Asia/Ho_Chi_Minh')::date, 'Phú Hòa', 'Thoại Sơn', 10.301, 105.301, 'e2e don-hang') returning id`);
+               values ('${F}', 'lua', 'Lúa', 'OM18', 2000, 8600, (now() at time zone 'Asia/Ho_Chi_Minh')::date, 'Phú Hòa', 'Thoại Sơn', 10.301, 105.301, 'Lúa khô, xe vô tới ruộng') returning id`);
 const offer = (c, w = `listing_id='${L}'`) => sql(`select ${c} from produce_offers where ${w}`);
 
 try {
@@ -196,7 +200,7 @@ try {
   await pt.goto(url + "/tra");
   await vis(pt, "input[name=amount]").fill("0,5");
   await btn(pt, "Chuyển khoản").click();
-  await pt.locator("input[type=file]").first().setInputFiles("public/icon-512.png");
+  await pt.locator("input[type=file]").first().setInputFiles(process.env.RECEIPT ?? "public/icon-512.png");
   await vis(pt, "img[alt^='Ảnh']").first().waitFor();
   await shot(pt, "15-ghi-tra-tien");
   await btn(pt, /Báo Chú Bảy Lợi/).click();
@@ -277,7 +281,7 @@ try {
   ok("Lô có trong sổ thu chi", await seen(vis(pt, "[data-testid=ledger-item]", { hasText: "Xoài" })));
 
   // 9. Chủ ruộng lo xe thì mời tìm xe; việc 6 giờ chiều nhắc mai cân
-  const L2 = sql(`insert into produce_listings (owner_id, crop, crop_label, quantity_kg, ready_from, commune, lat, lng, note) values ('${F}','lua','Lúa',900,(now() at time zone 'Asia/Ho_Chi_Minh')::date,'Phú Hòa',10.301,105.301,'e2e don-hang') returning id`);
+  const L2 = sql(`insert into produce_listings (owner_id, crop, crop_label, quantity_kg, ready_from, commune, lat, lng, note) values ('${F}','lua','Lúa',900,(now() at time zone 'Asia/Ho_Chi_Minh')::date,'Phú Hòa',10.301,105.301,'Lúa khô, xe vô tới ruộng') returning id`);
   await pf.goto(`${BASE}/cho/chot?tin=${L2}&voi=${T}`);
   await vis(pf, "input[name=price]").fill("8");
   await btn(pf, /Tôi lo xe/).click();

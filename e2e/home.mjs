@@ -119,10 +119,10 @@ ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.loca
   ok("Thương lái vào trang chủ bảng tin (không còn bị đẩy sang chợ)", p.url().endsWith("/trang-chu"));
   ok("Thương lái thấy hàng đang bán", (await kinds(p)).some((x) => x.startsWith("ban")));
   const navB = p.locator("nav[aria-label='Menu chính']:visible");
-  ok("Menu thương lái: Tin xóm, Chợ, Đăng, Đơn, Tôi", (await navB.locator("a").allInnerTexts()).map((x) => x.trim().replace(/^\d+\+?\s*/, "")).join("|") === "Tin xóm|Chợ|Đăng|Đơn|Tôi");
+  ok("Menu thương lái: Tin xóm, Chợ, Đăng, Đơn mua, Tôi", (await navB.locator("a").allInnerTexts()).map((x) => x.trim().replace(/^\d+\+?\s*/, "")).join("|") === "Tin xóm|Chợ|Đăng|Đơn mua|Tôi");
   await p.goto(BASE + "/cua-toi");
   await p.waitForURL(/\/cho\/cua-toi/);
-  ok("Đơn của tôi có ô Thu chi tháng này", (await p.locator("[data-testid=market-money]:visible").innerText()).includes("Thu chi tháng"));
+  ok("Đơn mua có lối vào Sổ thu chi", await p.locator("a[href='/thu-chi']:visible").first().waitFor().then(() => true, () => false));
   ok("Của tôi (thương lái) mở Đơn của tôi", true);
   await p.goto(BASE + "/dang");
   const bc = await p.locator("[data-testid=post-choices] a:visible").allInnerTexts();
