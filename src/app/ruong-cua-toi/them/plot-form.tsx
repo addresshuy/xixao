@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState, useState } from "react";
 import { LocationPicker } from "@/components/location-picker";
 import { addDays, CROP_GROUPS, CROPS, CUSTOM_ICONS, CUSTOM_SUGGESTIONS, daysBetween, defaultHarvest, findCrop, HARVEST_QUICK, OTHER_CROP, stageOf, suggestTasks } from "@/lib/crops";
@@ -62,7 +63,7 @@ export function PlotForm({
           {CROPS.map((c) => (
             <label
               key={c.value}
-              className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-stone-200 bg-white p-3 text-center has-[:checked]:border-green-700 has-[:checked]:bg-green-50"
+              className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border border-stone-200 bg-white p-3 text-center has-[:checked]:border-green-700 has-[:checked]:bg-green-50"
             >
               <input
                 type="radio"
@@ -79,7 +80,7 @@ export function PlotForm({
                   }
                 }}
               />
-              <span className="text-4xl">{c.icon}</span>
+              <span className="text-4xl"><Ico e={c.icon} /></span>
               <span className="font-semibold leading-tight">{c.label}</span>
             </label>
           ))}
@@ -95,7 +96,7 @@ export function PlotForm({
                 setHarvestEdited(false);
               }}
             />
-            <span className="text-4xl">➕</span>
+            <span className="text-4xl"><Ico e="➕" /></span>
             <span className="font-semibold leading-tight">Cây khác</span>
             <span className="text-sm leading-tight text-stone-600">Tự gõ tên cây</span>
           </label>
@@ -132,7 +133,7 @@ export function PlotForm({
                         setEdited(p.tasks);
                       }}
                     >
-                      {p.icon} {p.name}
+                      <Ico e={p.icon} /> {p.name}
                     </button>
                   ))}
                 </div>
@@ -153,7 +154,7 @@ export function PlotForm({
                     pickDays(s.days);
                   }}
                 >
-                  {s.icon} {s.label}
+                  <Ico e={s.icon} /> {s.label}
                 </button>
               ))}
             </div>
@@ -215,7 +216,7 @@ export function PlotForm({
                         setEdited(null);
                       }}
                     >
-                      {g.icon} {g.label}
+                      <Ico e={g.icon} /> {g.label}
                     </button>
                   ))}
                 </div>
@@ -288,14 +289,14 @@ export function PlotForm({
       </div>
       {crop && (
         <p className="-mt-3 rounded-xl bg-amber-50 p-3 text-amber-900">
-          {crop.icon} {crop.label} thường thu hoạch sau {crop.harvestDays[0]}–{crop.harvestDays[1]} ngày. Bạn chỉnh lại ngày cho đúng giống của mình nhé.
+          <Ico e={crop.icon} /> {crop.label} thường thu hoạch sau {crop.harvestDays[0]}–{crop.harvestDays[1]} ngày. Bạn chỉnh lại ngày cho đúng giống của mình nhé.
         </p>
       )}
 
       <LocationPicker
         defaultLat={defaultLat}
         defaultLng={defaultLng}
-        title="📍 Thửa ở đâu?"
+        title="Thửa ở đâu?"
         hint="Mặc định là vị trí trong hồ sơ. Chọn trên bản đồ nếu thửa này ở chỗ khác."
       />
 

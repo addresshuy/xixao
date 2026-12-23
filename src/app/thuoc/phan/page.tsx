@@ -48,20 +48,20 @@ async function Content({ searchParams }: { searchParams: Promise<{ cay?: string;
 
   return (
     <>
-      <ThuocTop tab="phan" crop={crop.value} title={`🧪 Bón phân cho ${crop.label.toLowerCase()}`} />
-      <section className="flex items-center justify-between gap-2 rounded-2xl bg-white p-4 shadow-sm">
+      <ThuocTop tab="phan" crop={crop.value} title={`Bón phân cho ${crop.label.toLowerCase()}`} />
+      <section className="flex items-center justify-between gap-2 rounded-2xl bg-white p-4 border border-stone-200">
         <div>
           <p className="text-stone-600">{plot ? plot.name : "Tính cho"}</p>
-          <p className="text-xl font-bold" data-testid="fert-cong">{numVN(cong)} công{day != null ? ` · ngày ${day}` : ""}</p>
+          <p className="text-xl font-bold" data-testid="fert-cong">{numVN(cong)} công{day != null ? `, ngày ${day}` : ""}</p>
         </div>
         <div className="flex gap-2">
-          <Link href={step(cong > 1 ? -1 : -0.5)} scroll={false} aria-label="Bớt 1 công" className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-stone-300 bg-white text-2xl font-bold">−</Link>
-          <Link href={step(1)} scroll={false} aria-label="Thêm 1 công" className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-stone-300 bg-white text-2xl font-bold">+</Link>
+          <Link href={step(cong > 1 ? -1 : -0.5)} scroll={false} aria-label="Bớt 1 công" className="flex h-12 w-12 items-center justify-center rounded-xl border border-stone-300 bg-white text-2xl font-bold">−</Link>
+          <Link href={step(1)} scroll={false} aria-label="Thêm 1 công" className="flex h-12 w-12 items-center justify-center rounded-xl border border-stone-300 bg-white text-2xl font-bold">+</Link>
         </div>
       </section>
-      <p className="text-stone-600">Lịch bón gợi ý · số kg tính cho {numVN(cong)} công (1 công = 1.000 m²)</p>
+      <p className="text-stone-600">Lịch bón gợi ý, số ký tính cho {numVN(cong)} công (1 công = 1.000 m²)</p>
       {steps.map((s) => (
-        <section key={s.name} className={`flex flex-col gap-2 rounded-2xl p-4 ${s.state === "now" ? "border-2 border-amber-400 bg-amber-50" : "bg-white shadow-sm"}`} data-testid="fert-step">
+        <section key={s.name} className={`flex flex-col gap-2 rounded-2xl p-4 ${s.state === "now" ? "border-2 border-amber-400 bg-amber-50" : "bg-white"}`} data-testid="fert-step">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="text-xl font-bold">{s.name}</h2>
@@ -73,7 +73,7 @@ async function Content({ searchParams }: { searchParams: Promise<{ cay?: string;
           {s.items.map((x) => (
             <p key={x.k} className="flex justify-between gap-2 text-lg">
               <span>{x.name}</span>
-              <b>{numVN(x.kg)} kg · {formatVND(Math.round(x.money / 1000) * 1000)}</b>
+              <b>{numVN(x.kg)} ký, {formatVND(Math.round(x.money / 1000) * 1000)}</b>
             </p>
           ))}
           <p className="flex justify-between border-t border-dashed border-stone-300 pt-2 text-lg">
@@ -98,13 +98,13 @@ async function Content({ searchParams }: { searchParams: Promise<{ cay?: string;
       )}
 
       <h2 className="mt-2 text-xl font-bold">Giá phân quanh đây</h2>
-      <div className="rounded-2xl bg-white px-4 shadow-sm">
+      <div className="rounded-2xl bg-white px-4 border border-stone-200">
         {FERTS.map((f, i) => {
           const p = prices.find((x) => x.item === f.key);
           const pct = p?.prev_median ? Math.round(((p.median - p.prev_median) / p.prev_median) * 100) : null;
           return (
             <Link key={f.key} href={`/thuoc/gia?mon=${f.key}`} className={`flex min-h-14 items-center justify-between gap-2 ${i ? "border-t border-stone-100" : ""}`}>
-              <span className="text-lg">{f.name} <span className="text-stone-500">· {f.pack}</span></span>
+              <span className="text-lg">{f.name}<span className="text-stone-600">, {f.pack}</span></span>
               <span className="flex items-baseline gap-2">
                 <b className="text-lg">{vnd(p?.median ?? f.refPrice)}</b>
                 {pct != null ? (

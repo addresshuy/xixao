@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -37,8 +38,8 @@ async function AskContent({ searchParams }: { searchParams: Promise<{ cay?: stri
   return (
     <div className="flex flex-col gap-5 pt-4">
       <div>
-        <Link href={plot ? `/ruong-cua-toi/${plot.id}` : "/so-tay"} className="back text-green-800 underline">← Quay lại</Link>
-        <h1 className="mt-2 text-3xl font-bold text-green-800">📷 Hỏi AI về sâu bệnh</h1>
+        <Link href={plot ? `/ruong-cua-toi/${plot.id}` : "/so-tay"} className="back"><Ico e="←" /> Quay lại</Link>
+        <h1 className="mt-2 text-3xl font-bold text-green-800"><Ico e="📷" /> Hỏi AI về sâu bệnh</h1>
       </div>
       <AskForm
         crops={[...CROPS, ...(plot && isCustom(cropOf(plot)) ? [cropOf(plot)] : [])].map(({ value, icon, label }) => ({ value, icon, label }))}
@@ -49,11 +50,11 @@ async function AskContent({ searchParams }: { searchParams: Promise<{ cay?: stri
       />
       {rows.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-xl font-bold">🕘 Đã hỏi</h2>
+          <h2 className="text-xl font-bold"><Ico e="🕘" /> Đã hỏi</h2>
           {rows.map((r) => (
-            <details key={r.id} className="rounded-2xl bg-white shadow-sm">
+            <details key={r.id} className="rounded-2xl bg-white border border-stone-200">
               <summary className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3">
-                <span className="text-2xl" aria-hidden>{r.had_photo ? "📷" : findCrop(r.crop ?? "")?.icon ?? "💬"}</span>
+                <span className="text-2xl" aria-hidden>{r.had_photo ? <Ico e="📷" /> : findCrop(r.crop ?? "")?.icon ?? <Ico e="💬" />}</span>
                 <span className="min-w-0 flex-1">
                   <b className="line-clamp-1 text-lg">{r.question || r.answer.likely[0]?.name || "Hỏi bằng ảnh"}</b>
                   <span className="text-stone-600">{formatDateVN(new Date(new Date(r.created_at).getTime() + 7 * 3600_000).toISOString().slice(0, 10))}</span>

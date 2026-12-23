@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
@@ -63,7 +64,7 @@ async function RequestsContent({ searchParams }: { searchParams: Promise<{ loai?
       <ul className="flex flex-col gap-4">
         {ranked.map(({ item: r, km, sameCommune }) => (
           <li key={r.id}>
-            {isGrowing(r) && <p className="mb-1 font-semibold text-brand">🌱 Bạn đang trồng loại này</p>}
+            {isGrowing(r) && <p className="mb-1 font-semibold text-brand"><Ico e="🌱" /> Bạn đang trồng loại này</p>}
             <RequestCard
               r={r}
               distance={formatDistance(km, sameCommune)}

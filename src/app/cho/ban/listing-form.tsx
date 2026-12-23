@@ -1,5 +1,8 @@
 "use client";
 
+import { Ico } from "@/components/ico";
+import { DateQuick } from "@/components/date-quick";
+import { Review, type ReviewRow } from "@/components/review";
 import { ForPersonBox } from "@/components/for-person-box";
 import type { ForPerson } from "@/lib/help";
 
@@ -8,6 +11,10 @@ import { LocationPicker } from "@/components/location-picker";
 import { shrinkImage } from "@/lib/shrink-image";
 import { createListing, type FormState } from "../actions";
 import { VoiceTextarea } from "../../dang-viec/voice-input";
+import { formatDateFull } from "@/lib/constants";
+import { lunarShort } from "@/lib/lunar";
+import { cropLabel, formatPricePerKg, QUALITY } from "@/lib/market";
+import { parsePriceInput } from "@/lib/money";
 import { CropPicker, PriceInput, QtyInput, QualityPicker } from "../form-parts";
 
 export type ListingPrefill = {
@@ -22,7 +29,6 @@ export type ListingPrefill = {
   commune: string;
   lat: number | null;
   lng: number | null;
-  quality: string[];
 };
 
 export function ListingForm({ p, today, refs, forPerson = null }: { p: ListingPrefill; today: string; refs?: Record<string, string>; forPerson?: ForPerson | null }) {
@@ -30,6 +36,26 @@ export function ListingForm({ p, today, refs, forPerson = null }: { p: ListingPr
   const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([]);
   const [photoMsg, setPhotoMsg] = useState<string | null>(null);
   useEffect(() => () => photos.forEach((x) => URL.revokeObjectURL(x.url)), [photos]);
+  const [rows, setRows] = useState<ReviewRow[] | null>(null);
+  const readBack = (fd: FormData): ReviewRow[] => {
+    const get = (k: string) => String(fd.get(k) ?? "").trim();
+    const price = parsePriceInput(get("price"));
+    const day = (iso: string) => `${formatDateFull(iso)} (${lunarShort(iso)})`;
+    const min = get("min_order");
+    return [
+      { label: "Đăng giúp", value: forPerson?.name },
+      { label: "Bán", value: [cropLabel(get("crop"), get("crop_other")), get("variety")].filter(Boolean).join(", "), big: true },
+      { label: "Có", value: `${get("quantity")} ${get("qty_unit") === "tan" ? "tấn" : "ký"}` },
+      { label: "Giá", value: typeof price === "number" ? formatPricePerKg(price) : "Thương lượng", big: true },
+      { label: "Có hàng từ", value: get("ready_from") && day(get("ready_from")) },
+      { label: "Bán tới", value: get("ready_to") && day(get("ready_to")) },
+      { label: "Hàng của bạn", value: QUALITY.filter((q) => fd.getAll("quality").includes(q.value)).map((q) => q.label).join("\n") || "Chưa chọn gì" },
+      { label: "Ảnh", value: photos.length ? `${photos.length} ảnh` : "Chưa có ảnh" },
+      { label: "Mỗi lần bán ít nhất", value: min && `${min} ${get("min_order_unit") === "tan" ? "tấn" : "ký"}` },
+      { label: "Hàng ở xã", value: get("commune") },
+      { label: "Ghi chú", value: get("note") },
+    ];
+  };
   const ton = (p.qtyKg ?? 0) >= 1000;
 
   async function pick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -53,12 +79,18 @@ export function ListingForm({ p, today, refs, forPerson = null }: { p: ListingPr
         // Gửi qua startTransition để React không xoá dữ liệu đã nhập khi server báo lỗi.
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
+        if (!rows) return setRows(readBack(fd));
         fd.delete("photo_pick");
         photos.forEach((x, i) => fd.append("photos", x.blob, `anh-${i + 1}.jpg`));
         startTransition(() => action(fd));
       }}
-      className="flex flex-col gap-5"
     >
+      {rows && (
+        <Review rows={rows} submit="Đăng bán" pending={pending} error={state?.error} onEdit={() => setRows(null)}>
+          <p className="text-stone-600">App không giữ tiền. Bạn chỉ giao hàng khi đã thoả thuận rõ giá và cách trả tiền.</p>
+        </Review>
+      )}
+      <div hidden={!!rows} className="flex flex-col gap-6 [&[hidden]]:hidden">
       {forPerson && <ForPersonBox person={forPerson} back="/cho/ban" />}
       {p.plotId && <input type="hidden" name="plot_id" value={p.plotId} />}
       <CropPicker defaultCrop={p.crop} defaultOther={p.cropOther} refs={refs} />
@@ -73,24 +105,21 @@ export function ListingForm({ p, today, refs, forPerson = null }: { p: ListingPr
         defaultTon={ton}
         hint={p.qtyKg != null ? "Điền sẵn theo sản lượng ước tính của thửa, bạn sửa lại cho đúng nhé." : undefined}
       />
-      <PriceInput name="price" label="Giá muốn bán" defaultValue={p.price} hint="Gõ 8 là 8.000đ/ký. Để trống nếu muốn thương lượng." />
+      <PriceInput name="price" label="Giá muốn bán" defaultValue={p.price} hint="Gõ 8 là 8.000đ một ký. Để trống nếu muốn thương lượng." />
 
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="label" htmlFor="ready_from">Có hàng từ ngày</label>
-          <input id="ready_from" name="ready_from" type="date" className="input" defaultValue={p.readyFrom} required />
-        </div>
-        <div>
-          <label className="label" htmlFor="ready_to">Bán tới ngày</label>
-          <input id="ready_to" name="ready_to" type="date" min={today} className="input" />
-        </div>
+      <div>
+        <label className="label" htmlFor="ready_from">Có hàng từ ngày nào?</label>
+        <DateQuick label="Có hàng từ ngày" id="ready_from" name="ready_from" today={today} defaultValue={p.readyFrom} required />
+      </div>
+      <div>
+        <label className="label" htmlFor="ready_to">Bán tới ngày nào?</label>
+        <DateQuick label="Bán tới ngày" id="ready_to" name="ready_to" today={today} optional="Bán tới hết" />
       </div>
 
       <QualityPicker
         name="quality"
         legend="Hàng của bạn có gì?"
-        hint="Chọn đúng sự thật. Thương lái sẽ kiểm tra khi tới cân, nói sai dễ bị báo cáo."
-        defaults={p.quality}
+        hint="Chỉ chọn điều đúng với hàng này. Thương lái sẽ kiểm tra khi tới cân."
       />
 
       <fieldset>
@@ -112,7 +141,7 @@ export function ListingForm({ p, today, refs, forPerson = null }: { p: ListingPr
           ))}
           {photos.length < 3 && (
             <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-400 bg-white text-center">
-              <span className="text-4xl" aria-hidden>📷</span>
+              <span className="text-4xl" aria-hidden><Ico e="📷" /></span>
               <span className="font-semibold">Thêm ảnh</span>
               <input name="photo_pick" type="file" accept="image/*" multiple className="sr-only" onChange={pick} />
             </label>
@@ -128,18 +157,17 @@ export function ListingForm({ p, today, refs, forPerson = null }: { p: ListingPr
         <label className="label" htmlFor="commune">Hàng ở xã</label>
         <input id="commune" name="commune" className="input" defaultValue={p.commune} required />
       </div>
-      <LocationPicker defaultLat={p.lat} defaultLng={p.lng} title="📍 Chỗ lấy hàng" hint="Để thương lái gần bạn thấy tin trước." />
+      <LocationPicker defaultLat={p.lat} defaultLng={p.lng} title="Chỗ lấy hàng" hint="Để thương lái gần bạn thấy tin trước." />
 
       <div>
-        <span className="label">Ghi chú (bấm 🎤 để nói)</span>
+        <span className="label">Ghi chú (bấm <Ico e="🎤" /> để nói)</span>
         <VoiceTextarea name="note" placeholder="Ví dụ: lúa đã gặt, đường xe tải vô tới ruộng" />
       </div>
 
-      {state?.error && <p className="font-semibold text-red-700">{state.error}</p>}
       <button className="btn-primary" disabled={pending}>
-        {pending ? "Đang đăng..." : "Đăng bán"}
+        Xem lại rồi đăng
       </button>
-      <p className="text-center text-stone-600">App không giữ tiền. Bạn chỉ giao hàng khi đã thoả thuận rõ giá và cách trả tiền.</p>
+      </div>
     </form>
   );
 }

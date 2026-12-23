@@ -63,7 +63,7 @@ export async function createListing(_prev: FormState, formData: FormData): Promi
   const minOrder = parseQtyInput(String(formData.get("min_order") ?? ""), formData.get("min_order_unit") === "tan");
   if (minOrder === "invalid" || (minOrder != null && minOrder > qty)) return { error: "Số lượng mua ít nhất chưa đúng." };
   const price = readPrice(formData.get("price"));
-  if (price === "invalid") return { error: "Giá chưa đúng. Ví dụ gõ 8 là 8.000đ/ký, để trống nếu muốn thương lượng." };
+  if (price === "invalid") return { error: "Giá chưa đúng. Ví dụ gõ 8 là 8.000đ một ký, để trống nếu muốn thương lượng." };
 
   const today = todayVN();
   const ready_from = String(formData.get("ready_from") ?? "");
@@ -142,7 +142,7 @@ export async function createRequest(_prev: FormState, formData: FormData): Promi
   if (qty == null || qty === "invalid") return { error: "Số lượng chưa đúng. Ví dụ chọn tấn rồi gõ 5." };
   const price_min = readPrice(formData.get("price_min"));
   const price_max = readPrice(formData.get("price_max"));
-  if (price_min === "invalid" || price_max === "invalid") return { error: "Giá chưa đúng. Ví dụ gõ 8 là 8.000đ/ký." };
+  if (price_min === "invalid" || price_max === "invalid") return { error: "Giá chưa đúng. Ví dụ gõ 8 là 8.000đ một ký." };
   if (price_min != null && price_max != null && price_max < price_min) return { error: "Giá cao nhất phải lớn hơn giá thấp nhất." };
 
   const need_from = String(formData.get("need_from") ?? "");
@@ -205,7 +205,7 @@ function readOffer(formData: FormData) {
   const price = readPrice(formData.get("price"));
   const qty = parseQtyInput(String(formData.get("quantity") ?? ""), formData.get("qty_unit") === "tan");
   const date = String(formData.get("pickup_date") ?? "");
-  if (price == null || price === "invalid") return { error: "Bạn gõ giá muốn chốt nhé. Ví dụ 8 là 8.000đ/ký." };
+  if (price == null || price === "invalid") return { error: "Bạn gõ giá muốn chốt nhé. Ví dụ 8 là 8.000đ một ký." };
   if (qty == null || qty === "invalid") return { error: "Số lượng chưa đúng." };
   if (!isDate(date) || date < todayVN()) return { error: "Ngày phải từ hôm nay trở đi." };
   return { price, qty, date, terms: text(formData.get("terms"), 500) };

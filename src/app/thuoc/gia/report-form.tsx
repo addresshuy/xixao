@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { useActionState, useState } from "react";
 import { reportInputPrice, type FormState } from "../actions";
 
@@ -10,7 +11,7 @@ export function InputReportForm({ item, label, unit }: { item: string; label: st
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="btn-primary">
-        📣 Báo giá tôi vừa mua
+        <Ico e="📣" /> Báo giá tôi vừa mua
       </button>
     );
   return (

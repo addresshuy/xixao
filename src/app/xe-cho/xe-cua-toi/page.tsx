@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -29,7 +30,7 @@ async function MyTruck() {
       {h.haul_trip_count > 0 && (
         <div className="grid grid-cols-3 gap-2 rounded-3xl bg-mint p-4 text-center" data-testid="hauler-stats">
           <div><p className="text-2xl font-extrabold">{h.haul_trip_count}</p><p className="text-stone-700">chuyến</p></div>
-          <div><p className="text-2xl font-extrabold">{h.rating_count ? `⭐ ${Number(h.rating_avg).toFixed(1).replace(".", ",")}` : "–"}</p><p className="text-stone-700">sao</p></div>
+          <div><p className="text-2xl font-extrabold">{h.rating_count ? <><Ico e="⭐" /> {Number(h.rating_avg).toFixed(1).replace(".", ",")}</> : "–"}</p><p className="text-stone-700">sao</p></div>
           <div><p className="text-2xl font-extrabold">{earned ? formatMoneyShort(earned) : "–"}</p><p className="text-stone-700">tháng này</p></div>
         </div>
       )}
@@ -41,9 +42,9 @@ async function MyTruck() {
 export default function MyTruckPage() {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/xe-cho" className="back text-brand underline">← Xe chở hàng</Link>
+      <Link href="/xe-cho" className="back"><Ico e="←" /> Xe chở hàng</Link>
       <div>
-        <h1 className="text-2xl font-extrabold text-brand">🚚 Xe của tôi</h1>
+        <h1 className="text-2xl font-extrabold text-brand"><Ico e="🚚" /> Xe của tôi</h1>
         <p className="text-stone-600">Bật nhận chở hàng thì có chuyến quanh bạn, app báo ngay. Giá bạn và chủ hàng tự thỏa.</p>
       </div>
       <Suspense fallback={<Loading />}>

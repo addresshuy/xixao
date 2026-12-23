@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -29,8 +30,8 @@ export default function NewPostPage({ searchParams }: PageProps<"/bang-tin/dang"
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href="/bang-tin" className="back text-brand underline">← Bảng tin xóm</Link>
-        <h1 className="mt-2 text-3xl font-bold text-brand">✏️ Viết bài</h1>
+        <Link href="/bang-tin" className="back"><Ico e="←" /> Bảng tin xóm</Link>
+        <h1 className="mt-2 text-3xl font-bold text-brand"><Ico e="✏" /> Viết bài</h1>
       </div>
       <Suspense fallback={<Loading />}>
         <NewPostContent searchParams={searchParams as Promise<Search>} />

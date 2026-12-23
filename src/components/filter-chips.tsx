@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import Link from "next/link";
 
 /** Hàng nút lọc cuộn ngang, dùng query string (?{param}=value). */
@@ -15,7 +16,7 @@ export function FilterChips({
   const chip = (href: string, on: boolean, icon: string, text: string, key: string) => (
     <Link key={key} href={href} scroll={false} aria-current={on ? "true" : undefined} className={`chip ${on ? "bg-brand! text-white!" : ""}`}>
       <span className="chip-icon" aria-hidden>
-        {icon}
+        <Ico e={icon} />
       </span>
       <span className="whitespace-nowrap">{text}</span>
     </Link>

@@ -1,6 +1,8 @@
+import { Ico } from "@/components/ico";
 import Link from "next/link";
 import { splitJobNote } from "@/lib/job-note";
-import { formatDateVN, JOB_STATUS_LABEL, SKILLS } from "@/lib/constants";
+import { formatDateFull, formatDateVN, JOB_STATUS_LABEL, SKILLS, todayVN } from "@/lib/constants";
+import { lunarShort } from "@/lib/lunar";
 import { formatWage } from "@/lib/wage";
 import { postedByLine } from "@/lib/help";
 
@@ -25,6 +27,23 @@ export type Job = {
 
 export const JOB_COLUMNS =
   "id, job_type, work_date, workers_needed, commune, district, lat, lng, wage_note, wage_amount, wage_unit, note, status, pay_kind, for_name, for_phone";
+
+/** Tin gấp: còn thiếu người mà chỉ còn dưới 3 ngày. Chỉ xét khi biết còn thiếu mấy người (tin của người khác). */
+export function isUrgent(job: Pick<Job, "status" | "work_date">, spotsLeft: number | null | undefined) {
+  return job.status === "open" && spotsLeft != null && spotsLeft > 0 && job.work_date < todayVN(3);
+}
+
+function Fact({ icon, label, value }: { icon: string; label: string; value: string }) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className="mt-0.5 text-xl text-brand"><Ico e={icon} /></span>
+      <div>
+        <dt className="text-sm text-stone-600">{label}</dt>
+        <dd className="font-semibold">{value}</dd>
+      </div>
+    </div>
+  );
+}
 
 /**
  * Card tin việc: tiền công to nhất, rồi ngày, khoảng cách, số người; nút bấm (children) ở dưới.
@@ -56,65 +75,85 @@ export function JobCard({
   const wage = formatWage(job.wage_amount, job.wage_unit);
   const open = job.status === "open";
   const swap = job.pay_kind === "doi_cong" || job.pay_kind === "ca_hai";
-  const sub = [postedByLine(ownerName, job.for_name), ownerRating, job.commune].filter(Boolean).join(" · ");
+  const urgent = isUrgent(job, spotsLeft);
+  const sub = [postedByLine(ownerName, job.for_name), ownerRating].filter(Boolean).join(", ");
   // Tin đăng từ tiến độ mùa vụ: tên việc làm tiêu đề, loại việc lùi xuống dòng phụ
   const { tasks, extra } = splitJobNote(job.note);
   // Trang chi tiết: tên việc là tiêu đề chính của trang
   const Heading = main ? "h1" : "h3";
+  const need = spotsLeft != null && open ? `còn thiếu ${spotsLeft} người` : `cần ${job.workers_needed} người`;
+  const where = distance ? (/cây số/.test(distance) ? `cách nhà ${distance.toLowerCase()}` : distance.toLowerCase()) : `ở ${job.commune}`;
 
   const body = (
     <>
+      {open && urgent && (
+        <p className="flex flex-wrap items-center gap-2" data-testid="urgent">
+          <span className="inline-flex items-center gap-1.5 rounded-xl bg-red-700 px-3 py-1 text-base leading-tight font-extrabold text-white">
+            <Ico e="⏰" /> CẦN GẤP
+          </span>
+          <span className="font-bold text-amber-900">{need.replace("còn", "Còn").replace("cần", "Cần")}</span>
+        </p>
+      )}
       <div className="flex items-center gap-3">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-mint text-3xl" aria-hidden>
-          {s?.icon ?? "🧑‍🌾"}
+        <span className="flex h-15 w-15 shrink-0 items-center justify-center rounded-2xl bg-mint text-3xl text-brand" aria-hidden>
+          <Ico e={s?.icon ?? "🧑‍🌾"} />
         </span>
         <div className="min-w-0 flex-1">
-          <Heading className="line-clamp-2 text-lg leading-tight font-bold">{tasks.length ? tasks.join(" · ") : (s?.label ?? job.job_type)}</Heading>
-          {tasks.length > 0 && <p className="truncate text-sm text-stone-600">{s?.label ?? job.job_type}</p>}
-          <p className="truncate text-stone-600">{sub}</p>
+          <Heading className={`leading-tight font-bold ${main ? "text-2xl" : "line-clamp-2 text-lg"}`}>{tasks.length ? tasks.join(", ") : (s?.label ?? job.job_type)}</Heading>
+          {sub && <p className="text-stone-600">{sub}</p>}
         </div>
         {!open && (
-          <span className="shrink-0 rounded-full bg-stone-100 px-3 py-1 text-sm font-semibold text-stone-700">{JOB_STATUS_LABEL[job.status] ?? job.status}</span>
+          <span className="shrink-0 rounded-xl bg-stone-100 px-3 py-1 text-sm font-semibold text-stone-700">{JOB_STATUS_LABEL[job.status] ?? job.status}</span>
         )}
       </div>
       {swap && (
         <p className="flex flex-wrap items-center gap-2" data-testid="swap-tag">
-          <span className="rounded-full bg-amber-100 px-3 py-1 font-bold text-amber-900">🤝 Đổi công{job.pay_kind === "ca_hai" ? " + tiền" : ""}</span>
+          <span className="rounded-xl bg-amber-100 px-3 py-1 font-bold text-amber-900"><Ico e="🤝" /> Đổi công{job.pay_kind === "ca_hai" ? " + tiền" : ""}</span>
           <span className="text-sm text-stone-600">Chỉ bà con trong ấp thấy</span>
         </p>
       )}
-      {job.pay_kind === "doi_cong" ? null : <p className="text-2xl font-extrabold text-brand">
-        {wage ? (
-          <>
-            {wage.amount} <span className="text-base font-semibold text-stone-600">{wage.unit}</span>
-          </>
-        ) : (
-          <span className="text-xl">{job.wage_note ? `💰 ${job.wage_note}` : "Tiền công thoả thuận"}</span>
-        )}
-      </p>}
-      {job.pay_kind === "doi_cong" && <p className="text-xl font-extrabold text-amber-900">1 ngày làm = 1 công, giúp lại sau</p>}
-      {job.pay_kind !== "doi_cong" && wage && job.wage_note && <p className="-mt-2 text-stone-700">💰 {job.wage_note}</p>}
-      <p className="flex flex-wrap gap-x-4 gap-y-1 text-stone-800">
-        <span>📅 {formatDateVN(job.work_date)}</span>
-        {distance ? <span>📍 {distance}</span> : !sub.includes(job.commune) && <span>📍 {job.commune}</span>}
-        <span>👥 {spotsLeft != null && open ? `còn ${spotsLeft} chỗ` : `cần ${job.workers_needed} người`}</span>
-      </p>
+      {job.pay_kind === "doi_cong" ? (
+        <p className="text-xl font-extrabold text-amber-900">1 ngày làm = 1 công, giúp lại sau</p>
+      ) : (
+        <p className="flex flex-wrap items-baseline gap-x-2 text-3xl leading-tight font-extrabold text-brand-dark">
+          {wage ? (
+            <>
+              {wage.amount} <span className="text-base font-semibold text-stone-600">{wage.unit}</span>
+            </>
+          ) : (
+            <span className="text-xl">{job.wage_note || "Tiền công thoả thuận"}</span>
+          )}
+        </p>
+      )}
+      {job.pay_kind !== "doi_cong" && wage && job.wage_note && <p className="-mt-2 text-stone-700">{job.wage_note}</p>}
+      {full ? (
+        <dl className="flex flex-col gap-2">
+          <Fact icon="📅" label="Ngày làm" value={`${formatDateFull(job.work_date)} (${lunarShort(job.work_date)})`} />
+          <Fact icon="📍" label="Chỗ làm" value={`${job.commune}${distance ? `, ${where}` : ""}`} />
+          <Fact icon="👥" label="Số người" value={need[0].toUpperCase() + need.slice(1)} />
+        </dl>
+      ) : (
+        <p>
+          <b className="font-semibold">{formatDateVN(job.work_date)}</b>, {where}
+          {!urgent && `, ${need}`}
+        </p>
+      )}
       {ownerMood && (
-        <p className="rounded-2xl bg-amber-50 px-3 py-2 text-amber-950">
-          {ownerMood.icon} {ownerMood.note ? `“${ownerMood.note}”` : ownerMood.label}
+        <p className={`text-amber-950 ${urgent ? "" : "rounded-2xl bg-amber-50 px-3 py-2"}`}>
+          <Ico e={ownerMood.icon} /> {ownerMood.note ? `“${ownerMood.note}”` : ownerMood.label}
         </p>
       )}
     </>
   );
 
   return (
-    <article className="card flex flex-col gap-3">
+    <article className={`card flex flex-col gap-3 ${job.status === "open" && isUrgent(job, spotsLeft) ? "border-amber-300! bg-amber-50!" : ""}`}>
       {full ? (
         <>
           {body}
           {tasks.length > 0 ? (
             <div className="rounded-2xl bg-stone-50 p-3" data-testid="job-tasks">
-              <p className="font-bold">📋 Việc cần làm</p>
+              <p className="font-bold"><Ico e="📋" /> Việc cần làm</p>
               <ul className="mt-1 list-disc pl-6">
                 {tasks.map((t) => <li key={t}>{t}</li>)}
               </ul>
@@ -130,7 +169,7 @@ export function JobCard({
               rel="noopener noreferrer"
               className="font-semibold text-brand underline"
             >
-              🗺️ Xem đường tới chỗ làm
+              <Ico e="🗺" /> Xem đường tới chỗ làm
             </a>
           )}
         </>

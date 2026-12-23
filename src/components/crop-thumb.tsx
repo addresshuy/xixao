@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { produceImage } from "@/lib/crop-photos";
 
 /**
@@ -9,7 +10,7 @@ export function CropThumb({ k, icon, size = "h-12 w-12", text = "text-3xl", clas
   if (!src) {
     return (
       <span className={`${text} leading-none ${className}`} aria-hidden>
-        {icon}
+        <Ico e={icon} />
       </span>
     );
   }

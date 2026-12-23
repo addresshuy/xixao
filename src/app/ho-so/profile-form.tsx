@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState } from "react";
 import { LocationPicker } from "@/components/location-picker";
 import { MACHINES, SKILLS, type Role } from "@/lib/constants";
@@ -44,9 +45,9 @@ function Chip({
   checked: boolean;
 }) {
   return (
-    <label className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-stone-200 bg-white p-3 text-center has-[:checked]:border-green-700 has-[:checked]:bg-green-50">
+    <label className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border border-stone-200 bg-white p-3 text-center has-[:checked]:border-green-700 has-[:checked]:bg-green-50">
       <input type="checkbox" name={name} value={value} defaultChecked={checked} className="sr-only" />
-      <span className="text-4xl">{icon}</span>
+      <span className="text-4xl"><Ico e={icon} /></span>
       <span className="font-semibold leading-tight">{label}</span>
     </label>
   );
@@ -113,12 +114,12 @@ export function ProfileForm({ profile }: { profile: Profile }) {
             <legend className="label">Bạn có dụng cụ riêng không?</legend>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { v: "yes", t: "✅ Có" },
-                { v: "no", t: "❌ Không" },
+                { v: "yes", t: "Có" },
+                { v: "no", t: "Không" },
               ].map((o) => (
                 <label
                   key={o.v}
-                  className="cursor-pointer rounded-2xl border-2 border-stone-200 bg-white p-4 text-center text-lg font-semibold has-[:checked]:border-green-700 has-[:checked]:bg-green-50"
+                  className="cursor-pointer rounded-2xl border border-stone-200 bg-white p-4 text-center text-lg font-semibold has-[:checked]:border-green-700 has-[:checked]:bg-green-50"
                 >
                   <input
                     type="radio"
@@ -156,10 +157,10 @@ export function ProfileForm({ profile }: { profile: Profile }) {
               {SPECIALTY_PRESETS.map((s) => (
                 <label
                   key={s.label}
-                  className="cursor-pointer rounded-full border-2 border-stone-200 bg-white px-4 py-2 font-semibold has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50"
+                  className="cursor-pointer rounded-full border border-stone-200 bg-white px-4 py-2 font-semibold has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50"
                 >
                   <input type="checkbox" name="specialties" value={s.label} defaultChecked={mine.includes(s.label)} className="sr-only" />
-                  {s.icon} {s.label}
+                  <Ico e={s.icon} /> {s.label}
                 </label>
               ))}
             </div>

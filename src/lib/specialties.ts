@@ -27,10 +27,10 @@ export function readSpecialties(picked: string[], extra: string | null | undefin
   return out.slice(0, MAX_SPECIALTIES);
 }
 
-/** "⭐ 4,7 (12)" hoặc null khi chưa có ai chấm. */
+/** "4,7 sao (12)" hoặc null khi chưa có ai chấm. */
 export function formatRating(avg: number | string | null | undefined, count: number | null | undefined) {
   if (!count || avg == null) return null;
-  return `⭐ ${Number(avg).toFixed(1).replace(".", ",")} (${count})`;
+  return `${String(Number(Number(avg).toFixed(1))).replace(".", ",")} sao (${count})`;
 }
 
 /** Nhãn kinh nghiệm: "Mới vào nghề", "3 năm kinh nghiệm", "20+ năm"... */

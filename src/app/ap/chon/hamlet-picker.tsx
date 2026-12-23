@@ -24,7 +24,7 @@ export function HamletPicker({
         {hamlets.map((h) => (
           <label
             key={h.id}
-            className="flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl border-2 border-stone-200 bg-white px-4 py-2 has-[:checked]:border-brand has-[:checked]:bg-mint"
+            className="flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl border border-stone-200 bg-white px-4 py-2 has-[:checked]:border-brand has-[:checked]:bg-mint"
           >
             <input type="radio" name="hamlet_id" value={h.id} checked={sel === h.id} onChange={() => setSel(h.id)} className="sr-only" />
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-lg font-extrabold text-white" aria-hidden>

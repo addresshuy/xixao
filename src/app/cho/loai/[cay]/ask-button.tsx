@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { useActionState } from "react";
 import { askHarvest, type OfferState } from "../../actions";
 
@@ -10,7 +11,7 @@ export function AskHarvestButton({ plotId }: { plotId: string }) {
     <form action={action} className="flex flex-1 flex-col gap-1">
       <input type="hidden" name="plot" value={plotId} />
       <button className="btn-primary min-h-12 w-full" disabled={pending || !!state?.ok}>
-        {state?.ok ? "✅ Đã hỏi" : pending ? "Đang gửi…" : "🤝 Hỏi giữ hàng"}
+        {state?.ok ? <><Ico e="✅" /> Đã hỏi</> : pending ? "Đang gửi…" : <><Ico e="🤝" /> Hỏi giữ hàng</>}
       </button>
       {state && <p role="status" className={state.ok ? "text-green-800" : "text-red-700"}>{state.msg}</p>}
     </form>

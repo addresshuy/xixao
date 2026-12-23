@@ -40,7 +40,7 @@ export function rankByProximity<T extends Place>(viewer: Place, items: T[]) {
 }
 
 export function formatDistance(km: number | null, sameCommune: boolean) {
-  if (km != null) return km < 1 ? "Dưới 1 km" : `${km.toFixed(km < 10 ? 1 : 0)} km`;
+  if (km != null) return km < 1 ? "Dưới 1 cây số" : `${String(Number(km.toFixed(km < 10 ? 1 : 0))).replace(".", ",")} cây số`;
   return sameCommune ? "Cùng xã" : null;
 }
 

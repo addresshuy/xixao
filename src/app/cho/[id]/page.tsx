@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { contactPhone } from "@/lib/help";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -57,10 +58,10 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href={mine ? "/cho/cua-toi" : "/cho"} className="text-brand underline">
-        ← {mine ? "Đơn của tôi" : "Chợ"}
+      <Link href={mine ? "/cho/cua-toi" : "/cho"} className="back">
+        <Ico e="←" /> {mine ? "Đơn của tôi" : "Chợ"}
       </Link>
-      {moi && mine && <p className="rounded-2xl bg-mint p-4 text-lg font-semibold text-brand-dark">✅ Đã đăng bán. Thương lái gần bạn sẽ được báo.</p>}
+      {moi && mine && <p className="rounded-2xl bg-mint p-4 text-lg font-semibold text-brand-dark"><Ico e="✅" /> Đã đăng bán. Thương lái gần bạn sẽ được báo.</p>}
 
       {l.photos.length > 0 && (
         <div className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
@@ -80,25 +81,25 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
         ownerExpert={!mine && !!l.owner?.expert}
       >
         <div className="flex w-full flex-col gap-2 text-stone-800">
-          {l.ready_to && <p>⏰ Bán tới {formatDateVN(l.ready_to)}</p>}
-          {l.min_order_kg != null && <p>📦 Mỗi lần bán ít nhất {formatQty(l.min_order_kg)}</p>}
+          {l.ready_to && <p><Ico e="⏰" /> Bán tới {formatDateVN(l.ready_to)}</p>}
+          {l.min_order_kg != null && <p><Ico e="📦" /> Mỗi lần bán ít nhất {formatQty(l.min_order_kg)}</p>}
           {l.note && <p className="rounded-2xl bg-stone-50 p-3 whitespace-pre-line">{l.note}</p>}
           {l.lat != null && l.lng != null && !mine && (
             <a href={`https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline">
-              🗺️ Xem đường tới chỗ lấy hàng
+              <Ico e="🗺" /> Xem đường tới chỗ lấy hàng
             </a>
           )}
         </div>
-        {!mine && l.owner && <ContactButtons toId={l.owner_id} phone={contactPhone(l.for_phone, l.owner.phone)} zalo />}
-        {mine && l.status === "open" && <StatusButton id={l.id} kind="listing" to="sold" label="✅ Đã bán hết" />}
-        {mine && (l.status === "sold" || l.status === "expired") && <StatusButton id={l.id} kind="listing" to="open" label="🔁 Mở bán lại" />}
+        {!mine && l.owner && <ContactButtons toId={l.owner_id} phone={contactPhone(l.for_phone, l.owner.phone)} />}
+        {mine && l.status === "open" && <StatusButton id={l.id} kind="listing" to="sold" label="Đã bán hết" />}
+        {mine && (l.status === "sold" || l.status === "expired") && <StatusButton id={l.id} kind="listing" to="open" label="Mở bán lại" />}
       </ListingCard>
 
       <FarmDiary diary={diary} crop={l.crop} readyFrom={l.ready_from > today ? l.ready_from : today} mine={mine} plotId={l.plot_id} />
 
       {mine ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-bold">💰 Thương lái hỏi mua {waiting > 0 && <span className="text-amber-700">({waiting} chờ bạn trả lời)</span>}</h2>
+          <h2 className="text-xl font-bold"><Ico e="💰" /> Thương lái hỏi mua {waiting > 0 && <span className="text-amber-700">({waiting} chờ bạn trả lời)</span>}</h2>
           {offers.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Chưa có ai hỏi mua. Khi có người gửi giá, app báo bạn ngay.</p>}
           {offers.map((o) => (
             <OfferRow key={o.id} o={o} viewerId={userId} other={o.buyer} myStars={starsOf(o.id)} />

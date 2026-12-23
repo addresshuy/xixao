@@ -176,7 +176,7 @@ export function suggestionHref(s: Suggestion) {
 }
 
 export function suggestionTitle(s: Suggestion) {
-  if (s.type === "tip") return { icon: "🌟", title: s.tip.title, sub: `Kinh nghiệm bà con${s.tip.helped_count ? ` · ${s.tip.helped_count} người thấy hữu ích` : ""}` };
+  if (s.type === "tip") return { icon: "🌟", title: s.tip.title, sub: `Kinh nghiệm bà con${s.tip.helped_count ? `, ${s.tip.helped_count} người thấy hữu ích` : ""}` };
   if (s.type === "pest") return { icon: s.pest.icon, title: s.pest.name, sub: `Sâu bệnh ${findCrop(s.pest.crop)?.label ?? ""}` };
   return { icon: s.article.icon, title: s.article.title, sub: "Sổ tay nhà nông" };
 }

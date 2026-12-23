@@ -1,8 +1,8 @@
+import { Ico } from "@/components/ico";
 import { contactPhone } from "@/lib/help";
 import Link from "next/link";
-import { ApplyButton } from "@/components/apply-button";
-import { canApply, mineHrefFor } from "@/lib/xom";
-import { ContactButtons } from "@/components/contact-buttons";
+import { loadMyCalls, loadSpots } from "@/lib/lich";
+import { JobContact } from "@/components/job-contact";
 import { JOB_COLUMNS, JobCard, type Job } from "@/components/job-card";
 import { ListingCard, RequestCard } from "@/components/listing-card";
 import { PostCard } from "@/components/post-card";
@@ -73,7 +73,7 @@ export async function NewsFeed({
   const since = todayVN(-30);
   const empty = Promise.resolve({ data: [] as unknown[] });
 
-  const [jobs, listings, requests, posts, apps] = await Promise.all([
+  const [jobs, listings, requests, posts, calls] = await Promise.all([
     want("viec")
       ? supabase
           .from("jobs")
@@ -116,9 +116,7 @@ export async function NewsFeed({
           return q;
         })()
       : empty,
-    viewer.role !== "buyer" && want("viec")
-      ? supabase.from("applications").select("job_id, status").eq("worker_id", viewer.id).in("status", ["pending", "chosen"])
-      : empty,
+    viewer.role !== "buyer" && want("viec") ? loadMyCalls(supabase, viewer.id) : null,
   ]);
 
   const items: Item[] = [
@@ -127,7 +125,6 @@ export async function NewsFeed({
     ...((requests.data ?? []) as FeedRequest[]).map((row) => ({ kind: "mua" as const, at: row.created_at, row })),
     ...((posts.data ?? []) as FeedPost[]).map((row) => ({ kind: "post" as const, at: row.created_at, row })),
   ];
-  const appStatus = new Map(((apps.data ?? []) as { job_id: string; status: string }[]).map((a) => [a.job_id, a.status]));
 
   const authorOf = (it: Item) =>
     it.kind === "viec" ? it.row.owner_id : it.kind === "ban" ? it.row.owner_id : it.kind === "mua" ? it.row.buyer_id : it.row.author_id;
@@ -148,6 +145,7 @@ export async function NewsFeed({
   const total = shown.length;
   const visible = shown.slice(0, PAGE * pages);
 
+  const spots = await loadSpots(supabase, visible.filter((r) => r.item.kind === "viec").map((r) => r.item.row.id as string));
   // Bài mình đã bấm Hay (nút Hay trên thẻ sáng lên)
   const postIds = visible.filter((r) => r.item.kind === "post").map((r) => r.item.row.id as string);
   const { data: likedRows } = postIds.length
@@ -157,7 +155,7 @@ export async function NewsFeed({
 
   const tag = (icon: string, text: string) => (
     <p className="mb-1 flex items-center gap-1 text-sm font-semibold text-stone-600">
-      <span aria-hidden>{icon}</span> {text}
+      <span aria-hidden><Ico e={icon} /></span> {text}
     </p>
   );
 
@@ -174,16 +172,16 @@ export async function NewsFeed({
           const j = it.row;
           return (
             <li key={`v${j.id}`} data-kind="viec">
-              {tag("👷", "Tìm người làm")}
+              {tag("👷", "Cần người làm")}
               <JobCard
                 job={j}
                 distance={distance}
                 ownerName={j.owner?.full_name}
                 ownerRating={formatRating(j.owner?.rating_avg, j.owner?.rating_count)}
                 ownerMood={activeMood(j.owner)}
+                spotsLeft={spots.get(j.id)}
               >
-                <ContactButtons toId={j.owner_id} phone={contactPhone(j.for_phone, j.owner?.phone)} jobId={j.id} />
-                {canApply(viewer.role, j.pay_kind) && <ApplyButton jobId={j.id} status={appStatus.get(j.id) ?? null} clash={null} mineHref={mineHrefFor(viewer.role)} />}
+                <JobContact jobId={j.id} toId={j.owner_id} phone={contactPhone(j.for_phone, j.owner?.phone)} ownerName={j.for_name ?? j.owner?.full_name} mine={calls?.of(j.id)} clash={calls?.clash(j)} />
               </JobCard>
             </li>
           );

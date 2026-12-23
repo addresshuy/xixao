@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { useState } from "react";
 
 /**
@@ -29,7 +30,7 @@ export function ShareButton({ title, text, path, className, label = "Gửi qua Z
   return (
     <div className="flex flex-col gap-1">
       <button type="button" onClick={share} className={className ?? "flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-sky-100 px-4 font-bold text-sky-900"}>
-        <span aria-hidden>📤</span> {label}
+        <span aria-hidden><Ico e="📤" /></span> {label}
       </button>
       {msg && <p role="status" className="text-sm break-all text-stone-700">{msg}</p>}
     </div>

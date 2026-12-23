@@ -22,7 +22,7 @@ export function VouchForm({ to, name, left, current }: { to: string; name: strin
       <p className="text-lg font-extrabold text-brand">Mình biết {name} thế nào?</p>
       <p className="text-stone-600">Chọn một hay nhiều. Bà con xem hồ sơ sẽ thấy tên mình đứng ra nói.</p>
       {RELATIONS.map((r) => (
-        <label key={r.value} className="flex min-h-13 cursor-pointer items-center gap-3 rounded-2xl border-2 border-stone-200 px-3 text-lg font-bold has-[:checked]:border-brand has-[:checked]:bg-mint">
+        <label key={r.value} className="flex min-h-13 cursor-pointer items-center gap-3 rounded-2xl border border-stone-200 px-3 text-lg font-bold has-[:checked]:border-brand has-[:checked]:bg-mint">
           <input
             type="checkbox"
             name="relations"

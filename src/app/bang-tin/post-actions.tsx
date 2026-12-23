@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { useEffect, useOptimistic, useRef, useState, startTransition } from "react";
 import Link from "next/link";
 import { postPhotoUrl, timeAgo } from "@/lib/feed";
@@ -63,7 +64,7 @@ export function PostActions({
           aria-pressed={like.on}
           className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl font-bold ${like.on ? "bg-brand text-white" : "bg-mint text-brand-dark"}`}
         >
-          👍 Hay{like.n ? ` · ${like.n}` : ""}
+          <Ico e="👍" /> Hay{like.n ? ` (${like.n})` : ""}
         </button>
         <button
           type="button"
@@ -73,7 +74,7 @@ export function PostActions({
           }}
           className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-mint font-bold text-brand-dark"
         >
-          💬 {count ? `${count} ${word}` : question ? "Trả lời" : "Bình luận"}
+          <Ico e="💬" /> {count ? `${count} ${word}` : question ? "Trả lời" : "Bình luận"}
         </button>
       </div>
 
@@ -89,7 +90,7 @@ export function PostActions({
         {open && (
           <div className="flex max-h-[85dvh] flex-col">
             <div className="flex items-center justify-between gap-2 border-b border-stone-200 bg-white px-4 py-2">
-              <p className="text-lg font-bold">💬 {count} {word}</p>
+              <p className="text-lg font-bold"><Ico e="💬" /> {count} {word}</p>
               <button type="button" onClick={() => setOpen(false)} className="min-h-11 min-w-11 rounded-full text-2xl text-stone-600" aria-label="Đóng">
                 ✕
               </button>
@@ -98,12 +99,12 @@ export function PostActions({
               {list == null && <p className="text-stone-600">Đang tải…</p>}
               {list?.length === 0 && <p className="text-stone-600">Chưa có ai {word}. Bạn là người đầu tiên nhé.</p>}
               {list?.map((c) => (
-                <div key={c.id} className={`flex flex-col gap-1 rounded-2xl p-3 ${c.solution ? "border-2 border-green-600 bg-green-50" : "bg-white shadow-sm"}`}>
-                  {c.solution && <p className="font-bold text-green-800">✅ Cách đã giải quyết được</p>}
+                <div key={c.id} className={`flex flex-col gap-1 rounded-2xl p-3 ${c.solution ? "border-2 border-green-600 bg-green-50" : "bg-white"}`}>
+                  {c.solution && <p className="font-bold text-green-800"><Ico e="✅" /> Cách đã giải quyết được</p>}
                   <p className="flex items-baseline justify-between gap-2">
                     <b>
                       {c.author}
-                      {c.expert ? " 🌟" : ""}
+                      {c.expert ? <> <Ico e="🌟" /></> : ""}
                     </b>
                     <span className="shrink-0 text-sm text-stone-500">{timeAgo(c.created_at)}</span>
                   </p>

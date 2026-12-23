@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import { Loading } from "@/components/loading";
 import Link from "next/link";
@@ -18,15 +19,15 @@ async function HomeContent() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/nhan-vat/nong-dan-nu.webp" alt="" className="h-44 w-auto" />
         </div>
-        <h1 className="text-4xl font-extrabold text-brand">🌾 Xì Xào</h1>
+        <h1 className="text-4xl font-extrabold text-brand"><Ico e="🌾" /> Xì Xào</h1>
         <p className="mt-3 text-xl">
           Việc làm, bán nông sản, hỏi han bà con <b>gần nhà</b>.
         </p>
         <ul className="mt-8 space-y-4 text-lg">
-          <li>🌾 Chủ ruộng đăng việc trong 1 phút, nhắc lịch bón phân, thu hoạch</li>
-          <li>🧑‍🌾 Người lao động có việc đều quanh xã</li>
-          <li>🚜 Đội máy gặt, drone có thêm khách</li>
-          <li>🧺 Bán nông sản thẳng cho thương lái, xem giá quanh đây</li>
+          <li><Ico e="🌾" /> Chủ ruộng đăng việc trong 1 phút, nhắc lịch bón phân, thu hoạch</li>
+          <li><Ico e="🧑‍🌾" /> Người lao động có việc đều quanh xã</li>
+          <li><Ico e="🚜" /> Đội máy gặt, drone có thêm khách</li>
+          <li><Ico e="🧺" /> Bán nông sản thẳng cho thương lái, xem giá quanh đây</li>
         </ul>
       </div>
       <div className="flex flex-col gap-3">
@@ -34,7 +35,7 @@ async function HomeContent() {
           Bắt đầu bằng số điện thoại
         </Link>
         <p className="text-center text-sm text-stone-600">
-          <Link href="/dieu-khoan" className="underline">Điều khoản</Link> · <Link href="/chinh-sach" className="underline">Quyền riêng tư</Link>
+          <Link href="/dieu-khoan" className="underline">Điều khoản</Link>, <Link href="/chinh-sach" className="underline">Quyền riêng tư</Link>
         </p>
       </div>
     </div>

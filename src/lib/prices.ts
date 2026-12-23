@@ -139,18 +139,18 @@ export function refOf(rows: BoardRow[], crop: string) {
   const r = rows.find((x) => x.crop === crop);
   if (!r) return null;
   if (r.median != null) return { price: r.median, low: r.low, high: r.high, note: sourceNote(r) };
-  if (r.ask_median != null) return { price: r.ask_median, low: null, high: null, note: `giá chào bán · ${r.ask_n} tin` };
+  if (r.ask_median != null) return { price: r.ask_median, low: null, high: null, note: `giá chào bán, ${r.ask_n} tin` };
   return null;
 }
 
 export function sourceNote(r: Pick<BoardRow, "reporters" | "deals">) {
-  return [r.reporters ? `${r.reporters} bà con báo` : "", r.deals ? `${r.deals} đơn chốt` : ""].filter(Boolean).join(" · ");
+  return [r.reporters ? `${r.reporters} bà con báo` : "", r.deals ? `${r.deals} đơn chốt` : ""].filter(Boolean).join(", ");
 }
 
 export const REPORT_ERRORS: Record<string, string> = {
   not_allowed: "Chỉ nông dân và thương lái mới báo giá được.",
   bad_crop: "Chọn loại nông sản.",
-  bad_price: "Giá chưa đúng. Gõ 7,2 là 7.200đ/ký.",
+  bad_price: "Giá chưa đúng. Gõ 7,2 là 7.200đ một ký.",
   too_many: "Hôm nay bạn đã báo nhiều loại rồi, mai báo tiếp nhé.",
   banned: "Tài khoản đang bị khoá.",
 };

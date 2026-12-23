@@ -41,7 +41,7 @@ export async function queueTaskReminders(admin: SupabaseClient) {
       user_id: owner,
       kind: "task_reminder",
       title: list.length > 1 ? `📋 ${list.length} việc ruộng cần làm` : `📋 ${when(first.date)}: ${first.title}`,
-      body: (list.length > 1 ? lines.join(" · ") : `${cropOf(first.plot).icon} ${first.plot.name}`) + " · Chạm để xem hoặc thuê người",
+      body: (list.length > 1 ? lines.join(", ") : `${cropOf(first.plot).icon} ${first.plot.name}`) + ", Chạm để xem hoặc thuê người",
       url: list.length > 1 ? "/cua-toi" : `/ruong-cua-toi/${first.plot.id}`,
       dedupe: `tasks:${today}`,
     };
@@ -97,7 +97,7 @@ async function pestAlerts(
         user_id: p.owner_id,
         kind: "pest_alert",
         title: `🚨 Gần bạn có ${near.count} bà con báo bị ${near.pest.name}`,
-        body: `${crop.icon} ${p.name}: thăm đồng xem có dấu hiệu không · Chạm để xem cách phòng`,
+        body: `${crop.icon} ${p.name}: thăm đồng xem có dấu hiệu không, Chạm để xem cách phòng`,
         url: `/ruong-cua-toi/${p.id}?mo=sau`,
         dedupe: `pestwk:${week}:${p.crop}:${near.pest.key}`,
       });
@@ -111,7 +111,7 @@ async function pestAlerts(
         user_id: p.owner_id,
         kind: "pest_alert",
         title: `🐛 Sắp tới giai đoạn hay bị ${starting.name}`,
-        body: `${crop.icon} ${p.name} (ngày thứ ${day}) · ${starting.when} · Chạm để xem cách phòng`,
+        body: `${crop.icon} ${p.name} (ngày thứ ${day}), ${starting.when}, Chạm để xem cách phòng`,
         url: `/ruong-cua-toi/${p.id}?mo=sau`,
         dedupe: `pest:${today}`,
       });
@@ -148,7 +148,7 @@ async function familyReminders(
         user_id: c,
         kind: "family",
         title: left === 0 ? `🧺 Ruộng nhà ${who}: hôm nay thu ${crop.label.toLowerCase()}` : `🧺 Ruộng nhà ${who}: còn ${left} ngày thu ${crop.label.toLowerCase()}`,
-        body: "Gọi hỏi thăm, hay mở đợt bán hàng quê cho bạn bè · Chạm để xem",
+        body: "Gọi hỏi thăm, hay mở đợt bán hàng quê cho bạn bè, Chạm để xem",
         url: `/nha-minh/${p.owner_id}`,
         dedupe: `fam-harvest:${p.id}:${p.harvest_date}`,
       });
@@ -158,7 +158,7 @@ async function familyReminders(
     if (!a.dedupe.startsWith("pestwk:")) continue; // chỉ dịch thật quanh nhà, không nhắc giai đoạn
     const who = plots.find((p) => p.owner_id === a.user_id)?.owner?.full_name ?? "ba mẹ";
     for (const c of kids.get(a.user_id) ?? []) {
-      out.push({ user_id: c, kind: "family", title: `${a.title.replace("Gần bạn", "Gần nhà")} (ruộng nhà ${who})`, body: "Gọi nhắc ba mẹ thăm đồng · Chạm để xem ruộng", url: `/nha-minh/${a.user_id}`, dedupe: `fam-${a.dedupe}:${a.user_id}` });
+      out.push({ user_id: c, kind: "family", title: `${a.title.replace("Gần bạn", "Gần nhà")} (ruộng nhà ${who})`, body: "Gọi nhắc ba mẹ thăm đồng, Chạm để xem ruộng", url: `/nha-minh/${a.user_id}`, dedupe: `fam-${a.dedupe}:${a.user_id}` });
     }
   }
   return out;
@@ -180,7 +180,7 @@ async function communityReminders(admin: SupabaseClient, tomorrow: string) {
         user_id: u,
         kind: "community",
         title: `🤝 Mai: ${t.title}`,
-        body: [t.work_time ? `${t.work_time.slice(0, 5)}` : null, t.place].filter(Boolean).join(" · ") || "Chạm để xem ai tham gia",
+        body: [t.work_time ? `${t.work_time.slice(0, 5)}` : null, t.place].filter(Boolean).join(", ") || "Chạm để xem ai tham gia",
         url: `/viec-chung/${t.id}`,
         dedupe: `ct-remind:${t.id}`,
       });

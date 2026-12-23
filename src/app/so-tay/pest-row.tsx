@@ -4,7 +4,7 @@ import { PestThumb } from "@/components/pest-thumb";
 
 export function PestRow({ p, note }: { p: Pest; note?: string }) {
   return (
-    <Link href={`/so-tay/${p.crop}/${p.key}`} className="flex min-h-16 items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm">
+    <Link href={`/so-tay/${p.crop}/${p.key}`} className="flex min-h-16 items-center gap-3 rounded-2xl bg-white px-4 py-3 border border-stone-200">
       <PestThumb k={p.key} icon={p.icon} />
       <span className="min-w-0 flex-1">
         <b className="block text-lg leading-tight">{p.name}</b>

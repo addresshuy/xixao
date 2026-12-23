@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -57,7 +58,7 @@ async function Tasks() {
 export default function TasksPage() {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <h1 className="text-3xl font-extrabold text-brand">🤝 Việc chung của xóm</h1>
+      <h1 className="text-3xl font-extrabold text-brand"><Ico e="🤝" /> Việc chung của xóm</h1>
       <p className="-mt-2 text-stone-600">Nạo vét kênh, đắp bờ bao, bơm nước, sửa cầu, đám tiệc, đám tang: cả xóm cùng ra tay.</p>
       <Suspense fallback={<Loading />}>
         <Tasks />

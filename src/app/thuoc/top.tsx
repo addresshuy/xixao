@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import Link from "next/link";
 import { CropThumb } from "@/components/crop-thumb";
 import { CROPS } from "@/lib/crops";
@@ -13,7 +14,7 @@ export function ThuocTop({ tab, crop, title, chips = true }: { tab: (typeof TABS
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <Link href="/so-tay" className="back text-green-800 underline">← Sổ tay nhà nông</Link>
+        <Link href="/so-tay" className="back"><Ico e="←" /> Sổ tay nhà nông</Link>
         <h1 className="mt-1 text-3xl font-bold text-brand">{title}</h1>
       </div>
       <nav className="-mx-5 grid grid-cols-3 border-b border-stone-200" aria-label="Thuốc và phân">

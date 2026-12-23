@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { todayVN } from "@/lib/constants";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { BottomNav } from "./bottom-nav";
 
@@ -18,6 +19,18 @@ async function AppNavContent() {
       .eq("jobs.owner_id", userId)
       .eq("jobs.status", "open")
       .eq("status", "pending");
+    waiting = count ?? 0;
+  }
+  if (profile.role === "worker" || profile.role === "service") {
+    // Việc đã gọi, tin còn mở mà chưa ghi là hẹn hay không: nhắc trả lời
+    const { count } = await supabase
+      .from("applications")
+      .select("id, jobs!inner(status, work_date)", { count: "exact", head: true })
+      .eq("worker_id", userId)
+      .eq("status", "pending")
+      .is("worker_booked_at", null)
+      .eq("jobs.status", "open")
+      .gte("jobs.work_date", todayVN());
     waiting = count ?? 0;
   }
   if (profile.role === "buyer") {

@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState, useState } from "react";
 import { addCost, deleteCost, type CostFormState } from "../actions";
 import { byKind, COST_KINDS, findCostKind, sumCosts, type Cost } from "@/lib/costs";
@@ -32,12 +33,12 @@ export function CostCard({ plotId, costs, today, seedHint }: { plotId: string; c
   const amtPreview = parseMoneyInput(amount);
 
   return (
-    <section className="rounded-2xl bg-white p-4 shadow-sm">
+    <section className="rounded-2xl bg-white p-4 border border-stone-200">
       <p className="text-stone-600">Tổng chi</p>
       <p className="text-3xl font-bold text-red-800">{formatMoneyShort(sum.all)}</p>
       {sum.family > 0 && (
         <p className="text-stone-600">
-          Tiền mặt {formatMoneyShort(sum.cash)} · công nhà {formatMoneyShort(sum.family)}
+          Tiền mặt {formatMoneyShort(sum.cash)}, công nhà {formatMoneyShort(sum.family)}
         </p>
       )}
 
@@ -46,7 +47,7 @@ export function CostCard({ plotId, costs, today, seedHint }: { plotId: string; c
           {groups.map((g) => (
             <li key={g.value} className="flex items-center justify-between gap-2 py-2">
               <span>
-                {g.icon} {g.label}
+                <Ico e={g.icon} /> {g.label}
               </span>
               <b>{formatMoneyShort(g.total)}</b>
             </li>
@@ -67,7 +68,7 @@ export function CostCard({ plotId, costs, today, seedHint }: { plotId: string; c
             }`}
           >
             <span className="text-2xl" aria-hidden>
-              {c.icon}
+              <Ico e={c.icon} />
             </span>
             {c.label}
           </button>
@@ -86,7 +87,7 @@ export function CostCard({ plotId, costs, today, seedHint }: { plotId: string; c
           <input type="hidden" name="plot_id" value={plotId} />
           <input type="hidden" name="kind" value={k.value} />
           <p className="font-bold">
-            {k.icon} {k.label}
+            <Ico e={k.icon} /> {k.label}
             {k.hint && <span className="font-normal text-stone-600"> ({k.hint})</span>}
           </p>
           {k.value === "cong_nha" ? (
@@ -118,7 +119,7 @@ export function CostCard({ plotId, costs, today, seedHint }: { plotId: string; c
           </button>
         </form>
       )}
-      {state?.ok && !k && <p className="mt-2 font-semibold text-green-800">✅ Đã ghi khoản chi</p>}
+      {state?.ok && !k && <p className="mt-2 font-semibold text-green-800"><Ico e="✅" /> Đã ghi khoản chi</p>}
 
       {costs.length > 0 && (
         <details className="mt-3">
@@ -129,15 +130,15 @@ export function CostCard({ plotId, costs, today, seedHint }: { plotId: string; c
               return (
                 <li key={c.id} className="flex items-center gap-2 py-2">
                   <span className="text-xl" aria-hidden>
-                    {kk?.icon}
+                    <Ico e={kk?.icon} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold leading-tight">
-                      {kk?.label} · {formatMoneyShort(Number(c.amount))}
+                      {kk?.label}, {formatMoneyShort(Number(c.amount))}
                     </p>
                     <p className="truncate text-sm text-stone-600">
                       {c.spent_on.split("-").reverse().join("/")}
-                      {c.note ? ` · ${c.note}` : ""}
+                      {c.note ? `, ${c.note}` : ""}
                     </p>
                   </div>
                   <form action={deleteCost}>

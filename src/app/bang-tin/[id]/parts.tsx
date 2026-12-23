@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState, useRef } from "react";
 import Link from "next/link";
 import { PhotoPicker, usePhotos } from "@/components/photo-picker";
@@ -29,7 +30,7 @@ export function CommentForm({ postId, question, onSent, autoFocus = false }: { p
         photos.photos.forEach((x) => fd.append("photo", x.blob, "anh.jpg"));
         startTransition(() => action(fd));
       }}
-      className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm"
+      className="flex flex-col gap-3 rounded-2xl bg-white p-4 border border-stone-200"
     >
       <input type="hidden" name="post_id" value={postId} />
       <label className="label" htmlFor={`comment-body-${postId}`}>{question ? "Bạn biết cách? Trả lời giúp bà con" : "Viết bình luận"}</label>
@@ -47,12 +48,12 @@ export function SolveButton({ postId, commentId, defaultTitle }: { postId: strin
   if (state?.ok)
     return (
       <p className="rounded-xl bg-green-50 p-3 font-semibold text-green-900">
-        ✅ Đã lưu vào Sổ tay. {state.tipId && <Link href={`/so-tay/kinh-nghiem/${state.tipId}`} className="underline">Xem bài</Link>}
+        <Ico e="✅" /> Đã lưu vào Sổ tay. {state.tipId && <Link href={`/so-tay/kinh-nghiem/${state.tipId}`} className="underline">Xem bài</Link>}
       </p>
     );
   return (
     <details className="rounded-xl bg-green-50">
-      <summary className="cursor-pointer px-3 py-3 font-bold text-green-900">✅ Cách này đã giải quyết được</summary>
+      <summary className="cursor-pointer px-3 py-3 font-bold text-green-900"><Ico e="✅" /> Cách này đã giải quyết được</summary>
       <form action={action} className="flex flex-col gap-2 px-3 pb-3">
         <input type="hidden" name="post_id" value={postId} />
         <input type="hidden" name="comment_id" value={commentId} />

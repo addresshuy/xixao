@@ -10,6 +10,20 @@ const KHAC_THU = { value: "khac_thu", icon: "➕", label: "Khoản thu khác" };
 const KHAC_CHI = { value: "khac", icon: "➕", label: "Khoản chi khác" };
 
 export const LEDGER_KINDS: Record<string, { thu: LedgerKind[]; chi: LedgerKind[] }> = {
+  farmer: {
+    thu: [{ value: "ban_ngoai", icon: "🧺", label: "Bán nông sản" }, KHAC_THU],
+    chi: [
+      { value: "thue_nguoi", icon: "👥", label: "Thuê người" },
+      { value: "thue_may", icon: "🚜", label: "Thuê máy" },
+      { value: "giong", icon: "🌱", label: "Giống cây" },
+      { value: "phan", icon: "📦", label: "Phân bón" },
+      { value: "thuoc", icon: "🧴", label: "Thuốc" },
+      { value: "xang_nuoc", icon: "⛽", label: "Xăng, điện bơm nước" },
+      { value: "xe_cho", icon: "🚚", label: "Tiền xe chở" },
+      { value: "dung_cu", icon: "🧰", label: "Đồ nghề" },
+      KHAC_CHI,
+    ],
+  },
   worker: {
     thu: [{ value: "cong_ngoai", icon: "🤝", label: "Tiền công ngoài app" }, KHAC_THU],
     chi: [

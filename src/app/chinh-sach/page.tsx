@@ -1,15 +1,17 @@
+import { Ico } from "@/components/ico";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OPERATOR, TERMS_VERSION } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Chính sách quyền riêng tư · Xì Xào" };
+export const metadata: Metadata = { title: "Chính sách quyền riêng tư, Xì Xào" };
 
 const DATA = [
-  ["Số điện thoại", "Đăng nhập bằng mã OTP; hiện cho người dùng khác đã đăng nhập khi họ bấm Gọi / Zalo về tin việc hoặc hồ sơ của bạn."],
+  ["Số điện thoại", "Đăng nhập bằng mã OTP; hiện cho người dùng khác đã đăng nhập khi họ bấm Gọi / Zalo về tin việc hoặc hồ sơ của bạn. Khi bạn bấm Gọi / Zalo trên một tin việc, bên thuê nhận được tên và số điện thoại của bạn để gọi lại."],
   ["Tên, vai trò, ấp/xã, huyện", "Hiện trên tin việc và hồ sơ để bà con biết ai đăng, ai nhận."],
   ["Vị trí ruộng / nhà (nếu bạn cho phép)", "Xếp việc và người làm theo khoảng cách. Người khác chỉ thấy khoảng cách và nút chỉ đường tới chỗ làm, không thấy vị trí nhà bạn."],
   ["Kinh nghiệm, sở trường, trạng thái, số sao, tỉ lệ đi đúng hẹn", "Giúp chủ ruộng chọn người làm phù hợp."],
   ["Tin việc, lượt nhận việc, lượt gọi / nhắn, đánh giá, báo cáo", "Ghép người làm với chủ ruộng, đo việc có tìm được người không, xử lý lừa đảo."],
+  ["Lịch làm, việc bạn tự ghi hẹn ngoài app", "Chỉ bạn xem được, dùng để nhắc bạn tối hôm trước."],
   ["Thửa ruộng, lịch mùa vụ, giá bán, chi phí", "Chỉ bạn xem được, dùng để nhắc việc và tính thu chi."],
   ["Tin bán nông sản, tin cần mua, ảnh hàng, đề nghị giá", "Tin và ảnh hàng ai đã đăng nhập cũng xem được. Đề nghị giá chỉ hai bên mua bán (và quản trị viên khi xử lý báo cáo) xem được. Giá đã chốt được gộp lại, không kèm tên, để tính bảng giá chung trên chợ."],
   ["Giá bạn báo ở mục Giá nông sản", "Bà con chỉ thấy giá, giống và tên xã, không thấy tên hay số điện thoại của bạn. Giá được gộp với giá của người khác để ra giá tham khảo. Bạn xoá được giá mình báo; xoá tài khoản thì giá của bạn bị xoá hết."],
@@ -30,7 +32,7 @@ const PROCESSORS = [
 export default function PrivacyPage() {
   return (
     <article className="flex flex-col gap-4 pb-8 leading-relaxed">
-      <Link href="/" className="back text-brand underline">← Xì Xào</Link>
+      <Link href="/" className="back"><Ico e="←" /> Xì Xào</Link>
       <h1 className="text-3xl font-extrabold text-brand">Chính sách quyền riêng tư</h1>
       <p className="text-stone-600">Phiên bản {TERMS_VERSION}. Áp dụng theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.</p>
 

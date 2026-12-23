@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -27,7 +28,7 @@ function Chips({ items, cur, title }: { items: InputItem[]; cur: string; title: 
             href={`/thuoc/gia?mon=${i.key}`}
             scroll={false}
             aria-current={i.key === cur ? "true" : undefined}
-            className="flex min-h-11 shrink-0 items-center rounded-full border-2 border-stone-300 bg-white px-4 font-semibold aria-[current=true]:border-brand aria-[current=true]:bg-brand aria-[current=true]:text-white"
+            className="flex min-h-11 shrink-0 items-center rounded-full border border-stone-300 bg-white px-4 font-semibold aria-[current=true]:border-brand aria-[current=true]:bg-brand aria-[current=true]:text-white"
           >
             {i.label}
           </Link>
@@ -56,12 +57,12 @@ async function Content({ searchParams }: { searchParams: Promise<{ mon?: string;
 
   return (
     <>
-      <ThuocTop tab="gia" crop={pickCrop(sp.cay, null)} title="🏷️ Giá thuốc, phân quanh đây" chips={false} />
-      {sp["da-bao"] && <p className="rounded-2xl bg-mint p-4 text-lg font-semibold text-brand-dark" role="status">✅ Cảm ơn bạn đã báo giá. Bà con quanh đây sẽ thấy.</p>}
+      <ThuocTop tab="gia" crop={pickCrop(sp.cay, null)} title="Giá thuốc, phân quanh đây" chips={false} />
+      {sp["da-bao"] && <p className="rounded-2xl bg-mint p-4 text-lg font-semibold text-brand-dark" role="status"><Ico e="✅" /> Cảm ơn bạn đã báo giá. Bà con quanh đây sẽ thấy.</p>}
       <Chips title="Thuốc" items={order(INPUT_ITEMS.filter((i) => i.kind === "thuoc"))} cur={item.key} />
       <Chips title="Phân bón" items={order(INPUT_ITEMS.filter((i) => i.kind === "phan"))} cur={item.key} />
 
-      <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm" data-testid="input-summary">
+      <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 border border-stone-200" data-testid="input-summary">
         <div>
           <h2 className="text-xl font-bold">{item.label}</h2>
           <p className="text-stone-600">{item.sub}</p>
@@ -70,7 +71,7 @@ async function Content({ searchParams }: { searchParams: Promise<{ mon?: string;
           <>
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-xl bg-green-50 p-3">
-                <p className="text-sm text-green-900">Rẻ nhất quanh {INPUT_KM} km</p>
+                <p className="text-sm text-green-900">Rẻ nhất quanh {INPUT_KM} cây số</p>
                 <p className="text-2xl font-bold text-green-900">{vnd(p.low)}</p>
               </div>
               <div className="rounded-xl bg-stone-50 p-3">
@@ -79,7 +80,7 @@ async function Content({ searchParams }: { searchParams: Promise<{ mon?: string;
               </div>
             </div>
             <p className="text-stone-600">
-              {p.reporters} người báo giá ·{" "}
+              {p.reporters} người báo giá,{" "}
               {diff == null ? "chưa có giá tháng trước" : diff === 0 ? "giữ giá so với tháng trước" : `${diff > 0 ? "tăng" : "giảm"} ${vnd(Math.abs(diff))} so với tháng trước`}
             </p>
           </>
@@ -95,10 +96,10 @@ async function Content({ searchParams }: { searchParams: Promise<{ mon?: string;
           <h2 className="text-xl font-bold">Đại lý bà con đã mua</h2>
           <div className="flex flex-col gap-2" data-testid="input-shops">
             {shops.map((s, i) => (
-              <div key={`${s.shop}-${i}`} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm">
+              <div key={`${s.shop}-${i}`} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 border border-stone-200">
                 <div className="min-w-0">
                   <p className="text-lg font-semibold">{s.shop}</p>
-                  <p className="text-stone-600">{s.commune ? `${s.commune} · ` : ""}{ago(s.last_at)}{s.reporters > 1 ? ` · ${s.reporters} người` : ""}</p>
+                  <p className="text-stone-600">{s.commune ? `${s.commune}, ` : ""}{ago(s.last_at)}{s.reporters > 1 ? `, ${s.reporters} người` : ""}</p>
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="text-lg font-bold">{vnd(s.price)}</p>

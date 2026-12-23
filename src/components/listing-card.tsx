@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { CropThumb } from "@/components/crop-thumb";
 import Link from "next/link";
 import { postedByLine } from "@/lib/help";
@@ -31,7 +32,7 @@ function Head({ icon, crop, photo, title, sub, badge, main }: { icon: string; cr
       )}
       <div className="min-w-0 flex-1">
         <Heading className="text-lg leading-tight font-bold">{title}</Heading>
-        <p className="truncate text-stone-600">{sub}</p>
+        <p className="line-clamp-2 leading-tight text-stone-600">{sub}</p>
       </div>
       {badge && <span className="shrink-0 rounded-full bg-stone-100 px-3 py-1 text-sm font-semibold text-stone-700">{badge}</span>}
     </div>
@@ -57,17 +58,17 @@ export function ListingCard({
   children?: React.ReactNode;
   link?: boolean;
 }) {
-  const title = l.crop_label + (l.variety ? ` · ${l.variety}` : "");
-  const owner = ownerName && ownerExpert && !l.for_name ? `${ownerName} 🌟 Nông dân giỏi` : postedByLine(ownerName, l.for_name);
-  const sub = [owner, ownerRating, l.commune].filter(Boolean).join(" · ");
+  const title = l.crop_label + (l.variety ? `, ${l.variety}` : "");
+  const owner = ownerName && ownerExpert && !l.for_name ? `${ownerName}, Nông dân giỏi` : postedByLine(ownerName, l.for_name);
+  const sub = [owner, ownerRating, l.commune].filter(Boolean).join(", ");
   const body = (
     <>
       <Head icon={cropIcon(l.crop)} crop={l.crop === "khac" ? l.crop_label : l.crop} photo={l.photos[0]} title={title} sub={sub} badge={l.status !== "open" ? LISTING_STATUS_LABEL[l.status] : null} main={!link} />
-      <p className="text-2xl font-extrabold text-brand">{formatPricePerKg(l.price_per_kg)}</p>
+      <p className="text-3xl leading-tight font-extrabold text-brand-dark">{formatPricePerKg(l.price_per_kg)}</p>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-stone-800">
-        <span>⚖️ {formatQty(l.quantity_kg)}</span>
-        <span>📅 Có hàng {formatDateVN(l.ready_from).toLowerCase()}</span>
-        {distance && <span>📍 {distance}</span>}
+        <span><Ico e="⚖" /> {formatQty(l.quantity_kg)}</span>
+        <span><Ico e="📅" /> Có hàng {formatDateVN(l.ready_from).toLowerCase()}</span>
+        {distance && <span><Ico e="📍" /> {distance}</span>}
       </p>
       {l.quality.length > 0 && (
         <p className="flex flex-wrap gap-1.5">
@@ -111,29 +112,29 @@ export function RequestCard({
   children?: React.ReactNode;
   link?: boolean;
 }) {
-  const title = `Cần mua ${r.crop_label}` + (r.variety ? ` · ${r.variety}` : "");
-  const sub = [buyerName, buyerRating, r.commune].filter(Boolean).join(" · ");
+  const title = `Cần mua ${r.crop_label}` + (r.variety ? `, ${r.variety}` : "");
+  const sub = [buyerName, buyerRating, r.commune].filter(Boolean).join(", ");
   const body = (
     <>
       <Head icon="🛻" title={title} sub={sub} badge={r.status !== "open" ? REQUEST_STATUS_LABEL[r.status] : null} main={!link} />
-      <p className="text-2xl font-extrabold text-brand">{formatPriceRange(r.price_min, r.price_max)}</p>
+      <p className="text-3xl leading-tight font-extrabold text-brand-dark">{formatPriceRange(r.price_min, r.price_max)}</p>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-stone-800">
-        <span>⚖️ {formatQty(r.quantity_kg)}</span>
-        <span>🔁 {frequencyLabel(r.frequency)}</span>
-        <span>📅 Từ {formatDateVN(r.need_from).toLowerCase()}</span>
-        {distance && <span>📍 {distance}</span>}
+        <span><Ico e="⚖" /> {formatQty(r.quantity_kg)}</span>
+        <span><Ico e="🔁" /> {frequencyLabel(r.frequency)}</span>
+        <span><Ico e="📅" /> Từ {formatDateVN(r.need_from).toLowerCase()}</span>
+        {distance && <span><Ico e="📍" /> {distance}</span>}
       </p>
       {r.quality_req.length > 0 && (
         <p className="flex flex-wrap gap-1.5">
           {r.quality_req.map((q) => (
             <span key={q} className={missing.includes(q) ? "rounded-full bg-amber-100 px-2.5 py-0.5 text-sm font-semibold text-amber-900" : "tag"}>
-              {missing.includes(q) ? "⚠️ " : ""}
+              {missing.includes(q) ? <><Ico e="⚠" /> </> : ""}
               {qualityLabel(q)}
             </span>
           ))}
         </p>
       )}
-      {r.quality_note && <p className="text-stone-700">📏 {r.quality_note}</p>}
+      {r.quality_note && <p className="text-stone-700"><Ico e="📏" /> {r.quality_note}</p>}
     </>
   );
   return (

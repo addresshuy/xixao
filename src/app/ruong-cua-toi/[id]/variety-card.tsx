@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import type { Crop } from "@/lib/crops";
 import { formatVND } from "@/lib/money";
 import type { Variety } from "@/lib/variety";
@@ -20,12 +21,12 @@ export function VarietyCard({ plotId, crop, variety }: { plotId: string; crop: C
   const traitOpts = [...new Set([...crop.traitHints, ...(variety?.traits ?? [])])];
   const dishOpts = [...new Set([...crop.dishHints, ...(variety?.dishes ?? [])])];
   return (
-    <section className="rounded-2xl bg-white p-4 shadow-sm">
+    <section className="rounded-2xl bg-white p-4 border border-stone-200">
       {variety ? (
         <>
-          <p className="text-stone-600">🌱 Giống đang trồng</p>
+          <p className="text-stone-600"><Ico e="🌱" /> Giống đang trồng</p>
           <h2 className="text-2xl font-bold leading-tight">{variety.name}</h2>
-          {variety.company && <p className="text-stone-700">🏷️ {variety.company}</p>}
+          {variety.company && <p className="text-stone-700"><Ico e="🏷" /> {variety.company}</p>}
           {variety.traits.length > 0 && (
             <div className="mt-3">
               <p className="font-semibold">Đặc điểm</p>
@@ -40,17 +41,17 @@ export function VarietyCard({ plotId, crop, variety }: { plotId: string; crop: C
           )}
           {variety.seed_price != null && (
             <p className="mt-3 text-lg">
-              💵 Giá giống: <b>{formatVND(variety.seed_price)}</b>
+              <Ico e="💵" /> Giá giống: <b>{formatVND(variety.seed_price)}</b>
               {variety.seed_qty ? ` / ${variety.seed_qty}` : ""}
             </p>
           )}
         </>
       ) : (
-        <h2 className="text-xl font-bold">🌱 Ghi giống đang trồng</h2>
+        <h2 className="text-xl font-bold"><Ico e="🌱" /> Ghi giống đang trồng</h2>
       )}
 
       <details className="mt-3" open={!variety}>
-        <summary className="cursor-pointer font-semibold text-green-800 underline">{variety ? "✏️ Sửa giống" : "Ghi lại để mùa sau nhớ"}</summary>
+        <summary className="cursor-pointer font-semibold text-green-800 underline">{variety ? <><Ico e="✏" /> Sửa giống</> : "Ghi lại để mùa sau nhớ"}</summary>
         <form action={updateVariety} className="mt-3 flex flex-col gap-3">
           <input type="hidden" name="id" value={plotId} />
           <label className="block">
@@ -65,7 +66,7 @@ export function VarietyCard({ plotId, crop, variety }: { plotId: string; crop: C
             <legend className="font-semibold">Đặc điểm (chạm để chọn)</legend>
             <div className="mt-1 flex flex-wrap gap-2">
               {traitOpts.map((t) => (
-                <label key={t} className="cursor-pointer rounded-full border-2 border-stone-200 px-3 py-2 font-semibold has-[:checked]:border-green-700 has-[:checked]:bg-green-50">
+                <label key={t} className="cursor-pointer rounded-full border border-stone-200 px-3 py-2 font-semibold has-[:checked]:border-green-700 has-[:checked]:bg-green-50">
                   <input type="checkbox" name="trait" value={t} defaultChecked={variety?.traits.includes(t)} className="sr-only" />
                   {t}
                 </label>
@@ -77,7 +78,7 @@ export function VarietyCard({ plotId, crop, variety }: { plotId: string; crop: C
             <legend className="font-semibold">Món ngon (chạm để chọn)</legend>
             <div className="mt-1 flex flex-wrap gap-2">
               {dishOpts.map((t) => (
-                <label key={t} className="cursor-pointer rounded-full border-2 border-stone-200 px-3 py-2 font-semibold has-[:checked]:border-orange-600 has-[:checked]:bg-orange-50">
+                <label key={t} className="cursor-pointer rounded-full border border-stone-200 px-3 py-2 font-semibold has-[:checked]:border-orange-600 has-[:checked]:bg-orange-50">
                   <input type="checkbox" name="dish" value={t} defaultChecked={variety?.dishes.includes(t)} className="sr-only" />
                   {t}
                 </label>

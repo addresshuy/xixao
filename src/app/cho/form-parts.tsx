@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { CropThumb } from "@/components/crop-thumb";
 import { useState } from "react";
 import { MARKET_CROPS, QUALITY } from "@/lib/market";
@@ -14,7 +15,7 @@ export function CropPicker({ defaultCrop, defaultOther, refs }: { defaultCrop: s
         {MARKET_CROPS.map((c) => (
           <label
             key={c.value}
-            className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-stone-200 bg-white p-2 text-center has-[:checked]:border-brand has-[:checked]:bg-mint"
+            className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border border-stone-200 bg-white p-2 text-center has-[:checked]:border-brand has-[:checked]:bg-mint"
           >
             <input type="radio" name="crop" value={c.value} className="sr-only" required checked={crop === c.value} onChange={() => setCrop(c.value)} />
             <CropThumb k={c.value} icon={c.icon} size="h-12 w-12" />
@@ -27,7 +28,7 @@ export function CropPicker({ defaultCrop, defaultOther, refs }: { defaultCrop: s
       )}
       {refs?.[crop] && (
         <p className="mt-2 rounded-xl bg-mint px-3 py-2 text-brand-dark" data-testid="price-ref">
-          💹 Giá thương lái mua quanh đây: <b>{refs[crop]}</b>{" "}
+          <Ico e="💹" /> Giá thương lái mua quanh đây: <b>{refs[crop]}</b>{" "}
           <a href={`/gia/${crop}`} className="underline">Xem bảng giá</a>
         </p>
       )}
@@ -88,7 +89,7 @@ export function PriceInput({ name, label, defaultValue, hint }: { name: string; 
       <label className="label" htmlFor={name}>{label}</label>
       <div className="flex items-center gap-2">
         <input id={name} name={name} inputMode="decimal" className="input text-2xl font-bold" placeholder="8" defaultValue={defaultValue != null ? String(defaultValue / 1000).replace(".", ",") : ""} />
-        <span className="shrink-0 text-lg font-semibold">ngàn/ký</span>
+        <span className="shrink-0 text-lg font-semibold">ngàn một ký</span>
       </div>
       {hint && <p className="mt-1 text-stone-600">{hint}</p>}
     </div>
@@ -105,10 +106,10 @@ export function QualityPicker({ name, legend, hint, defaults = [] }: { name: str
         {QUALITY.map((q) => (
           <label
             key={q.value}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border-2 border-stone-200 bg-white px-3 py-2 has-[:checked]:border-brand has-[:checked]:bg-mint"
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-stone-200 bg-white px-3 py-2 has-[:checked]:border-brand has-[:checked]:bg-mint"
           >
             <input type="checkbox" name={name} value={q.value} defaultChecked={defaults.includes(q.value)} className="h-6 w-6 accent-green-700" />
-            <span aria-hidden className="text-xl">{q.icon}</span>
+            <span aria-hidden className="text-xl"><Ico e={q.icon} /></span>
             <span className="font-semibold">{q.label}</span>
             {q.cert && <span className="ml-auto text-sm text-stone-500">cần giấy</span>}
           </label>

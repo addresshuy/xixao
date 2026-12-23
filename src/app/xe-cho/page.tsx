@@ -1,3 +1,4 @@
+import { Ico, Txt } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -18,16 +19,16 @@ function TripRow({ t, distance, extra }: { t: HaulTrip; distance?: string | null
     <li>
       <Link href={`/xe-cho/${t.id}`} className="card flex flex-col gap-1" data-testid="trip-row">
         <span className="flex items-start justify-between gap-2">
-          <span className="text-lg font-extrabold">{t.goods}{t.quantity_kg != null ? ` · ${formatLoad(t.quantity_kg)}` : ""}</span>
+          <span className="text-lg font-extrabold">{t.goods}{t.quantity_kg != null ? `, ${formatLoad(t.quantity_kg)}` : ""}</span>
           <span className={`shrink-0 rounded-full px-2 py-0.5 text-sm font-semibold ${st.cls}`}>{st.label}</span>
         </span>
         <span className="text-stone-800">{t.from_place} → {t.to_place}</span>
         <span className="text-stone-600">
-          📅 {formatDateVN(t.trip_date)}{t.trip_time ? ` · ${t.trip_time}` : ""}
-          {distance ? ` · cách ${distance}` : ""}
-          {t.price_offer != null ? ` · trả ${formatMoneyShort(Number(t.price_offer))}` : ""}
+          <Ico e="📅" /> {formatDateVN(t.trip_date)}{t.trip_time ? `, ${t.trip_time}` : ""}
+          {distance ? `, cách ${distance}` : ""}
+          {t.price_offer != null ? `, trả ${formatMoneyShort(Number(t.price_offer))}` : ""}
         </span>
-        {extra && <span className="font-semibold text-amber-800">{extra}</span>}
+        {extra && <span className="font-semibold text-amber-800"><Txt t={extra} /></span>}
       </Link>
     </li>
   );
@@ -83,13 +84,13 @@ async function Haul() {
   return (
     <div className="flex flex-col gap-5">
       <Link href="/xe-cho/dang" className="flex min-h-16 items-center justify-center gap-2 rounded-full bg-brand text-xl font-bold text-white">
-        🚚 Tìm xe chở hàng
+        <Ico e="🚚" /> Tìm xe chở hàng
       </Link>
 
       {p.haul_on ? (
         <>
           <Link href="/xe-cho/xe-cua-toi" className="flex items-center justify-between rounded-2xl bg-mint p-3" data-testid="my-truck">
-            <span className="font-semibold">{vehicleLine(p)} · chạy trong {p.haul_radius_km} km</span>
+            <span className="font-semibold">{vehicleLine(p)}, chạy trong {p.haul_radius_km} cây số</span>
             <span className="text-brand underline">Sửa</span>
           </Link>
           <section className="flex flex-col gap-2" data-testid="trips-near">
@@ -103,15 +104,15 @@ async function Haul() {
           </section>
           {soon.length > 0 && (
             <section className="flex flex-col gap-2 rounded-3xl bg-amber-50 p-4" data-testid="harvest-soon">
-              <h2 className="text-lg font-extrabold text-amber-900">🧺 Sắp thu hoạch 10 ngày tới</h2>
+              <h2 className="text-lg font-extrabold text-amber-900"><Ico e="🧺" /> Sắp thu hoạch 10 ngày tới</h2>
               <p className="text-stone-700">Từ các thửa bà con cho xem ngày thu. Biết trước để xếp lịch xe.</p>
               <ul className="flex flex-col gap-1 text-lg">
                 {soon.map((s) => {
                   const c = s.custom ? null : findCrop(s.crop);
                   return (
                     <li key={s.commune + s.crop} className="flex justify-between gap-2">
-                      <span>{c ? `${c.icon} ${c.label}` : `🧺 ${s.crop}`} · {s.commune}</span>
-                      <b className="shrink-0">{s.kg ? `~${formatLoad(s.kg)}, ` : ""}{s.plots} thửa · từ {formatDateVN(s.first_day)}</b>
+                      <span>{c ? `${c.icon} ${c.label}` : <><Ico e="🧺" /> {s.crop}</>}, {s.commune}</span>
+                      <b className="shrink-0">{s.kg ? `~${formatLoad(s.kg)}, ` : ""}{s.plots} thửa, từ {formatDateVN(s.first_day)}</b>
                     </li>
                   );
                 })}
@@ -137,7 +138,7 @@ async function Haul() {
         </>
       ) : (
         <Link href="/xe-cho/xe-cua-toi" className="flex flex-col gap-1 rounded-3xl border-2 border-dashed border-brand p-4" data-testid="become-hauler">
-          <span className="text-lg font-bold">🚚 Bạn có xe? Nhận chở hàng thuê</span>
+          <span className="text-lg font-bold"><Ico e="🚚" /> Bạn có xe? Nhận chở hàng thuê</span>
           <span className="text-stone-700">Có chuyến hàng quanh bạn, app báo ngay. Giá bạn và chủ hàng tự thỏa.</span>
         </Link>
       )}
@@ -159,7 +160,7 @@ async function Haul() {
 export default function HaulPage() {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <h1 className="text-3xl font-bold text-brand">🚚 Xe chở hàng</h1>
+      <h1 className="text-3xl font-bold text-brand"><Ico e="🚚" /> Xe chở hàng</h1>
       <Suspense fallback={<Loading />}>
         <Haul />
       </Suspense>

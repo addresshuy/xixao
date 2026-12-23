@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { useEffect, useState } from "react";
 import { TileSheet } from "./tile-sheet";
 import { adviceFor, describe, parseOpenMeteo, weatherUrl, type Weather } from "@/lib/weather";
@@ -54,7 +55,7 @@ function useWeather(lat: number | null, lng: number | null) {
 const TILE_TONE = { rain: "bg-sky-50", storm: "bg-red-50", hot: "bg-orange-50", ok: "bg-green-50" } as const;
 
 /** Ô thời tiết: icon + nhiệt độ; chạm vào xem lời nhắc tưới / che chắn / hoãn phun thuốc. */
-export function WeatherTile({ lat, lng, crops, sprayDays, variant }: { lat: number | null; lng: number | null; crops: string[]; sprayDays: number[]; variant?: "tile" | "nav" | "chip" }) {
+export function WeatherTile({ lat, lng, crops, sprayDays, variant }: { lat: number | null; lng: number | null; crops: string[]; sprayDays: number[]; variant?: "tile" | "nav" | "chip" | "info" }) {
   const { w, failed } = useWeather(lat, lng);
   const d = w ? describe(w.code) : null;
   const a = w ? adviceFor(w, { crops, sprayDays }) : null;
@@ -62,8 +63,8 @@ export function WeatherTile({ lat, lng, crops, sprayDays, variant }: { lat: numb
     <TileSheet
       icon={d?.icon ?? "🌦️"}
       label="Thời tiết"
-      value={w ? `${Math.round(w.temp)}°C` : failed || lat == null ? "—" : "..."}
-      sub={a ? (a.tone === "rain" ? "Sắp mưa" : a.tone === "storm" ? "Giông" : a.tone === "hot" ? "Nắng nóng" : d!.label) : null}
+      value={w ? variant === "info" ? `${a!.tone === "ok" ? d!.label : a!.tone === "rain" ? (/^Đang/.test(a!.title) ? "Đang mưa" : "Sắp có mưa") : a!.tone === "storm" ? "Có giông" : "Nắng nóng"}, ${Math.round(w.temp)} độ` : `${Math.round(w.temp)}°C` : failed || lat == null ? "—" : "..."}
+      sub={variant === "info" ? (a ? (a.tone === "ok" ? "Trời làm đồng được" : a.tone === "hot" ? "Tưới sáng sớm, chiều mát" : "Khoan phun thuốc") : failed || lat == null ? "Chưa có thời tiết" : "Đang tải") : a ? (a.tone === "rain" ? "Sắp mưa" : a.tone === "storm" ? "Giông" : a.tone === "hot" ? "Nắng nóng" : d!.label) : null}
       tone={a ? TILE_TONE[a.tone] : "bg-white"}
       title="Thời tiết tại ruộng"
       variant={variant}
@@ -77,7 +78,7 @@ export function WeatherTile({ lat, lng, crops, sprayDays, variant }: { lat: numb
       ) : (
         <section className={`rounded-2xl border-2 p-4 ${TONE[a.tone]}`}>
           <p className="text-xl font-bold">
-            {d.icon} {d.label} · {Math.round(w.temp)}°C
+            <Ico e={d.icon} /> {d.label}, {Math.round(w.temp)}°C
           </p>
           <p>12 giờ tới: khả năng mưa {w.rainProb12h}%</p>
           <p className="mt-3 text-lg font-bold">{a.title}</p>

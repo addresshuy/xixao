@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import Link from "next/link";
 import { ExpertBadge } from "@/components/expert-badge";
 import { PostActions } from "@/app/bang-tin/post-actions";
@@ -18,15 +19,15 @@ export function PostCard({ p, author, distance, liked = false }: { p: Post; auth
             {author?.expert && <ExpertBadge />}
           </p>
           <p className="text-stone-600">
-            {[author?.commune ?? p.commune, distance, timeAgo(p.created_at)].filter(Boolean).join(" · ")}
+            {[author?.commune ?? p.commune, distance, timeAgo(p.created_at)].filter(Boolean).join(", ")}
           </p>
         </div>
-        <span className="tag shrink-0">{k.icon} {k.label}</span>
+        <span className="tag shrink-0"><Ico e={k.icon} /> {k.label}</span>
       </div>
       {(crop || p.status === "solved") && (
         <div className="flex flex-wrap gap-2">
           {crop && <span className="tag">{crop}</span>}
-          {p.status === "solved" && <span className="tag bg-green-100! text-green-900!">✅ Đã giải quyết</span>}
+          {p.status === "solved" && <span className="tag bg-green-100! text-green-900!"><Ico e="✅" /> Đã giải quyết</span>}
         </div>
       )}
       <p className="line-clamp-4 text-lg whitespace-pre-line">{p.body}</p>

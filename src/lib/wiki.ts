@@ -286,7 +286,7 @@ export const ARTICLES: Article[] = [
         items: [
           "Để rau chỗ râm mát, không phơi nắng",
           "Bó thành bó vừa tay, rảy chút nước sạch",
-          "Nếu có phun thuốc: phải đủ ngày cách ly ghi trên nhãn mới được cắt",
+          "Nếu có phun thuốc: phải ngưng thuốc đủ ngày ghi trên nhãn mới được cắt",
         ],
       },
     ],
@@ -967,7 +967,7 @@ export const ARTICLES: Article[] = [
         items: [
           "Mùa khô, nhất là tháng 2–4, nghe thông báo độ mặn của xã, đài tỉnh",
           "Mua hoặc mượn máy đo độ mặn cầm tay để đo nước trước khi bơm vào",
-          "Rau màu và cây ăn trái: chỉ tưới nước dưới khoảng 1 phần ngàn (1‰). Lúa chịu được hơn chút nhưng nên dưới 2‰",
+          "Rau màu và cây ăn trái: chỉ tưới nước dưới khoảng 1 phần ngàn (1‰). Lúa chịu được hơn chút nhưng nên dưới 2 phần ngàn",
         ],
       },
       {
@@ -1027,7 +1027,7 @@ export const ARTICLES: Article[] = [
         icon: "📅",
         title: "Thời gian cách ly",
         items: [
-          "Trên nhãn có ghi số ngày cách ly: phải đủ số ngày đó mới được thu hoạch",
+          "Trên nhãn có ghi số ngày ngưng thuốc: phải đủ số ngày đó mới được thu hoạch",
           "Rau ăn lá thu nhanh nên càng phải chú ý",
           "Bán nông sản còn tồn thuốc là mất uy tín, mất mối",
         ],

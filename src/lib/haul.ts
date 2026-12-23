@@ -105,5 +105,5 @@ export function vehicleLine(h: Pick<Hauler, "haul_vehicle" | "haul_capacity_kg" 
     h.haul_cover ? "có bạt che" : null,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 }

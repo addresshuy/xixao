@@ -15,11 +15,9 @@ export const PAY_KINDS = [
 export type PayKind = (typeof PAY_KINDS)[number]["value"];
 export const isPayKind = (v: string): v is PayKind => PAY_KINDS.some((k) => k.value === v);
 export const isSwap = (v: string | null | undefined) => v === "doi_cong" || v === "ca_hai";
-/** Ai thấy nút "Nhận việc": người làm với mọi tin; chủ ruộng, đội máy với tin đổi công (cùng ấp, RLS đã lọc). */
+/** Ai gọi về tin việc thì được ghi vào lịch làm và báo cho bên thuê: người làm với mọi tin; chủ ruộng, đội máy với tin đổi công (cùng ấp, RLS đã lọc). */
 export const canApply = (role: string | null | undefined, payKind: string | null | undefined) =>
   role === "worker" || (isSwap(payKind) && (role === "farmer" || role === "service"));
-/** Nút "Bạn được chọn" dẫn tới đâu: người làm sang Việc tôi nhận, người khác sang Sổ vần công. */
-export const mineHrefFor = (role: string | null | undefined) => (role === "worker" ? "/viec-toi-nhan" : "/van-cong");
 
 /** Quan hệ khi bấm "Tôi biết nhà này". */
 export const RELATIONS = [

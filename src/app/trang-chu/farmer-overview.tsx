@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import Link from "next/link";
 import { jobTitle } from "@/lib/job-note";
 import { TileSheet } from "@/components/tile-sheet";
@@ -45,20 +46,24 @@ export async function FarmerOverview({
   const navBar = (children: React.ReactNode) => (
     <nav aria-label="Thời tiết, trạng thái, thu chi" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
       {children}
+      <Link href="/thu-chi" className="chip">
+        <span className="chip-icon" aria-hidden><Ico e="📒" /></span>
+        Sổ thu chi
+      </Link>
       <Link href="/nguoi-lam" className="chip">
-        <span className="chip-icon" aria-hidden>👥</span>
+        <span className="chip-icon" aria-hidden><Ico e="👥" /></span>
         Người làm
       </Link>
       <Link href="/gia" className="chip">
-        <span className="chip-icon" aria-hidden>💹</span>
+        <span className="chip-icon" aria-hidden><Ico e="💹" /></span>
         Giá nông sản
       </Link>
       <Link href="/viec-cua-toi" className="chip">
-        <span className="chip-icon" aria-hidden>📋</span>
+        <span className="chip-icon" aria-hidden><Ico e="📋" /></span>
         Việc đã đăng
       </Link>
       <Link href="/so-tay" className="chip">
-        <span className="chip-icon" aria-hidden>📖</span>
+        <span className="chip-icon" aria-hidden><Ico e="📖" /></span>
         Sổ tay
       </Link>
     </nav>
@@ -74,7 +79,7 @@ export async function FarmerOverview({
         )}
         {openJobs}
         <Link href="/ruong-cua-toi/them" className="rounded-3xl border-2 border-dashed border-brand bg-white p-5 text-center">
-          <p className="text-lg font-bold text-brand">🌱 Thêm ruộng / vườn của bạn</p>
+          <p className="text-lg font-bold text-brand"><Ico e="🌱" /> Thêm ruộng / vườn của bạn</p>
           <p className="mt-1 text-stone-600">App sẽ nhắc lịch bón phân, phun thuốc, thu hoạch và tìm người giúp bạn.</p>
         </Link>
       </>
@@ -98,7 +103,7 @@ export async function FarmerOverview({
     </ul>
   );
   const rowLink = (p: Plot, mo: string, right: React.ReactNode) => (
-    <Link href={`/ruong-cua-toi/${p.id}?mo=${mo}`} className="flex min-h-14 items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 shadow-sm">
+    <Link href={`/ruong-cua-toi/${p.id}?mo=${mo}`} className="flex min-h-14 items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 border border-stone-200">
       <span className="min-w-0 truncate text-lg">
         {cropOf(p).icon} {p.name}
       </span>
@@ -121,16 +126,16 @@ export async function FarmerOverview({
           <p className="text-3xl font-bold text-amber-800">{formatMoneyShort(revenue)}</p>
           {plotList((p) => rowLink(p, "thu", plotValue(p) != null ? formatMoneyShort(plotValue(p)!) : <span className="text-amber-800">Nhập giá →</span>))}
           <section className="rounded-2xl bg-white p-4 text-lg">
-            <p className="flex justify-between"><span>💰 Thu dự kiến</span><b>{formatMoneyShort(revenue)}</b></p>
-            <p className="flex justify-between"><span>🧾 Tiền mặt đã chi</span><b>− {formatMoneyShort(spentPriced)}</b></p>
+            <p className="flex justify-between"><span><Ico e="💰" /> Thu dự kiến</span><b>{formatMoneyShort(revenue)}</b></p>
+            <p className="flex justify-between"><span><Ico e="🧾" /> Tiền mặt đã chi</span><b>− {formatMoneyShort(spentPriced)}</b></p>
             <hr className="my-2" />
-            <p className="flex justify-between text-2xl"><span>{profit != null && profit < 0 ? "📉 Lỗ" : "📈 Lời"}</span><b className={profit != null && profit < 0 ? "text-red-700" : "text-green-800"}>{profit != null ? formatMoneyShort(Math.abs(profit)) : "—"}</b></p>
+            <p className="flex justify-between text-2xl"><span>{profit != null && profit < 0 ? <><Ico e="📉" /> Lỗ</> : <><Ico e="📈" /> Lời</>}</span><b className={profit != null && profit < 0 ? "text-red-700" : "text-green-800"}>{profit != null ? formatMoneyShort(Math.abs(profit)) : "—"}</b></p>
             {priced.length < plots.length && <p className="mt-2 text-base text-stone-600">Chưa tính {plots.length - priced.length} thửa chưa nhập giá.</p>}
           </section>
         </TileSheet>
         <TileSheet variant="chip" icon="🧾" label="Chi" value={spentAll.all ? formatMoneyShort(spentAll.all) : undefined} title="Chi phí mùa này">
           <p className="text-3xl font-bold text-red-800">{formatMoneyShort(spentAll.all)}</p>
-          {spentAll.family > 0 && <p className="text-stone-600">Tiền mặt {formatMoneyShort(spentAll.cash)} · công nhà {formatMoneyShort(spentAll.family)}</p>}
+          {spentAll.family > 0 && <p className="text-stone-600">Tiền mặt {formatMoneyShort(spentAll.cash)}, công nhà {formatMoneyShort(spentAll.family)}</p>}
           <p className="text-stone-600">Chạm vào thửa để ghi khoản chi.</p>
           {plotList((p) => rowLink(p, "chi", formatMoneyShort(costOf(p.id).all)))}
         </TileSheet>
@@ -138,10 +143,10 @@ export async function FarmerOverview({
       )}
 
       <section className="card">
-        <h2 className="text-xl font-bold">📋 Việc cần làm</h2>
-        <p className="text-stone-600">Chạm ô vuông khi làm xong, chạm 👥 để thuê người.</p>
+        <h2 className="text-xl font-bold"><Ico e="📋" /> Việc cần làm</h2>
+        <p className="text-stone-600">Chạm ô vuông khi làm xong, chạm <Ico e="👥" /> để thuê người.</p>
         {tasks.length === 0 ? (
-          <p className="mt-3 text-lg">🎉 Không có việc gì trong 2 tuần tới.</p>
+          <p className="mt-3 text-lg"><Ico e="🎉" /> Không có việc gì trong 2 tuần tới.</p>
         ) : (
           <ul className="mt-3 flex flex-col gap-2">
             {tasks.map(({ plot, task }) => {
@@ -152,11 +157,11 @@ export async function FarmerOverview({
                   <Link href={`/ruong-cua-toi/${plot.id}`} className="min-w-0 flex-1">
                     <p className="text-lg font-semibold leading-tight">{task.title}</p>
                     <p className="text-stone-600">
-                      {cropOf(plot).icon} {plot.name} · <span className={n < 0 ? "font-semibold text-red-700" : ""}>{relativeDay(task.date)}</span>
+                      {cropOf(plot).icon} {plot.name}, <span className={n < 0 ? "font-semibold text-red-700" : ""}>{relativeDay(task.date)}</span>
                     </p>
                   </Link>
                   <Link href={findWorkersHref(plot, task)} aria-label={`Thuê người: ${task.title}`} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-2xl">
-                    👥
+                    <Ico e="👥" />
                   </Link>
                 </li>
               );
@@ -166,7 +171,7 @@ export async function FarmerOverview({
       </section>
 
       <div className="flex items-baseline justify-between">
-        <h2 className="text-xl font-bold">Nông sản của tôi</h2>
+        <h2 className="text-xl font-bold">Ruộng của tôi</h2>
         <Link href="/ruong-cua-toi" className="font-semibold text-brand">Xem ruộng</Link>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -195,16 +200,16 @@ export async function FarmerOverview({
                 />
               ) : (
                 <span className={`flex h-28 items-center justify-center rounded-3xl text-6xl leading-none ${cropTone(p.crop)}`} aria-hidden>
-                  {crop?.icon}
+                  <Ico e={crop?.icon} />
                 </span>
               )}
-              <span className="mt-1 truncate text-lg font-bold leading-tight">{p.name}</span>
+              <span className="mt-1 line-clamp-2 text-lg font-bold leading-tight">{p.name}</span>
               <span className="flex flex-wrap gap-1 text-sm font-semibold">
                 <span className={`rounded-full px-2 py-0.5 ${left <= 0 ? "bg-red-100 text-red-900" : left <= 14 ? "bg-amber-100 text-amber-900" : "bg-mint text-brand-dark"}`}>
-                  🧺 {left <= 0 ? "Thu ngay" : `${left} ngày`}
+                  <Ico e="🧺" /> {left <= 0 ? "Thu ngay" : `${left} ngày`}
                 </span>
                 {todo.length > 0 && (
-                  <span className={`rounded-full px-2 py-0.5 ${late ? "bg-red-100 text-red-900" : "bg-mint text-brand-dark"}`}>📋 {todo.length} việc</span>
+                  <span className={`rounded-full px-2 py-0.5 ${late ? "bg-red-100 text-red-900" : "bg-mint text-brand-dark"}`}><Ico e="📋" /> {todo.length} việc</span>
                 )}
               </span>
             </Link>
@@ -242,7 +247,7 @@ export function PostJobBanner() {
     >
       <p className="max-w-[62%] text-2xl leading-tight font-extrabold text-stone-900">Cần người làm ruộng?</p>
       <p className="mt-1 mb-4 max-w-[58%] text-stone-700">Đăng tin 1 phút, người gần nhà thấy liền.</p>
-      <span className="relative z-10 mt-auto rounded-full bg-brand px-5 py-3 text-lg font-bold text-white shadow">+ Đăng việc</span>
+      <span className="relative z-10 mt-auto rounded-2xl bg-brand px-5 py-3 text-lg font-bold text-white">Tìm người làm</span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/nhan-vat/nong-dan-nam.webp" alt="" className="absolute right-3 -bottom-10 h-56" />
     </Link>
@@ -272,19 +277,19 @@ async function OpenJobs({ supabase, userId, bannerIfEmpty }: { supabase: Supabas
         const chosen = j.applications.filter((a) => a.status === "chosen").length;
         const s = SKILLS.find((x) => x.value === j.job_type);
         return (
-          <Link key={j.id} href={`/viec/${j.id}`} className="card flex flex-col gap-3 active:scale-[.98]">
+          <Link key={j.id} href={`/viec-cua-toi?tin=${j.id}`} className="card flex flex-col gap-3 active:scale-[.98]">
             <span className="flex items-center gap-3">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-mint text-3xl" aria-hidden>{s?.icon ?? "🧑‍🌾"}</span>
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-mint text-3xl" aria-hidden><Ico e={s?.icon ?? "🧑‍🌾"} /></span>
               <span className="min-w-0">
                 <b className="block text-lg leading-tight">{jobTitle(j, s?.label ?? j.job_type)}</b>
-                <span className="text-stone-600">{formatDateVN(j.work_date)} · cần {j.workers_needed} người</span>
+                <span className="text-stone-600">{formatDateVN(j.work_date)}, cần {j.workers_needed} người</span>
               </span>
             </span>
             <span className="flex flex-wrap gap-x-4 gap-y-1">
-              <span>🙋 <b>{pending} người</b> muốn làm</span>
-              <span>✅ Đã chọn {chosen}/{j.workers_needed}</span>
+              <span><Ico e="📞" /> <b>{pending} người</b> đã gọi, chưa hẹn</span>
+              <span><Ico e="✅" /> Đã hẹn {chosen}, cần {j.workers_needed}</span>
             </span>
-            <span className="btn-primary">{pending ? "Xem và chọn người" : "Xem tin"}</span>
+            <span className="btn-primary">{pending ? "Xem ai đã gọi" : "Xem tin"}</span>
           </Link>
         );
       })}

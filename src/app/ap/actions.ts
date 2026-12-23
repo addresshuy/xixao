@@ -35,7 +35,7 @@ export async function vouchFor(_prev: { msg?: string; ok?: boolean } | null, for
   const { data: res, error } = await supabase.rpc("vouch", { p_to: to, p_relations: relations });
   const MSG: Record<string, string> = {
     ok: "Đã ghi nhận. Cảm ơn bạn đã đứng ra nói cho bà con.",
-    far: "Chỉ bà con cùng ấp hoặc ở gần trong 5 km mới xác nhận được.",
+    far: "Chỉ bà con cùng ấp hoặc ở gần trong 5 cây số mới xác nhận được.",
     limit: "Bạn đã xác nhận đủ 30 nhà. Rút bớt nhà khác trước nhé.",
     self: "Đây là hồ sơ của bạn.",
   };

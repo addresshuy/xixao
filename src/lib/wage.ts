@@ -1,11 +1,11 @@
 import { parseMoneyInput } from "./money";
 
 export const WAGE_UNITS = [
-  { value: "ngay", label: "ngày", long: "/ người / ngày" },
-  { value: "buoi", label: "buổi", long: "/ người / buổi" },
-  { value: "gio", label: "giờ", long: "/ giờ" },
-  { value: "cong", label: "công đất", long: "/ công đất" },
-  { value: "ky", label: "ký", long: "/ ký" },
+  { value: "ngay", label: "ngày", long: "một người, một ngày" },
+  { value: "buoi", label: "buổi", long: "một người, một buổi" },
+  { value: "gio", label: "giờ", long: "một giờ" },
+  { value: "cong", label: "công đất", long: "một công đất" },
+  { value: "ky", label: "ký", long: "một ký" },
   { value: "tron_goi", label: "trọn gói", long: "trọn gói" },
 ] as const;
 
@@ -15,7 +15,7 @@ export function isWageUnit(v: string): v is WageUnit {
   return WAGE_UNITS.some((u) => u.value === v);
 }
 
-/** "350.000đ" + "/ người / ngày" để hiện trên tin; null nếu chưa nhập. */
+/** "350.000đ" + "một người, một ngày" để hiện trên tin; null nếu chưa nhập. */
 export function formatWage(amount: number | null | undefined, unit: string | null | undefined) {
   if (amount == null || !unit) return null;
   const u = WAGE_UNITS.find((x) => x.value === unit);

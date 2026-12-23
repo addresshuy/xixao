@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -24,9 +25,9 @@ async function EditTasks({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href={`/ruong-cua-toi/${id}`} className="back text-green-800 underline">← {plot.name}</Link>
+        <Link href={`/ruong-cua-toi/${id}`} className="back"><Ico e="←" /> {plot.name}</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">
-          {crop.icon} Việc cho {crop.label.toLowerCase()}
+          <Ico e={crop.icon} /> Việc cho {crop.label.toLowerCase()}
         </h1>
         <p className="text-stone-600">Bỏ việc không làm, chỉnh số người, thêm việc của bạn.</p>
       </div>

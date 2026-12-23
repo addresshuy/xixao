@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { useEffect, useRef, useState } from "react";
 
 type SpeechRecognitionLike = {
@@ -96,7 +97,7 @@ export function VoiceTextarea({
             listening ? "animate-pulse bg-red-600 text-white" : "bg-white"
           }`}
         >
-          🎤
+          <Ico e="🎤" />
         </button>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { jobTitle } from "@/lib/job-note";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -87,7 +88,7 @@ async function HamletContent({ params }: { params: Promise<{ id: string }> }) {
       tag: postKind(p.kind).label,
       tone: TONE.post,
       title: `${nameOf(p.author_id)}: ${p.body.length > 70 ? p.body.slice(0, 70) + "…" : p.body}`,
-      sub: [timeAgo(p.created_at), p.like_count ? `${p.like_count} nhà thấy hay` : null].filter(Boolean).join(" · "),
+      sub: [timeAgo(p.created_at), p.like_count ? `${p.like_count} nhà thấy hay` : null].filter(Boolean).join(", "),
       href: `/bang-tin/${p.id}`,
     })),
     ...((listings.data ?? []) as { id: string; crop_label: string; quantity_kg: number; created_at: string; owner_id: string }[]).map((l) => ({
@@ -109,11 +110,11 @@ async function HamletContent({ params }: { params: Promise<{ id: string }> }) {
         {mine ? (
           <Link href="/ap/chon" className="back font-semibold text-mint underline">‹ Đổi ấp</Link>
         ) : (
-          <Link href="/trang-chu" className="back font-semibold text-mint underline">‹ Trang chủ</Link>
+          <Link href="/trang-chu" className="back font-semibold text-mint underline">‹ Tin xóm</Link>
         )}
         <h1 className="text-3xl leading-tight font-extrabold">{hamlet.name}</h1>
         <p className="opacity-90">
-          {members.length} nhà · xã {hamlet.commune}
+          {members.length} nhà, xã {hamlet.commune}
           {hamlet.district ? `, ${hamlet.district}` : ""}
         </p>
         {members.length > 0 && (
@@ -132,8 +133,8 @@ async function HamletContent({ params }: { params: Promise<{ id: string }> }) {
 
       {mine && (
         <nav className="grid grid-cols-2 gap-2" aria-label="Trong ấp">
-          <Link href="/trang-chu?xa=ap" className="flex min-h-13 items-center justify-center rounded-2xl bg-mint px-3 text-center font-bold text-brand-dark">📰 Tin trong ấp</Link>
-          <Link href="/van-cong" className="flex min-h-13 items-center justify-center rounded-2xl bg-amber-100 px-3 text-center font-bold text-amber-900">🤝 Sổ vần công</Link>
+          <Link href="/trang-chu?xa=ap" className="flex min-h-13 items-center justify-center rounded-2xl bg-mint px-3 text-center font-bold text-brand-dark"><Ico e="📰" /> Tin trong ấp</Link>
+          <Link href="/van-cong" className="flex min-h-13 items-center justify-center rounded-2xl bg-amber-100 px-3 text-center font-bold text-amber-900"><Ico e="🤝" /> Sổ đổi công</Link>
         </nav>
       )}
 
@@ -145,7 +146,7 @@ async function HamletContent({ params }: { params: Promise<{ id: string }> }) {
           cropRows.map((c) => (
             <div key={c.label} className="flex items-center gap-3">
               <span className="w-28 shrink-0 font-semibold">
-                <span aria-hidden>{c.icon}</span> {c.label}
+                <span aria-hidden><Ico e={c.icon} /></span> {c.label}
               </span>
               <span className="h-3.5 flex-1 overflow-hidden rounded-full bg-stone-100">
                 <span className="block h-full rounded-full bg-brand" style={{ width: `${(c.homes / maxHomes) * 100}%` }} />
@@ -162,7 +163,7 @@ async function HamletContent({ params }: { params: Promise<{ id: string }> }) {
       </section>
 
       <section className="flex flex-col gap-2" data-testid="hamlet-tasks">
-        <h2 className="text-lg font-extrabold">🤝 Việc chung của ấp</h2>
+        <h2 className="text-lg font-extrabold"><Ico e="🤝" /> Việc chung của ấp</h2>
         {tasks.filter((t) => t.hamlet_id === id).map((t) => (
           <TaskRow key={t.id} t={t} count={-1} />
         ))}
@@ -199,7 +200,7 @@ async function HamletContent({ params }: { params: Promise<{ id: string }> }) {
                   <b className="block truncate">{x.full_name}{x.id === userId ? " (mình)" : ""}</b>
                   <span className="text-sm text-stone-600">
                     {ROLES.find((r) => r.value === x.role)?.icon} {ROLES.find((r) => r.value === x.role)?.title.split(" / ")[0]}
-                    {x.vouch_count > 0 ? ` · ${x.vouch_count} nhà biết` : ""}
+                    {x.vouch_count > 0 ? `, ${x.vouch_count} nhà biết` : ""}
                   </span>
                 </span>
                 <span aria-hidden className="text-stone-400">›</span>

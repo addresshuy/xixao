@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState } from "react";
 import { bidTrip, type HaulState } from "../actions";
 
@@ -27,9 +28,9 @@ export function BidForm({ trip, price, note, editing }: { trip: string; price: s
         <input name="note" className="input" defaultValue={note} maxLength={200} placeholder="VD: Tôi tới lúc 6 giờ, có 2 người phụ bốc" />
       </label>
       {state?.error && <p className="font-semibold text-red-700" role="alert">{state.error}</p>}
-      {state?.ok && <p className="font-semibold text-brand-dark" role="status">✅ {state.ok}</p>}
+      {state?.ok && <p className="font-semibold text-brand-dark" role="status"><Ico e="✅" /> {state.ok}</p>}
       <button disabled={pending} className="min-h-14 rounded-full bg-brand text-xl font-bold text-white disabled:opacity-50">
-        {pending ? "Đang gửi…" : editing ? "Gửi lại" : "🙋 Tôi chở được"}
+        {pending ? "Đang gửi…" : editing ? "Gửi lại" : <><Ico e="🙋" /> Tôi chở được</>}
       </button>
     </form>
   );

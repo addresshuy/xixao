@@ -70,7 +70,7 @@ export async function createGroup(_prev: SwapState, formData: FormData): Promise
   const name = String(formData.get("name") ?? "").trim();
   const members = formData.getAll("members").map(String).filter((x) => /^[0-9a-f-]{36}$/.test(x));
   if (name.length < 2) return { msg: "Bạn đặt tên nhóm, ví dụ “Nhóm cấy đầu kênh”." };
-  if (members.length < 1) return { msg: "Chọn ít nhất 1 nhà để vần công với mình." };
+  if (members.length < 1) return { msg: "Chọn ít nhất 1 nhà để đổi công với mình." };
   if (members.length > 11) return { msg: "Một nhóm tối đa 12 nhà." };
   const { data: g, error } = await supabase.rpc("create_swap_group", { p_name: name, p_members: members });
   if (error || !g) return { msg: "Chưa lập được nhóm. Bạn thử lại nhé." };

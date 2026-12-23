@@ -1,5 +1,7 @@
 "use client";
 
+import { DateQuick } from "@/components/date-quick";
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState, useState } from "react";
 import { COMMUNITY_KINDS } from "@/lib/community";
 import { postTask, type TaskState } from "../actions";
@@ -29,9 +31,9 @@ export function TaskForm({ minDate, defaultDate }: { minDate: string; defaultDat
               type="button"
               aria-pressed={kind === x.value}
               onClick={() => setKind(x.value)}
-              className="flex min-h-18 items-center gap-2 rounded-2xl border-2 border-stone-200 bg-white p-3 text-left aria-pressed:border-brand aria-pressed:bg-mint"
+              className="flex min-h-18 items-center gap-2 rounded-2xl border border-stone-200 bg-white p-3 text-left aria-pressed:border-brand aria-pressed:bg-mint"
             >
-              <span className="text-3xl" aria-hidden>{x.icon}</span>
+              <span className="text-3xl" aria-hidden><Ico e={x.icon} /></span>
               <span className="font-bold leading-tight">{x.label}</span>
             </button>
           ))}
@@ -44,11 +46,11 @@ export function TaskForm({ minDate, defaultDate }: { minDate: string; defaultDat
             <span className="label">Tên việc</span>
             <input key={k.value} name="title" className="input" defaultValue={kind === "khac" ? "" : k.label} placeholder="VD: Sửa cầu khỉ đầu kênh" maxLength={80} />
           </label>
-          <div className="grid grid-cols-2 gap-2">
-            <label className="flex flex-col gap-1">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
               <span className="label">Ngày</span>
-              <input type="date" name="work_date" className="input" min={minDate} defaultValue={defaultDate} required />
-            </label>
+              <DateQuick label="Ngày làm" name="work_date" today={minDate} defaultValue={defaultDate} required />
+            </div>
             <label className="flex flex-col gap-1">
               <span className="label">Mấy giờ</span>
               <input type="time" name="work_time" className="input" defaultValue="07:00" />

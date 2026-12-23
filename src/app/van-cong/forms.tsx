@@ -1,5 +1,7 @@
 "use client";
 
+import { DateQuick } from "@/components/date-quick";
+import { todayVN } from "@/lib/constants";
 import { useActionState, useState } from "react";
 import { addSwap, notifyGroup, setTurn, type SwapState } from "./actions";
 
@@ -26,7 +28,7 @@ export function AddSwapForm({ people }: { people: { id: string; name: string }[]
           { v: "ho_lam", l: "Họ làm cho mình", s: "mình nợ công" },
           { v: "minh_lam", l: "Mình làm cho họ", s: "họ nợ mình" },
         ].map((o) => (
-          <label key={o.v} className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-stone-200 p-2 text-center has-[:checked]:border-brand has-[:checked]:bg-mint">
+          <label key={o.v} className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-2xl border border-stone-200 p-2 text-center has-[:checked]:border-brand has-[:checked]:bg-mint">
             <input type="radio" name="dir" value={o.v} checked={dir === o.v} onChange={() => setDir(o.v)} className="sr-only" />
             <b>{o.l}</b>
             <span className="text-sm text-stone-600">{o.s}</span>
@@ -83,11 +85,11 @@ export function TurnForm({ group, user, date, cong, note, min }: { group: string
     <form action={action} className="mt-2 flex flex-col gap-2 rounded-2xl bg-white p-3" aria-label="Sửa lịch">
       <input type="hidden" name="group" value={group} />
       <input type="hidden" name="user" value={user} />
-      <div className="flex gap-2">
-        <label className="flex flex-1 flex-col gap-1">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
           <span className="font-semibold">Ngày làm</span>
-          <input type="date" name="work_date" defaultValue={date ?? ""} min={min} className="input" />
-        </label>
+          <DateQuick label="Ngày làm" name="work_date" today={todayVN()} min={min} defaultValue={date ?? ""} optional="Chưa biết" />
+        </div>
         <label className="flex w-24 flex-col gap-1">
           <span className="font-semibold">Mấy công</span>
           <input name="cong" inputMode="decimal" defaultValue={cong ?? ""} className="input text-center" />

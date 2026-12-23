@@ -74,7 +74,7 @@ export async function bidTrip(_prev: HaulState, formData: FormData): Promise<Hau
   if (data !== "ok") return { error: HAUL_ERRORS[String(data)] ?? "Chưa gửi được, bạn thử lại nhé." };
   pushAfter();
   refresh();
-  return { ok: "Đã báo chủ hàng. Họ chọn xe bạn thì app báo ngay." };
+  return { ok: "Đã báo chủ hàng. Họ gọi hỏi bạn, hẹn xe bạn thì app báo ngay." };
 }
 
 async function simple(fn: string, arg: string, formData: FormData, key: string) {
@@ -90,6 +90,10 @@ export async function withdrawBid(formData: FormData) {
 }
 export async function chooseBid(formData: FormData) {
   await simple("choose_haul_bid", "p_bid", formData, "bid");
+}
+/** Chủ hàng đã có xe ngoài app: đóng chuyến, báo các xe đã hỏi. */
+export async function closeTrip(formData: FormData) {
+  await simple("close_haul_trip", "p_trip", formData, "trip");
 }
 export async function finishTrip(formData: FormData) {
   await simple("finish_haul_trip", "p_trip", formData, "trip");
@@ -119,7 +123,7 @@ export async function saveHauler(_prev: HaulState, formData: FormData): Promise<
   const cap = parseQtyInput(String(formData.get("capacity") ?? ""));
   if (cap === "invalid" || (cap != null && (cap < 50 || cap > 40000))) return { error: "Chở tối đa chưa đúng. Ví dụ: 800 hoặc 1,5 tấn." };
   const radius = Number.parseInt(String(formData.get("radius") ?? "20"), 10);
-  if (!(radius >= 1 && radius <= 200)) return { error: "Chạy trong bao nhiêu km? Từ 1 tới 200." };
+  if (!(radius >= 1 && radius <= 200)) return { error: "Chạy trong bao nhiêu cây số? Từ 1 tới 200." };
   const { error } = await supabase
     .from("profiles")
     .update({

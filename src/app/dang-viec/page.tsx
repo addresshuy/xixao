@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -62,8 +63,8 @@ async function NewJobContent({ searchParams }: { searchParams: Promise<Prefill> 
   return (
     <div className="flex flex-col gap-6 pt-4">
       <div>
-        <Link href="/trang-chu" className="back text-brand underline">← Quay lại</Link>
-        <h1 className="mt-2 text-3xl font-extrabold text-brand">Đăng việc cần người</h1>
+        <Link href="/trang-chu" className="back"><Ico e="←" /> Quay lại</Link>
+        <h1 className="mt-2 text-3xl font-extrabold text-brand">Tìm người làm</h1>
         {plotName && <p className="mt-1 text-stone-600">Cho thửa: <b>{plotName}</b></p>}
       </div>
       <JobForm

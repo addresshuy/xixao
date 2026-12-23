@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { vnd } from "@/lib/prices";
 
 type Day = { day: string; median: number; n: number };
@@ -17,7 +18,7 @@ export function PriceDays({ days, title, limit = 7 }: { days: Day[]; title: stri
   const summary =
     Math.abs(pct) < 2
       ? `Giá gần như đứng yên: ${vnd(first.median)} ngày ${ddmm(first.day)}, nay ${vnd(last.median)}.`
-      : `Giá ${diff > 0 ? "lên" : "xuống"} ${vnd(Math.abs(diff))}/ký: từ ${vnd(first.median)} ngày ${ddmm(first.day)} ${diff > 0 ? "lên" : "xuống"} ${vnd(last.median)} ngày ${ddmm(last.day)}.`;
+      : `Giá ${diff > 0 ? "lên" : "xuống"} ${vnd(Math.abs(diff))} một ký: từ ${vnd(first.median)} ngày ${ddmm(first.day)} ${diff > 0 ? "lên" : "xuống"} ${vnd(last.median)} ngày ${ddmm(last.day)}.`;
   // Mới nhất lên đầu, kèm chênh so với ngày có giá trước đó
   const rows = days
     .map((d, i) => ({ ...d, change: i > 0 ? d.median - days[i - 1].median : null }))
@@ -25,10 +26,10 @@ export function PriceDays({ days, title, limit = 7 }: { days: Day[]; title: stri
     .slice(0, limit);
 
   return (
-    <section aria-labelledby="gia-theo-ngay" className="rounded-2xl bg-white p-4 shadow-sm" data-testid="price-days">
+    <section aria-labelledby="gia-theo-ngay" className="rounded-2xl bg-white p-4 border border-stone-200" data-testid="price-days">
       <h2 id="gia-theo-ngay" className="text-lg font-bold">{title}</h2>
       <p className={`mt-1 text-lg font-semibold ${Math.abs(pct) < 2 ? "text-stone-800" : diff > 0 ? "text-green-800" : "text-red-800"}`}>
-        {Math.abs(pct) < 2 ? "➖ " : diff > 0 ? "▲ " : "▼ "}
+        {Math.abs(pct) < 2 ? <><Ico e="➖" /> </> : diff > 0 ? "▲ " : "▼ "}
         {summary}
       </p>
       <ul className="mt-2 divide-y divide-stone-100">

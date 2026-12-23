@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -5,14 +6,16 @@ import { AppNav } from "@/components/app-nav";
 import { ContactButtons } from "@/components/contact-buttons";
 import { HaulerCard } from "@/components/hauler-card";
 import { Loading } from "@/components/loading";
+import { TileSheet } from "@/components/tile-sheet";
 import { ReportButton } from "@/components/report-button";
 import { formatDateVN, todayVN } from "@/lib/constants";
 import { formatDistance, rankByProximity } from "@/lib/geo";
 import { BID_COLUMNS, formatLoad, HAULER_COLUMNS, TRIP_COLUMNS, TRIP_STATUS, type HaulBid, type Hauler, type HaulTrip } from "@/lib/haul";
+import { lunarShort } from "@/lib/lunar";
 import { formatMoneyShort } from "@/lib/money";
 import { formatRating } from "@/lib/specialties";
 import { getCurrentProfile } from "@/lib/supabase/server";
-import { cancelTrip, chooseBid, finishTrip, rateTrip, withdrawBid } from "../actions";
+import { cancelTrip, chooseBid, closeTrip, finishTrip, rateTrip, withdrawBid } from "../actions";
 import { BidForm } from "./bid-form";
 
 const money = (n: number | null | undefined) => (n == null ? null : formatMoneyShort(Number(n)));
@@ -26,7 +29,7 @@ function Stars({ trip, to, name, mine }: { trip: string; to: string; name: strin
       <div className="flex gap-1" role="group" aria-label="Số sao">
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} name="stars" value={n} aria-label={`${n} sao`} className={`h-12 flex-1 rounded-xl text-2xl ${mine && n <= mine ? "bg-amber-300" : "bg-white"}`}>
-            ⭐
+            <Ico e="⭐" />
           </button>
         ))}
       </div>
@@ -66,23 +69,47 @@ async function TripDetail({ params, searchParams }: { params: Promise<{ id: stri
   };
   const myStars = (to: string | null) => rated?.find((r) => r.to_id === to)?.stars ?? null;
   const pending = bids.filter((b) => b.status === "pending");
+  const offers = pending
+    .map((b) => ({ b, h: person(b.driver_id) }))
+    .filter((x): x is { b: HaulBid; h: Hauler } => !!x.h)
+    .sort((a, b) => Number(b.h.haul_permit) - Number(a.h.haul_permit));
 
   return (
     <div className="flex flex-col gap-4">
-      {moi && mine && <p className="rounded-2xl bg-mint p-3 font-semibold text-brand-dark" role="status">✅ Đã đăng. Người có xe quanh đây đã được báo.</p>}
+      {moi && mine && <p className="rounded-2xl bg-mint p-3 font-semibold text-brand-dark" role="status"><Ico e="✅" /> Đã đăng. Người có xe quanh đây đã được báo.</p>}
       <div className="rounded-3xl bg-mint p-4">
         <div className="flex items-start justify-between gap-2">
           <h1 className="text-2xl font-extrabold">{t.goods}</h1>
-          <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${st.cls}`} data-testid="trip-status">{late ? "Quá ngày" : st.label}</span>
+          <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${st.cls}`} data-testid="trip-status">{late ? "Quá ngày" : t.status === "done" && !t.driver_id ? "Đã có xe" : st.label}</span>
         </div>
-        {t.quantity_kg != null && <p className="text-lg">⚖️ {formatLoad(t.quantity_kg)}</p>}
-        <p className="mt-2 text-lg">📍 {t.from_place}</p>
-        <p className="text-lg">🏠 {t.to_place}</p>
-        <p className="text-lg">📅 {formatDateVN(t.trip_date)}{t.trip_time ? ` · ${t.trip_time}` : ""}</p>
+        {t.quantity_kg != null && <p className="text-lg"><Ico e="⚖" /> {formatLoad(t.quantity_kg)}</p>}
+        <p className="mt-2 text-lg"><Ico e="📍" /> {t.from_place}</p>
+        <p className="text-lg"><Ico e="🏠" /> {t.to_place}</p>
+        <p className="text-lg"><Ico e="📅" /> {formatDateVN(t.trip_date)}{t.trip_time ? `, ${t.trip_time.toLowerCase()}` : ""} ({lunarShort(t.trip_date)})</p>
         {(t.need_helper || t.need_cover) && (
           <p className="mt-1 text-stone-800">Cần: {[t.need_helper && "phụ bốc xếp", t.need_cover && "bạt che"].filter(Boolean).join(", ")}</p>
         )}
-        {t.price_offer != null && <p className="mt-1 text-lg">💵 Chủ hàng trả khoảng <b>{money(t.price_offer)}</b></p>}
+        {t.price_offer != null && <p className="mt-1 text-lg"><Ico e="💵" /> Chủ hàng trả khoảng <b>{money(t.price_offer)}</b></p>}
+        {mine && t.status === "open" && (
+          <div className="mt-3">
+            <TileSheet variant="button" icon="✔" label="Tôi đã có xe" title="Xe nào chở cho bạn?">
+              {offers.map(({ b, h }) => (
+                <form key={b.id} action={chooseBid} data-close-sheet>
+                  <input type="hidden" name="bid" value={b.id} />
+                  <button className="btn-soft w-full">
+                    {h.full_name ?? "Người có xe"}
+                    {b.price ? `, ${money(b.price)}` : ""}
+                  </button>
+                </form>
+              ))}
+              <form action={closeTrip} data-close-sheet>
+                <input type="hidden" name="trip" value={t.id} />
+                <button className="btn-line w-full">Xe khác, không có trên app</button>
+              </form>
+              <p className="text-stone-600">Các xe còn lại được báo là chuyến này đã có xe.</p>
+            </TileSheet>
+          </div>
+        )}
         {!mine && owner && <p className="mt-1 text-stone-700">Chủ hàng: {owner.full_name} {formatRating(owner.rating_avg, owner.rating_count)}</p>}
       </div>
       {t.note && <p className="whitespace-pre-line text-lg">{t.note}</p>}
@@ -91,42 +118,34 @@ async function TripDetail({ params, searchParams }: { params: Promise<{ id: stri
         <section className="flex flex-col gap-3" data-testid="trip-bids">
           <h2 className="text-xl font-bold">{pending.length > 0 ? `${pending.length} xe muốn chở` : "Chưa có xe nhận"}</h2>
           {pending.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Khi có người bấm “Tôi chở được”, app báo bạn ngay.</p>}
-          {pending
-            .map((b) => ({ b, h: person(b.driver_id) }))
-            .filter((x): x is { b: HaulBid; h: Hauler } => !!x.h)
-            .sort((a, b) => Number(b.h.haul_permit) - Number(a.h.haul_permit))
-            .map(({ b, h }) => (
+          {offers.map(({ b, h }) => (
               <HaulerCard key={b.id} h={h} distance={dist(h)} price={money(b.price)} note={b.note}>
-                <div className="flex gap-2">
-                  <ContactButtons toId={h.id} phone={h.phone} />
-                  <form action={chooseBid} className="flex flex-1">
-                    <input type="hidden" name="bid" value={b.id} />
-                    <button className="btn-primary">Chọn xe này</button>
-                  </form>
-                </div>
+                <ContactButtons toId={h.id} phone={h.phone} />
               </HaulerCard>
             ))}
-          <p className="text-stone-600">Chọn xong, các xe khác được báo “đã có xe”. Giá do hai bên tự thỏa, tự trả với nhau.</p>
+          <p className="text-stone-600">Gọi hỏi thử rồi hẹn xe nào thì bấm “Tôi đã có xe” ở trên. Giá do hai bên tự thoả, tự trả với nhau.</p>
         </section>
       )}
+
+      {mine && t.status === "done" && !driver && <p className="rounded-2xl bg-mint p-4 text-lg font-semibold text-brand-dark" role="status">Chuyến này bạn đã có xe ngoài app. Không ai hỏi thêm nữa.</p>}
 
       {(t.status === "booked" || t.status === "done") && driver && (mine || isDriver) && (
         <section className="flex flex-col gap-3" data-testid="trip-driver">
           {mine ? (
             <>
-              <h2 className="text-xl font-bold">🚚 Xe đã chọn</h2>
+              <h2 className="text-xl font-bold"><Ico e="🚚" /> Xe đã hẹn</h2>
               <HaulerCard h={driver} distance={dist(driver)} price={money(t.agreed_price)}>
                 <div className="flex gap-2">
-                  <ContactButtons toId={driver.id} phone={driver.phone} zalo />
+                  <ContactButtons toId={driver.id} phone={driver.phone} />
                 </div>
               </HaulerCard>
             </>
           ) : (
             <>
-              <p className="rounded-2xl bg-green-50 p-4 text-lg font-semibold text-green-900">🎉 Chủ hàng đã chọn xe bạn{t.agreed_price ? ` · ${money(t.agreed_price)}` : ""}.</p>
+              <p className="rounded-2xl bg-green-50 p-4 text-lg font-semibold text-green-900"><Ico e="🎉" /> Chủ hàng hẹn xe bạn chở{t.agreed_price ? `, ${money(t.agreed_price)}` : ""}.</p>
               {owner && (
                 <div className="flex gap-2">
-                  <ContactButtons toId={owner.id} phone={owner.phone} zalo />
+                  <ContactButtons toId={owner.id} phone={owner.phone} />
                 </div>
               )}
             </>
@@ -134,7 +153,7 @@ async function TripDetail({ params, searchParams }: { params: Promise<{ id: stri
           {mine && t.status === "booked" && (
             <form action={finishTrip}>
               <input type="hidden" name="trip" value={t.id} />
-              <button className="btn-primary w-full">✅ Đã chở xong</button>
+              <button className="btn-primary w-full"><Ico e="✅" /> Đã chở xong</button>
             </form>
           )}
           {t.status === "done" && mine && <Stars trip={t.id} to={driver.id} name={driver.full_name ?? "tài xế"} mine={myStars(driver.id)} />}
@@ -168,7 +187,7 @@ async function TripDetail({ params, searchParams }: { params: Promise<{ id: stri
         ) : (
           <div className="flex flex-col gap-2 rounded-3xl bg-amber-50 p-4 text-lg" data-testid="need-hauler">
             <p>Bạn có xe và muốn nhận chở chuyến này? Bật “Tôi nhận chở hàng thuê” trước nhé.</p>
-            <Link href="/xe-cho/xe-cua-toi" className="min-h-13 rounded-full bg-brand px-5 py-3 text-center font-bold text-white">🚚 Xe của tôi</Link>
+            <Link href="/xe-cho/xe-cua-toi" className="btn-primary"><Ico e="🚚" /> Xe của tôi</Link>
           </div>
         )
       )}
@@ -181,7 +200,7 @@ async function TripDetail({ params, searchParams }: { params: Promise<{ id: stri
 export default function TripPage({ params, searchParams }: PageProps<"/xe-cho/[id]">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/xe-cho" className="back text-brand underline">← Xe chở hàng</Link>
+      <Link href="/xe-cho" className="back"><Ico e="←" /> Xe chở hàng</Link>
       <Suspense fallback={<Loading />}>
         <TripDetail params={params} searchParams={searchParams as Promise<{ moi?: string }>} />
       </Suspense>

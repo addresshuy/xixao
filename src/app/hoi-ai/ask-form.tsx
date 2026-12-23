@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { askAi, type AskState } from "./actions";
 import { AnswerView } from "./answer-view";
@@ -63,7 +64,7 @@ export function AskForm({
             <img src={preview} alt="Ảnh vừa chụp" className="max-h-72 w-full object-contain" />
           ) : (
             <>
-              <span className="text-6xl" aria-hidden>📷</span>
+              <span className="text-6xl" aria-hidden><Ico e="📷" /></span>
               <b className="text-xl">Chụp ảnh lá, trái, gốc bị bệnh</b>
               <span className="text-stone-600">Chụp gần, đủ sáng, rõ chỗ bị</span>
             </>
@@ -89,9 +90,9 @@ export function AskForm({
                   type="button"
                   aria-pressed={crop === c.value}
                   onClick={() => setCrop(crop === c.value ? "" : c.value)}
-                  className={`min-h-12 rounded-full px-4 text-lg font-semibold ${crop === c.value ? "bg-green-700 text-white" : "bg-white shadow-sm"}`}
+                  className={`min-h-12 rounded-full px-4 text-lg font-semibold ${crop === c.value ? "bg-green-700 text-white" : "bg-white border border-stone-200"}`}
                 >
-                  {c.icon} {c.label}
+                  <Ico e={c.icon} /> {c.label}
                 </button>
               ))}
             </div>
@@ -99,13 +100,13 @@ export function AskForm({
         )}
 
         <div>
-          <label className="label" htmlFor="question">Hỏi gì? (bấm 🎤 để nói)</label>
+          <label className="label" htmlFor="question">Hỏi gì? (bấm <Ico e="🎤" /> để nói)</label>
           <VoiceTextarea name="question" placeholder="Ví dụ: lá lúa có đốm nâu, mấy hôm nay lan nhanh" />
         </div>
 
         {state?.error && <p className="rounded-2xl bg-red-50 p-4 text-lg text-red-900" role="alert">{state.error}</p>}
         <button className="btn-primary" disabled={pending || left <= 0}>
-          {pending ? "⏳ AI đang xem, đợi chút..." : "🤖 Hỏi AI"}
+          {pending ? <><Ico e="⏳" /> AI đang xem, đợi chút...</> : "🤖 Hỏi AI"}
         </button>
         <p className="-mt-2 text-center text-stone-600">Hôm nay còn {left} lượt hỏi</p>
       </form>

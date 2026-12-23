@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { useActionState } from "react";
 import { submitReport, type ReportState } from "@/app/bao-cao/actions";
 import { REPORT_REASONS } from "@/lib/reports";
@@ -36,10 +37,10 @@ export function ReportButton({
         : !["ep_gia", "hang_kem", "chi_sai"].includes(r.value),
   );
   const [state, action, pending] = useActionState<ReportState, FormData>(submitReport, null);
-  if (state?.ok) return <p className="w-full text-sm font-semibold text-stone-600">🚩 {state.msg}</p>;
+  if (state?.ok) return <p className="w-full text-sm font-semibold text-stone-600"><Ico e="🚩" /> {state.msg}</p>;
   return (
     <details className="w-full text-stone-600">
-      <summary className="cursor-pointer py-1 text-sm underline">🚩 Báo cáo {what}</summary>
+      <summary aria-label={`Báo tin xấu về ${what}`} className="cursor-pointer py-1 text-sm underline"><Ico e="🚩" /> Báo tin xấu</summary>
       <form action={action} className="mt-2 flex flex-col gap-2 rounded-2xl bg-stone-50 p-3">
         {jobId && <input type="hidden" name="job_id" value={jobId} />}
         {profileId && <input type="hidden" name="profile_id" value={profileId} />}
@@ -53,19 +54,19 @@ export function ReportButton({
           {reasons.map((r) => (
             <label
               key={r.value}
-              className="flex cursor-pointer items-center gap-2 rounded-xl border-2 border-stone-200 bg-white px-3 py-2 text-stone-800 has-[:checked]:border-red-600 has-[:checked]:bg-red-50"
+              className="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 text-stone-800 has-[:checked]:border-red-600 has-[:checked]:bg-red-50"
             >
               <input type="radio" name="reason_code" value={r.value} className="sr-only" />
-              <span aria-hidden>{r.icon}</span> {r.label}
+              <span aria-hidden><Ico e={r.icon} /></span> {r.label}
             </label>
           ))}
         </div>
         <textarea name="reason" maxLength={300} rows={2} className="input" placeholder="Ghi thêm (không bắt buộc)" />
         {state?.msg && <p className="font-semibold text-red-700">{state.msg}</p>}
         <button disabled={pending} className="rounded-xl bg-red-700 px-3 py-3 font-semibold text-white disabled:opacity-60">
-          {pending ? "Đang gửi..." : "Gửi báo cáo"}
+          {pending ? "Đang gửi..." : "Gửi cho ban quản trị"}
         </button>
-        <p className="text-sm">Người bị báo cáo không biết ai báo. Báo sai nhiều lần có thể bị khoá.</p>
+        <p className="text-sm">Người bị báo không biết ai báo. Báo sai nhiều lần có thể bị khoá.</p>
       </form>
     </details>
   );

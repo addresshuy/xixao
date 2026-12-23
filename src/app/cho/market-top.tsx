@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import Link from "next/link";
 import { cropIcon, type MarketPrice } from "@/lib/market";
 import type { createClient } from "@/lib/supabase/server";
@@ -30,24 +31,24 @@ export async function MarketTop({
         <h1 className="text-3xl font-extrabold text-brand">{role === "buyer" && tab === "ban" ? "Tìm hàng" : "Chợ nông sản"}</h1>
         {(role === "farmer" || role === "buyer") && (
           <Link href="/cho/cua-toi" className="shrink-0 rounded-full bg-mint px-4 py-2 font-semibold text-brand-dark">
-            📦 Đơn của tôi
+            <Ico e="📦" /> Đơn của tôi
           </Link>
         )}
       </header>
 
       <nav className="flex gap-1 rounded-full bg-mint p-1" aria-label="Xem">
         <Link href="/cho" className={tabCls(tab === "ban")} aria-current={tab === "ban" ? "page" : undefined}>
-          🧺 Theo nông sản
+          <Ico e="🧺" /> Nông sản
         </Link>
         <Link href="/cho/can-mua" className={tabCls(tab === "mua")} aria-current={tab === "mua" ? "page" : undefined}>
-          🛻 Cần mua
+          <Ico e="🛻" /> Cần mua
         </Link>
       </nav>
 
       {supabase && (
       <section aria-labelledby="bang-gia" className="flex flex-col gap-2">
         <div className="flex items-end justify-between gap-2">
-          <h2 id="bang-gia" className="text-lg font-bold">💹 Giá trên Xì Xào (30 ngày, quanh 50 km)</h2>
+          <h2 id="bang-gia" className="text-lg font-bold"><Ico e="💹" /> Giá trên Xì Xào (30 ngày, quanh 50 cây số)</h2>
           <Link href="/gia" className="shrink-0 font-semibold text-brand underline">Bảng giá ›</Link>
         </div>
         {prices.length === 0 ? (
@@ -62,12 +63,12 @@ export async function MarketTop({
                 {p.deal_median != null ? (
                   <>
                     <p className="text-xl font-extrabold text-brand">{p.deal_median.toLocaleString("vi-VN")}đ</p>
-                    <p className="text-sm text-stone-600">giá đã chốt · {p.deal_n} đơn</p>
+                    <p className="text-sm text-stone-600">giá đã chốt, {p.deal_n} đơn</p>
                   </>
                 ) : (
                   <>
                     <p className="text-xl font-extrabold text-stone-800">{p.ask_median!.toLocaleString("vi-VN")}đ</p>
-                    <p className="text-sm text-stone-600">giá chào bán · {p.ask_n} tin</p>
+                    <p className="text-sm text-stone-600">giá chào bán, {p.ask_n} tin</p>
                   </>
                 )}
               </li>
@@ -79,12 +80,12 @@ export async function MarketTop({
 
       {role === "farmer" && (
         <Link href="/cho/ban" className="btn-primary">
-          🧺 Đăng bán nông sản
+          <Ico e="🧺" /> Đăng bán nông sản
         </Link>
       )}
       {role === "buyer" && (
         <Link href="/cho/can-mua/moi" className="btn-primary">
-          🛻 Đăng tin cần mua
+          <Ico e="🛻" /> Đăng tin cần mua
         </Link>
       )}
     </>

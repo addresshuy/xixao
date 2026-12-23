@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -105,17 +106,17 @@ async function MarketContent({ searchParams }: { searchParams: Promise<Search> }
       <nav className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" aria-label="Lọc">
         {buyer && follows.size > 0 && (
           <Link href={href({ theo: onlyFollowed ? undefined : "1" })} scroll={false} aria-current={onlyFollowed ? "true" : undefined} className={chip(onlyFollowed)}>
-            <span className="whitespace-nowrap">⭐ Hàng tôi theo dõi</span>
+            <span className="whitespace-nowrap"><Ico e="⭐" /> Hàng tôi theo dõi</span>
           </Link>
         )}
         {[...MARKET_KM, null].map((k) => (
           <Link key={String(k)} href={href({ km: kmParam(k) })} scroll={false} aria-current={km === k ? "true" : undefined} className={chip(km === k)}>
-            <span className="whitespace-nowrap">{k == null ? "🗺️ Mọi nơi" : `📍 ${k} km`}</span>
+            <span className="whitespace-nowrap">{k == null ? <><Ico e="🗺" /> Mọi nơi</> : <><Ico e="📍" /> {k} cây số</>}</span>
           </Link>
         ))}
       </nav>
 
-      <p className="text-stone-600">Giá trung bình 7 ngày {km == null ? "cả nước" : `quanh ${km} km`}, so với tuần trước.</p>
+      <p className="text-stone-600">Giá trung bình 7 ngày {km == null ? "cả nước" : `quanh ${km} cây số`}, so với tuần trước.</p>
 
       {error && <p className="text-red-700">Chưa tải được chợ. Bạn kéo xuống để thử lại.</p>}
       {!error && list.length === 0 && (
@@ -134,13 +135,13 @@ async function MarketContent({ searchParams }: { searchParams: Promise<Search> }
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-lg font-bold">
-                  {c.followed && <span aria-label="Đang theo dõi">⭐ </span>}
+                  {c.followed && <span aria-label="Đang theo dõi"><Ico e="⭐" /> </span>}
                   {c.label}
                 </span>
                 {c.price != null ? (
                   <span className="flex flex-wrap items-baseline gap-x-2">
                     <span className="text-xl font-extrabold text-brand">{vnd(c.price)}</span>
-                    <span className="text-stone-600">/ký{c.ask ? " chào bán" : ""}</span>
+                    <span className="text-stone-600"> một ký{c.ask ? " chào bán" : ""}</span>
                     {c.trend && (
                       <span className={`font-bold ${c.trend.dir === "up" ? "text-green-800" : c.trend.dir === "down" ? "text-red-800" : "text-stone-700"}`}>
                         {c.trend.dir === "up" ? `▲ ${c.trend.pct}%` : c.trend.dir === "down" ? `▼ ${-c.trend.pct}%` : "Đứng giá"}
@@ -151,7 +152,7 @@ async function MarketContent({ searchParams }: { searchParams: Promise<Search> }
                   <span className="text-stone-600">Chưa có giá tuần này</span>
                 )}
                 <span className="text-stone-700">
-                  {c.sellers} tin đang bán{c.buyers ? ` · ${c.buyers} người cần mua` : ""}
+                  {[c.sellers ? `${c.sellers} tin đang bán` : null, c.buyers ? `${c.buyers} người cần mua` : null].filter(Boolean).join(", ")}
                 </span>
               </span>
               <span className="shrink-0 text-2xl text-stone-400" aria-hidden>›</span>

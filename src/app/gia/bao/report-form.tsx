@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { CropThumb } from "@/components/crop-thumb";
 import { startTransition, useActionState, useState } from "react";
 import { norm } from "@/lib/pests";
@@ -35,7 +36,7 @@ function Tile({ c, on, pick }: { c: PriceItem; on: boolean; pick: () => void }) 
       aria-pressed={on}
       onClick={pick}
       data-testid={`crop-${c.value}`}
-      className="flex min-h-28 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-stone-200 bg-white p-2 text-center aria-pressed:border-brand aria-pressed:bg-mint"
+      className="flex min-h-28 flex-col items-center justify-center gap-0.5 rounded-2xl border border-stone-200 bg-white p-2 text-center aria-pressed:border-brand aria-pressed:bg-mint"
     >
       <CropThumb k={c.value} icon={c.icon} size="h-12 w-12" />
       <span className="font-semibold leading-tight">{c.label}</span>
@@ -108,7 +109,7 @@ export function ReportForm({
           {extra && !newName && <Tile c={extra} on pick={() => pick(extra.value)} />}
           {newName && (
             <button type="button" aria-pressed className="flex min-h-28 flex-col items-center justify-center rounded-2xl border-2 border-brand bg-mint p-2 text-center" onClick={() => setOpen(true)}>
-              <span className="text-3xl" aria-hidden>🧺</span>
+              <span className="text-3xl" aria-hidden><Ico e="🧺" /></span>
               <span className="font-semibold leading-tight">{newName}</span>
               <span className="text-sm text-stone-600">Loại mới</span>
             </button>
@@ -171,9 +172,9 @@ export function ReportForm({
         <label className="label" htmlFor="price">Giá thương lái mua hôm nay</label>
         <div className="flex items-center gap-2">
           <input id="price" name="price" inputMode="decimal" required className="input text-2xl font-bold" placeholder="7,2" />
-          <span className="shrink-0 text-lg font-semibold">ngàn/ký</span>
+          <span className="shrink-0 text-lg font-semibold">ngàn một ký</span>
         </div>
-        <p className="mt-1 text-stone-600">Gõ 7,2 là 7.200đ/ký. Giá mua tại ruộng, vườn.</p>
+        <p className="mt-1 text-stone-600">Gõ 7,2 là 7.200đ một ký. Giá mua tại ruộng, vườn.</p>
         {cur?.ref && !newName && <p className="mt-1 font-semibold text-brand-dark">Bà con quanh đây đang báo khoảng {cur.ref}.</p>}
       </div>
       <div>
@@ -182,7 +183,7 @@ export function ReportForm({
       </div>
       {!crop && !newName && state == null && <p className="text-stone-600">Chọn loại nông sản ở trên trước nhé.</p>}
       {state?.error && <p className="font-semibold text-red-700" role="alert">{state.error}</p>}
-      <button className="btn-primary" disabled={pending || (!crop && !newName)}>{pending ? "Đang gửi..." : "📣 Báo giá"}</button>
+      <button className="btn-primary" disabled={pending || (!crop && !newName)}>{pending ? "Đang gửi..." : <><Ico e="📣" /> Báo giá</>}</button>
       <p className="text-sm text-stone-600">Bà con chỉ thấy giá và tên xã, không thấy tên bạn. Mỗi loại mỗi ngày tính 1 lần, báo lại thì sửa giá cũ.</p>
     </form>
   );

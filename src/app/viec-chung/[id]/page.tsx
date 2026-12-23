@@ -1,3 +1,4 @@
+import { Ico, Txt } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -45,20 +46,20 @@ async function TaskDetail({ params, searchParams }: { params: Promise<{ id: stri
 
   return (
     <div className="flex flex-col gap-4">
-      {sp.moi && <p className="rounded-2xl bg-mint p-3 font-semibold text-brand-dark" role="status">✅ Đã báo cho bà con trong ấp.</p>}
+      {sp.moi && <p className="rounded-2xl bg-mint p-3 font-semibold text-brand-dark" role="status"><Ico e="✅" /> Đã báo cho bà con trong ấp.</p>}
       <div className="rounded-3xl bg-mint p-4">
-        <p className="font-semibold text-brand-dark">{kind.icon} {kind.label}</p>
+        <p className="font-semibold text-brand-dark"><Ico e={kind.icon} /> {kind.label}</p>
         <h1 className="text-2xl font-extrabold">{t.title}</h1>
         <p className="mt-1 text-lg">
-          📅 {formatDateVN(t.work_date)}
-          {hhmm(t.work_time) ? ` · ${hhmm(t.work_time)}` : ""}
-          {t.place ? ` · 📍 ${t.place}` : ""}
+          <Ico e="📅" /> {formatDateVN(t.work_date)}
+          {hhmm(t.work_time) ? `, ${hhmm(t.work_time)}` : ""}
+          {t.place ? <>, <Ico e="📍" /> {t.place}</> : ""}
         </p>
         <p className="text-stone-700">Người rủ: {name(t.author_id)}</p>
-        {STATUS[t.status] && <p className="mt-2 text-lg font-bold" data-testid="task-status">{STATUS[t.status]}</p>}
+        {STATUS[t.status] && <p className="mt-2 text-lg font-bold" data-testid="task-status"><Txt t={STATUS[t.status]} /></p>}
       </div>
       {t.note && <p className="whitespace-pre-line text-lg">{t.note}</p>}
-      {t.bring && <p className="rounded-2xl bg-amber-50 p-3 text-lg">🧰 Mang theo: <b>{t.bring}</b></p>}
+      {t.bring && <p className="rounded-2xl bg-amber-50 p-3 text-lg"><Ico e="🧰" /> Mang theo: <b>{t.bring}</b></p>}
 
       <section className="flex flex-col gap-2" data-testid="task-joins">
         <h2 className="text-xl font-bold">
@@ -73,18 +74,18 @@ async function TaskDetail({ params, searchParams }: { params: Promise<{ id: stri
         {pump && t.fee && <p className="text-stone-700">Tiền bơm {formatVND(t.fee)} chia cho {shares.total.toLocaleString("vi-VN")} công</p>}
         <ul className="flex flex-wrap gap-2">
           {joins.map((m) => (
-            <li key={m.user_id} className="flex items-center gap-2 rounded-full bg-white py-1 pr-3 pl-1 shadow-sm" data-testid="task-member">
+            <li key={m.user_id} className="flex items-center gap-2 rounded-full bg-white py-1 pr-3 pl-1 border border-stone-200" data-testid="task-member">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-100 font-bold text-sky-900">{initial(name(m.user_id))}</span>
               <Link href={`/nguoi/${m.user_id}`}>{name(m.user_id)}</Link>
-              {pump && m.area && <span className="text-stone-600">· {Number(m.area).toLocaleString("vi-VN")} công{shares.shareOf(m.area) ? ` · ${formatVND(shares.shareOf(m.area)!)}` : ""}</span>}
-              {m.credited && <span aria-label="đã ghi công">✅</span>}
+              {pump && m.area && <span className="text-stone-600">{Number(m.area).toLocaleString("vi-VN")} công{shares.shareOf(m.area) ? `, ${formatVND(shares.shareOf(m.area)!)}` : ""}</span>}
+              {m.credited && <span aria-label="đã ghi công"><Ico e="✅" /></span>}
             </li>
           ))}
         </ul>
       </section>
       {gives.length > 0 && (
         <section className="flex flex-col gap-1" data-testid="task-gives">
-          <h2 className="text-xl font-bold">💚 Nhà góp</h2>
+          <h2 className="text-xl font-bold"><Ico e="💚" /> Nhà góp</h2>
           {gives.map((m) => (
             <p key={m.user_id} className="rounded-xl bg-stone-50 px-3 py-2">
               <b>{name(m.user_id)}</b>: {m.note}
@@ -104,7 +105,7 @@ async function TaskDetail({ params, searchParams }: { params: Promise<{ id: stri
         ))}
 
       {isAuthor && open && (
-        <section className="flex flex-col gap-3 rounded-3xl border-2 border-stone-200 p-4" data-testid="task-finish">
+        <section className="flex flex-col gap-3 rounded-3xl border border-stone-200 p-4" data-testid="task-finish">
           <h2 className="text-lg font-bold">Làm xong rồi?</h2>
           <form action={finishTask} className="flex flex-col gap-2">
             <input type="hidden" name="task" value={t.id} />
@@ -116,7 +117,7 @@ async function TaskDetail({ params, searchParams }: { params: Promise<{ id: stri
                 {name(m.user_id)}
               </label>
             ))}
-            <button className="min-h-13 rounded-full bg-brand text-lg font-bold text-white">✅ Báo đã xong</button>
+            <button className="min-h-13 rounded-full bg-brand text-lg font-bold text-white"><Ico e="✅" /> Báo đã xong</button>
           </form>
           <form action={cancelTask}>
             <input type="hidden" name="task" value={t.id} />
@@ -125,7 +126,7 @@ async function TaskDetail({ params, searchParams }: { params: Promise<{ id: stri
         </section>
       )}
       {t.kind !== "dam_tang" && open && (
-        <ShareButton title={t.title} text={`${kind.icon} ${t.title} ngày ${formatDateVN(t.work_date)}, bà con ra phụ nha`} path={`/viec-chung/${t.id}`} className="min-h-12 rounded-full border-2 border-stone-300 font-bold" />
+        <ShareButton title={t.title} text={`${kind.icon} ${t.title} ngày ${formatDateVN(t.work_date)}, bà con ra phụ nha`} path={`/viec-chung/${t.id}`} className="min-h-12 rounded-full border border-stone-300 font-bold" />
       )}
     </div>
   );
@@ -134,7 +135,7 @@ async function TaskDetail({ params, searchParams }: { params: Promise<{ id: stri
 export default function TaskPage({ params, searchParams }: PageProps<"/viec-chung/[id]">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/viec-chung" className="back text-brand underline">← Việc chung của xóm</Link>
+      <Link href="/viec-chung" className="back"><Ico e="←" /> Việc chung của xóm</Link>
       <Suspense fallback={<Loading />}>
         <TaskDetail params={params} searchParams={searchParams as Promise<{ moi?: string }>} />
       </Suspense>

@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -33,19 +34,19 @@ function Journey({ plot }: { plot: Plot }) {
   const today = todayVN();
   return (
     <details className="rounded-2xl bg-mint/50 p-3" data-testid="journey">
-      <summary className="cursor-pointer font-semibold text-brand-dark">🌱 Xem hành trình từ ruộng ({done.length} việc đã làm)</summary>
+      <summary className="cursor-pointer font-semibold text-brand-dark"><Ico e="🌱" /> Xem hành trình từ ruộng ({done.length} việc đã làm)</summary>
       <ol className="mt-2 flex flex-col gap-1 border-l-4 border-brand pl-3">
         <li>
-          <b>{formatDateVN(plot.start_date)}</b> · Gieo trồng {crop.label.toLowerCase()}
+          <b>{formatDateVN(plot.start_date)}</b>, Gieo trồng {crop.label.toLowerCase()}
           {variety ? `, giống ${variety.name}` : ""}
         </li>
         {done.map((t) => (
           <li key={t.key}>
-            <b>{formatDateVN(t.date)}</b> · {t.title}
+            <b>{formatDateVN(t.date)}</b>, {t.title}
           </li>
         ))}
         <li>
-          <b>{formatDateVN(plot.harvest_date)}</b> · {plot.harvest_date <= today ? "Thu hoạch" : "Dự kiến thu hoạch"}
+          <b>{formatDateVN(plot.harvest_date)}</b>, {plot.harvest_date <= today ? "Thu hoạch" : "Dự kiến thu hoạch"}
         </li>
       </ol>
       {variety && variety.traits.length > 0 && <p className="mt-2 text-stone-700">Đặc điểm: {variety.traits.join(", ")}</p>}
@@ -78,12 +79,12 @@ async function Shop({ params }: { params: Promise<{ code: string }> }) {
         <h1 className="text-2xl font-extrabold">{shop.title}</h1>
         <p className="mt-1">
           {shop.farmer ? `Ruộng nhà ${shop.farmer}` : ""}
-          {shop.place ? ` · ${shop.place}` : ""}
+          {shop.place ? `, ${shop.place}` : ""}
         </p>
         <p className="mt-2 rounded-xl bg-white/15 p-2">
-          🚌 Gửi xe {formatDateVN(shop.ship_date)}
-          {shop.pickup ? ` · nhận ở ${shop.pickup}` : ""}
-          {shop.seller ? ` · ${shop.seller} nhận đơn` : ""}
+          <Ico e="🚌" /> Gửi xe {formatDateVN(shop.ship_date)}
+          {shop.pickup ? `, nhận ở ${shop.pickup}` : ""}
+          {shop.seller ? `, ${shop.seller} nhận đơn` : ""}
         </p>
       </header>
       {!open && <p className="rounded-2xl bg-amber-50 p-3 text-lg font-semibold" role="status">{shop.status === "open" ? "Đợt này đã hết hạn đặt." : SHOP_STATUS[shop.status]}. Hẹn đợt sau nhé!</p>}

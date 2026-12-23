@@ -42,10 +42,10 @@ async function GroupContent({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="flex flex-col gap-4 pt-1">
       <div>
-        <Link href="/van-cong" className="back text-brand underline">‹ Sổ vần công</Link>
+        <Link href="/van-cong" className="back">‹ Sổ đổi công</Link>
         <h1 className="mt-1 text-3xl leading-tight font-extrabold text-brand">{group.name}</h1>
         <p className="text-stone-600">
-          {turns.length} nhà{group.hamlet ? ` · ${group.hamlet.name}` : ""} · cả nhóm làm ruộng từng nhà
+          {turns.length} nhà{group.hamlet ? `, ${group.hamlet.name}` : ""}, cả nhóm làm ruộng từng nhà
         </p>
       </div>
       <div className="flex gap-1.5 overflow-x-auto pb-1" aria-hidden>
@@ -74,7 +74,7 @@ async function GroupContent({ params }: { params: Promise<{ id: string }> }) {
                 <span className="min-w-0 flex-1">
                   <b className="block">Ruộng {nameOf(x)}</b>
                   <span className="text-sm text-stone-600">
-                    {[x.cong ? `${fmtDays(x.cong)} công đất` : null, x.note].filter(Boolean).join(" · ") || (x.work_date ? formatDateVN(x.work_date) : "Chưa chọn ngày")}
+                    {[x.cong ? `${fmtDays(x.cong)} công đất` : null, x.note].filter(Boolean).join(", ") || (x.work_date ? formatDateVN(x.work_date) : "Chưa chọn ngày")}
                   </span>
                 </span>
                 <span className={`text-sm font-extrabold ${isNext ? "text-brand-dark" : "text-stone-500"}`}>{isNext ? "Kế tiếp" : done ? "Xong" : ""}</span>
@@ -93,7 +93,7 @@ async function GroupContent({ params }: { params: Promise<{ id: string }> }) {
       {profile?.lat != null && profile.lng != null && (
         <RainNote lat={profile.lat} lng={profile.lng} turns={turns.filter((x) => x.work_date).map((x) => ({ date: x.work_date!, name: nameOf(x) }))} />
       )}
-      <p className="text-sm text-stone-600">Làm ruộng nhà nào xong thì ghi vào Sổ vần công: nhà đó nợ mỗi người 1 công một ngày.</p>
+      <p className="text-sm text-stone-600">Làm ruộng nhà nào xong thì ghi vào Sổ đổi công: nhà đó nợ mỗi người 1 công một ngày.</p>
       <NotifyGroupForm group={group.id} text={summary ? `Lịch: ${summary}.` : "Cả nhóm vào chọn ngày ruộng nhà mình nhé."} />
       <form action={leaveGroup}>
         <input type="hidden" name="group" value={group.id} />

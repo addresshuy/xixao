@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -61,8 +62,8 @@ async function SwapContent() {
   return (
     <div className="flex flex-col gap-5 pt-1">
       <div>
-        <Link href="/cua-toi" className="back text-brand underline">‹ Của tôi</Link>
-        <h1 className="mt-1 text-3xl font-extrabold text-brand">Sổ vần công</h1>
+        <Link href="/cua-toi" className="back">‹ Của tôi</Link>
+        <h1 className="mt-1 text-3xl font-extrabold text-brand">Sổ đổi công</h1>
         <p className="text-stone-600">Đổi công với bà con{hamlet ? ` ${hamlet.name}` : ""}: tính bằng công (ngày làm), không giữ tiền.</p>
       </div>
 
@@ -104,7 +105,7 @@ async function SwapContent() {
           {pendingForMe.map((e) => (
             <div key={e.id} className="rounded-2xl bg-amber-50 p-3">
               <p className="font-bold">{pendingText(e)}</p>
-              <p className="text-sm text-stone-600">{[e.task, formatDateVN(e.worked_on)].filter(Boolean).join(" · ")}</p>
+              <p className="text-sm text-stone-600">{[e.task, formatDateVN(e.worked_on)].filter(Boolean).join(", ")}</p>
               <div className="mt-2 flex gap-2">
                 <form action={confirmSwap} className="flex-1">
                   <input type="hidden" name="id" value={e.id} />
@@ -140,7 +141,7 @@ async function SwapContent() {
                 <span className="min-w-0 flex-1">
                   <Link href={`/nguoi/${r.other}`} className="block text-lg font-bold">{nameOf(r.other)}</Link>
                   <span className="text-sm text-stone-600">
-                    {r.last.kind === "tra_tien" ? "Trả tiền" : r.last.task ?? "Làm giúp"} · {formatDateVN(r.last.worked_on)}
+                    {r.last.kind === "tra_tien" ? "Trả tiền" : r.last.task ?? "Làm giúp"}, {formatDateVN(r.last.worked_on)}
                   </span>
                 </span>
                 <span className={`shrink-0 rounded-xl px-2.5 py-1 font-extrabold whitespace-nowrap ${tone}`}>{badge}</span>
@@ -157,7 +158,7 @@ async function SwapContent() {
         {pendingByMe.map((e) => (
           <div key={e.id} className="flex items-center gap-3 border-b border-stone-100 py-3 text-stone-600">
             <span className="min-w-0 flex-1">
-              {pendingText(e)} <span className="text-sm">· chờ xác nhận</span>
+              {pendingText(e)}<span className="text-sm">, chờ xác nhận</span>
             </span>
             <form action={cancelSwap}>
               <input type="hidden" name="id" value={e.id} />
@@ -175,7 +176,7 @@ async function SwapContent() {
             <Link key={a.job.id} href={`/viec/${a.job.id}`} className="rounded-2xl bg-stone-50 p-3">
               <b>{jobLabel(a.job.job_type)} cho {nameOf(a.job.owner_id)}</b>
               <span className="block text-sm text-stone-600">
-                {formatDateVN(a.job.work_date)} · {a.status === "chosen" ? "✅ Được chọn" : "Chờ chọn"}
+                {formatDateVN(a.job.work_date)}, {a.status === "chosen" ? <><Ico e="✅" /> Đã hẹn</> : "Chưa hẹn"}
               </span>
             </Link>
           ))}
@@ -184,7 +185,7 @@ async function SwapContent() {
 
       {hamlet && (
         <details className="card">
-          <summary className="cursor-pointer text-lg font-extrabold text-brand">✍️ Ghi tay một lần đổi công</summary>
+          <summary className="cursor-pointer text-lg font-extrabold text-brand"><Ico e="✍" /> Ghi tay một lần đổi công</summary>
           <div className="mt-3">
             <AddSwapForm people={people.map((p) => ({ id: p.id, name: p.full_name ?? "Bà con" }))} />
           </div>
@@ -193,14 +194,14 @@ async function SwapContent() {
 
       {hamlet && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-extrabold">Nhóm vần công xoay vòng</h2>
+          <h2 className="text-lg font-extrabold">Nhóm đổi công xoay vòng</h2>
           {groups.map((g) => (
             <Link key={g.group_id} href={`/van-cong/nhom/${g.group_id}`} className="flex min-h-13 items-center justify-between rounded-2xl bg-mint px-4 font-bold text-brand-dark">
-              🤝 {g.g!.name} <span aria-hidden>›</span>
+              <Ico e="🤝" /> {g.g!.name} <span aria-hidden>›</span>
             </Link>
           ))}
           <Link href="/van-cong/nhom/moi" className="flex min-h-13 items-center justify-center rounded-2xl border-2 border-dashed border-brand font-bold text-brand">
-            ＋ Lập nhóm vần công
+            ＋ Lập nhóm đổi công
           </Link>
           {profile!.role === "farmer" && (
             <Link href="/dang-viec?tra=doi-cong" className="btn-soft">Đăng việc đổi công</Link>

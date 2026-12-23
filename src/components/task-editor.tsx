@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { useState } from "react";
 import { STAGES, type CropTask, type Stage } from "@/lib/crops";
 
@@ -44,7 +45,7 @@ export function TaskEditor({ tasks, onChange }: { tasks: EditTask[]; onChange: (
         return (
           <div key={s.value}>
             <p className="mt-3 mb-1 flex items-center gap-2 text-lg font-bold">
-              {s.icon} {s.label} <span className="text-base font-normal text-stone-600">{list.filter(({ t }) => t.on).length} việc</span>
+              <Ico e={s.icon} /> {s.label} <span className="text-base font-normal text-stone-600">{list.filter(({ t }) => t.on).length} việc</span>
             </p>
             <ul className="flex flex-col gap-2">
               {list.map(({ t, i }) => (
@@ -68,7 +69,7 @@ export function TaskEditor({ tasks, onChange }: { tasks: EditTask[]; onChange: (
                     <button type="button" aria-label={`Bớt người: ${t.title}`} className="h-12 w-9 text-2xl font-bold text-green-800" onClick={() => set(i, { workers: Math.max(1, (t.workers ?? 1) - 1) })}>
                       −
                     </button>
-                    <span className="min-w-10 text-center font-bold" aria-label={`${t.workers ?? 1} người`}>👤{t.workers ?? 1}</span>
+                    <span className="min-w-10 text-center font-bold" aria-label={`${t.workers ?? 1} người`}><Ico e="👤" />{t.workers ?? 1}</span>
                     <button type="button" aria-label={`Thêm người: ${t.title}`} className="h-12 w-9 text-2xl font-bold text-green-800" onClick={() => set(i, { workers: Math.min(20, (t.workers ?? 1) + 1) })}>
                       +
                     </button>

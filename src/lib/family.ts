@@ -23,8 +23,8 @@ export async function loadFamily(supabase: SupabaseClient, userId: string) {
 export const FAMILY_ERRORS: Record<string, string> = {
   gone: "Link mời đã hết hạn. Nhờ ba mẹ gửi link mới nhé.",
   own: "Đây là link mời của chính bạn. Gửi link này cho con cháu nhé.",
-  full: "Nhà mình đã đủ 6 người.",
-  already: "Bạn đã ở trong Nhà mình này rồi.",
+  full: "Nhà này đã đủ 6 người.",
+  already: "Bạn đã vào nhà này rồi.",
   not_allowed: "Bạn điền tên trong hồ sơ trước nhé.",
   bad: "Số tiền chưa đúng.",
   bad_date: "Ngày gửi xe phải từ hôm nay tới 60 ngày nữa.",

@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState } from "react";
 import { formatLoad, HAUL_VEHICLES, type Hauler } from "@/lib/haul";
 import { saveHauler, type HaulState } from "../actions";
@@ -25,9 +26,9 @@ export function HaulerForm({ h }: { h: Hauler }) {
         <legend className="label">Loại xe</legend>
         <div className="grid grid-cols-2 gap-2">
           {HAUL_VEHICLES.map((v) => (
-            <label key={v.value} className="flex min-h-14 cursor-pointer items-center gap-2 rounded-2xl border-2 border-stone-200 bg-white p-3 has-[:checked]:border-brand has-[:checked]:bg-mint">
+            <label key={v.value} className="flex min-h-14 cursor-pointer items-center gap-2 rounded-2xl border border-stone-200 bg-white p-3 has-[:checked]:border-brand has-[:checked]:bg-mint">
               <input type="radio" name="haul_vehicle" value={v.value} defaultChecked={h.haul_vehicle === v.value} className="sr-only" />
-              <span className="text-3xl" aria-hidden>{v.icon}</span>
+              <span className="text-3xl" aria-hidden><Ico e={v.icon} /></span>
               <span className="font-bold">{v.label}</span>
             </label>
           ))}
@@ -57,7 +58,7 @@ export function HaulerForm({ h }: { h: Hauler }) {
         <p className="text-stone-600">Xe có phù hiệu được hiện trước cho chủ hàng. Bạn chỉ tick khi có thật, chủ hàng có thể hỏi xem giấy.</p>
       </fieldset>
       {state?.error && <p className="font-semibold text-red-700" role="alert">{state.error}</p>}
-      {state?.ok && <p className="font-semibold text-brand-dark" role="status">✅ {state.ok}</p>}
+      {state?.ok && <p className="font-semibold text-brand-dark" role="status"><Ico e="✅" /> {state.ok}</p>}
       <button disabled={pending} className="min-h-14 rounded-full bg-brand text-xl font-bold text-white disabled:opacity-50">
         {pending ? "Đang lưu…" : "Lưu xe của tôi"}
       </button>

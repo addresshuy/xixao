@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -35,16 +36,16 @@ async function AlertDetail({ params, searchParams }: { params: Promise<{ id: str
     <article className="flex flex-col gap-4">
       {sp.moi && (
         <p className="rounded-2xl bg-mint p-3 font-semibold text-brand-dark" role="status">
-          Đã báo cho bà con trong {ALERT_NEAR_KM} km. Khi đủ {ALERT_CONFIRMS} nhà xác nhận, app báo cho cả vùng {ALERT_WIDE_KM} km.
+          Đã báo cho bà con trong {ALERT_NEAR_KM} cây số. Khi đủ {ALERT_CONFIRMS} nhà cùng báo, app báo cho cả vùng {ALERT_WIDE_KM} cây số.
         </p>
       )}
       {sp.gop && (
         <p className="rounded-2xl bg-mint p-3 font-semibold text-brand-dark" role="status">
-          Gần bạn đã có tin nước mặn này. Số đo của bạn được ghi vào tin này như một lần xác nhận.
+          Gần bạn đã có nhà báo chuyện này. App ghi thêm bạn vào tin này như một nhà cùng báo.
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <span className={`rounded-full px-3 py-1 font-bold ${k.tone}`}>{k.icon} {k.label}</span>
+        <span className={`rounded-full px-3 py-1 font-bold ${k.tone}`}><Ico e={k.icon} /> {k.label}</span>
         <AlertStatus a={a} />
       </div>
       {facts && <h1 className="text-2xl font-extrabold leading-tight">{facts}</h1>}
@@ -54,7 +55,7 @@ async function AlertDetail({ params, searchParams }: { params: Promise<{ id: str
         <img src={postPhotoUrl(a.photo)} alt="Ảnh bà con chụp" className="max-h-96 w-full rounded-2xl object-cover" />
       )}
       <p className="text-stone-600">
-        {own ? "Bạn" : (author?.full_name ?? "Bà con")} báo · {a.commune ?? "Không rõ xã"} · {timeAgo(a.created_at)}
+        {own ? "Bạn" : (author?.full_name ?? "Bà con")} báo, {a.commune ?? "Không rõ xã"}, {timeAgo(a.created_at)}
         <br />
         {live ? `Tin còn tới ${untilVN(a.expires_at)}` : "Tin đã hết hạn"}
       </p>
@@ -63,26 +64,26 @@ async function AlertDetail({ params, searchParams }: { params: Promise<{ id: str
         <span className="h-3 flex-1 overflow-hidden rounded-full bg-stone-200">
           <span className={`block h-full rounded-full ${a.status === "confirmed" ? "bg-brand" : "bg-amber-500"}`} style={{ width: `${Math.min(100, Math.round((a.yes_count / ALERT_CONFIRMS) * 100))}%` }} />
         </span>
-        <b data-testid="alert-counts">{a.yes_count} nhà thấy · {a.no_count} không thấy</b>
+        <b data-testid="alert-counts">{a.yes_count} nhà thấy, {a.no_count} không thấy</b>
       </div>
 
       {live && !own && near && <VoteForm id={a.id} salt={a.kind === "man"} mine={vote ? vote.yes : null} />}
-      {live && !own && !near && <p className="text-stone-600">Chỉ bà con trong {ALERT_NEAR_KM} km mới xác nhận được tin này.</p>}
-      {vote?.measure != null && <p className="text-stone-600">Bạn đã ghi độ mặn chỗ mình: {String(vote.measure).replace(".", ",")}‰</p>}
+      {live && !own && !near && <p className="text-stone-600">Chỉ bà con trong {ALERT_NEAR_KM} cây số mới xác nhận được tin này.</p>}
+      {vote?.measure != null && <p className="text-stone-600">Bạn đã ghi độ mặn chỗ mình: {String(vote.measure).replace(".", ",")} phần ngàn</p>}
 
       {a.kind === "man" && (
         <Link href="/bao-nhanh/do-man" className="flex min-h-12 items-center justify-between rounded-2xl bg-sky-50 px-4 font-semibold text-sky-900">
-          🌊 Xem độ mặn theo ấp <span aria-hidden>›</span>
+          <Ico e="🌊" /> Xem độ mặn theo ấp <span aria-hidden>›</span>
         </Link>
       )}
       {a.kind === "sau" && a.crop && a.pest_key && (
         <Link href={`/so-tay/${a.crop}/${a.pest_key}`} className="flex min-h-12 items-center justify-between rounded-2xl bg-red-50 px-4 font-semibold text-red-900">
-          📖 Cách phòng trị trong Sổ tay <span aria-hidden>›</span>
+          <Ico e="📖" /> Cách phòng trị trong Sổ tay <span aria-hidden>›</span>
         </Link>
       )}
       {a.kind === "gia" && a.crop && (
         <Link href={`/gia/${encodeURIComponent(a.crop)}`} className="flex min-h-12 items-center justify-between rounded-2xl bg-orange-50 px-4 font-semibold text-orange-900">
-          💹 Xem giá tham khảo quanh đây <span aria-hidden>›</span>
+          <Ico e="💹" /> Xem giá tham khảo quanh đây <span aria-hidden>›</span>
         </Link>
       )}
       {live && <ShareButton title={`${k.icon} ${k.label}`} text={`${k.label}: ${a.body ?? facts ?? ""}`} path={`/bao-nhanh/${a.id}`} label="Gửi cho người nhà (Zalo...)" />}
@@ -117,7 +118,7 @@ function untilVN(iso: string) {
 export default function AlertPage({ params, searchParams }: PageProps<"/bao-nhanh/[id]">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/bao-nhanh" className="back text-brand underline">← Báo nhanh quanh xóm</Link>
+      <Link href="/bao-nhanh" className="back"><Ico e="←" /> Báo nhanh quanh xóm</Link>
       <Suspense fallback={<Loading />}>
         <AlertDetail params={params} searchParams={searchParams as Promise<{ moi?: string; gop?: string }>} />
       </Suspense>
