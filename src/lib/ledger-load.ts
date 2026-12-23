@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { skillLabel, todayVN } from "./constants";
+import { dealItem, dealKg, dealTotal, kgExact } from "./deal";
 import { ENTRY_COLUMNS, MACHINE_JOB_KIND, type LedgerEntry } from "./ledger";
 import { formatQty } from "./market";
 import { formatMoneyShort } from "./money";
@@ -54,7 +55,7 @@ export async function loadLedger(supabase: SupabaseClient, userId: string, role:
     const { data } = await supabase
       .from("produce_offers")
       .select(
-        "id, status, price_per_kg, quantity_kg, pickup_date, farmer:profiles!produce_offers_farmer_id_fkey(full_name), listing:produce_listings(crop_label, variety), request:buy_requests(crop_label, variety)",
+        "id, status, price_per_kg, quantity_kg, pickup_date, crop, crop_label, off_name, weighed_kg, deduct_kg, final_amount, farmer:profiles!produce_offers_farmer_id_fkey(full_name), listing:produce_listings(crop, crop_label, variety), request:buy_requests(crop, crop_label, variety)",
       )
       .eq("buyer_id", userId)
       .in("status", ["pending", "accepted", "done"])
@@ -66,19 +67,24 @@ export async function loadLedger(supabase: SupabaseClient, userId: string, role:
       price_per_kg: number;
       quantity_kg: number;
       pickup_date: string;
+      crop: string | null;
+      crop_label: string | null;
+      off_name: string | null;
+      weighed_kg: number | null;
+      deduct_kg: number | null;
+      final_amount: number | null;
       farmer: { full_name: string | null } | null;
-      listing: { crop_label: string; variety: string | null } | null;
-      request: { crop_label: string; variety: string | null } | null;
+      listing: { crop: string; crop_label: string; variety: string | null } | null;
+      request: { crop: string; crop_label: string; variety: string | null } | null;
     };
     const rows = ((data ?? []) as unknown as Row[]).filter((o) => o.status === "pending" || inMonth(o.pickup_date));
     const item = (o: Row): LedgerItem => {
-      const it = o.listing ?? o.request;
-      const total = Math.round(o.price_per_kg * Number(o.quantity_kg));
+      const it = dealItem(o);
       return {
         id: o.id,
-        title: `${it?.crop_label ?? "Nông sản"}${it?.variety ? `, ${it.variety}` : ""}`,
-        sub: `${o.farmer?.full_name ?? "Nông dân"}, ${formatQty(o.quantity_kg)}, ${o.price_per_kg.toLocaleString("vi-VN")}đ một ký, ${o.status === "pending" ? "hẹn" : "lấy"} ${dm(o.pickup_date)}`,
-        base: { dir: "chi", label: o.status === "pending" ? "Giá đang hỏi mua" : "Tiền mua lô hàng", amount: total },
+        title: `${it.label}${it.variety ? `, ${it.variety}` : ""}`,
+        sub: `${o.farmer?.full_name ?? o.off_name ?? "Chủ ruộng"}, ${o.weighed_kg != null ? kgExact(dealKg(o)) : formatQty(o.quantity_kg)}, ${o.price_per_kg.toLocaleString("vi-VN")}đ một ký, ${o.status === "pending" ? "hẹn" : "lấy"} ${dm(o.pickup_date)}`,
+        base: { dir: "chi", label: o.status === "pending" ? "Giá đang hỏi mua" : "Tiền mua lô hàng", amount: dealTotal(o) },
         counted: o.status !== "pending",
         open: o.status !== "pending",
         entries: [],

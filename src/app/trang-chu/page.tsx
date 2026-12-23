@@ -11,6 +11,9 @@ import { loadUpcoming } from "@/lib/community";
 import { nextStepFor, todayVN } from "@/lib/constants";
 import { activeMood } from "@/lib/moods";
 import { getCurrentProfile } from "@/lib/supabase/server";
+import { DealTodo, PendingCalls } from "@/components/pending-calls";
+import { TripSuggestions } from "../lich-cho/trip-suggestions";
+import { BuyerHome } from "./buyer-home";
 import { FeedFilters } from "./feed-filters";
 import { HomeHeader } from "./home-header";
 import { InfoRow } from "./info-row";
@@ -59,8 +62,22 @@ async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) 
           <Ico e="🏠" /> Người nhà mời bạn xem ruộng nhà. Chạm để xem ›
         </Link>
       )}
+      <Suspense fallback={null}>
+        <PendingCalls supabase={supabase} userId={userId} role={profile!.role} />
+        <DealTodo supabase={supabase} userId={userId} />
+      </Suspense>
       <PushToggle compact />
 
+      {profile!.role === "buyer" && !loai && (
+        <Suspense fallback={<div className="h-80" aria-hidden />}>
+          <BuyerHome supabase={supabase} me={{ ...profile!, id: userId }} />
+        </Suspense>
+      )}
+      {profile!.role === "hauler" && !loai && (
+        <Suspense fallback={<div className="h-60" aria-hidden />}>
+          <TripSuggestions />
+        </Suspense>
+      )}
       <Suspense fallback={<div className="h-40" aria-hidden />}>
         <InfoRow supabase={supabase} me={{ ...profile!, id: userId }} />
       </Suspense>

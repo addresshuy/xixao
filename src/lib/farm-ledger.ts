@@ -1,9 +1,11 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { findCostKind } from "./costs";
+import { dealKg, dealTotal, kgExact } from "./deal";
 import { findKind } from "./ledger";
 import { marketCropInfo, marketKey } from "./market-crops";
 import { formatQty } from "./market";
+import { formatMoneyShort } from "./money";
 
 /** Khoá của các khoản không thuộc cây nào. */
 export const GENERAL = "chung";
@@ -27,7 +29,7 @@ export async function loadFarmLedger(supabase: SupabaseClient, userId: string, m
     supabase.from("money_entries").select("id, dir, kind, amount, note, spent_on, crop").eq("owner_id", userId).gte("spent_on", from).lte("spent_on", last),
     supabase
       .from("produce_offers")
-      .select("id, price_per_kg, quantity_kg, pickup_date, buyer:profiles!produce_offers_buyer_id_fkey(full_name), listing:produce_listings(crop, crop_label), request:buy_requests(crop, crop_label)")
+      .select("id, price_per_kg, quantity_kg, pickup_date, weighed_kg, deduct_kg, final_amount, track_pay, payments:deal_payments(amount, confirmed_at), buyer:profiles!produce_offers_buyer_id_fkey(full_name), listing:produce_listings(crop, crop_label), request:buy_requests(crop, crop_label)")
       .eq("farmer_id", userId)
       .eq("status", "done")
       .gte("pickup_date", from)
@@ -50,15 +52,17 @@ export async function loadFarmLedger(supabase: SupabaseClient, userId: string, m
     const kind = findCostKind(c.kind)?.label ?? "Chi phí khác";
     lines.push({ id: `c${c.id}`, crop: marketKey(p.crop, p.crop_name), dir: "chi", label: c.note ? `${kind}: ${c.note}` : kind, amount: Number(c.amount), date: c.spent_on });
   }
-  type Sale = { id: string; price_per_kg: number; quantity_kg: number; pickup_date: string; buyer: { full_name: string | null } | null; listing: { crop: string; crop_label: string } | null; request: { crop: string; crop_label: string } | null };
+  type Sale = { id: string; price_per_kg: number; quantity_kg: number; pickup_date: string; weighed_kg: number | null; deduct_kg: number | null; final_amount: number | null; track_pay: boolean; payments: { amount: number; confirmed_at: string | null }[]; buyer: { full_name: string | null } | null; listing: { crop: string; crop_label: string } | null; request: { crop: string; crop_label: string } | null };
   for (const s of (sales ?? []) as unknown as Sale[]) {
     const it = s.listing ?? s.request;
+    const total = dealTotal(s);
+    const owed = s.track_pay ? Math.max(0, total - s.payments.filter((p) => p.confirmed_at).reduce((n, p) => n + Number(p.amount), 0)) : 0;
     lines.push({
       id: `s${s.id}`,
       crop: it ? marketKey(it.crop, it.crop_label) : GENERAL,
       dir: "thu",
-      label: `Bán ${formatQty(s.quantity_kg)} cho ${s.buyer?.full_name ?? "thương lái"}`,
-      amount: Math.round(s.price_per_kg * Number(s.quantity_kg)),
+      label: `Bán ${s.weighed_kg != null ? kgExact(dealKg(s)) : formatQty(s.quantity_kg)} cho ${s.buyer?.full_name ?? "thương lái"}${owed ? `, còn thiếu ${formatMoneyShort(owed)}` : ""}`,
+      amount: total,
       date: s.pickup_date,
     });
   }

@@ -43,6 +43,16 @@ export const LEDGER_KINDS: Record<string, { thu: LedgerKind[]; chi: LedgerKind[]
       KHAC_CHI,
     ],
   },
+  hauler: {
+    thu: [KHAC_THU],
+    chi: [
+      { value: "xang", icon: "⛽", label: "Xăng dầu" },
+      { value: "sua_xe", icon: "🔧", label: "Sửa xe, thay nhớt" },
+      { value: "phi_duong", icon: "🧾", label: "Phí đường, đăng kiểm" },
+      { value: "tho_lai", icon: "👷", label: "Trả người phụ" },
+      KHAC_CHI,
+    ],
+  },
   buyer: {
     thu: [{ value: "ban_lai", icon: "💰", label: "Bán lại hàng" }, KHAC_THU],
     chi: [

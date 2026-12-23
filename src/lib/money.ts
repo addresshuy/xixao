@@ -66,3 +66,16 @@ export function parseMoneyInput(raw: string): number | null | "invalid" {
   const v = Math.round(n * mul);
   return v > 1e11 ? "invalid" : v;
 }
+
+/**
+ * Ô tiền tính theo triệu ("5" = 5 triệu, "9,6" = 9.600.000đ). Gõ đủ số ("9621640", "9.621.640")
+ * thì hiểu là đồng; gõ kèm chữ "ngàn", "triệu" thì theo chữ.
+ */
+export function parseMillions(raw: string): number | null | "invalid" {
+  const s = raw.trim().toLowerCase();
+  if (s === "") return null;
+  if (!/^[\d.,\s]+$/.test(s) || /^\d{1,3}([.]\d{3})+$/.test(s) || /^\d{4,}$/.test(s)) return parseMoneyInput(s);
+  const n = Number(s.replace(/\s/g, "").replace(",", "."));
+  if (!Number.isFinite(n) || n < 0) return "invalid";
+  return Math.round(n * 1e6);
+}

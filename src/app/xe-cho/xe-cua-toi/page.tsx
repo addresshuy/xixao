@@ -45,7 +45,7 @@ export default function MyTruckPage() {
       <Link href="/xe-cho" className="back"><Ico e="←" /> Xe chở hàng</Link>
       <div>
         <h1 className="text-2xl font-extrabold text-brand"><Ico e="🚚" /> Xe của tôi</h1>
-        <p className="text-stone-600">Bật nhận chở hàng thì có chuyến quanh bạn, app báo ngay. Giá bạn và chủ hàng tự thỏa.</p>
+        <p className="text-stone-600">Bật nhận chở hàng thì có chuyến quanh bạn, app báo ngay. Giá bạn và chủ hàng tự thoả qua điện thoại.</p>
       </div>
       <Suspense fallback={<Loading />}>
         <MyTruck />

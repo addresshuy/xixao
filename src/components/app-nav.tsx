@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { todayVN } from "@/lib/constants";
+import { countTodo } from "@/lib/deal-load";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { BottomNav } from "./bottom-nav";
 
@@ -33,15 +34,13 @@ async function AppNavContent() {
       .gte("jobs.work_date", todayVN());
     waiting = count ?? 0;
   }
-  if (profile.role === "buyer") {
-    const { count } = await supabase
-      .from("produce_offers")
-      .select("id", { count: "exact", head: true })
-      .eq("to_id", userId)
-      .eq("status", "pending");
-    waiting = count ?? 0;
+  // Đơn mua bán, tiền, cuộc gọi đang chờ mình trả lời
+  let deals = 0;
+  if (profile.role === "buyer" || profile.role === "farmer" || profile.role === "hauler") {
+    const t = await countTodo(supabase, userId);
+    deals = t.offers + t.pays + t.calls;
   }
-  return <BottomNav role={profile.role} unread={unread ?? 0} waiting={waiting} />;
+  return <BottomNav role={profile.role} unread={unread ?? 0} waiting={waiting} deals={deals} />;
 }
 
 /** Menu dưới cùng cho các trang đã đăng nhập. Tự tải vai trò và số thông báo. */

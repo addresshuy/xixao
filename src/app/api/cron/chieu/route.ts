@@ -46,17 +46,103 @@ async function queueTomorrow(admin: SupabaseClient) {
   return rows.length;
 }
 
-/** Việc chạy 6 giờ chiều giờ VN (Vercel Cron, xem vercel.json): nhắc việc đã hẹn cho ngày mai. */
+type Row = { user_id: string; kind: string; title: string; body: string; url: string; dedupe: string };
+async function push(admin: SupabaseClient, rows: Row[]) {
+  if (!rows.length) return 0;
+  const { error } = await admin.from("notifications").upsert(rows.map((r) => ({ ...r, title: r.title.slice(0, 120), body: r.body.slice(0, 200) })), { onConflict: "user_id,dedupe", ignoreDuplicates: true });
+  if (error) throw error;
+  return rows.length;
+}
+
+/** Đã gọi hôm nay hay hôm qua mà chưa trả lời "Chốt giá được chưa?", "Nhận chở chưa?": nhắc một lần mỗi chiều. */
+async function queueCalls(admin: SupabaseClient) {
+  const { data, error } = await admin
+    .from("contacts")
+    .select("from_id, trip_id, to:profiles!contacts_to_id_fkey(full_name), from:profiles!contacts_from_id_fkey(is_banned)")
+    .is("outcome", null)
+    .or("listing_id.not.is.null,request_id.not.is.null,trip_id.not.is.null")
+    .gte("created_at", new Date(Date.now() - 2 * 86_400_000).toISOString())
+    .order("created_at", { ascending: false })
+    .limit(5000);
+  if (error) throw error;
+  type C = { from_id: string; trip_id: string | null; to: { full_name: string | null } | null; from: { is_banned: boolean } | null };
+  const by = new Map<string, C[]>();
+  for (const c of (data ?? []) as unknown as C[]) if (!c.from?.is_banned) by.set(c.from_id, [...(by.get(c.from_id) ?? []), c]);
+  return push(
+    admin,
+    [...by].map(([user_id, l]) => ({
+      user_id,
+      kind: "ask_call",
+      title: l.every((c) => c.trip_id) ? "📞 Nhận chở chưa?" : "📞 Chốt giá được chưa?",
+      body: `Bạn đã gọi ${[...new Set(l.map((c) => c.to?.full_name ?? "bên kia"))].slice(0, 3).join(", ")}. Chốt rồi thì ghi giá lại cho khỏi quên.`,
+      url: "/trang-chu",
+      dedupe: `goi:${todayVN()}`,
+    })),
+  );
+}
+
+/** Mai tới ngày cân hàng: nhắc cả hai bên. */
+async function queueWeigh(admin: SupabaseClient) {
+  const day = todayVN(1);
+  const { data, error } = await admin
+    .from("produce_offers")
+    .select("id, buyer_id, farmer_id, off_name, crop_label, price_per_kg, listing:produce_listings(crop_label), request:buy_requests(crop_label), buyer:profiles!produce_offers_buyer_id_fkey(full_name), farmer:profiles!produce_offers_farmer_id_fkey(full_name)")
+    .eq("status", "accepted")
+    .eq("pickup_date", day)
+    .is("weigh_state", null)
+    .limit(5000);
+  if (error) throw error;
+  type D = { id: string; buyer_id: string; farmer_id: string | null; off_name: string | null; crop_label: string | null; price_per_kg: number; listing: { crop_label: string } | null; request: { crop_label: string } | null; buyer: { full_name: string | null } | null; farmer: { full_name: string | null } | null };
+  const rows: Row[] = [];
+  for (const d of (data ?? []) as unknown as D[]) {
+    const crop = (d.listing ?? d.request)?.crop_label ?? d.crop_label ?? "hàng";
+    const body = `${crop}, chốt ${d.price_per_kg.toLocaleString("vi-VN")}đ một ký. ${weekdayVN(day)} ${dayMonth(day)} (${lunarShort(day)}).`;
+    const base = { kind: "deal", url: `/cho/don/${d.id}`, dedupe: `can:${d.id}:${day}`, body };
+    rows.push({ ...base, user_id: d.buyer_id, title: `⚖ Mai cân hàng của ${d.farmer?.full_name ?? d.off_name ?? "chủ ruộng"}` });
+    if (d.farmer_id) rows.push({ ...base, user_id: d.farmer_id, title: `⚖ Mai ${d.buyer?.full_name ?? "thương lái"} tới cân hàng` });
+  }
+  return push(admin, rows);
+}
+
+/** Mai có chuyến chở: nhắc người có xe. */
+async function queueTrips(admin: SupabaseClient) {
+  const day = todayVN(1);
+  const [app, own] = await Promise.all([
+    admin.from("haul_trips").select("driver_id, goods, from_place, trip_time, owner:profiles!haul_trips_owner_id_fkey(full_name)").eq("status", "booked").eq("trip_date", day).not("driver_id", "is", null).limit(5000),
+    admin.from("own_trips").select("owner_id, goods, from_place, trip_time, who").eq("trip_date", day).is("done_at", null).limit(5000),
+  ]);
+  if (app.error || own.error) throw app.error ?? own.error;
+  type T = { user: string; goods: string; from_place: string | null; trip_time: string | null; who: string | null };
+  const all: T[] = [
+    ...((app.data ?? []) as unknown as { driver_id: string; goods: string; from_place: string; trip_time: string | null; owner: { full_name: string | null } | null }[]).map((t) => ({ ...t, user: t.driver_id, who: t.owner?.full_name ?? null })),
+    ...((own.data ?? []) as { owner_id: string; goods: string; from_place: string | null; trip_time: string | null; who: string | null }[]).map((t) => ({ ...t, user: t.owner_id })),
+  ];
+  const by = new Map<string, T[]>();
+  for (const t of all) by.set(t.user, [...(by.get(t.user) ?? []), t]);
+  return push(
+    admin,
+    [...by].map(([user_id, l]) => ({
+      user_id,
+      kind: "trip_tomorrow",
+      title: l.length > 1 ? `🚚 Mai bạn có ${l.length} chuyến` : `🚚 Mai bạn chở hàng${l[0].who ? ` cho ${l[0].who}` : ""}`,
+      body: `${l.map((t) => [t.goods, t.trip_time?.toLowerCase(), t.from_place ? `lấy ở ${t.from_place}` : null].filter(Boolean).join(", ")).join("; ")}. ${weekdayVN(day)} ${dayMonth(day)} (${lunarShort(day)}).`,
+      url: `/lich-cho?ngay=${day}`,
+      dedupe: `cho:${day}`,
+    })),
+  );
+}
+
+/** Việc chạy 6 giờ chiều giờ VN (Vercel Cron, xem vercel.json): nhắc việc, chuyến chở, ngày cân của ngày mai và cuộc gọi chưa ghi lại. */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) return Response.json({ error: "unauthorized" }, { status: 401 });
   const admin = createAdminClient();
   if (!admin) return Response.json({ error: "SUPABASE_SECRET_KEY chưa cấu hình" }, { status: 500 });
   try {
-    const tomorrow = await queueTomorrow(admin);
-    return Response.json({ tomorrow, push: await deliverPush() });
+    const [tomorrow, calls, weigh, trips] = await Promise.all([queueTomorrow(admin), queueCalls(admin), queueWeigh(admin), queueTrips(admin)]);
+    return Response.json({ tomorrow, calls, weigh, trips, push: await deliverPush() });
   } catch (e) {
-    console.error("[cron] nhắc việc ngày mai", e);
+    console.error("[cron] nhắc buổi chiều", e);
     return Response.json({ error: "Không nhắc được" }, { status: 500 });
   }
 }

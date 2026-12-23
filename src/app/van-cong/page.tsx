@@ -18,7 +18,7 @@ async function SwapContent() {
   if (!userId) redirect("/dang-nhap");
   const next = nextStepFor(profile);
   if (next !== "/trang-chu") redirect(next);
-  if (profile!.role === "buyer") redirect("/trang-chu");
+  if (profile!.role === "buyer" || profile!.role === "hauler") redirect("/trang-chu");
   const hamlet = await loadHamlet(supabase, profile!.hamlet_id);
 
   const [entriesRes, groupsRes, appsRes, wagesRes] = await Promise.all([

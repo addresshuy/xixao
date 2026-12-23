@@ -1,13 +1,13 @@
 "use client";
 
-import { CalendarDays, CircleUserRound, Newspaper, Package, Plus, Search, ShoppingBasket, Sprout, type LucideIcon } from "lucide-react";
+import { CalendarDays, CircleUserRound, Newspaper, Package, Plus, Search, ShoppingBasket, Sprout, Truck, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 type Item = { href: string; label: string; icon: LucideIcon; add?: boolean; badge?: number; match?: string[]; except?: string[] };
 
 /** Menu dưới cùng, cố định, 5 mục: Tin xóm (bảng tin chung), phần riêng theo vai trò, Đăng, Chợ / Đơn / Lịch làm, Tôi. */
-export function BottomNav({ role, unread = 0, waiting = 0 }: { role: string | null; unread?: number; waiting?: number }) {
+export function BottomNav({ role, unread = 0, waiting = 0, deals = 0 }: { role: string | null; unread?: number; waiting?: number; deals?: number }) {
   const path = usePathname();
   const home: Item = {
     href: "/trang-chu",
@@ -17,14 +17,14 @@ export function BottomNav({ role, unread = 0, waiting = 0 }: { role: string | nu
     except: ["/bang-tin/dang", "/gia/bao", "/bao-nhanh/moi", "/viec-cua-toi"],
   };
   const post: Item = { href: "/dang", label: "Đăng", icon: Plus, add: true, match: ["/dang-viec", "/bang-tin/dang", "/cho/ban", "/cho/can-mua/moi", "/gia/bao", "/bao-nhanh/moi"] };
-  const me: Item = { href: "/ho-so", label: "Tôi", icon: CircleUserRound, badge: unread, match: ["/thong-bao", "/quan-tri", "/ap", "/van-cong", "/nha-minh"] };
+  const me: Item = { href: "/ho-so", label: "Tôi", icon: CircleUserRound, badge: unread, match: ["/thong-bao", "/quan-tri", "/ap", "/van-cong", "/nha-minh", "/cuoc-goi"] };
   const items: Item[] =
     role === "buyer"
       ? [
           home,
-          { href: "/cho", label: "Chợ", icon: ShoppingBasket, except: ["/cho/cua-toi", "/cho/can-mua/moi"] },
+          { href: "/cho", label: "Chợ", icon: ShoppingBasket, except: ["/cho/cua-toi", "/cho/can-mua/moi", "/cho/don", "/cho/chot"] },
           post,
-          { href: "/cho/cua-toi", label: "Đơn", icon: Package, badge: waiting, match: ["/cua-toi", "/thu-chi"] },
+          { href: "/cho/cua-toi", label: "Đơn mua", icon: Package, badge: deals, match: ["/cua-toi", "/thu-chi", "/cho/don", "/cho/chot"] },
           me,
         ]
       : role === "farmer"
@@ -32,8 +32,16 @@ export function BottomNav({ role, unread = 0, waiting = 0 }: { role: string | nu
           home,
           { href: "/cua-toi", label: "Ruộng", icon: Sprout, badge: waiting, match: ["/ruong-cua-toi", "/viec-cua-toi", "/nguoi-lam", "/doi-dich-vu", "/hoi-ai", "/thu-chi"] },
           post,
-          { href: "/cho", label: "Chợ", icon: ShoppingBasket, except: ["/cho/ban"] },
+          { href: "/cho", label: "Chợ", icon: ShoppingBasket, badge: deals, except: ["/cho/ban"] },
           me,
+        ]
+      : role === "hauler"
+      ? [
+          home,
+          { href: "/xe-cho", label: "Chuyến", icon: Truck, match: ["/cua-toi"], except: ["/xe-cho/xe-cua-toi", "/xe-cho/dang"] },
+          post,
+          { href: "/lich-cho", label: "Lịch chở", icon: CalendarDays, badge: deals, except: ["/lich-cho/thu-chi"] },
+          { ...me, match: [...me.match!, "/lich-cho/thu-chi", "/thu-chi", "/xe-cho/xe-cua-toi"] },
         ]
       : [
           home,
