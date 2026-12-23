@@ -137,12 +137,12 @@ ok("6 điền sẵn thuốc", (await f.locator("select[name=item]").inputValue()
 ok("6 điền sẵn sâu bệnh", (await f.locator("select[name=pest]").inputValue()) === "ray-nau");
 ok("6 tự tính số gói", (await f.locator("input[name=qty]").inputValue()) === "8");
 ok("6 tự tính tiền", (await f.locator("input[name=cost]").inputValue()) === "224000");
-ok("6 cách ly đủ", (await f.getByTestId("phi-note").textContent())?.includes("đã qua đủ ngày cách ly"));
+ok("6 cách ly đủ", (await f.getByTestId("phi-note").textContent())?.includes("đã ngưng thuốc đủ ngày"));
 await f.screenshot({ path: SHOT + "thuoc-6-ghi.png", fullPage: true });
 await f.getByRole("button", { name: /Lưu/ }).click();
 await f.waitForURL(new RegExp(`ruong-cua-toi/${pid}`));
 ok("6 về trang thửa, mở nhật ký", await seen(f.getByText("Đã ghi vào nhật ký thửa")));
-ok("6 hiện ngày an toàn", (await f.getByTestId("safe-from").textContent())?.includes("đã qua đủ"));
+ok("6 hiện ngày an toàn", (await f.getByTestId("safe-from").textContent())?.includes("ngưng thuốc đủ"));
 ok("6 cộng vào Chi", sql(`select amount from plot_costs where plot_id='${pid}' and kind='thuoc'`) === "224000");
 await f.screenshot({ path: SHOT + "thuoc-6-thua.png", fullPage: true });
 // Ghi bón phân từ trang phân
@@ -159,7 +159,7 @@ cur = t;
 await t.goto(BASE + `/cho/${lid}`);
 const diary = (await t.getByTestId("farm-diary").textContent()) ?? "";
 ok("7 thấy nhật ký trên tin bán", diary.includes("Chess 50WG") && diary.includes("Urê"), diary.slice(0, 120));
-ok("7 đủ cách ly khi bán", (await t.getByTestId("diary-phi").textContent())?.includes("Đủ ngày cách ly"));
+ok("7 đủ cách ly khi bán", (await t.getByTestId("diary-phi").textContent())?.includes("Đã ngưng thuốc đủ ngày"));
 ok("7 không hiện tiền", !diary.includes("224"));
 ok("7 RLS chặn đọc thẳng", asUser(bid, `select count(*) from plot_inputs where plot_id='${pid}'`).endsWith("0"));
 await t.screenshot({ path: SHOT + "thuoc-7-cho.png", fullPage: true });
@@ -168,10 +168,10 @@ await t.screenshot({ path: SHOT + "thuoc-7-cho.png", fullPage: true });
 cur = f;
 await f.goto(BASE + `/ruong-cua-toi/${pid}?mo=nhat-ky`);
 for (let i = 0; i < 2; i++) {
-  await f.getByRole("button", { name: /Người mua thấy · tắt/ }).first().click();
+  await f.getByRole("button", { name: /Người mua thấy, tắt/ }).first().click();
   await f.waitForTimeout(800);
 }
-ok("8 cả 2 dòng đang ẩn", (await f.getByRole("button", { name: /Đang ẩn · cho thấy/ }).count()) === 2);
+ok("8 cả 2 dòng đang ẩn", (await f.getByRole("button", { name: /Đang ẩn, cho thấy/ }).count()) === 2);
 cur = t;
 await t.goto(BASE + `/cho/${lid}`);
 ok("8 ẩn hết thì người mua không thấy nhật ký", (await t.getByTestId("farm-diary").count()) === 0);
@@ -179,7 +179,7 @@ sql(`update plot_inputs set public=true where plot_id='${pid}'`);
 sql(`update plots set harvest_date=current_date + 3 where id='${pid}'`);
 cur = f;
 await f.goto(BASE + `/ruong-cua-toi/${pid}?mo=nhat-ky`);
-ok("8 thu sớm báo chưa đủ cách ly", (await f.getByTestId("safe-from").textContent())?.includes("chưa đủ"));
+ok("8 thu sớm báo chưa đủ cách ly", (await f.getByTestId("safe-from").textContent())?.includes("chưa ngưng thuốc đủ"));
 
 // 9. Xoá lần phun xoá luôn khoản chi
 const before = sql(`select count(*) from plot_costs where plot_id='${pid}'`);

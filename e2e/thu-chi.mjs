@@ -56,12 +56,12 @@ const scope = (p) => p.getByRole("dialog").filter({ visible: true }).or(p.locato
 async function add(p, inDialog, dir, kind, amount, note = "") {
   if (!inDialog) await p.getByRole("button", { name: /^(Ghi khoản thu chi|Ghi việc máy mới)/ }).filter({ visible: true }).click();
   const d = p.getByRole("dialog").filter({ visible: true });
-  await d.getByRole("button", { name: dir === "thu" ? "💰 Khoản thu" : "🧾 Khoản chi" }).click();
+  await d.getByRole("button", { name: dir === "thu" ? "Tiền thu" : "Tiền chi" }).click();
   await d.getByRole("button", { name: kind }).click();
   await d.locator("input[name=amount]").fill(amount);
   if (note) await d.locator("input[name=note]").fill(note);
   await d.getByRole("button", { name: dir === "thu" ? "Lưu khoản thu" : "Lưu khoản chi" }).click();
-  await d.getByText("✅ Đã ghi vào sổ").waitFor();
+  await d.getByText("Đã ghi vào sổ").waitFor();
   if (!inDialog) await d.getByRole("button", { name: "Đóng" }).click();
 }
 const sumText = async (p) => (await p.locator("[data-testid=ledger-sum]:visible").innerText()).replace(/\s+/g, " ");
@@ -78,7 +78,7 @@ try {
   ok("Người làm: chip Thu chi hiện lời tháng", (await chip.first().innerText()).includes("Lời 300 ngàn"), await chip.first().innerText());
   await chip.first().click();
   await w.waitForURL(/\/thu-chi/);
-  ok("Mở Sổ thu chi: tổng thu có tiền công", (await sumText(w)).includes("Tổng thu 300 ngàn"), await sumText(w));
+  ok("Mở Sổ thu chi: tổng thu có tiền công", (await sumText(w)).includes("Thu 300 ngàn"), await sumText(w));
   ok("Việc đã làm", await seen(item(w, "done", YDAY)));
   ok("Việc đang chờ chủ ruộng chọn", await seen(item(w, "wait", "Gặt lúa")));
   await item(w, "done", YDAY).locator("button").click();
@@ -94,7 +94,7 @@ try {
   ok("Không gắn được vào việc chưa được chọn", (await item(w, "wait", "Gặt lúa").locator("button").click(), (await w.getByRole("dialog").filter({ visible: true }).locator("[data-testid=ledger-form]").count()) === 0));
   await w.getByRole("button", { name: "Đóng" }).filter({ visible: true }).click();
   await w.goto(BASE + "/thu-chi?thang=2026-11");
-  ok("Xem tháng trước", (await sumText(w)).includes("Tổng thu 0đ") || (await sumText(w)).includes("Tổng thu 0"), await sumText(w));
+  ok("Xem tháng trước", (await sumText(w)).includes("Thu 0đ") || (await sumText(w)).includes("Thu 0"), await sumText(w));
   await w.context().close();
 
   // 2. Đội máy: mỗi lần ghi Tiền làm máy là 1 việc máy, gắn chi dầu vào
@@ -132,7 +132,7 @@ try {
   ok("Số tiền sai thì báo", await (async () => {
     await p.getByRole("button", { name: /^(Ghi khoản thu chi|Ghi việc máy mới)/ }).filter({ visible: true }).click();
     const d = p.getByRole("dialog").filter({ visible: true });
-    await d.getByRole("button", { name: "🧾 Khoản chi" }).click();
+    await d.getByRole("button", { name: "Khoản chi" }).click();
     await d.getByRole("button", { name: "Bao bì, thùng" }).click();
     await d.locator("input[name=amount]").fill("abc");
     await d.getByRole("button", { name: "Lưu khoản chi" }).click();

@@ -1,5 +1,5 @@
 // Đăng việc từ tiến độ mùa vụ: tên việc đã chọn được giữ lại làm tiêu đề tin,
-// không hỏi lại "Cần làm việc gì?", ghi thêm việc phát sinh ngay dưới việc đã chọn.
+// không hỏi lại "Làm việc gì?", ghi thêm việc phát sinh ngay dưới việc đã chọn.
 import { chromium, devices } from "playwright";
 import { execSync } from "node:child_process";
 const BASE = process.env.BASE_URL ?? "http://localhost:3123", SHOT = (process.env.SHOT_DIR ?? "/tmp/xixao-shots/");
@@ -31,12 +31,12 @@ const plot = sql(`insert into public.plots (owner_id, name, crop, crop_name, cro
 await p.goto(BASE + "/ruong-cua-toi/" + plot);
 const prog = p.getByRole("region", { name: "Tiến độ theo giai đoạn" });
 ok("Có tiến độ", await seen(prog));
-await prog.getByRole("button", { name: /^👥 Thuê người cho/ }).click();
+await prog.getByRole("button", { name: /^Thuê người cho/ }).click();
 await prog.getByRole("link", { name: /Đăng 1 tin cho 1 việc/ }).click();
 await p.waitForURL(/dang-viec/);
 ok("Giữ việc đã chọn", await seen(p.getByText("Xử lý ra hoa (thắp đèn)")));
-ok("Không hỏi lại Cần làm việc gì", (await p.getByText("Cần làm việc gì?").filter({ visible: true }).count()) === 0);
-ok("Số mục lùi lại", await seen(p.getByText("1. Ngày làm")));
+ok("Không hỏi lại Cần làm việc gì", (await p.getByText("Làm việc gì?").filter({ visible: true }).count()) === 0);
+ok("Có chọn ngày làm", await seen(p.getByText("Ngày nào làm?")));
 ok("Có ô ghi thêm việc phát sinh", await seen(p.getByText("Ghi thêm việc phát sinh (nếu có)")));
 ok("Chỉ một ô ghi chú", (await p.locator("textarea[name=note]").count()) === 1);
 const chores = p.getByTestId("extra-chores");
@@ -48,6 +48,7 @@ await p.locator("#note").fill((await p.locator("#note").inputValue()) + ". Mang 
 ok("Loại việc chọn sẵn, đổi được", await seen(p.getByText(/Loại việc: .*Việc đồng áng/)));
 await p.locator("#wage_amount").fill("300");
 await p.screenshot({ path: SHOT + "70-dang-viec-tu-tien-do.png", fullPage: true });
+await p.getByRole("button", { name: "Xem lại rồi đăng" }).click();
 await p.getByRole("button", { name: "Đăng việc" }).click();
 await p.waitForURL(/viec-cua-toi/);
 const note = sql(`select note from public.jobs where plot_id = '${plot}' order by created_at desc limit 1`);
@@ -58,14 +59,14 @@ const jid = sql(`select id from public.jobs where plot_id = '${plot}' order by c
 await p.goto(BASE + "/viec/" + jid);
 ok("Tiêu đề là tên việc", await seen(p.getByRole("heading", { name: "Xử lý ra hoa (thắp đèn)" })));
 const box = p.getByTestId("job-tasks");
-ok("Danh sách việc cần làm", await seen(box.getByText("📋 Việc cần làm")));
+ok("Danh sách việc cần làm", await seen(box.getByText("Việc cần làm")));
 ok("Phần ghi thêm", await seen(box.getByText("Tưới nước, phun thuốc. Mang theo đèn pin")));
 await p.screenshot({ path: SHOT + "71-tin-viec-tu-tien-do.png", fullPage: true });
 
 // Đăng việc thường (không từ tiến độ) vẫn hỏi loại việc như cũ
 await p.goto(BASE + "/dang-viec");
-ok("Tin thường vẫn hỏi loại việc", await seen(p.getByText("1. Cần làm việc gì?")));
-ok("Tin thường có ô ghi chú cuối", await seen(p.getByText("Ghi chú (bấm 🎤 để nói)")));
+ok("Tin thường vẫn hỏi loại việc", await seen(p.getByText("Làm việc gì?")));
+ok("Tin thường có ô ghi chú cuối", await seen(p.getByText("Ghi chú (bấm để nói)")));
 
 sql(`delete from public.jobs where plot_id = '${plot}'`);
 sql(`delete from public.plots where id = '${plot}'`);

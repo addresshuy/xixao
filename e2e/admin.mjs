@@ -25,7 +25,7 @@ process.on("uncaughtException", async (e) => { console.log(R.join("\n")); consol
 const fid = sql("select id from profiles where full_name='Chú Tư'");
 const wid = sql("select id from profiles where full_name='Anh Bảy'");
 sql(`update profiles set is_admin=true, is_banned=false where id='${fid}'`);
-sql(`update profiles set is_banned=false where id='${wid}'`);
+sql(`update profiles set is_banned=false, lat=10.031, lng=105.781 where id='${wid}'`); // tin thử ở gần đây
 let sid = sql(`select id from auth.users where phone='84922222222'`);
 if (!sid) sid = sql(`insert into auth.users (id, phone, aud, role) values (gen_random_uuid(), '84922222222', 'authenticated', 'authenticated') returning id`);
 sql(`insert into profiles (id, phone) values ('${sid}', '84922222222') on conflict (id) do nothing`);
@@ -40,19 +40,19 @@ const w = await session("0987654321"); cur = w;
 await w.locator("article").filter({ hasText: "test-scam" }).locator("a").first().click();
 await w.waitForURL(/\/viec\//);
 const card = w.locator("main");
-await card.getByText("🚩 Báo cáo tin này").click();
-await card.getByRole("button", { name: "Gửi báo cáo" }).click();
+await card.getByText("Báo tin xấu").click();
+await card.getByRole("button", { name: "Gửi cho ban quản trị" }).click();
 ok("Bắt chọn lý do", await seen(card.getByText("Bạn chọn 1 lý do giúp mình nhé.")));
 await card.getByText("Lừa đảo, đòi tiền cọc").click();
 await card.locator("textarea[name=reason]").fill("Bắt chuyển cọc trước");
 await w.screenshot({ path: SHOT + "42-bao-cao.png", fullPage: true });
-await card.getByRole("button", { name: "Gửi báo cáo" }).click();
-ok("Gửi báo cáo", await seen(card.getByText(/Đã gửi báo cáo/)));
+await card.getByRole("button", { name: "Gửi cho ban quản trị" }).click();
+ok("Gửi báo cáo", await seen(card.getByText(/Đã gửi rồi/)));
 await w.reload();
-await card.getByText("🚩 Báo cáo tin này").click();
+await card.getByText("Báo tin xấu").click();
 await card.getByText("Tin rác, quảng cáo").click();
-await card.getByRole("button", { name: "Gửi báo cáo" }).click();
-ok("Không báo trùng", await seen(card.getByText(/Bạn đã báo cáo rồi/)));
+await card.getByRole("button", { name: "Gửi cho ban quản trị" }).click();
+ok("Không báo trùng", await seen(card.getByText(/Bạn đã báo rồi/)));
 ok("1 báo cáo trong DB", sql(`select count(*) from reports where job_id='${SJ}'`) === "1");
 await w.goto(BASE + "/quan-tri");
 await w.waitForURL(/trang-chu/);
@@ -65,30 +65,30 @@ ok("Người thường không xem số liệu", asUser(wid, `select admin_stats(
 const f = await session("0912345678"); cur = f;
 await f.goto(BASE + "/nguoi-lam");
 const chi = f.locator("article").filter({ hasText: "Chị Năm" });
-await chi.getByText("🚩 Báo cáo người này").click();
+await chi.getByText("Báo tin xấu").click();
 await chi.getByText("Nhận việc rồi bỏ ngang").click();
-await chi.getByRole("button", { name: "Gửi báo cáo" }).click();
-ok("Báo cáo người làm", await seen(chi.getByText(/Đã gửi báo cáo/)));
+await chi.getByRole("button", { name: "Gửi cho ban quản trị" }).click();
+ok("Báo cáo người làm", await seen(chi.getByText(/Đã gửi rồi/)));
 
 // 3. Quản trị (lối vào nằm trong Hồ sơ)
 await f.goto(BASE + "/ho-so");
 ok("Lối vào quản trị", await seen(f.locator("a:visible", { hasText: "Trang quản trị" })));
 await f.goto(BASE + "/quan-tri");
-ok("Số liệu pilot", await seen(f.getByText("⭐ Chỉ số chính: tin tìm được người")));
-ok("Báo cáo chờ xử lý (2)", await seen(f.getByText("🚩 Báo cáo chờ xử lý (2)")));
+ok("Số liệu pilot", await seen(f.getByText("Chỉ số chính: tin tìm được người")));
+ok("Báo cáo chờ xử lý (2)", await seen(f.getByText("Báo cáo chờ xử lý (2)")));
 const rep = f.locator("article").filter({ hasText: "test-scam" });
 ok("Thấy lý do + ghi chú", await seen(rep.getByText("Bắt chuyển cọc trước")));
 await f.screenshot({ path: SHOT + "43-quan-tri.png", fullPage: true });
-await rep.getByRole("button", { name: "🔒 Khoá Ông Lừa" }).click();
+await rep.getByRole("button", { name: "Khoá Ông Lừa" }).click();
 await f.waitForTimeout(1200);
 ok("Khoá tài khoản", sql(`select is_banned from profiles where id='${sid}'`) === "t");
 ok("Tin của người bị khoá bị ẩn", sql(`select status from jobs where id='${SJ}'`) === "hidden");
 ok("Báo cáo đã xử lý", sql(`select resolution from reports where job_id='${SJ}'`) === "banned");
-ok("Danh sách khoá", await seen(f.getByText("🔒 Đang khoá (1)")));
+ok("Danh sách khoá", await seen(f.getByText("Đang khoá (1)")));
 const chiRep = f.locator("article").filter({ hasText: "Nhận việc rồi bỏ ngang" });
 await chiRep.getByRole("button", { name: /Bỏ qua/ }).click();
 await f.waitForTimeout(1000);
-ok("Bỏ qua báo cáo", await seen(f.getByText("Không có báo cáo nào. 🎉")));
+ok("Bỏ qua báo cáo", await seen(f.getByText("Không có báo cáo nào. ")));
 ok("Người bị khoá không đăng tin được", /row-level/.test(asUser(sid, `insert into jobs (owner_id, job_type, work_date, commune) values ('${sid}','hai_rau',current_date+1,'Tân Phú')`)));
 
 // 4. Người làm không còn thấy tin lừa đảo

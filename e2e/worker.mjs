@@ -105,7 +105,7 @@ ok("Không chấm được người chưa gọi", /row-level security/.test(rls)
 // 7. Người làm thấy sao
 cur = w;
 await w.reload();
-ok("Người làm thấy sao", await seen(w.locator('nav button[aria-label^="Đánh giá"]', { hasText: "5,0 (1)" })));
+ok("Người làm thấy sao", await seen(w.locator('nav button[aria-label^="Đánh giá"]', { hasText: "5 sao (1)" })));
 ok("Không lỗi JS", errs.length === 0, errs.join("|"));
 console.log(R.join("\n")); console.log(R.filter((x) => x.startsWith("PASS")).length + "/" + R.length);
 await b.close();

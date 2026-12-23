@@ -91,14 +91,14 @@ const photosBefore = Number(sql("select count(*) from storage.objects where buck
 
 // 2. Bảng tin trống, nút đăng; menu người làm có Bảng tin
 await W.goto(BASE + "/bang-tin"); cur = W;
-ok("Bảng tin mở được", await seen(W.getByRole("heading", { name: "🏡 Bảng tin xóm" })));
+ok("Bảng tin mở được", await seen(W.getByRole("heading", { name: "Bảng tin xóm" })));
 ok("Bảng tin trống có lời mời", await seen(W.getByText("Chưa có bài nào")));
 ok("Menu người làm có Trang chủ (bảng tin chung)", await seen(W.locator("nav[aria-label='Menu chính'] a[href='/trang-chu']")));
 
 // 3. A đăng câu hỏi có ảnh; gõ thì sổ tay gợi ý bài sâu bệnh giống
 cur = A;
 await A.goto(BASE + "/bang-tin");
-await A.getByRole("link", { name: "🙋 Hỏi bà con" }).click();
+await A.getByRole("link", { name: "Hỏi bà con", exact: true }).first().click();
 await A.waitForURL("**/bang-tin/dang?loai=hoi");
 ok("Mặc định chọn Hỏi bà con", await A.locator("input[name=kind][value=hoi]").isChecked());
 await A.locator("label.chip:visible", { hasText: "Lúa" }).click();
@@ -130,7 +130,7 @@ ok("Người chưa có huy hiệu không bị báo", sql(`select count(*) from n
 cur = W;
 await W.goto(BASE + "/bang-tin");
 ok("Bài hiện trên bảng tin gần tôi", await seen(W.getByText("vết bệnh hình thoi")));
-ok("Thẻ bài có loại + cây", await seen(W.getByText("🙋 Hỏi bà con")) && await seen(W.locator(".tag", { hasText: "Lúa" })));
+ok("Thẻ bài có loại + cây", await seen(W.getByText("Hỏi bà con")) && await seen(W.locator(".tag", { hasText: "Lúa" })));
 await W.getByText("vết bệnh hình thoi").click();
 await W.waitForURL(`**/bang-tin/${pid}`);
 ok("Sổ tay gợi ý bài giống ngay dưới câu hỏi", await seen(W.getByText("Sổ tay có bài giống câu hỏi này")) && await seen(W.locator("a[href='/so-tay/lua/dao-on']")));
@@ -147,10 +147,10 @@ asUser(eid, `insert into post_comments (post_id, author_id, body) values ('${pid
 ok("Không báo lặp khi chưa đọc", sql(`select count(*) from notifications where user_id='${aid}' and kind='post_comment'`) === "1");
 
 // 6. Bấm Hay rồi bỏ
-await W.getByRole("button", { name: /👍 Hay · 0/ }).click();
-ok("Bấm Hay", await seen(W.getByRole("button", { name: /👍 Hay · 1/ })) && sql(`select like_count from posts where id='${pid}'`) === "1");
-await W.getByRole("button", { name: /👍 Hay · 1/ }).click();
-ok("Bỏ Hay", await seen(W.getByRole("button", { name: /👍 Hay · 0/ })) && sql(`select like_count from posts where id='${pid}'`) === "0");
+await W.getByRole("button", { name: /Hay \(0\)/ }).click();
+ok("Bấm Hay", await seen(W.getByRole("button", { name: /Hay \(1\)/ })) && sql(`select like_count from posts where id='${pid}'`) === "1");
+await W.getByRole("button", { name: /Hay \(1\)/ }).click();
+ok("Bỏ Hay", await seen(W.getByRole("button", { name: /Hay \(0\)/ })) && sql(`select like_count from posts where id='${pid}'`) === "0");
 ok("Người trả lời không thấy nút chọn giải quyết", (await W.getByText("Cách này đã giải quyết được").count()) === 0);
 
 // 7. Quyền (RLS)
@@ -166,7 +166,7 @@ cur = A;
 await A.goto(BASE + `/bang-tin/${pid}`);
 ok("Người hỏi thấy hướng dẫn chọn", await seen(A.getByText("Làm theo thấy hết bệnh")));
 const wComment = A.locator("div.rounded-2xl", { hasText: "Ruộng tui hết sau 1 tuần" }).last();
-await wComment.getByText("✅ Cách này đã giải quyết được").click();
+await wComment.getByText("Cách này đã giải quyết được").click();
 await wComment.locator("input[name=title]").fill("Lúa bị đạo ôn lá: rút nước, ngưng đạm, phun 2 lần");
 await A.screenshot({ path: SHOT + "71-bang-tin-giai-quyet.png", fullPage: true });
 await wComment.getByRole("button", { name: "Lưu vào sổ tay" }).click();
@@ -177,9 +177,9 @@ ok("Câu hỏi chuyển Đã giải quyết", sql(`select status from posts wher
 ok("Người trả lời tự có huy hiệu ở câu thứ 3", sql(`select solved_count||'|'||expert||'|'||array_to_string(expert_crops,',') from profiles where id='${wid}'`) === "3|true|lua");
 ok("Người trả lời được báo lưu sổ tay + huy hiệu", sql(`select string_agg(kind, ',' order by id) from notifications where user_id='${wid}' and kind in ('tip_saved','expert')`) === "tip_saved,expert");
 await A.reload();
-ok("Câu giải quyết lên đầu, viền xanh", (await A.locator("p", { hasText: "✅ Cách đã giải quyết được" }).count()) === 1);
+ok("Câu giải quyết lên đầu, viền xanh", (await A.locator("p", { hasText: "Cách đã giải quyết được" }).count()) === 1);
 ok("Tên người trả lời có huy hiệu", await seen(A.locator("span", { hasText: "Nông dân giỏi" })));
-ok("Hết nút chọn sau khi đã chọn", (await A.getByText("✅ Cách này đã giải quyết được").count()) === 0);
+ok("Hết nút chọn sau khi đã chọn", (await A.getByText("Cách này đã giải quyết được").count()) === 0);
 ok("Không chọn lần 2", asUser(aid, `select mark_solved('${pid}', (select id from post_comments where post_id='${pid}' and author_id='${eid}'), 'abc')`).includes("not_open"));
 
 // 9. Trang sổ tay bà con; E bấm "Cách này giúp được tôi"
@@ -198,13 +198,13 @@ await E.screenshot({ path: SHOT + "72-so-tay-kinh-nghiem.png", fullPage: true })
 
 // 10. Sổ tay: danh sách, trang cây, trang sâu bệnh, tìm kiếm
 await E.goto(BASE + "/so-tay");
-ok("Sổ tay có mục Kinh nghiệm bà con", await seen(E.getByText("🌟 Kinh nghiệm bà con")) && await seen(E.locator(`a[href='/so-tay/kinh-nghiem/${tid}']`)));
+ok("Sổ tay có mục Kinh nghiệm bà con", await seen(E.getByText("Kinh nghiệm bà con")) && await seen(E.locator(`a[href='/so-tay/kinh-nghiem/${tid}']`)));
 ok("Sổ tay có nút Hỏi bà con", await seen(E.getByText("Hỏi bà con trong xóm")));
 await E.goto(BASE + "/so-tay/lua");
 ok("Trang cây lúa có kinh nghiệm bà con", await seen(E.locator(`a[href='/so-tay/kinh-nghiem/${tid}']`)));
 sql(`update community_tips set pest_key='dao-on' where id='${tid}'`);
 await E.goto(BASE + "/so-tay/lua/dao-on");
-ok("Trang đạo ôn có 'Bà con đã trị được'", await seen(E.getByText("🌟 Bà con đã trị được")) && await seen(E.locator(`a[href='/so-tay/kinh-nghiem/${tid}']`)));
+ok("Trang đạo ôn có 'Bà con đã trị được'", await seen(E.getByText("Bà con đã trị được")) && await seen(E.locator(`a[href='/so-tay/kinh-nghiem/${tid}']`)));
 ok("Trang sâu bệnh có nút hỏi bà con chọn sẵn", (await E.locator("a", { hasText: "Hỏi bà con trong xóm" }).getAttribute("href")) === "/bang-tin/dang?loai=hoi&cay=lua&benh=dao-on");
 await E.goto(BASE + "/so-tay?q=" + encodeURIComponent("đạo ôn lá"));
 ok("Tìm trong sổ tay ra kinh nghiệm bà con", await seen(E.locator(`a[href='/so-tay/kinh-nghiem/${tid}']`)));
@@ -240,9 +240,9 @@ await W.goto(BASE + "/bang-tin?loai=khoe_mua");
 ok("Lọc khoe mùa", await seen(W.getByText("1 tấn 1/công")) && (await W.getByText("vết bệnh hình thoi").count()) === 0);
 await W.goto(BASE + "/bang-tin");
 ok("Gần tôi ẩn bài xa (~40 km)", await seen(W.getByText("1 tấn 1/công")) && (await W.getByText("Bán máy xới cũ").count()) === 0);
-await W.getByRole("link", { name: "🗺️ Mọi nơi" }).click();
+await W.getByRole("link", { name: "Mọi nơi" }).click();
 ok("Mọi nơi thấy bài xa", await seen(W.getByText("Bán máy xới cũ")));
-ok("Thẻ Đã giải quyết trên bảng tin", await seen(W.locator(".tag", { hasText: "✅ Đã giải quyết" })));
+ok("Thẻ Đã giải quyết trên bảng tin", await seen(W.locator(".tag", { hasText: "Đã giải quyết" })));
 await W.screenshot({ path: SHOT + "74-bang-tin.png", fullPage: true });
 
 // 13. Huy hiệu: trang quyền lợi; hồ sơ; danh sách người làm
@@ -263,17 +263,17 @@ ok("Trang chủ chủ ruộng là bảng tin chung", await seen(A.locator("[data
 // 14. Báo cáo bài, quản trị ẩn; gỡ / trao huy hiệu
 cur = W;
 await W.goto(BASE + `/bang-tin/${kid}`);
-await W.getByText("🚩 Báo cáo bài này").click();
+await W.getByText("Báo tin xấu").click();
 ok("Lý do báo cáo bảng tin có 'Chỉ sai'", await seen(W.getByText("Chỉ sai cách, dễ gây hại")) && (await W.getByText("Làm xong không trả công").count()) === 0);
 await W.locator("label", { hasText: "Tin rác, quảng cáo" }).click();
-await W.getByRole("button", { name: "Gửi báo cáo" }).click();
-ok("Gửi báo cáo bài", await seen(W.getByText("Đã gửi báo cáo")));
+await W.getByRole("button", { name: "Gửi cho ban quản trị" }).click();
+ok("Gửi báo cáo bài", await seen(W.getByText("Đã gửi rồi")));
 cur = A;
 await A.goto(BASE + "/quan-tri");
-ok("Quản trị thấy số liệu bảng tin", await seen(A.getByText("🏡 Bảng tin xóm 30 ngày")));
+ok("Quản trị thấy số liệu bảng tin", await seen(A.getByText("Bảng tin xóm 30 ngày")));
 const card = A.locator("article", { hasText: "Bài bảng tin" });
 ok("Quản trị thấy báo cáo bài", await seen(card) && await seen(card.getByText("1 tấn 1/công")));
-await card.getByRole("button", { name: "🙈 Ẩn" }).click();
+await card.getByRole("button", { name: "Ẩn" }).click();
 ok("Quản trị ẩn bài", (await waitSql(`select status from posts where id='${kid}'`, "hidden")) && sql(`select count(*) from reports where post_id='${kid}' and not resolved`) === "0");
 await W.goto(BASE + "/bang-tin?xa=tat-ca");
 ok("Bài bị ẩn mất khỏi bảng tin", await seen(W.getByText("Bán máy xới cũ")) && (await W.getByText("1 tấn 1/công").count()) === 0);
@@ -281,14 +281,14 @@ const row = A.locator("section[aria-label='Nông dân giỏi'] div.flex-col", { 
 await row.getByRole("button", { name: "Gỡ huy hiệu" }).click();
 ok("Gỡ huy hiệu, khoá tự động", await waitSql(`select expert||'|'||expert_locked from profiles where id='${wid}'`, "false|true"));
 await A.locator("section[aria-label='Nông dân giỏi'] div.flex-col", { hasText: "Anh Sáu Lúa" }).locator("input[name=note]").fill("Lúa ST25 1 tấn/công, 10 năm kinh nghiệm");
-await A.locator("section[aria-label='Nông dân giỏi'] div.flex-col", { hasText: "Anh Sáu Lúa" }).getByRole("button", { name: "🌟 Trao" }).click();
+await A.locator("section[aria-label='Nông dân giỏi'] div.flex-col", { hasText: "Anh Sáu Lúa" }).getByRole("button", { name: "Trao" }).click();
 ok("Trao lại huy hiệu có ghi thành quả", await waitSql(`select expert||'|'||expert_note from profiles where id='${wid}'`, "true|Lúa ST25 1 tấn/công, 10 năm kinh nghiệm"));
 ok("Người không phải quản trị không trao được", asUser(wid, `select admin_set_expert('${wid}', true, 'x')`).includes("not_admin"));
 
 // 15. Xoá bài của mình: bài sổ tay vẫn còn, ảnh câu hỏi giữ cho sổ tay
 cur = A;
 await A.goto(BASE + `/bang-tin/${pid}`);
-await A.getByRole("button", { name: "🗑️ Xoá bài" }).click();
+await A.getByRole("button", { name: "Xoá bài" }).click();
 await A.waitForURL("**/bang-tin");
 ok("Xoá bài gốc, sổ tay vẫn còn", sql(`select count(*) from posts where id='${pid}'`) === "0" && sql(`select count(*)||'|'||coalesce(post_id::text,'null') from community_tips where id='${tid}' group by post_id`) === "1|null");
 ok("Ảnh câu hỏi còn cho sổ tay", Number(sql("select count(*) from storage.objects where bucket_id='posts'")) >= photosBefore + 2);

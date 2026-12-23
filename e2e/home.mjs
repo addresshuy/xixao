@@ -64,18 +64,18 @@ try {
   ok("Có đủ việc, nông sản bán, cần mua, hỏi đáp", ["viec", "ban", "mua", "hoi"].every((x) => order.includes(x)), order.join(","));
   ok("Mới nhất lên trước", order.indexOf("hoi") < order.indexOf("mua") && order.indexOf("mua") < order.indexOf("ban") && order.indexOf("ban") < order.indexOf("viec"), order.join(","));
   ok("Không hiện việc ở xa", !k.some((x) => x.includes("việc xa")));
-  ok("Việc có nút nhận việc", (await feed(p).locator("li[data-kind=viec]", { hasText: "test-home việc gần" }).getByRole("button", { name: /Nhận việc/ }).count()) === 1);
+  ok("Việc có nút Gọi", (await feed(p).locator("li[data-kind=viec]", { hasText: "test-home việc gần" }).getByRole("link", { name: "Gọi", exact: true }).count()) === 1);
   ok("Dải giá hôm nay", await p.locator("[data-testid=home-prices]:visible").isVisible());
-  await p.locator("a.chip:visible", { hasText: "Việc làm" }).click();
+  await p.locator("[data-testid=filter-kind]:visible").selectOption("viec");
   await p.waitForURL(/loai=viec/);
   k = await kinds(p);
   ok("Lọc Việc làm", k.length >= 1 && k.every((x) => x.startsWith("viec")), k.map((x) => x.split(":")[0]).join(","));
-  await p.getByRole("link", { name: "🗺️ Mọi nơi" }).click();
+  await p.locator("[data-testid=filter-scope]:visible").selectOption({ label: "Mọi nơi" });
   await p.waitForURL(/xa=tat-ca/);
   ok("Mọi nơi: thấy việc ở xa, giữ bộ lọc", (await kinds(p)).some((x) => x.includes("việc xa")) && p.url().includes("loai=viec"));
   // Menu + Của tôi + Đăng
   const nav = p.locator("nav[aria-label='Menu chính']:visible");
-  ok("Menu người làm: Trang chủ, Việc, Đăng, Đã nhận, Tôi", (await nav.locator("a").allInnerTexts()).map((x) => x.trim().replace(/\s*\d+\+?$/, "")).join("|") === "Trang chủ|Việc|Đăng|Đã nhận|Tôi");
+  ok("Menu người làm: Tin xóm, Việc, Đăng, Lịch làm, Tôi", (await nav.locator("a").allInnerTexts()).map((x) => x.trim().replace(/^\d+\+?\s*/, "")).join("|") === "Tin xóm|Việc|Đăng|Lịch làm|Tôi");
   await nav.locator("a[href='/cua-toi']").click();
   await p.waitForURL(/\/cua-toi/);
   await p.locator("h1:visible", { hasText: "Việc của tôi" }).waitFor();
@@ -88,7 +88,7 @@ ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.loca
   await p.waitForURL(/\/dang$/);
   await p.locator("[data-testid=post-choices] a:visible").first().waitFor();
   const wc = await p.locator("[data-testid=post-choices] a:visible").allInnerTexts();
-  ok("Đăng (người làm): hỏi bà con, báo nhanh, viết bài, việc chung, đăng giúp", wc.length === 5 && wc[1].includes("Báo nhanh") && wc[3].includes("Việc chung") && wc[4].includes("Đăng giúp"), wc.join(" | "));
+  ok("Đăng (người làm): hỏi bà con, báo nhanh, viết bài, việc chung, đăng giúp", wc.length === 6 && wc[1].includes("Báo nhanh") && wc[4].includes("Việc chung") && wc[5].includes("Đăng giúp"), wc.join(" | "));
   await p.context().close();
 
   // 2. Nông dân
@@ -97,17 +97,17 @@ ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.loca
   k = await kinds(p);
   ok("Nông dân không thấy việc mình đăng trên bảng tin", !k.some((x) => x.includes("việc gần")) && k.some((x) => x.startsWith("mua")));
   const navF = p.locator("nav[aria-label='Menu chính']:visible");
-  ok("Menu nông dân: Trang chủ, Ruộng, Đăng, Chợ, Tôi", (await navF.locator("a").allInnerTexts()).map((x) => x.trim().replace(/\s*\d+\+?$/, "")).join("|") === "Trang chủ|Ruộng|Đăng|Chợ|Tôi");
+  ok("Menu nông dân: Tin xóm, Ruộng, Đăng, Chợ, Tôi", (await navF.locator("a").allInnerTexts()).map((x) => x.trim().replace(/^\d+\+?\s*/, "")).join("|") === "Tin xóm|Ruộng|Đăng|Chợ|Tôi");
   await navF.locator("a[href='/cua-toi']").click();
   await p.waitForURL(/\/cua-toi/);
   ok("Nông dân: không còn nút Trạng thái ở hàng nút, có Thu/Chi", (await p.locator("nav button.chip[aria-label^='Trạng thái']:visible").count()) === 0 && (await p.locator("button.chip[aria-label^='Thu']:visible").count()) >= 0);
-  ok("Của tôi (nông dân): Ruộng nhà mình", await p.locator("h1:visible", { hasText: "Ruộng nhà mình" }).waitFor().then(() => true, () => false));
+  ok("Của tôi (nông dân): Ruộng của tôi", await p.locator("h1:visible", { hasText: "Ruộng của tôi" }).waitFor().then(() => true, () => false));
   ok("Có lối vào Người làm, Việc đã đăng", (await p.locator("a.chip:visible[href='/nguoi-lam']").count()) === 1 && (await p.locator("a.chip:visible[href='/viec-cua-toi']").count()) === 1);
   await navF.locator("a[href='/dang']").click();
   await p.waitForURL(/\/dang$/);
   await p.locator("[data-testid=post-choices] a:visible").first().waitFor();
   const choices = await p.locator("[data-testid=post-choices] a:visible").allInnerTexts();
-  ok("Đăng (nông dân): 8 lựa chọn", choices.length === 8 && choices[0].includes("Tìm người làm") && choices[1].includes("Báo nhanh") && choices[2].includes("Bán nông sản"), choices.join(" | "));
+  ok("Đăng (nông dân): 9 lựa chọn", choices.length === 9 && choices[0].includes("Tìm người làm") && choices[1].includes("Báo nhanh") && choices[2].includes("Bán nông sản"), choices.join(" | "));
   await p.locator("[data-testid=post-choices] a:visible", { hasText: "Tìm người làm" }).click();
   await p.waitForURL(/dang-viec/);
   ok("Nút Đăng sáng khi ở trang đăng việc", (await navF.locator("a[aria-current=page]").innerText()).includes("Đăng"));
@@ -119,14 +119,14 @@ ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.loca
   ok("Thương lái vào trang chủ bảng tin (không còn bị đẩy sang chợ)", p.url().endsWith("/trang-chu"));
   ok("Thương lái thấy hàng đang bán", (await kinds(p)).some((x) => x.startsWith("ban")));
   const navB = p.locator("nav[aria-label='Menu chính']:visible");
-  ok("Menu thương lái: Trang chủ, Chợ, Đăng, Đơn của tôi, Tôi", (await navB.locator("a").allInnerTexts()).map((x) => x.trim().replace(/\s*\d+\+?$/, "")).join("|") === "Trang chủ|Chợ|Đăng|Đơn của tôi|Tôi");
+  ok("Menu thương lái: Tin xóm, Chợ, Đăng, Đơn, Tôi", (await navB.locator("a").allInnerTexts()).map((x) => x.trim().replace(/^\d+\+?\s*/, "")).join("|") === "Tin xóm|Chợ|Đăng|Đơn|Tôi");
   await p.goto(BASE + "/cua-toi");
   await p.waitForURL(/\/cho\/cua-toi/);
   ok("Đơn của tôi có ô Thu chi tháng này", (await p.locator("[data-testid=market-money]:visible").innerText()).includes("Thu chi tháng"));
   ok("Của tôi (thương lái) mở Đơn của tôi", true);
   await p.goto(BASE + "/dang");
   const bc = await p.locator("[data-testid=post-choices] a:visible").allInnerTexts();
-  ok("Đăng (thương lái): Đăng cần mua đầu tiên", bc[0]?.includes("Đăng cần mua") && bc.length === 7, bc.join(" | "));
+  ok("Đăng (thương lái): Đăng cần mua đầu tiên", bc[0]?.includes("Đăng cần mua") && bc.length === 8, bc.join(" | "));
   ok("Không lỗi trang", errs.length === 0, errs.join(" | "));
 } catch (e) {
   ok("Lỗi", false, e.message.split("\n")[0]);

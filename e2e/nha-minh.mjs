@@ -73,7 +73,7 @@ try {
   await pw.goto(BASE + "/trang-chu");
   await vis(pw, "[data-testid=family-invite-banner]").click();
   await pw.waitForURL(/nha-minh\/vao/);
-  await vis(pw, "button", { hasText: "Đồng ý vào Nhà mình" }).click();
+  await vis(pw, "button", { hasText: "Đồng ý, cho tôi xem" }).click();
   await pw.waitForURL(/nha-minh\?vao=1/);
   ok("Con vào Nhà mình", sql(`select can_edit from family_links where parent_id='${F}' and child_id='${W}'`) === "f");
   ok("Mặc định chỉ xem", true);
@@ -81,7 +81,7 @@ try {
   await pw.goto(BASE + "/trang-chu");
   ok("Vào rồi thì hết nhắc lời mời", (await vis(pw, "[data-testid=family-invite-banner]").count()) === 0);
   await pf.goto(BASE + `/nha-minh/vao?ma=${code}`);
-  await vis(pf, "button", { hasText: "Đồng ý vào Nhà mình" }).click();
+  await vis(pf, "button", { hasText: "Đồng ý, cho tôi xem" }).click();
   ok("Ba mẹ bấm link của mình thì báo", await vis(pf, "[role=alert]", { hasText: "link mời của chính bạn" }).waitFor().then(() => true, () => false));
 
   // 3. Con xem ruộng (chỉ xem)
@@ -187,7 +187,7 @@ try {
   ok("Gom 4 đơn", (await vis(pw, "[data-testid=shop-order]").count()) === 4);
   ok("Cộng theo món: Trứng vịt 4 chục", (await vis(pw, "[data-testid=shop-totals]").innerText()).includes("4 chục"));
   await vis(pw, "[data-testid=shop-order]").first().getByRole("button", { name: "Đánh dấu đã chuyển" }).click();
-  await vis(pw, "[data-testid=shop-order]").first().getByRole("button", { name: "✓ Đã chuyển khoản" }).waitFor();
+  await vis(pw, "[data-testid=shop-order]").first().getByRole("button", { name: "Đã chuyển khoản" }).waitFor();
   ok("Đánh dấu đã chuyển khoản", sql(`select count(*) from family_orders where shop_id='${SHOP}' and paid`) === "1");
   ok("Ba mẹ không đánh dấu được (chỉ người bán)", as(F, `select family_order_paid((select id from family_orders where shop_id='${SHOP}' and not paid limit 1), true); select count(*) from family_orders where shop_id='${SHOP}' and paid;`) === "1");
   await pf.goto(BASE + "/nha-minh");
@@ -209,7 +209,7 @@ try {
 
   // 10. Con rời Nhà mình → hết xem
   await pw.goto(BASE + "/nha-minh");
-  await vis(pw, "button", { hasText: "Rời Nhà mình của" }).click();
+  await vis(pw, "button", { hasText: "Thôi xem ruộng nhà" }).click();
   await pw.waitForTimeout(800);
   ok("Rời Nhà mình", sql(`select count(*) from family_links where parent_id='${F}' and child_id='${W}'`) === "0");
   const res = await pw.goto(BASE + `/nha-minh/${F}`);

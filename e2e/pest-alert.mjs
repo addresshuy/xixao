@@ -65,11 +65,11 @@ try {
   await p.getByRole("button", { name: "Xác nhận" }).click();
   await p.waitForURL(/trang-chu|ho-so|chon-vai-tro/);
   await p.goto(`${BASE}/ruong-cua-toi/${P}`);
-  ok("Ô sâu bệnh báo 🚨 Gần bạn", await p.locator(":text(\"🚨 Gần bạn\"):visible").first().waitFor().then(() => true, () => false));
+  ok("Ô sâu bệnh báo Gần bạn", await p.locator(":text(\"Gần bạn\"):visible").first().waitFor().then(() => true, () => false));
   const prog = p.getByRole("region", { name: "Tiến độ theo giai đoạn" }).filter({ visible: true });
   await prog.getByRole("button", { name: /^Chăm sóc/ }).click();
   const sp = await prog.locator("[data-testid=stage-pests]").innerText();
-  ok("Giai đoạn chăm sóc ghi sâu bệnh hay gặp, đánh dấu 🚨 bệnh bà con đang báo", sp.includes("🚨 Đạo ôn") && sp.includes("Chăm sóc hay gặp"), sp);
+  ok("Giai đoạn chăm sóc ghi sâu bệnh hay gặp, ghi rõ bệnh bà con đang báo", sp.includes("Đạo ôn") && sp.includes("Bà con g") && sp.includes("Chăm sóc hay gặp"), sp);
   await p.goto(`${BASE}/ruong-cua-toi/${P}?mo=sau`);
   const box = p.locator("[data-testid=pest-nearby]:visible");
   await box.waitFor();

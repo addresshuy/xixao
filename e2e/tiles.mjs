@@ -15,6 +15,11 @@ await c.route(/api\.open-meteo\.com/, (r) => {
 });
 const p = await c.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message));
 process.on("uncaughtException", async (e) => { console.log(R.join("\n")); console.log("ERROR", e.message.split("\n").slice(0,12).join("\n"), p.url()); await p.screenshot({ path: "/tmp/fail.png", fullPage: true }); process.exit(1); });
+// Tự tạo thửa để không phụ thuộc bài khác
+const fid = sql("select id from profiles where phone='84912345678'");
+const clean = () => sql(`delete from plots where owner_id='${fid}' and name in ('Liếp rau muống', 'Ruộng lúa sau nhà')`);
+clean();
+sql(`insert into plots (owner_id, name, crop, start_date, harvest_date) values ('${fid}','Liếp rau muống','rau_muong',current_date-10,current_date+20), ('${fid}','Ruộng lúa sau nhà','lua',current_date-20,current_date+75)`);
 await p.goto(BASE + "/dang-nhap");
 await p.locator("#phone:visible").fill("0912345678");
 await p.locator("input[name=agree]:visible").check(); await p.getByRole("button", { name: "Gửi mã" }).click();
@@ -40,7 +45,7 @@ ok("Mở thửa ở đúng bảng thu chi", await seen(p.getByRole("dialog", { n
 await p.getByRole("dialog").getByRole("button", { name: "Phân bón" }).click();
 await p.getByRole("dialog").locator("input[name=amount]").fill("200");
 await p.getByRole("dialog").getByRole("button", { name: "Lưu khoản chi" }).click();
-ok("Ghi chi trong bảng", await seen(p.getByText("✅ Đã ghi khoản chi")));
+ok("Ghi chi trong bảng", await seen(p.getByText("Đã ghi khoản chi")));
 await p.getByRole("button", { name: "Đóng" }).click();
 ok("Thẻ việc tiếp theo", await seen(p.getByText("Việc tiếp theo")));
 await p.screenshot({ path: SHOT + "30-thua-o-icon.png", fullPage: true });
@@ -55,7 +60,7 @@ await p.screenshot({ path: SHOT + "31-bang-thue-nguoi.png" });
 const n = await dlg.locator('button[aria-pressed="true"]').count();
 await dlg.getByRole("link", { name: new RegExp(`Đăng 1 tin cho ${n} việc`) }).click();
 await p.waitForURL(/dang-viec/);
-ok("Form đăng tin nhiều việc", await seen(p.getByText(n > 1 ? `📋 Người làm sẽ làm ${n} việc` : "📋 Người làm sẽ làm việc")));
+ok("Form đăng tin nhiều việc", await seen(p.getByText(n > 1 ? `Người làm sẽ làm ${n} việc` : "Người làm sẽ làm việc")));
 // tích xong từ trang chủ
 await p.goto(BASE + "/cua-toi");
 const before = await p.getByRole("button", { name: /^Tích đã xong/ }).count();
@@ -69,5 +74,6 @@ await p.getByRole("dialog").getByRole("button", { name: /Giá cao/ }).click();
 await p.waitForTimeout(1200);
 ok("Đổi trạng thái", await seen(p.locator('header button[aria-label*="Giá cao"]:visible')));
 ok("Không lỗi JS", errs.length === 0, errs.join("|"));
+clean();
 console.log(R.join("\n")); console.log(R.filter((x) => x.startsWith("PASS")).length + "/" + R.length);
 await b.close();
