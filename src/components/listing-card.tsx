@@ -32,7 +32,7 @@ function Head({ icon, crop, photo, title, sub, badge, main }: { icon: string; cr
       )}
       <div className="min-w-0 flex-1">
         <Heading className="text-lg leading-tight font-bold">{title}</Heading>
-        <p className="line-clamp-2 leading-tight text-stone-600">{sub}</p>
+        {sub && <p className="line-clamp-2 leading-tight text-stone-600">{sub}</p>}
       </div>
       {badge && <span className="shrink-0 rounded-full bg-stone-100 px-3 py-1 text-sm font-semibold text-stone-700">{badge}</span>}
     </div>
@@ -48,6 +48,7 @@ export function ListingCard({
   ownerExpert = false,
   children,
   link = true,
+  head,
 }: {
   l: Listing;
   distance?: string | null;
@@ -57,10 +58,12 @@ export function ListingCard({
   ownerExpert?: boolean;
   children?: React.ReactNode;
   link?: boolean;
+  /** Dải loại tin + người đăng (bảng tin); có thì dòng phụ không lặp lại tên, xã. */
+  head?: React.ReactNode;
 }) {
   const title = l.crop_label + (l.variety ? `, ${l.variety}` : "");
   const owner = ownerName && ownerExpert && !l.for_name ? `${ownerName}, Nông dân giỏi` : postedByLine(ownerName, l.for_name);
-  const sub = [owner, ownerRating, l.commune].filter(Boolean).join(", ");
+  const sub = head ? "" : [owner, ownerRating, l.commune].filter(Boolean).join(", ");
   const body = (
     <>
       <Head icon={cropIcon(l.crop)} crop={l.crop === "khac" ? l.crop_label : l.crop} photo={l.photos[0]} title={title} sub={sub} badge={l.status !== "open" ? LISTING_STATUS_LABEL[l.status] : null} main={!link} />
@@ -81,6 +84,7 @@ export function ListingCard({
   );
   return (
     <article className="card flex flex-col gap-3">
+      {head}
       {link ? (
         <Link href={`/cho/${l.id}`} className="flex flex-col gap-3">
           {body}
@@ -102,6 +106,7 @@ export function RequestCard({
   missing = [],
   children,
   link = true,
+  head,
 }: {
   r: BuyRequest;
   distance?: string | null;
@@ -111,9 +116,11 @@ export function RequestCard({
   missing?: string[];
   children?: React.ReactNode;
   link?: boolean;
+  /** Dải loại tin + người đăng (bảng tin); có thì dòng phụ không lặp lại tên, xã. */
+  head?: React.ReactNode;
 }) {
   const title = `Cần mua ${r.crop_label}` + (r.variety ? `, ${r.variety}` : "");
-  const sub = [buyerName, buyerRating, r.commune].filter(Boolean).join(", ");
+  const sub = head ? "" : [buyerName, buyerRating, r.commune].filter(Boolean).join(", ");
   const body = (
     <>
       <Head icon="🛻" title={title} sub={sub} badge={r.status !== "open" ? REQUEST_STATUS_LABEL[r.status] : null} main={!link} />
@@ -139,6 +146,7 @@ export function RequestCard({
   );
   return (
     <article className="card flex flex-col gap-3">
+      {head}
       {link ? (
         <Link href={`/cho/can-mua/${r.id}`} className="flex flex-col gap-3">
           {body}

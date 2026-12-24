@@ -59,6 +59,7 @@ export function JobCard({
   spotsLeft,
   full = false,
   main = false,
+  head,
 }: {
   job: Job;
   children?: React.ReactNode;
@@ -70,13 +71,15 @@ export function JobCard({
   full?: boolean;
   /** Trang chi tiết của tin: tên việc là tiêu đề chính (h1). */
   main?: boolean;
+  /** Dải loại tin + người đăng (bảng tin); có thì dòng tên dưới tiêu đề không lặp lại. */
+  head?: React.ReactNode;
 }) {
   const s = SKILLS.find((x) => x.value === job.job_type);
   const wage = formatWage(job.wage_amount, job.wage_unit);
   const open = job.status === "open";
   const swap = job.pay_kind === "doi_cong" || job.pay_kind === "ca_hai";
   const urgent = isUrgent(job, spotsLeft);
-  const sub = [postedByLine(ownerName, job.for_name), ownerRating].filter(Boolean).join(", ");
+  const sub = head ? "" : [postedByLine(ownerName, job.for_name), ownerRating].filter(Boolean).join(", ");
   // Tin đăng từ tiến độ mùa vụ: tên việc làm tiêu đề, loại việc lùi xuống dòng phụ
   const { tasks, extra } = splitJobNote(job.note);
   // Trang chi tiết: tên việc là tiêu đề chính của trang
@@ -148,6 +151,7 @@ export function JobCard({
 
   return (
     <article className={`card flex flex-col gap-3 ${job.status === "open" && isUrgent(job, spotsLeft) ? "border-amber-300! bg-amber-50!" : ""}`}>
+      {head}
       {full ? (
         <>
           {body}

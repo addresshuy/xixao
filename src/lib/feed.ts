@@ -24,8 +24,10 @@ export type Author = {
   commune: string | null;
   expert: boolean;
   expert_note: string | null;
+  rating_avg: number | null;
+  rating_count: number | null;
 };
-export const AUTHOR_COLUMNS = "id, full_name, commune, expert, expert_note";
+export const AUTHOR_COLUMNS = "id, full_name, commune, expert, expert_note, rating_avg, rating_count";
 
 export type Post = {
   id: string;

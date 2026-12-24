@@ -8,6 +8,7 @@ import { PostCard } from "@/components/post-card";
 import { nextStepFor } from "@/lib/constants";
 import { AUTHOR_COLUMNS, NEAR_KM, POST_COLUMNS, POST_KINDS, type Author, type Post } from "@/lib/feed";
 import { formatDistance, rankByProximity } from "@/lib/geo";
+import { loadReactions } from "@/lib/reactions";
 import { getCurrentProfile } from "@/lib/supabase/server";
 
 type Row = Post & { author: Author | null };
@@ -50,11 +51,7 @@ async function FeedContent({ searchParams }: { searchParams: Promise<Search> }) 
     return r.sameCommune || (district !== "" && district === (p.district ?? "").trim().toLowerCase());
   });
 
-  // Bài mình đã bấm Hay (để nút Hay trên thẻ sáng lên)
-  const { data: likedRows } = shown.length
-    ? await supabase.from("post_likes").select("post_id").eq("user_id", userId).in("post_id", shown.map((p) => p.id))
-    : { data: [] };
-  const liked = new Set((likedRows ?? []).map((x) => x.post_id as string));
+  const { mine: liked, counts } = await loadReactions(supabase, userId, shown.map((p) => p.id));
 
   const chip = (to: string, on: boolean, icon: string, text: string) => (
     <Link key={to + text} href={to} scroll={false} aria-current={on ? "true" : undefined} className={`chip ${on ? "bg-brand! text-white!" : ""}`}>
@@ -97,7 +94,7 @@ async function FeedContent({ searchParams }: { searchParams: Promise<Search> }) 
           const r = near.get(p.id)!;
           return (
             <li key={p.id}>
-              <PostCard p={p} author={p.author} liked={liked.has(p.id)} distance={p.author_id === userId ? null : formatDistance(r.km, r.sameCommune)} />
+              <PostCard p={p} author={p.author} mine={p.author_id === userId} liked={liked.get(p.id) ?? null} counts={counts.get(p.id)} distance={p.author_id === userId ? null : formatDistance(r.km, r.sameCommune)} />
             </li>
           );
         })}

@@ -6,6 +6,7 @@ import { findCrop, OTHER_CROP } from "@/lib/crops";
 import { AUTHOR_COLUMNS, COMMENT_COLUMNS, MAX_POST_PHOTOS, POST_KINDS } from "@/lib/feed";
 import { findPest } from "@/lib/pests";
 import { pushAfter } from "@/lib/push-after";
+import { isReaction } from "@/lib/reactions";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string } | null;
@@ -113,8 +114,13 @@ export async function toggleLike(formData: FormData) {
   const { supabase, userId } = await me();
   const postId = String(formData.get("post_id") ?? "");
   if (!isUuid(postId)) return;
-  if (formData.get("on") === "1") await supabase.from("post_likes").insert({ post_id: postId, user_id: userId });
-  else await supabase.from("post_likes").delete().eq("post_id", postId).eq("user_id", userId);
+  if (formData.get("on") === "1") {
+    const raw = formData.get("icon");
+    const icon = isReaction(raw) ? raw : "hay";
+    // Đã khen rồi thì đổi hình, chưa thì thêm
+    const { data: changed } = await supabase.from("post_likes").update({ icon }).eq("post_id", postId).eq("user_id", userId).select("post_id");
+    if (!changed?.length) await supabase.from("post_likes").insert({ post_id: postId, user_id: userId, icon });
+  } else await supabase.from("post_likes").delete().eq("post_id", postId).eq("user_id", userId);
   refresh();
 }
 
