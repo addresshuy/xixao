@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { pushAfter } from "@/lib/push-after";
@@ -35,5 +36,6 @@ export async function setJobStatus(formData: FormData) {
   }
   pushAfter();
   // Về lại trang không có ?moi=1 để dòng "Đã đăng việc" không hiện mãi.
+  refresh();
   redirect("/viec-cua-toi");
 }

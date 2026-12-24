@@ -30,6 +30,7 @@ export async function reportPrice(_prev: ReportState, formData: FormData): Promi
   const { data: res, error } = await supabase.rpc("report_price", { p_crop: crop, p_price: price, p_variety: variety });
   if (error) return { error: "Chưa gửi được, bạn thử lại nhé." };
   if (res !== "ok") return { error: REPORT_ERRORS[res as string] ?? "Chưa gửi được, bạn thử lại nhé." };
+  refresh();
   redirect(`${priceHref(crop)}?da-bao=1`);
 }
 

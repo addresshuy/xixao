@@ -62,6 +62,7 @@ export async function postTrip(_prev: HaulState, formData: FormData): Promise<Ha
   const res = data as { id?: string; error?: string } | null;
   if (!res?.id) return { error: HAUL_ERRORS[res?.error ?? ""] ?? "Chưa đăng được, bạn thử lại nhé." };
   pushAfter();
+  refresh();
   redirect(`/xe-cho/${res.id}?moi=1`);
 }
 
@@ -89,6 +90,7 @@ export async function claimTrip(_prev: HaulState, formData: FormData): Promise<H
   if (data !== "ok") return { error: HAUL_ERRORS[String(data)] ?? "Chưa lưu được, bạn thử lại nhé." };
   if (hasSlot(slot)) await saveSlotRow(supabase, userId, "trip", trip, slot);
   pushAfter();
+  refresh();
   redirect(`/lich-cho?ngay=${date}&ghi=1`);
 }
 

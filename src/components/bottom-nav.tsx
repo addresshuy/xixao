@@ -65,7 +65,7 @@ export function BottomNav({ role, unread = 0, waiting = 0, deals = 0 }: { role: 
               <Link
                 href={it.href}
                 aria-current={on ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-center text-sm leading-tight whitespace-nowrap ${
+                className={`flex min-h-14 flex-col rounded-xl active:bg-mint items-center justify-center gap-0.5 text-center text-sm leading-tight whitespace-nowrap ${
                   on ? "font-bold text-brand" : it.add ? "font-semibold text-brand" : "font-semibold text-stone-600"
                 }`}
               >

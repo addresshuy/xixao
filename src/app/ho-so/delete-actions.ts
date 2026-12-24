@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -37,5 +38,6 @@ export async function deleteAccount(_prev: DeleteState, formData: FormData): Pro
   if (error) return { error: "Chưa xoá được. Bạn thử lại sau nhé." };
   for (let i = 0; i < receipts.length; i += 500) await admin.storage.from("receipts").remove(receipts.slice(i, i + 500));
   await supabase.auth.signOut();
+  refresh();
   redirect("/");
 }

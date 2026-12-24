@@ -34,6 +34,7 @@ async function HomeContent() {
         <Link href="/dang-nhap" className="btn-primary text-center">
           Bắt đầu bằng số điện thoại
         </Link>
+        <Link href="/cai-app" className="btn-line text-center"><Ico e="📲" /> Cách cài app lên điện thoại</Link>
         <p className="text-center text-sm text-stone-600">
           <Link href="/dieu-khoan" className="underline">Điều khoản</Link>, <Link href="/chinh-sach" className="underline">Quyền riêng tư</Link>
         </p>

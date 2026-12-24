@@ -86,6 +86,7 @@ export async function recordDeal(_prev: DealState, fd: FormData): Promise<DealSt
   const res = data as { id?: string; error?: string } | null;
   if (!res?.id) return { error: dealError(res?.error) };
   pushAfter();
+  refresh();
   redirect(`/cho/don/${res.id}?ghi=1`);
 }
 
@@ -109,6 +110,7 @@ export async function recordOffDeal(_prev: DealState, fd: FormData): Promise<Dea
   });
   const res = data as { id?: string; error?: string } | null;
   if (!res?.id) return { error: dealError(res?.error) };
+  refresh();
   redirect(`/cho/don/${res.id}`);
 }
 
@@ -122,6 +124,7 @@ export async function editDeal(_prev: DealState, fd: FormData): Promise<DealStat
   const { data } = await supabase.rpc("edit_deal", { p_offer: id, p_price: t.price, p_qty: t.qty, p_date: t.date, p_truck: t.truck });
   if (data !== "ok") return { error: dealError(data) };
   pushAfter();
+  refresh();
   redirect(`/cho/don/${id}?ghi=1`);
 }
 
@@ -207,6 +210,7 @@ export async function addPayment(_prev: DealState, fd: FormData): Promise<DealSt
   const due = str(fd, "pay_due");
   if (isDate(due)) await supabase.rpc("set_pay_due", { p_offer: id, p_date: due });
   pushAfter();
+  refresh();
   redirect(`/cho/don/${id}`);
 }
 

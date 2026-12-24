@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ROLES, type Role } from "@/lib/constants";
@@ -19,5 +20,6 @@ export async function chooseRole(formData: FormData) {
     .eq("id", userId);
   if (error) throw new Error(error.message);
 
+  refresh();
   redirect("/ho-so");
 }
