@@ -2,14 +2,15 @@
 
 import { DateQuick } from "@/components/date-quick";
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { COMMUNITY_KINDS } from "@/lib/community";
 import { postTask, type TaskState } from "../actions";
 
 /** Rủ việc chung: chọn loại, ngày giờ, cần mấy người, mang gì. */
 export function TaskForm({ minDate, defaultDate }: { minDate: string; defaultDate: string }) {
   const [kind, setKind] = useState<string | null>(null);
-  const [state, action, pending] = useActionState<TaskState, FormData>(postTask, null);
+  const [state, action, pending] = useFormAction<TaskState>(postTask, null);
   const k = COMMUNITY_KINDS.find((x) => x.value === kind);
   return (
     <form

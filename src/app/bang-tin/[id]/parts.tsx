@@ -1,7 +1,8 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState, useRef } from "react";
+import { startTransition, useRef } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import Link from "next/link";
 import { PhotoPicker, usePhotos } from "@/components/photo-picker";
 import { addComment, markSolved, type FormState, type SolveState } from "../actions";
@@ -11,7 +12,7 @@ export function CommentForm({ postId, question, onSent, autoFocus = false }: { p
   const photos = usePhotos(1);
   const formRef = useRef<HTMLFormElement>(null);
   const clearPhotos = photos.clear;
-  const [state, action, pending] = useActionState<FormState, FormData>(async (prev, fd) => {
+  const [state, action, pending] = useFormAction<FormState>(async (prev, fd) => {
     const r = await addComment(prev, fd);
     if (!r?.error) {
       formRef.current?.reset();
@@ -44,7 +45,7 @@ export function CommentForm({ postId, question, onSent, autoFocus = false }: { p
 
 /** Người hỏi bấm: câu trả lời này đã giải quyết được → lưu vào sổ tay. */
 export function SolveButton({ postId, commentId, defaultTitle }: { postId: string; commentId: number; defaultTitle: string }) {
-  const [state, action, pending] = useActionState<SolveState, FormData>(markSolved, null);
+  const [state, action, pending] = useFormAction<SolveState>(markSolved, null);
   if (state?.ok)
     return (
       <p className="rounded-xl bg-green-50 p-3 font-semibold text-green-900">

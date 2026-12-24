@@ -1,12 +1,12 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { useActionState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { askHarvest, type OfferState } from "../../actions";
 
 /** Nút "Hỏi giữ hàng" trên vườn sắp thu: báo chủ vườn, hiện kết quả ngay dưới nút. */
 export function AskHarvestButton({ plotId }: { plotId: string }) {
-  const [state, action, pending] = useActionState<OfferState, FormData>(askHarvest, null);
+  const [state, action, pending] = useFormAction<OfferState>(askHarvest, null);
   return (
     <form action={action} className="flex flex-1 flex-col gap-1">
       <input type="hidden" name="plot" value={plotId} />

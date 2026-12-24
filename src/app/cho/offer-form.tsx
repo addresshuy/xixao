@@ -1,7 +1,7 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { useActionState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { DateQuick } from "@/components/date-quick";
 import { makeOffer, offerToRequest, type OfferState } from "./actions";
 import { PriceInput, QtyInput } from "./form-parts";
@@ -27,7 +27,7 @@ export function OfferForm({
   today: string;
   editing: boolean;
 }) {
-  const [state, action, pending] = useActionState<OfferState, FormData>(mode === "buy" ? makeOffer : offerToRequest, null);
+  const [state, action, pending] = useFormAction<OfferState>(mode === "buy" ? makeOffer : offerToRequest, null);
   const ton = defaultQtyKg >= 1000;
   return (
     <form action={action} className="card flex flex-col gap-4 border-2 border-brand">

@@ -1,7 +1,8 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState } from "react";
+import { startTransition } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { openShop, type FamilyState } from "../actions";
 
 export type ShopPlot = { id: string; name: string; label: string; icon: string; hint: string | null };
@@ -10,7 +11,7 @@ const box = "min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3 te
 
 /** Mở một đợt đặt hàng: chọn món từ ruộng nhà + vài món khác của bà con. */
 export function ShopForm({ parent, plots, minDate, defaultDate }: { parent: string | null; plots: ShopPlot[]; minDate: string; defaultDate: string }) {
-  const [state, action, pending] = useActionState<FamilyState, FormData>(openShop, null);
+  const [state, action, pending] = useFormAction<FamilyState>(openShop, null);
   const extra = [0, 1, 2].map((n) => plots.length + n);
   return (
     <form

@@ -1,7 +1,8 @@
 "use client";
 
 import { CalendarCheck } from "lucide-react";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { Pick } from "@/app/cho/chot/deal-form";
 import { DateQuick } from "@/components/date-quick";
 import { SlotFields } from "@/components/slot-fields";
@@ -10,7 +11,7 @@ import { formatVND, parseMoneyInput } from "@/lib/money";
 import { claimTrip, type HaulState } from "../../actions";
 
 export function ClaimForm({ trip, price, date, slot, busy, place, later, today }: { trip: string; price: string; date: string; slot: Slot; busy: SlotItem[]; place: { lat: number | null; lng: number | null }; later: boolean; today: string }) {
-  const [state, action, pending] = useActionState<HaulState, FormData>(claimTrip, null);
+  const [state, action, pending] = useFormAction<HaulState>(claimTrip, null);
   const [p, setP] = useState(price);
   const [day, setDay] = useState(date);
   const [pay, setPay] = useState<"xong" | "sau">(later ? "sau" : "xong");

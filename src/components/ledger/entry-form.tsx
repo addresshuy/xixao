@@ -2,7 +2,8 @@
 
 import { Ico } from "@/components/ico";
 import { DateQuick } from "@/components/date-quick";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { addEntry, type EntryFormState } from "@/app/thu-chi/actions";
 import type { LedgerKind } from "@/lib/ledger";
 import { formatVND, parseMoneyInput } from "@/lib/money";
@@ -30,7 +31,7 @@ export function EntryForm({
   const [dir, setDir] = useState<"thu" | "chi">(startDir);
   const [kind, setKind] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
-  const [state, action, pending] = useActionState<EntryFormState, FormData>(async (prev, fd) => {
+  const [state, action, pending] = useFormAction<EntryFormState>(async (prev, fd) => {
     const r = await addEntry(prev, fd);
     if (r?.ok) {
       setKind(null);

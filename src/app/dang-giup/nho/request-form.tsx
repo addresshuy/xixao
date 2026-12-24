@@ -1,14 +1,15 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { HELP_KINDS } from "@/lib/help";
 import { VoiceTextarea } from "../../dang-viec/voice-input";
 import { requestHelp, type HelpState } from "../actions";
 
 /** Nhờ đăng giùm: chọn người, chọn việc gì, bấm 🎤 nói 1 câu. */
 export function RequestForm({ helpers }: { helpers: { id: string; full_name: string; hamlet: string | null; same_hamlet: boolean }[] }) {
-  const [state, action, pending] = useActionState<HelpState, FormData>(requestHelp, null);
+  const [state, action, pending] = useFormAction<HelpState>(requestHelp, null);
   const [kind, setKind] = useState("viec");
   const [body, setBody] = useState("");
   return (

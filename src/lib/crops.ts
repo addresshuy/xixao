@@ -184,14 +184,19 @@ export function defaultHarvest(crop: Crop, start: string) {
 
 export type PlanItem = CropTask & { stage: Stage; date: string; done: boolean; isHarvest: boolean };
 
+/** Việc thu hoạch chính: việc thu hoạch cuối cùng, dù chủ ruộng có thêm việc khác sau đó. */
+export function harvestKeyOf(tasks: CropTask[]) {
+  return (tasks.findLast((t) => t.stage === "th") ?? tasks[tasks.length - 1]).key;
+}
+
 /**
  * Kế hoạch của một thửa: các việc theo mốc ngày.
- * Việc thu hoạch (việc cuối) dời theo ngày thu hoạch chủ ruộng đã chỉnh.
+ * Việc thu hoạch chính dời theo ngày thu hoạch chủ ruộng đã chỉnh.
  */
 export function buildPlan(crop: Crop, start: string, harvest: string, done: string[]): PlanItem[] {
-  const last = crop.tasks[crop.tasks.length - 1];
+  const harvestKey = harvestKeyOf(crop.tasks);
   return crop.tasks.map((t) => {
-    const isHarvest = t.key === last.key;
+    const isHarvest = t.key === harvestKey;
     return {
       ...t,
       stage: stageOf(t, isHarvest),
@@ -223,7 +228,7 @@ export const HARVEST_QUICK = [
 
 export const isCustomIcon = (s: string) => (CUSTOM_ICONS as readonly string[]).includes(s);
 
-/** Cây của một thửa: cây trong danh sách, hoặc cây nông dân tự thêm. */
+/** Cây của một thửa: cây trong danh sách (chủ ruộng có thể đã sửa lịch việc), hoặc cây nông dân tự thêm. */
 export function cropOf(p: {
   crop: string;
   crop_name?: string | null;
@@ -233,7 +238,7 @@ export function cropOf(p: {
   harvest_date?: string;
 }): Crop {
   const known = findCrop(p.crop);
-  if (known) return known;
+  if (known) return { ...known, tasks: readCustomTasks(p.custom_tasks) ?? known.tasks };
   const days = p.start_date && p.harvest_date ? daysBetween(p.start_date, p.harvest_date) : 60;
   return customCrop(p.crop_name, p.crop_icon, days, readCustomTasks(p.custom_tasks));
 }
@@ -247,6 +252,15 @@ export const STAGES: { value: Stage; icon: string; label: string }[] = [
   { value: "rh", icon: "🌼", label: "Ra hoa, trái" },
   { value: "th", icon: "🧺", label: "Thu hoạch" },
 ];
+/** Tới trước mấy ngày thì coi như đã tới giai đoạn, để kịp thuê người. Thu hoạch cần sửa soạn lâu hơn. */
+const leadDays = (stage: Stage) => (stage === "th" ? 7 : 3);
+
+/** Theo lịch thì những giai đoạn nào đã tới, và đang ở giai đoạn nào (null = chưa tới mùa). */
+export function stagesReached(plan: Pick<PlanItem, "stage" | "date">[], today: string): { reached: Stage[]; current: Stage | null } {
+  const come = plan.filter((t) => daysBetween(today, t.date) <= leadDays(t.stage));
+  const latest = come.reduce<(typeof come)[number] | null>((a, t) => (!a || t.date >= a.date ? t : a), null);
+  return { reached: [...new Set(come.map((t) => t.stage))], current: latest?.stage ?? null };
+}
 const STAGE_VALUES = STAGES.map((s) => s.value);
 
 /** Giai đoạn của một việc: theo nhãn nếu có, không thì đoán theo ngày và tên việc. */
@@ -434,7 +448,7 @@ export function customCrop(name?: string | null, icon?: string | null, days = 60
     value: OTHER_CROP,
     icon: icon && isCustomIcon(icon) ? icon : "🌱",
     label: name?.trim() || "Cây khác",
-    startLabel: "Ngày trồng / bắt đầu vụ",
+    startLabel: "Ngày trồng",
     harvestDays: [d, d],
     yieldPerCong: 0,
     traitHints: [],

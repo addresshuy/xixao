@@ -6,7 +6,8 @@ import { Review, type ReviewRow } from "@/components/review";
 import { ForPersonBox } from "@/components/for-person-box";
 import type { ForPerson } from "@/lib/help";
 
-import { startTransition, useActionState, useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { LocationPicker } from "@/components/location-picker";
 import { shrinkImage } from "@/lib/shrink-image";
 import { createListing, type FormState } from "../actions";
@@ -32,7 +33,7 @@ export type ListingPrefill = {
 };
 
 export function ListingForm({ p, today, refs, forPerson = null }: { p: ListingPrefill; today: string; refs?: Record<string, string>; forPerson?: ForPerson | null }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(createListing, null);
+  const [state, action, pending] = useFormAction<FormState>(createListing, null);
   const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([]);
   const [photoMsg, setPhotoMsg] = useState<string | null>(null);
   useEffect(() => () => photos.forEach((x) => URL.revokeObjectURL(x.url)), [photos]);

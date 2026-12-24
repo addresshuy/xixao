@@ -2,7 +2,8 @@
 
 import { Ico } from "@/components/ico";
 import { CropThumb } from "@/components/crop-thumb";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { norm } from "@/lib/pests";
 import { sameName, vnd } from "@/lib/prices";
 import { reportPrice, type ReportState } from "../actions";
@@ -66,7 +67,7 @@ export function ReportForm({
   const [newName, setNewName] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  const [state, action, pending] = useActionState<ReportState, FormData>(reportPrice, null);
+  const [state, action, pending] = useFormAction<ReportState>(reportPrice, null);
   const all = [...top, ...others];
   const cur = all.find((c) => c.value === crop);
   const extra = cur && !top.includes(cur) ? cur : null;

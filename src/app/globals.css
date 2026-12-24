@@ -80,6 +80,13 @@ body {
 .input {
   @apply w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 text-lg outline-none focus:border-brand;
 }
+/* Ô ngày trên iPhone tự co lại và canh giữa chữ, nhất là khi còn trống: giữ bằng các ô khác. */
+input[type="date"].input {
+  @apply min-h-13 appearance-none text-left;
+}
+input[type="date"].input::-webkit-date-and-time-value {
+  text-align: left;
+}
 
 /* Link quay lại (← …): vùng bấm cao 44px cho ngón tay cô chú, chữ không nhỏ hơn. */
 .back {

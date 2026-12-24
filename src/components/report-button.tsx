@@ -1,7 +1,7 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { useActionState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { submitReport, type ReportState } from "@/app/bao-cao/actions";
 import { REPORT_REASONS } from "@/lib/reports";
 
@@ -36,7 +36,7 @@ export function ReportButton({
         ? !["khong_tra_cong", "bung_viec", "chi_sai"].includes(r.value)
         : !["ep_gia", "hang_kem", "chi_sai"].includes(r.value),
   );
-  const [state, action, pending] = useActionState<ReportState, FormData>(submitReport, null);
+  const [state, action, pending] = useFormAction<ReportState>(submitReport, null);
   if (state?.ok) return <p className="w-full text-sm font-semibold text-stone-600"><Ico e="🚩" /> {state.msg}</p>;
   return (
     <details className="w-full text-stone-600">

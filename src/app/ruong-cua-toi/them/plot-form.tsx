@@ -1,11 +1,20 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { LocationPicker } from "@/components/location-picker";
 import { addDays, CROP_GROUPS, CROPS, CUSTOM_ICONS, CUSTOM_SUGGESTIONS, daysBetween, defaultHarvest, findCrop, HARVEST_QUICK, OTHER_CROP, stageOf, suggestTasks } from "@/lib/crops";
+import { weekdayVN } from "@/lib/constants";
+import { lunarShort } from "@/lib/lunar";
 import { TaskEditor, type EditTask } from "@/components/task-editor";
 import { createPlot, type PlotFormState } from "../actions";
+
+/** Thứ và ngày âm của ngày đang chọn, để cô chú dễ đối chiếu. */
+function DayNote({ iso }: { iso: string }) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  return <p className="mt-1 text-stone-700">{weekdayVN(iso)}, {lunarShort(iso)}</p>;
+}
 
 export function PlotForm({
   today,
@@ -19,7 +28,7 @@ export function PlotForm({
   /** Cây tự thêm đã trồng trước đây, kèm lịch việc cũ. */
   previous?: { name: string; icon: string; days: number; tasks: EditTask[] }[];
 }) {
-  const [state, action, pending] = useActionState<PlotFormState, FormData>(createPlot, null);
+  const [state, action, pending] = useFormAction<PlotFormState>(createPlot, null);
   const [cropValue, setCropValue] = useState<string | null>(null);
   const [start, setStart] = useState(today);
   const [harvest, setHarvest] = useState("");
@@ -220,7 +229,7 @@ export function PlotForm({
                     </button>
                   ))}
                 </div>
-                <TaskEditor tasks={tasks} onChange={setEdited} />
+                <TaskEditor tasks={tasks} onChange={setEdited} start={start} />
               </>
             ) : (
               <p className="rounded-xl bg-white/70 p-3 text-stone-700">Chọn trồng bao lâu thì thu hoạch ở trên, app sẽ gợi ý các việc cần làm.</p>
@@ -252,9 +261,10 @@ export function PlotForm({
         <p className="mt-1 text-stone-600">1 công khoảng 1.000 m² (công tầm lớn khoảng 1.300 m²).</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      {/* Mỗi ô một hàng: nhãn dài hay chữ to cũng không làm hai ô lệch nhau */}
+      <div className="flex flex-col gap-5">
         <div>
-          <label className="label" htmlFor="start_date">4. {crop?.startLabel ?? (custom ? "Ngày trồng / bắt đầu vụ" : "Ngày xuống giống")}</label>
+          <label className="label" htmlFor="start_date">4. {crop?.startLabel ?? (custom ? "Ngày trồng" : "Ngày xuống giống")}</label>
           <input
             id="start_date"
             name="start_date"
@@ -268,9 +278,10 @@ export function PlotForm({
             }}
             required
           />
+          <DayNote iso={start} />
         </div>
         <div>
-          <label className="label" htmlFor="harvest_date">Dự kiến thu hoạch</label>
+          <label className="label" htmlFor="harvest_date">5. Ngày thu hoạch dự kiến</label>
           <input
             id="harvest_date"
             name="harvest_date"
@@ -285,11 +296,12 @@ export function PlotForm({
             }}
             required
           />
+          <DayNote iso={shownHarvest} />
         </div>
       </div>
       {crop && (
         <p className="-mt-3 rounded-xl bg-amber-50 p-3 text-amber-900">
-          <Ico e={crop.icon} /> {crop.label} thường thu hoạch sau {crop.harvestDays[0]}–{crop.harvestDays[1]} ngày. Bạn chỉnh lại ngày cho đúng giống của mình nhé.
+          <Ico e={crop.icon} /> {crop.label} thường thu hoạch sau {crop.harvestDays[0]} đến {crop.harvestDays[1]} ngày. Bạn chỉnh lại ngày cho đúng giống của mình nhé.
         </p>
       )}
 

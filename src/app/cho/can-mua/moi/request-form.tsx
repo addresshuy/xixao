@@ -1,7 +1,8 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { DateQuick } from "@/components/date-quick";
 import { Review, type ReviewRow } from "@/components/review";
 import { formatDateFull } from "@/lib/constants";
@@ -30,7 +31,7 @@ export function RequestForm({
   defaultCrop: string | null;
   defaultOther?: string | null;
 }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(createRequest, null);
+  const [state, action, pending] = useFormAction<FormState>(createRequest, null);
   const [rows, setRows] = useState<ReviewRow[] | null>(null);
   const readBack = (fd: FormData): ReviewRow[] => {
     const get = (k: string) => String(fd.get(k) ?? "").trim();

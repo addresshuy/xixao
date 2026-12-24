@@ -3,12 +3,12 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { addDays, buildPlan, cropOf, customCrop, daysBetween, findCrop, isCustomIcon, OTHER_CROP, readCustomTasks } from "@/lib/crops";
+import { addDays, buildPlan, cropOf, customCrop, daysBetween, findCrop, isCustomIcon, OTHER_CROP, readCustomTasks, STAGES } from "@/lib/crops";
 import { todayVN } from "@/lib/constants";
 import { readLatLng } from "@/lib/geo";
 import { estimateKg, parseMoneyInput, parsePriceInput } from "@/lib/money";
 import { findCostKind } from "@/lib/costs";
-import { splitList, type Variety } from "@/lib/variety";
+import { parseVarietyForm, type Variety, type VarietyErrors } from "@/lib/variety";
 
 export type PlotFormState = { error?: string } | null;
 
@@ -143,25 +143,25 @@ export async function updatePrice(_prev: PriceFormState, formData: FormData): Pr
   return { ok: true };
 }
 
-/** Giống cây: tên, công ty, đặc điểm, món ngon, giá giống. Để trống tên là xoá. */
-export async function updateVariety(formData: FormData) {
+export type VarietyFormState = { error?: string; fields?: VarietyErrors; ok?: number } | null;
+
+/** Giống cây: tên (bắt buộc), công ty, đặc điểm, món ngon, giá giống. */
+export async function updateVariety(_prev: VarietyFormState, formData: FormData): Promise<VarietyFormState> {
+  const { variety, errors } = parseVarietyForm(formData);
+  if (errors) return { fields: errors };
+  return writeVariety(String(formData.get("id") ?? ""), variety);
+}
+
+export async function removeVariety(_prev: VarietyFormState, formData: FormData): Promise<VarietyFormState> {
+  return writeVariety(String(formData.get("id") ?? ""), null);
+}
+
+async function writeVariety(id: string, variety: Variety | null): Promise<VarietyFormState> {
   const { supabase, userId } = await requireFarmer();
-  const id = String(formData.get("id") ?? "");
-  const name = String(formData.get("v_name") ?? "").trim().slice(0, 60);
-  let variety: Variety | null = null;
-  if (name) {
-    const price = parsePriceInput(String(formData.get("seed_price") ?? ""));
-    variety = {
-      name,
-      company: String(formData.get("v_company") ?? "").trim().slice(0, 80) || null,
-      traits: splitList(formData.getAll("trait").map(String), String(formData.get("traits_extra") ?? "")),
-      dishes: splitList(formData.getAll("dish").map(String), String(formData.get("dishes_extra") ?? "")),
-      seed_price: typeof price === "number" ? price : null,
-      seed_qty: String(formData.get("seed_qty") ?? "").trim().slice(0, 30) || null,
-    };
-  }
-  await supabase.from("plots").update({ variety }).eq("id", id).eq("owner_id", userId);
+  const { data, error } = await supabase.from("plots").update({ variety }).eq("id", id).eq("owner_id", userId).select("id");
+  if (error || !data?.length) return { error: "Chưa lưu được. Bạn thử lại nhé." };
   refresh();
+  return { ok: Date.now() };
 }
 
 export type CostFormState = { error?: string; ok?: number } | null;
@@ -229,12 +229,12 @@ export async function deletePlot(formData: FormData) {
 
 export type TasksFormState = { error?: string } | null;
 
-/** Sửa lịch việc của thửa trồng cây tự thêm. Việc đã tích xong mà bị bỏ thì bỏ luôn dấu xong. */
+/** Sửa lịch việc của một thửa (cây nào cũng được). Việc đã tích xong mà bị bỏ thì bỏ luôn dấu xong. */
 export async function updateCustomTasks(_prev: TasksFormState, formData: FormData): Promise<TasksFormState> {
   const { supabase, userId } = await requireFarmer();
   const id = String(formData.get("id") ?? "");
-  const { data: plot } = await supabase.from("plots").select("crop, done_tasks").eq("id", id).eq("owner_id", userId).maybeSingle();
-  if (!plot || plot.crop !== OTHER_CROP) return { error: "Không tìm thấy thửa này." };
+  const { data: plot } = await supabase.from("plots").select("done_tasks").eq("id", id).eq("owner_id", userId).maybeSingle();
+  if (!plot) return { error: "Không tìm thấy thửa này." };
   const tasks = parseTasks(formData.get("custom_tasks"));
   if (!tasks) return { error: "Bạn chọn ít nhất 1 việc nhé." };
   const keys = new Set(tasks.map((t) => t.key));
@@ -244,5 +244,7 @@ export async function updateCustomTasks(_prev: TasksFormState, formData: FormDat
     .eq("id", id)
     .eq("owner_id", userId);
   if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
-  redirect(`/ruong-cua-toi/${id}#tien-do`);
+  // Quay lại đúng giai đoạn vừa sửa
+  const stage = STAGES.find((s) => s.value === formData.get("gd"))?.value;
+  redirect(`/ruong-cua-toi/${id}${stage ? `?gd=${stage}` : ""}#tien-do`);
 }

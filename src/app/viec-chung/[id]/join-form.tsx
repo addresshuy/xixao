@@ -1,12 +1,13 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { joinTask, type TaskState } from "../actions";
 
 /** Tôi tham gia (bơm nước: ghi số công ruộng) hoặc Nhà tôi góp (ghi tự do). */
 export function JoinForm({ task, pump, area, joined, gave }: { task: string; pump: boolean; area: number | null; joined: boolean; gave: string | null }) {
-  const [state, action, pending] = useActionState<TaskState, FormData>(joinTask, null);
+  const [state, action, pending] = useFormAction<TaskState>(joinTask, null);
   const [give, setGive] = useState(false);
   const send = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { voteAlert, type AlertState } from "../actions";
 
 /** "Chỗ tôi cũng vậy" / "Chỗ tôi không thấy". Nước mặn thì ghi thêm số đo nếu có máy. */
 export function VoteForm({ id, salt, mine }: { id: string; salt: boolean; mine: boolean | null }) {
-  const [state, action, pending] = useActionState<AlertState, FormData>(voteAlert, null);
+  const [state, action, pending] = useFormAction<AlertState>(voteAlert, null);
   return (
     <form action={action} className="flex flex-col gap-2" data-testid="vote-form">
       <input type="hidden" name="id" value={id} />

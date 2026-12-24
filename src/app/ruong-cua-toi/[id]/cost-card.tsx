@@ -1,7 +1,8 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { addCost, deleteCost, type CostFormState } from "../actions";
 import { byKind, COST_KINDS, findCostKind, sumCosts, type Cost } from "@/lib/costs";
 import { formatMoneyShort, formatVND, parseMoneyInput } from "@/lib/money";
@@ -12,7 +13,7 @@ export function CostCard({ plotId, costs, today, seedHint }: { plotId: string; c
   const [amount, setAmount] = useState("");
   const [days, setDays] = useState("");
   const [perDay, setPerDay] = useState("300");
-  const [state, action, pending] = useActionState<CostFormState, FormData>(async (prev, fd) => {
+  const [state, action, pending] = useFormAction<CostFormState>(async (prev, fd) => {
     const r = await addCost(prev, fd);
     if (r?.ok) {
       setKind(null);
@@ -91,7 +92,7 @@ export function CostCard({ plotId, costs, today, seedHint }: { plotId: string; c
             {k.hint && <span className="font-normal text-stone-600"> ({k.hint})</span>}
           </p>
           {k.value === "cong_nha" ? (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 items-end gap-2">
               <label className="block">
                 <span className="text-sm font-semibold">Số ngày công</span>
                 <input name="days" inputMode="decimal" className="input mt-1 text-center text-xl font-bold" placeholder="3" value={days} onChange={(e) => setDays(e.target.value)} />

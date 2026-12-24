@@ -1,7 +1,8 @@
 "use client";
 
 import { Check, Pencil } from "lucide-react";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { formatMoneyShort, formatVND, parseMillions, parseMoneyInput } from "@/lib/money";
 import { confirmOtherAmount, dealAct, saveCosts, type DealState } from "../actions";
 
@@ -9,7 +10,7 @@ import { confirmOtherAmount, dealAct, saveCosts, type DealState } from "../actio
 export function OtherAmount({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
   const [raw, setRaw] = useState("");
-  const [state, action, pending] = useActionState<DealState, FormData>(confirmOtherAmount, null);
+  const [state, action, pending] = useFormAction<DealState>(confirmOtherAmount, null);
   const v = parseMillions(raw);
   if (!open) return <button type="button" onClick={() => setOpen(true)} className="btn-soft w-full"><Pencil aria-hidden className="h-6 w-6" /> Số tiền khác</button>;
   return (
@@ -52,7 +53,7 @@ export function WrongBag({ id, unit }: { id: string; unit: string }) {
 export function CostForm({ id, total, kg, xe, boc }: { id: string; total: number; kg: number; xe: number; boc: number }) {
   const [a, setA] = useState(xe ? String(xe / 1000).replace(".", ",") : "");
   const [b, setB] = useState(boc ? String(boc / 1000).replace(".", ",") : "");
-  const [state, action, pending] = useActionState<DealState, FormData>(saveCosts, null);
+  const [state, action, pending] = useFormAction<DealState>(saveCosts, null);
   const n = (s: string) => {
     const v = parseMoneyInput(s);
     return typeof v === "number" ? v : 0;

@@ -1,7 +1,8 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { askAi, type AskState } from "./actions";
 import { AnswerView } from "./answer-view";
 import { VoiceTextarea } from "../dang-viec/voice-input";
@@ -20,7 +21,7 @@ export function AskForm({
   plotName: string | null;
   left: number;
 }) {
-  const [state, formAction, pending] = useActionState<AskState, FormData>(askAi, null);
+  const [state, formAction, pending] = useFormAction<AskState>(askAi, null);
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState(false);

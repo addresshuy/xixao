@@ -6,7 +6,8 @@ import { Review, type ReviewRow } from "@/components/review";
 import { ForPersonBox } from "@/components/for-person-box";
 import type { ForPerson } from "@/lib/help";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { LocationPicker } from "@/components/location-picker";
 import { formatDateFull, SKILLS } from "@/lib/constants";
 import { lunarShort } from "@/lib/lunar";
@@ -49,7 +50,7 @@ export function JobForm({
   /** Đăng giúp cô chú (?cho=id). */
   forPerson?: ForPerson | null;
 }) {
-  const [state, action, pending] = useActionState<JobFormState, FormData>(createJob, null);
+  const [state, action, pending] = useFormAction<JobFormState>(createJob, null);
   const [workers, setWorkers] = useState(defaultWorkers);
   const [pay, setPay] = useState(hamletName ? defaultPay : "tien");
   const [extra, setExtra] = useState("");

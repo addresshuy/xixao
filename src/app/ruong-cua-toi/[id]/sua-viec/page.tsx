@@ -4,13 +4,14 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Loading } from "@/components/loading";
-import { cropOf, isCustom, stageOf } from "@/lib/crops";
-import { PLOT_COLUMNS, type Plot } from "@/lib/plots";
+import { cropOf, daysBetween, STAGES } from "@/lib/crops";
+import { PLOT_COLUMNS, planOf, type Plot } from "@/lib/plots";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { EditTasksForm } from "./edit-form";
 
-async function EditTasks({ params }: { params: Promise<{ id: string }> }) {
+async function EditTasks({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ gd?: string }> }) {
   const { id } = await params;
+  const { gd } = await searchParams;
   const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
   if (profile?.role !== "farmer") redirect("/trang-chu");
@@ -19,9 +20,9 @@ async function EditTasks({ params }: { params: Promise<{ id: string }> }) {
   if (!data) notFound();
   const plot = data as Plot;
   const crop = cropOf(plot);
-  if (!isCustom(crop)) redirect(`/ruong-cua-toi/${id}#tien-do`);
-  const last = crop.tasks[crop.tasks.length - 1];
-  const tasks = crop.tasks.map((t) => ({ ...t, stage: stageOf(t, t.key === last.key), on: true }));
+  const stage = STAGES.find((s) => s.value === gd)?.value;
+  // Ngày của từng việc theo lịch thật của thửa (việc thu hoạch theo ngày thu hoạch đã chỉnh)
+  const tasks = planOf(plot).map((t) => ({ key: t.key, title: t.title, job: t.job, workers: t.workers, stage: t.stage, day: daysBetween(plot.start_date, t.date), on: true }));
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
@@ -29,18 +30,18 @@ async function EditTasks({ params }: { params: Promise<{ id: string }> }) {
         <h1 className="mt-2 text-3xl font-bold text-green-800">
           <Ico e={crop.icon} /> Việc cho {crop.label.toLowerCase()}
         </h1>
-        <p className="text-stone-600">Bỏ việc không làm, chỉnh số người, thêm việc của bạn.</p>
+        <p className="text-stone-600">Chạm vào tên việc để sửa tên và ngày. Việc nào không làm thì chạm ô xanh để bỏ.</p>
       </div>
-      <EditTasksForm plotId={id} initial={tasks} />
+      <EditTasksForm plotId={id} start={plot.start_date} stage={stage} initial={tasks} />
     </div>
   );
 }
 
-export default function EditTasksPage({ params }: { params: Promise<{ id: string }> }) {
+export default function EditTasksPage({ params, searchParams }: PageProps<"/ruong-cua-toi/[id]/sua-viec">) {
   return (
     <>
       <Suspense fallback={<Loading />}>
-        <EditTasks params={params} />
+        <EditTasks params={params} searchParams={searchParams} />
       </Suspense>
       <AppNav />
     </>

@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { deleteAccount, type DeleteState } from "./delete-actions";
 
 export function DeleteAccount() {
-  const [state, action, pending] = useActionState<DeleteState, FormData>(deleteAccount, null);
+  const [state, action, pending] = useFormAction<DeleteState>(deleteAccount, null);
   return (
     <details className="rounded-2xl bg-stone-50 p-4">
       <summary className="cursor-pointer font-semibold text-stone-700">Xoá tài khoản</summary>

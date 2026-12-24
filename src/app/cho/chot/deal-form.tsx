@@ -1,6 +1,7 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { Check } from "lucide-react";
 import { DateQuick } from "@/components/date-quick";
 import { formatMoneyShort, formatVND, parseMillions, parsePriceInput } from "@/lib/money";
@@ -46,7 +47,7 @@ export type DealFormProps = {
 const comma = (n: number) => String(n).replace(".", ",");
 
 export function DealForm({ mode, ids, buying, otherName, today, min, price, qtyKg, date, truck }: DealFormProps) {
-  const [state, action, pending] = useActionState<DealState, FormData>(mode === "moi" ? recordDeal : mode === "sua" ? editDeal : recordOffDeal, null);
+  const [state, action, pending] = useFormAction<DealState>(mode === "moi" ? recordDeal : mode === "sua" ? editDeal : recordOffDeal, null);
   const [p, setP] = useState(price ? comma(price / 1000) : "");
   const ton0 = (qtyKg ?? 1000) >= 1000;
   const [ton, setTon] = useState(ton0);

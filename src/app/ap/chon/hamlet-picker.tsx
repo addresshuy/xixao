@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { chooseHamlet, type HamletState } from "../actions";
 
 /** Chọn ấp: các ấp đã có người chọn trong xã (kèm số nhà), hoặc gõ tên ấp khác. */
@@ -13,7 +14,7 @@ export function HamletPicker({
   current: string | null;
   back: string | null;
 }) {
-  const [state, action, pending] = useActionState<HamletState, FormData>(chooseHamlet, null);
+  const [state, action, pending] = useFormAction<HamletState>(chooseHamlet, null);
   const [sel, setSel] = useState<string>(current ?? hamlets[0]?.id ?? "moi");
   const [name, setName] = useState("");
   const picked = hamlets.find((h) => h.id === sel);
