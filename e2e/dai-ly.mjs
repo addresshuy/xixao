@@ -84,7 +84,7 @@ ok("1 menu dưới của đại lý", (await d.locator("nav[aria-label='Menu ch�
 await d.getByRole("link", { name: /Thêm món/ }).click();
 await d.locator("label", { hasText: "Phân bón" }).first().click();
 await d.locator("#name").fill("Phân DAP 18-46");
-await d.locator("#pack").fill("Bao 50 ký");
+await d.locator("#size").fill("50");
 await d.locator("input[name=price], input[inputmode=decimal]").first().fill("1150");
 await d.locator("#uses").fill("Bón lót, giúp ra rễ mạnh");
 await d.locator("fieldset", { hasText: "Dùng cho cây nào" }).locator("label", { hasText: "Lúa" }).first().click();

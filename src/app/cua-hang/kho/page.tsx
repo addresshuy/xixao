@@ -8,7 +8,7 @@ import { TileSheet } from "@/components/tile-sheet";
 import { formatDateVN, lowerFirst, todayVN } from "@/lib/constants";
 import { formatMoneyShort, formatVND } from "@/lib/money";
 import { norm } from "@/lib/pests";
-import { groupLabel, num2, packKg, qtyText } from "@/lib/supply-groups";
+import { groupLabel, qtyText, sumText } from "@/lib/supply-groups";
 import { supplyKind, type Stock, type Supply } from "@/lib/supplies";
 import { loadStock, loadSupplies } from "@/lib/supplies-load";
 import { undoReceive } from "../actions";
@@ -22,18 +22,13 @@ const PAGE = 30;
 /** Còn dưới 1/5 lần nhập gần nhất thì nhắc nhập thêm. */
 const low = (s: Stock) => s.qty <= 0 || (s.last_qty != null && s.qty <= s.last_qty / 5);
 
-/** Cộng nhiều món: có ký hết thì tính ra tấn, không thì đếm bao, chai. */
-function sum(items: Item[], pick: (i: Item) => number) {
-  const kg = items.every((i) => packKg(i.p.pack));
-  const n = items.reduce((t, i) => t + pick(i) * (kg ? packKg(i.p.pack)! : 1), 0);
-  return kg ? (Math.abs(n) >= 1000 ? `${num2(n / 1000)} tấn` : `${num2(n)} ký`) : num2(n);
-}
+const sum = (items: Item[], pick: (i: Item) => number) => sumText(items.map((i) => ({ n: pick(i), pack: i.p.pack })));
 
 function Three({ a, b, c }: { a: string; b: string; c: string }) {
   return (
     <dl className="grid grid-cols-3 gap-2 text-center">
       {[["Nhập", a], ["Bán", b], ["Còn", c]].map(([k, v]) => (
-        <div key={k} className={`rounded-2xl px-1 py-2 ${k === "Còn" ? "bg-mint text-brand-dark" : "bg-stone-50"}`}><dt className="text-stone-700">{k}</dt><dd className="text-lg leading-tight font-bold">{v}</dd></div>
+        <div key={k} className={`rounded-2xl px-1 py-2 ${k === "Còn" ? "bg-mint text-brand-dark" : "bg-stone-50"}`}><dt className="text-stone-700">{k}</dt><dd className="text-lg leading-tight font-bold">{v.replace(/\((\S{1,4}) /g, "($1\u00a0")}</dd></div>
       ))}
     </dl>
   );

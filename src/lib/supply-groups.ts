@@ -94,15 +94,56 @@ export function readQty(raw: string, pack: string | null): number | null | "inva
   return per ? Math.round((kg / per) * 100) / 100 : "no_pack";
 }
 
+/** Đơn vị bán hay gặp, theo loại hàng: phân tính bao, thuốc tính chai. Cái đầu là mặc định. */
+export const UNITS: Record<string, string[]> = {
+  phan: ["Bao", "Gói", "Can", "Chai", "Xô"],
+  thuoc: ["Chai", "Gói", "Can", "Hộp", "Bao"],
+  giong: ["Bao", "Gói", "Cây", "Bầu"],
+  khac: ["Cái", "Đôi", "Bộ", "Cuộn", "Hộp"],
+};
+export const unitsFor = (kind: string) => UNITS[kind] ?? UNITS.khac;
+
+/** Ghép đơn vị với cỡ: "Bao" và "50" ra "Bao 50 ký", "Chai" và "100 ml" ra "Chai 100 ml". Bao chỉ ghi số thì hiểu là ký. */
+export function joinPack(unit: string, size: string): string | null {
+  const u = unit.trim().toLowerCase();
+  let z = size.trim();
+  if (unitOf(z) && /\s/.test(z)) return z; // cột quy cách đã ghi đủ "Bao 50 ký"
+  if (/^\d+([.,]\d+)?$/.test(z)) {
+    if (u === "bao") z += " ký";
+    else if (num(z) >= 10 && u === "chai") z += " ml";
+    else if (num(z) >= 10 && u === "gói") z += " g";
+  }
+  const name = u === z.toLowerCase() ? "" : u;
+  return [name && name.charAt(0).toUpperCase() + name.slice(1), z].filter(Boolean).join(" ") || null;
+}
+/** Tách "Bao 50 ký" thành "Bao" và "50 ký". */
+export function splitPack(pack: string | null | undefined): { unit: string; size: string } {
+  const s = (pack ?? "").trim();
+  if (!unitOf(s)) return { unit: "", size: s };
+  const [w, ...rest] = s.split(/\s+/);
+  return { unit: w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(), size: rest.join(" ") };
+}
+
 /** Chữ đứng sau số lượng: "Bao 50 ký" là "bao", "chai 100 ml" là "chai"; không rõ thì để trống. */
 export function unitOf(pack: string | null | undefined) {
   const w = (pack ?? "").trim().split(/\s+/)[0]?.toLowerCase() ?? "";
   return /^(bao|chai|gói|can|thùng|hộp|lon|túi|bịch|cái|cây|đôi|bộ|cuộn|xô|phuy|kg|ký|lít|tấm|hũ|lọ|bầu|khay)$/.test(w) ? (w === "kg" ? "ký" : w) : "";
 }
 export const num2 = (n: number) => (Math.round(n * 100) / 100).toLocaleString("vi-VN", { maximumFractionDigits: 2 });
-/** "200 bao", kèm "(10 tấn)" khi `kg`. */
+const weight = (kg: number) => (Math.abs(kg) >= 1000 ? `${num2(kg / 1000)} tấn` : `${num2(kg)} ký`);
+/** "200 bao", kèm "(10 tấn)" khi `kg` và quy cách có ghi ký. */
 export function qtyText(n: number, pack: string | null | undefined, kg = false) {
   const per = kg ? packKg(pack) : null;
-  const w = per && Math.abs(n) * per >= 1000 ? ` (${num2((n * per) / 1000)} tấn)` : "";
+  const w = per && n && unitOf(pack) !== "ký" ? ` (${weight(n * per)})` : "";
   return `${num2(n)}${unitOf(pack) ? ` ${unitOf(pack)}` : ""}${w}`;
+}
+
+/** Cộng nhiều món cùng nhóm: "200 chai, 50 gói", hoặc "240 bao (12 tấn)" khi món nào cũng ghi ký. */
+export function sumText(items: { n: number; pack: string | null }[]) {
+  const by = new Map<string, number>();
+  for (const i of items) by.set(unitOf(i.pack), (by.get(unitOf(i.pack)) ?? 0) + i.n);
+  const used = [...by].filter(([, n]) => n !== 0);
+  const text = (used.length ? used : [...by].slice(0, 1)).map(([u, n]) => `${num2(n)}${u ? ` ${u}` : ""}`).join(", ");
+  const kg = items.every((i) => packKg(i.pack)) ? items.reduce((t, i) => t + i.n * packKg(i.pack)!, 0) : 0;
+  return kg ? `${text} (${weight(kg)})` : text;
 }

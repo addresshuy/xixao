@@ -241,7 +241,7 @@ export function SheetImport({ current, stock, licensed, savedSheet }: { current:
     <div className="flex flex-col gap-4">
       <section className="card flex flex-col gap-3">
         <h2 className="text-xl font-bold">1. Tải bảng về điền</h2>
-        <p>{current.length ? `Bảng có sẵn ${current.length} món đang đăng. Bạn sửa giá, thêm dòng cho món mới, ghi số vừa nhập ở cột Nhập thêm.` : "Mỗi dòng một món: nhóm, giá, nhập bao nhiêu. Bảng có trang ví dụ và hướng dẫn."} Hình thì dán ngay vào dòng của món đó.</p>
+        <p>{current.length ? `Bảng có sẵn ${current.length} món đang đăng. Bạn sửa giá, thêm dòng cho món mới, ghi số vừa nhập ở cột Số lượng nhập.` : "Mỗi dòng một món: nhóm, giá, nhập bao nhiêu. Bảng có trang ví dụ và hướng dẫn."} Hình thì dán ngay vào dòng của món đó.</p>
         <button type="button" className="btn-soft" onClick={download}><Ico e="⬇" /> {current.length ? "Tải bảng hàng của tôi" : "Tải bảng mẫu"}</button>
       </section>
       <section className="card flex flex-col gap-3">

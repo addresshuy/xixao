@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { parseMoneyInput } from "@/lib/money";
 import { pushAfter } from "@/lib/push-after";
 import { createClient } from "@/lib/supabase/server";
+import { joinPack } from "@/lib/supply-groups";
 import { cleanSupply, readCrops, type SupplyInput } from "@/lib/supplies";
 
 export type ShopState = { error?: string; ok?: string } | null;
@@ -95,7 +96,7 @@ export async function saveProduct(_prev: ShopState, fd: FormData): Promise<ShopS
     grp: String(fd.get("grp") ?? ""),
     code: text(fd.get("code"), 40),
     name: String(fd.get("name") ?? ""),
-    pack: text(fd.get("pack"), 40),
+    pack: joinPack(String(fd.get("unit") ?? "").slice(0, 20), String(fd.get("size") ?? "").slice(0, 40)),
     price,
     uses: text(fd.get("uses"), 600),
     crops: [...fd.getAll("crops").map(String), ...readCrops(String(fd.get("crops_other") ?? ""))],

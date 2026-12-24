@@ -9,7 +9,7 @@ import { SupplyThumb } from "@/components/supply-thumb";
 import { CROPS } from "@/lib/crops";
 import type { MoneyUnit } from "@/lib/money";
 import { ALL_CROPS, cropName, LIMITS, SUPPLY_KINDS, type Supply } from "@/lib/supplies";
-import { groupsOf } from "@/lib/supply-groups";
+import { groupsOf, splitPack, unitsFor } from "@/lib/supply-groups";
 import { useFormAction } from "@/lib/use-form-action";
 import { saveProduct, type ShopState } from "./actions";
 
@@ -20,6 +20,12 @@ export function ProductForm({ p, licensed }: { p: Supply | null; licensed: boole
   const photos = usePhotos(1);
   const [kind, setKind] = useState<string>(p?.kind ?? "");
   const groups = groupsOf(kind);
+  const was = splitPack(p?.pack);
+  const [picked, setPicked] = useState<string | null>(p ? was.unit : null);
+  const sell = picked ?? (kind ? unitsFor(kind)[0] : "");
+  const units = kind ? [...new Set([...unitsFor(kind), ...(sell ? [sell] : [])])] : [];
+  const word = sell.toLowerCase();
+  const inKg = kind === "phan" || kind === "giong" || sell === "Bao";
   const [price, setPrice] = useState(p?.price != null ? String(p.price / (p.price >= 1e7 ? 1e6 : 1e3)).replace(".", ",") : "");
   const [unit, setUnit] = useState<MoneyUnit>((p?.price ?? 0) >= 1e7 ? "trieu" : "ngan");
   const [all, setAll] = useState(p?.crops.includes(ALL_CROPS) ?? false);
@@ -66,10 +72,23 @@ export function ProductForm({ p, licensed }: { p: Supply | null; licensed: boole
         <label className="label" htmlFor="name">Tên hàng</label>
         <input id="name" name="name" className="input" required minLength={2} maxLength={LIMITS.name} defaultValue={p?.name ?? ""} placeholder="Ví dụ: Phân NPK 16-16-8" />
       </div>
+      {kind && (
+        <fieldset>
+          <legend className="label">Bán theo gì?</legend>
+          <div className="flex flex-wrap gap-2">
+            {units.map((u) => (
+              <label key={u} className="chip cursor-pointer px-4! has-[:checked]:bg-brand has-[:checked]:text-white">
+                <input type="radio" name="unit" value={u} className="sr-only" checked={sell === u} onChange={() => setPicked(u)} />
+                {u}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="label" htmlFor="pack">Quy cách</label>
-          <input id="pack" name="pack" className="input" maxLength={LIMITS.pack} defaultValue={p?.pack ?? ""} placeholder="Bao 50 ký" />
+          <label className="label" htmlFor="size">{word ? (inKg ? `Mỗi ${word} mấy ký` : `Cỡ một ${word}`) : "Cỡ"}</label>
+          <input id="size" name="size" className="input" maxLength={LIMITS.pack - 8} defaultValue={was.size} placeholder={inKg ? "50 ký" : kind === "thuoc" ? "100 ml" : "Không bắt buộc"} />
         </div>
         <div>
           <label className="label" htmlFor="code">Mã hàng</label>

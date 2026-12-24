@@ -67,7 +67,7 @@ N01;Phân gói lạ;Phân bón;Gói;50000;2 tấn;;
 `;
 const pre = await send("nhap-hang.csv", CSV);
 ok("1 đổi 10 tấn ra 200 bao, hiện giá nhập, kho mới", pre.includes("Nhập 200 bao (10 tấn) giá 200.000đ, kho thành 200 bao (10 tấn)"), pre);
-ok("1 không có ký thì báo, không đoán", /Quy cách chưa ghi mấy ký/.test(pre));
+ok("1 không có ký thì báo, không đoán", /Chưa ghi mỗi bao mấy ký/.test(pre));
 ok("1 tổng tiền nhập", (await d.getByTestId("stock-sum").innerText()).includes("66.600.000đ"), await d.getByTestId("stock-sum").innerText());
 await shot(d, "01-coi-lai-nhap");
 const done = await save();
@@ -90,6 +90,19 @@ is("2 tải về gửi lại: giữ như cũ hết", await d.getByTestId("count-
 const b0 = sql(`select id from supply_products where owner_id='${did}' and code='U01'`);
 is("2 cùng một mã thì máy chủ không cộng hai lần", [1, 2].map(() => asUser(did, `select receive_stock('11111111-1111-4111-8111-111111111111', '[{"id":"${b0}","add":5}]', null, null, false)`)).join() + stock("U01"), "ok,done45");
 is("2 bỏ lần nhập ghi nhầm", asUser(did, `select undo_receive('11111111-1111-4111-8111-111111111111')`) + stock("U01"), "ok40");
+
+// Ghi theo bao, theo chai: phân mỗi bao 50 ký, thuốc đếm chai
+const units = await send("bao-chai.csv", "Tên hàng;Nhóm;Đơn vị;Mỗi bao, chai (ký, ml);Số lượng nhập\nPhân NPK Đầu Trâu;;Bao;50;30\nThuốc sâu Lạ;Trừ sâu;Chai;100 ml;100\nThuốc rầy Lạ;Trừ rầy;;;200 chai\nPhân kali Nga;;;50kg;20\nPhân lân Lạ;;Bao;;10\n");
+ok("2 phân tính bao ra ký, thuốc tính chai", ["Nhập 30 bao (1,5 tấn)", "Nhập 100 chai", "Nhập 200 chai", "Nhập 20 bao (1 tấn)"].every((x) => units.includes(x)), units);
+ok("2 bao chưa ghi ký thì nhắc", units.includes("Chưa ghi mỗi bao mấy ký"), units);
+await shot(d, "10-bao-chai");
+await save();
+is("2 lưu đơn vị và cỡ", sql(`select string_agg(coalesce(p.pack,'')||'='||s.qty::float8||' '||coalesce(p.grp,''), ', ' order by p.name) from supply_products p join supply_stock s on s.product_id=p.id where p.owner_id='${did}' and p.code is null`), "Bao 50kg=20 kali, Bao=10 lan, Bao 50 ký=30 npk, Chai=200 sau, Chai 100 ml=100 sau");
+await d.goto(BASE + "/cua-hang/kho");
+await d.getByTestId("stock-group").first().waitFor();
+ok("2 kho đếm thuốc theo chai, gói", (await d.getByTestId("stock-group").filter({ hasText: "Thuốc trừ sâu" }).innerText()).includes("300 chai"), await d.getByTestId("stock-group").allInnerTexts().then((x) => x.join()));
+await shot(d, "11-kho-bao-chai");
+sql(`delete from supply_products where owner_id='${did}' and code is null; delete from stock_batches where owner_id='${did}' and note like '%bao-chai%'`);
 
 // 3. Bán: ông A mua 10 bao, bớt giá, trả một phần, cửa hàng chở
 await d.goto(BASE + "/cua-hang/ban/moi");
@@ -192,15 +205,17 @@ await shot(d, "05-so-ban");
 await d.goto(BASE + "/cua-hang/kho");
 await d.getByTestId("stock-group").first().waitFor();
 const lan = (await d.getByTestId("stock-group").filter({ hasText: "Phân lân" }).innerText()).replace(/\s+/g, " ");
-ok("5 nhập 10 tấn, bán 1,5 tấn, còn 8,5 tấn", lan.includes("Nhập 10 tấn Bán 1,5 tấn Còn 8,5 tấn"), lan);
+ok("5 nhập 10 tấn, bán 1,5 tấn, còn 8,5 tấn", lan.includes("Nhập 200 bao (10 tấn) Bán 30 bao (1,5 tấn) Còn 170 bao (8,5 tấn)"), lan);
 ok("5 hàng trong kho đáng giá bao nhiêu", (await d.getByTestId("stock-value").innerText()).includes("57,8 triệu"), await d.getByTestId("stock-value").innerText());
 await shot(d, "06-kho");
 const item = d.getByTestId("stock-item").filter({ hasText: "Kali Canada" });
 await item.getByRole("button", { name: /Nhập thêm, đếm lại/ }).click();
+await d.getByRole("dialog").locator("input[name=qty]").fill("40");
+ok("5 nhập trên điện thoại: mặc định tính bao", (await d.getByRole("dialog").innerText()).replace(/\s+/g, " ").includes("Kho thành 40 bao (2 tấn)"), await d.getByRole("dialog").innerText());
+await shot(d, "07-nhap-them");
 await d.getByRole("dialog").getByRole("button", { name: "Tấn" }).click();
 await d.getByRole("dialog").locator("input[name=qty]").fill("1,5");
 ok("5 nhập trên điện thoại: đọc lại 30 bao", (await d.getByRole("dialog").innerText()).includes("Kho thành 30 bao"), await d.getByRole("dialog").innerText());
-await shot(d, "07-nhap-them");
 await d.getByRole("dialog").getByRole("button", { name: "Lưu" }).click();
 await d.getByText("Đã nhập thêm 30 bao").waitFor();
 is("5 kho có lại thì tự báo còn hàng", stock("K01") + sql(`select in_stock from supply_products where owner_id='${did}' and code='K01'`), "30t");
