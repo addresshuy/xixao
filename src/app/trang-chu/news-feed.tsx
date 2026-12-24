@@ -1,5 +1,7 @@
-import { Ico } from "@/components/ico";
-import { contactPhone } from "@/lib/help";
+import { AuthorRow } from "@/components/author-row";
+import { DealButton } from "@/components/deal-button";
+import { KindBand, type BandKind } from "@/components/kind-band";
+import { contactPhone, postedByLine } from "@/lib/help";
 import Link from "next/link";
 import { loadSpots } from "@/lib/lich";
 import { loadMyCalls } from "@/lib/lich-ban";
@@ -8,11 +10,11 @@ import { JOB_COLUMNS, JobCard, type Job } from "@/components/job-card";
 import { ListingCard, RequestCard } from "@/components/listing-card";
 import { PostCard } from "@/components/post-card";
 import { todayVN } from "@/lib/constants";
-import { AUTHOR_COLUMNS, NEAR_KM, POST_COLUMNS, POST_KINDS, type Author, type Post } from "@/lib/feed";
+import { AUTHOR_COLUMNS, NEAR_KM, POST_COLUMNS, POST_KINDS, timeAgo, type Author, type Post } from "@/lib/feed";
 import { formatDistance, rankByProximity, type Place } from "@/lib/geo";
-import { LISTING_COLUMNS, REQUEST_COLUMNS, type BuyRequest, type Listing } from "@/lib/market";
+import { formatQty, LISTING_COLUMNS, REQUEST_COLUMNS, type BuyRequest, type Listing } from "@/lib/market";
 import { activeMood } from "@/lib/moods";
-import { formatRating } from "@/lib/specialties";
+import { loadReactions } from "@/lib/reactions";
 import type { createClient } from "@/lib/supabase/server";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -31,8 +33,8 @@ type FeedJob = Job & {
   owner_id: string;
   owner: { full_name: string | null; phone: string | null; mood: string | null; mood_note: string | null; mood_at: string | null; rating_avg: number | null; rating_count: number | null } | null;
 };
-type FeedListing = Listing & { owner: { full_name: string | null; rating_avg: number | null; rating_count: number | null; expert: boolean } | null };
-type FeedRequest = BuyRequest & { buyer: { full_name: string | null; rating_avg: number | null; rating_count: number | null } | null };
+type FeedListing = Listing & { owner: { full_name: string | null; phone: string | null; rating_avg: number | null; rating_count: number | null; expert: boolean } | null };
+type FeedRequest = BuyRequest & { buyer: { full_name: string | null; phone: string | null; rating_avg: number | null; rating_count: number | null } | null };
 type FeedPost = Post & { author: Author | null };
 
 type Item =
@@ -88,7 +90,7 @@ export async function NewsFeed({
     want("ban")
       ? supabase
           .from("produce_listings")
-          .select(`${LISTING_COLUMNS}, owner:profiles!produce_listings_owner_id_fkey(full_name, rating_avg, rating_count, expert)`)
+          .select(`${LISTING_COLUMNS}, owner:profiles!produce_listings_owner_id_fkey(full_name, phone, rating_avg, rating_count, expert)`)
           .eq("status", "open")
           .neq("owner_id", viewer.id)
           .gte("ready_from", todayVN(-60))
@@ -98,7 +100,7 @@ export async function NewsFeed({
     want("mua")
       ? supabase
           .from("buy_requests")
-          .select(`${REQUEST_COLUMNS}, buyer:profiles!buy_requests_buyer_id_fkey(full_name, rating_avg, rating_count)`)
+          .select(`${REQUEST_COLUMNS}, buyer:profiles!buy_requests_buyer_id_fkey(full_name, phone, rating_avg, rating_count)`)
           .eq("status", "open")
           .neq("buyer_id", viewer.id)
           .order("created_at", { ascending: false })
@@ -147,17 +149,20 @@ export async function NewsFeed({
   const visible = shown.slice(0, PAGE * pages);
 
   const spots = await loadSpots(supabase, visible.filter((r) => r.item.kind === "viec").map((r) => r.item.row.id as string));
-  // Bài mình đã bấm Hay (nút Hay trên thẻ sáng lên)
-  const postIds = visible.filter((r) => r.item.kind === "post").map((r) => r.item.row.id as string);
-  const { data: likedRows } = postIds.length
-    ? await supabase.from("post_likes").select("post_id").eq("user_id", viewer.id).in("post_id", postIds)
-    : { data: [] };
-  const liked = new Set((likedRows ?? []).map((x) => x.post_id as string));
+  const { mine: liked, counts } = await loadReactions(supabase, viewer.id, visible.filter((r) => r.item.kind === "post").map((r) => r.item.row.id as string));
 
-  const tag = (icon: string, text: string) => (
-    <p className="mb-1 flex items-center gap-1 text-sm font-semibold text-stone-600">
-      <span aria-hidden><Ico e={icon} /></span> {text}
-    </p>
+  /** Đầu thẻ: dải màu loại tin, rồi người đăng có ảnh và sao. */
+  const head = (
+    kind: BandKind,
+    at: string,
+    id: string,
+    who: { full_name: string | null; rating_avg: number | null; rating_count: number | null } | null,
+    extra: { shownName?: string | null; meta?: string | null; expert?: boolean },
+  ) => (
+    <>
+      <KindBand kind={kind} right={timeAgo(at)} />
+      <AuthorRow id={id} name={who?.full_name} avg={who?.rating_avg} count={who?.rating_count} {...extra} />
+    </>
   );
 
   return (
@@ -173,12 +178,10 @@ export async function NewsFeed({
           const j = it.row;
           return (
             <li key={`v${j.id}`} data-kind="viec">
-              {tag("👷", "Cần người làm")}
               <JobCard
                 job={j}
                 distance={distance}
-                ownerName={j.owner?.full_name}
-                ownerRating={formatRating(j.owner?.rating_avg, j.owner?.rating_count)}
+                head={head("viec", it.at, j.owner_id, j.owner, { shownName: postedByLine(j.owner?.full_name, j.for_name), meta: j.commune })}
                 ownerMood={activeMood(j.owner)}
                 spotsLeft={spots.get(j.id)}
               >
@@ -191,14 +194,22 @@ export async function NewsFeed({
           const l = it.row;
           return (
             <li key={`b${l.id}`} data-kind="ban">
-              {tag("🧺", "Bán nông sản")}
               <ListingCard
                 l={l}
                 distance={distance}
-                ownerName={l.owner?.full_name}
-                ownerRating={formatRating(l.owner?.rating_avg, l.owner?.rating_count)}
-                ownerExpert={!!l.owner?.expert}
-              />
+                head={head("ban", it.at, l.owner_id, l.owner, { shownName: postedByLine(l.owner?.full_name, l.for_name), meta: l.commune, expert: !!l.owner?.expert && !l.for_name })}
+              >
+                <DealButton
+                  buying
+                  href={`/cho/${l.id}`}
+                  toId={l.owner_id}
+                  phone={contactPhone(l.for_phone, l.owner?.phone)}
+                  name={l.for_name ?? l.owner?.full_name}
+                  listing={l.id}
+                  lot={`${[l.crop_label, l.variety].filter(Boolean).join(" ")}, ${formatQty(l.quantity_kg)}`}
+                  canOffer={viewer.role === "buyer"}
+                />
+              </ListingCard>
             </li>
           );
         }
@@ -206,15 +217,27 @@ export async function NewsFeed({
           const r = it.row;
           return (
             <li key={`m${r.id}`} data-kind="mua">
-              {tag("🛻", "Thương lái cần mua")}
-              <RequestCard r={r} distance={distance} buyerName={r.buyer?.full_name} buyerRating={formatRating(r.buyer?.rating_avg, r.buyer?.rating_count)} />
+              <RequestCard r={r} distance={distance} head={head("mua", it.at, r.buyer_id, r.buyer, { meta: r.commune })}>
+                {viewer.role !== "buyer" && (
+                  <DealButton
+                    buying={false}
+                    href={`/cho/can-mua/${r.id}`}
+                    toId={r.buyer_id}
+                    phone={r.buyer?.phone ?? null}
+                    name={r.buyer?.full_name}
+                    request={r.id}
+                    lot={`${[r.crop_label, r.variety].filter(Boolean).join(" ")}, ${formatQty(r.quantity_kg)}`}
+                    canOffer={viewer.role === "farmer"}
+                  />
+                )}
+              </RequestCard>
             </li>
           );
         }
         const p = it.row;
         return (
           <li key={`p${p.id}`} data-kind={p.kind}>
-            <PostCard p={p} author={p.author} distance={distance} liked={liked.has(p.id)} />
+            <PostCard p={p} author={p.author} distance={distance} mine={p.author_id === viewer.id} liked={liked.get(p.id) ?? null} counts={counts.get(p.id)} />
           </li>
         );
       })}

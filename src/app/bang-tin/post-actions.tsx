@@ -3,28 +3,35 @@
 import { Ico } from "@/components/ico";
 import { useEffect, useOptimistic, useRef, useState, startTransition } from "react";
 import Link from "next/link";
-import { postPhotoUrl, timeAgo } from "@/lib/feed";
+import { postPhotoUrl, timeAgo, type PostKind } from "@/lib/feed";
+import type { ReactionCounts, ReactionKey } from "@/lib/reactions";
 import { loadComments, toggleLike, type SheetComment } from "./actions";
 import { CommentForm } from "./[id]/parts";
+import { ReactionBar } from "./reaction-bar";
 
 /**
- * Hàng nút dưới thẻ bài trên bảng tin: bấm "Hay" ngay tại chỗ, bấm "Bình luận" mở khung từ dưới lên
- * (xem bình luận + viết), không chuyển trang.
+ * Hàng nút dưới thẻ bài trên bảng tin: khen ngay tại chỗ, bấm "Trả lời" / "Bình luận" mở khung từ dưới lên
+ * (xem bình luận + viết), không chuyển trang. Câu hỏi: nút Trả lời to nhất. Khoe mùa: hàng hình khen nhỏ.
  */
 export function PostActions({
   postId,
+  kind,
   likes,
   comments,
   liked,
-  question,
+  counts,
 }: {
   postId: string;
+  kind: PostKind;
   likes: number;
   comments: number;
-  liked: boolean;
-  question: boolean;
+  /** Lời khen của mình cho bài này. */
+  liked: ReactionKey | null;
+  /** Số người khen từng kiểu (bài khoe mùa). */
+  counts?: ReactionCounts;
 }) {
-  const [like, setLike] = useOptimistic({ on: liked, n: likes });
+  const question = kind === "hoi";
+  const [like, setLike] = useOptimistic({ on: !!liked, n: likes });
   const [count, setCount] = useState(comments);
   const [open, setOpen] = useState(false);
   const [list, setList] = useState<SheetComment[] | null>(null);
@@ -55,28 +62,39 @@ export function PostActions({
     });
   };
 
+  const show = () => {
+    setOpen(true);
+    void reload();
+  };
+  const small = "flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 font-bold active:scale-95";
+  const hay = (
+    <button type="button" onClick={press} aria-pressed={like.on} className={`${small} ${like.on ? "bg-mint text-brand-dark ring-2 ring-brand" : "text-stone-700"}`}>
+      <Ico e="👍" /> Hay{like.n ? ` (${like.n})` : ""}
+    </button>
+  );
+
   return (
     <>
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={press}
-          aria-pressed={like.on}
-          className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl font-bold ${like.on ? "bg-brand text-white" : "bg-mint text-brand-dark"}`}
-        >
-          <Ico e="👍" /> Hay{like.n ? ` (${like.n})` : ""}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setOpen(true);
-            void reload();
-          }}
-          className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-mint font-bold text-brand-dark"
-        >
-          <Ico e="💬" /> {count ? `${count} ${word}` : question ? "Trả lời" : "Bình luận"}
-        </button>
-      </div>
+      {kind === "khoe_mua" ? (
+        <ReactionBar postId={postId} mine={liked} counts={counts ?? {}}>
+          <button type="button" onClick={show} className={`${small} px-2! text-stone-700`} aria-label={count ? `${count} ${word}` : "Bình luận"}>
+            <Ico e="💬" /> {count || "Chat"}
+          </button>
+        </ReactionBar>
+      ) : (
+        <div className="flex items-center gap-2">
+          {hay}
+          {question ? (
+            <button type="button" onClick={show} className="btn-primary flex-1">
+              <Ico e="💬" /> {count ? `Trả lời (${count})` : "Trả lời giúp"}
+            </button>
+          ) : (
+            <button type="button" onClick={show} className={`${small} ml-auto text-stone-700`}>
+              <Ico e="💬" /> {count ? `${count} ${word}` : "Bình luận"}
+            </button>
+          )}
+        </div>
+      )}
 
       <dialog
         ref={dialog}

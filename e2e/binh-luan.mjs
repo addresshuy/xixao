@@ -67,7 +67,7 @@ for (const where of ["/trang-chu", "/bang-tin?xa=tat-ca"]) {
     ok("Ô viết được xoá", (await sheet.locator("textarea[name=body]").inputValue()) === "");
     ok("Lưu vào DB", sql(`select count(*) from post_comments where post_id='${P}' and author_id='${wid}'`) === "1");
     await W.getByRole("button", { name: "Đóng" }).click();
-    ok("Đóng khung, số trả lời cập nhật", await seen(card.getByRole("button", { name: "2 trả lời" })));
+    ok("Đóng khung, số trả lời cập nhật", await seen(card.getByRole("button", { name: "Trả lời (2)" })));
   } else {
     ok("Bảng tin thấy 2 trả lời", await seen(sheet.getByText("test-bl Thiếu đạm đó, bón thêm urê")));
     await W.keyboard.press("Escape");

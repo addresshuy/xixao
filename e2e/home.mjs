@@ -32,7 +32,8 @@ sql(`insert into jobs (owner_id, job_type, work_date, commune, district, lat, ln
 sql(`insert into jobs (owner_id, job_type, work_date, commune, district, lat, lng, note) values ('${F}','gat_lua',current_date+2,'Xa Lắm','Xa',11.2,106.8,'test-home việc xa')`);
 sql(`insert into produce_listings (owner_id, crop, crop_label, quantity_kg, ready_from, commune, district, lat, lng, note, price_per_kg, created_at) values ('${E}','xoai','Xoài',800,current_date,'Phú Hưng','Châu Thành',10.35,105.95,'test-home xoài', 25000, now()-interval '2 hours')`);
 sql(`insert into buy_requests (buyer_id, crop, crop_label, quantity_kg, need_from, commune, district, lat, lng, note, created_at) values ('${B}','lua','Lúa',5000,current_date,'Tân Phú','Châu Thành',10.32,105.92,'test-home cần lúa', now()-interval '1 hour')`);
-sql(`insert into posts (author_id, kind, body, commune, district, lat, lng) values ('${E}','hoi','test-home lúa vàng lá là bị gì','Phú Hưng','Châu Thành',10.35,105.95)`);
+sql(`insert into posts (author_id, kind, body, commune, district, lat, lng, crop, crop_label, pest_key) values ('${E}','hoi','test-home lúa vàng lá là bị gì','Phú Hưng','Châu Thành',10.35,105.95,'lua','Lúa','dao-on')`);
+sql(`insert into posts (author_id, kind, body, commune, district, lat, lng, created_at) values ('${F}','khoe_mua','test-home vụ này trúng 1 tấn 1 một công, bà con ơi','Tân Phú','Châu Thành',10.3,105.9, now()-interval '30 minutes')`);
 
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 async function session(phone) {
@@ -65,6 +66,28 @@ try {
   ok("Mới nhất lên trước", order.indexOf("hoi") < order.indexOf("mua") && order.indexOf("mua") < order.indexOf("ban") && order.indexOf("ban") < order.indexOf("viec"), order.join(","));
   ok("Không hiện việc ở xa", !k.some((x) => x.includes("việc xa")));
   ok("Việc có nút Gọi", (await feed(p).locator("li[data-kind=viec]", { hasText: "test-home việc gần" }).getByRole("link", { name: "Gọi", exact: true }).count()) === 1);
+  // Mỗi loại tin một dải màu riêng, có người đăng kèm sao, và nút đúng việc của loại tin đó
+  const li = (kind, text) => feed(p).locator(`li[data-kind=${kind}]`, { hasText: text });
+  const band = async (kind, text) => (await li(kind, text).getByTestId("kind-band").innerText()).split("\n")[0];
+  const bands = [await band("viec", "test-home việc gần"), await band("ban", "Xoài"), await band("mua", "Cần mua Lúa"), await band("hoi", "test-home"), await band("khoe_mua", "test-home")];
+  ok("Dải đầu thẻ ghi đúng loại tin", bands.join("|") === "Cần người làm|Bán nông sản|Cần mua|Hỏi bà con|Khoe mùa", bands.join("|"));
+  const who = li("khoe_mua", "test-home").getByTestId("author-row"), who2 = li("hoi", "test-home").getByTestId("author-row");
+  ok("Có ảnh đại diện và sao của người đăng", (await who.locator("img").getAttribute("src")).includes("avatar-nam") && /trên 5 sao/.test(await who.innerText()) && (await who2.locator("img").getAttribute("src")).includes("avatar-nu") && /Chưa có sao/.test(await who2.innerText()), await who.innerText());
+  ok("Câu hỏi chưa có ảnh: hiện ảnh mẫu, ghi rõ là ảnh mẫu", /Ảnh mẫu Đạo ôn/i.test(await li("hoi", "test-home").getByTestId("sample-photo").innerText()));
+  const sale = li("ban", "Xoài").first();
+  await sale.getByRole("button", { name: "Mua", exact: true }).click();
+  ok("Bấm Mua hiện Gọi, Zalo tại chỗ", (await sale.getByRole("link", { name: "Gọi", exact: true }).getAttribute("href")).startsWith("tel:+84") && (await sale.getByRole("link", { name: "Zalo" }).count()) === 1 && p.url().endsWith("/trang-chu"));
+  ok("Tin cần mua có nút Tôi có hàng bán", (await li("mua", "Cần mua Lúa").first().getByRole("button", { name: "Tôi có hàng bán" }).count()) === 1);
+  const brag = li("khoe_mua", "test-home").getByTestId("reactions");
+  const icons = () => sql("select coalesce(string_agg(l.icon, ','), '-') || ' ' || max(p.like_count) from posts p left join post_likes l on l.post_id=p.id where p.body like 'test-home vụ này%'");
+  const tap = async (name, want) => {
+    await brag.getByRole("button", { name }).click();
+    for (let i = 0; i < 40 && icons() !== want; i++) await p.waitForTimeout(100);
+    return icons();
+  };
+  ok("Khoe mùa: khen Mát tay", (await tap(/^Mát tay/, "mat_tay 1")) === "mat_tay 1", icons());
+  ok("Bấm hình khác thì đổi, không cộng thêm", (await tap(/^Trúng mùa/, "trung_mua 1")) === "trung_mua 1" && (await brag.getByText("Bạn khen: Trúng mùa").count()) === 1, icons());
+  ok("Bấm lại thì bỏ khen", (await tap(/^Trúng mùa/, "- 0")) === "- 0", icons());
   ok("Dải giá hôm nay", await p.locator("[data-testid=home-prices]:visible").first().isVisible());
   // Hàng thẻ trượt ngang: có thẻ sâu bệnh, bấm nút qua thẻ sau, kéo chuột không mở nhầm thẻ
   const slide = p.locator("[data-testid=info-row]:visible");

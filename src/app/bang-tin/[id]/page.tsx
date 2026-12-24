@@ -3,7 +3,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
+import { AuthorRow } from "@/components/author-row";
 import { ExpertBadge } from "@/components/expert-badge";
+import { KindBand } from "@/components/kind-band";
 import { Loading } from "@/components/loading";
 import { ReportButton } from "@/components/report-button";
 import { ShareButton } from "@/components/share-button";
@@ -24,9 +26,11 @@ import {
   type Post,
 } from "@/lib/feed";
 import { findPest } from "@/lib/pests";
+import { loadReactions } from "@/lib/reactions";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { deleteComment, deletePost, toggleLike } from "../actions";
 import { loadTips } from "../data";
+import { ReactionBar } from "../reaction-bar";
 import { CommentForm, SolveButton } from "./parts";
 
 type PostRow = Post & { author: Author | null };
@@ -56,14 +60,14 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
   const p = data as unknown as PostRow | null;
   if (!p) notFound();
 
-  const [{ data: cdata }, { data: liked }, { data: tip }] = await Promise.all([
+  const [{ data: cdata }, { mine: likes, counts }, { data: tip }] = await Promise.all([
     supabase
       .from("post_comments")
       .select(`${COMMENT_COLUMNS}, author:profiles!post_comments_author_id_fkey(${AUTHOR_COLUMNS})`)
       .eq("post_id", id)
       .order("created_at", { ascending: true })
       .limit(300),
-    supabase.from("post_likes").select("post_id").eq("post_id", id).eq("user_id", userId).maybeSingle(),
+    loadReactions(supabase, userId, [id]),
     supabase.from("community_tips").select("id, title").eq("post_id", id).eq("status", "ok").maybeSingle(),
   ]);
   // Câu đã giải quyết lên đầu, rồi câu của Nông dân giỏi, rồi theo thời gian
@@ -72,6 +76,7 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
     .sort((a, b) => Number(b.is_solution) - Number(a.is_solution) || Number(!!b.author?.expert) - Number(!!a.author?.expert) || a.created_at.localeCompare(b.created_at));
 
   const mine = p.author_id === userId;
+  const liked = likes.get(id) ?? null;
   const isQuestion = p.kind === "hoi";
   const k = postKind(p.kind);
   const crop = cropLabelOf(p);
@@ -100,13 +105,8 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
 
       <article className="card flex flex-col gap-3">
         <h1 className="sr-only">{k.label}: {defaultTitle}</h1>
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-lg leading-tight"><Name a={p.author} /></p>
-            <p className="text-stone-600">{[p.author?.commune ?? p.commune, timeAgo(p.created_at)].filter(Boolean).join(", ")}</p>
-          </div>
-          <span className="tag shrink-0"><Ico e={k.icon} /> {k.label}</span>
-        </div>
+        <KindBand kind={p.kind} right={timeAgo(p.created_at)} />
+        <AuthorRow id={p.author_id} name={p.author?.full_name} avg={p.author?.rating_avg} count={p.author?.rating_count} expert={p.author?.expert} meta={p.author?.commune ?? p.commune} mine={mine} />
         {(crop || pest || p.status !== "open") && (
           <div className="flex flex-wrap gap-2">
             {crop && <span className="tag">{crop}</span>}
@@ -122,7 +122,9 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
             <img src={postPhotoUrl(ph)} alt={`Ảnh ${i + 1}`} className="w-full rounded-2xl object-cover" />
           </a>
         ))}
-        <div className="grid grid-cols-2 gap-2">
+        {p.kind === "khoe_mua" && <ReactionBar postId={p.id} mine={liked} counts={counts.get(id) ?? {}} />}
+        <div className={`grid gap-2 ${p.kind === "khoe_mua" ? "" : "grid-cols-2"}`}>
+          {p.kind !== "khoe_mua" && (
           <form action={toggleLike}>
             <input type="hidden" name="post_id" value={p.id} />
             <input type="hidden" name="on" value={liked ? "0" : "1"} />
@@ -130,6 +132,7 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
               <Ico e="👍" /> Hay ({p.like_count})
             </button>
           </form>
+          )}
           <ShareButton title="Xì Xào" text={shareText} path={`/bang-tin/${p.id}`} />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
