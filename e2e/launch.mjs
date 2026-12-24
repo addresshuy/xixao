@@ -123,6 +123,16 @@ const anonRead = await fetch("http://127.0.0.1:54321/rest/v1/app_errors?select=i
 ok("Khách không đọc được lỗi", (await anonRead.json()).length === 0);
 
 await p.goto(BASE + "/ho-so");
+// Đơn có ảnh trả tiền: xoá tài khoản thì ảnh trong kho riêng cũng phải mất
+const ME = sql("select id from profiles where phone='84900000001'");
+const BUYER = sql("select id from profiles where phone='84900000002'");
+const LOT = sql(`insert into produce_listings (owner_id, crop, crop_label, quantity_kg, ready_from, commune) values ('${ME}', 'lua', 'Lúa', 100, current_date, 'Tân Phú') returning id`);
+const DEAL = sql(`insert into produce_offers (listing_id, from_id, to_id, buyer_id, farmer_id, price_per_kg, quantity_kg, pickup_date, status) values ('${LOT}', '${BUYER}', '${ME}', '${BUYER}', '${ME}', 8000, 100, current_date, 'accepted') returning id`);
+const KEY = process.env.SUPABASE_SECRET_KEY;
+await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/receipts/${DEAL}/a.jpg`, { method: "POST", headers: { apikey: KEY, authorization: `Bearer ${KEY}`, "content-type": "image/jpeg" }, body: "anh" });
+sql(`insert into deal_payments (offer_id, amount, method, paid_on, photos) values ('${DEAL}', 5000, 'tien_mat', current_date, array['${DEAL}/a.jpg'])`);
+const receipts = () => sql(`select count(*) from storage.objects where bucket_id='receipts' and name='${DEAL}/a.jpg'`);
+ok("Ảnh trả tiền đã nằm trong kho", receipts() === "1");
 await p.getByText("Xoá tài khoản").first().click();
 await p.getByRole("button", { name: "Xoá vĩnh viễn" }).click();
 ok("Phải gõ XOÁ", await seen(p.getByText("Gõ chữ XOÁ vào ô để xác nhận.")));
@@ -130,6 +140,7 @@ await p.locator("#confirm:visible").fill("xóa");
 await p.getByRole("button", { name: "Xoá vĩnh viễn" }).click();
 await p.waitForURL(BASE + "/");
 ok("Xoá xong về trang đầu", true);
+ok("Ảnh trả tiền bị xoá theo", receipts() === "0", receipts());
 ok("Tài khoản và hồ sơ bị xoá", sql("select (select count(*) from auth.users where phone='84900000001') + (select count(*) from profiles where phone='84900000001')") === "0");
 
 ok("Không lỗi JS", errs.length === 0, errs.join(" | "));
