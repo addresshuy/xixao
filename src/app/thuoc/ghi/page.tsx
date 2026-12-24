@@ -11,6 +11,8 @@ import { pestsOf } from "@/lib/pests";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { DRUGS, drugsFor, FERTS, unitPrice } from "@/lib/thuoc";
 import { loadInputPrices } from "@/lib/thuoc-load";
+import { treats } from "@/lib/drug-search";
+import type { DrugItem, OwnDrug } from "./drug-picker";
 import { LogForm, type LogItem, type LogPlot } from "./log-form";
 
 type Sp = { loai?: string; mon?: string; cay?: string; benh?: string; thua?: string; sl?: string };
@@ -44,6 +46,16 @@ async function Content({ searchParams }: { searchParams: Promise<Sp> }) {
     cong: r.area != null ? Math.round(Number(r.area) * CONG_PER_UNIT[r.area_unit as keyof typeof CONG_PER_UNIT] * 10) / 10 : null,
     pests: pestsOf(r.crop).map((p) => ({ key: p.key, name: p.name, drugs: drugsFor(p).map((d) => d.key) })),
   }));
+  // Thuốc ngoài danh mục đã ghi trước đây, để lần sau chạm lại
+  const { data: past } = await supabase
+    .from("plot_inputs")
+    .select("item_label, unit, phi_days")
+    .eq("owner_id", userId)
+    .eq("item", "khac")
+    .order("created_at", { ascending: false })
+    .limit(50);
+  const own: OwnDrug[] = [...new Map((past ?? []).map((x) => [x.item_label as string, { name: x.item_label as string, unit: x.unit as string, phi: x.phi_days as number }])).values()];
+  const drugs: DrugItem[] = DRUGS.map((d) => ({ key: d.key, brand: d.brand, active: d.active, unit: d.unit, phi: d.phi, note: d.note, treats: treats(d) }));
   const prices = await loadInputPrices(supabase, { lat: profile.lat ?? null, lng: profile.lng ?? null, district: profile.district ?? null });
   const items: LogItem[] = [
     ...DRUGS.map((d) => ({ key: d.key, kind: "thuoc" as const, label: `${d.brand} (${d.active})`, unit: d.unit, price: unitPrice(d.key, prices).price, perCong: d.perCong, phi: d.phi })),
@@ -54,7 +66,7 @@ async function Content({ searchParams }: { searchParams: Promise<Sp> }) {
   const item = items.some((i) => i.key === sp.mon && i.kind === kind) ? sp.mon! : "";
   const pest = plot.pests.some((p) => p.key === sp.benh) ? sp.benh! : "";
   const qty = sp.sl && /^\d+([.,]\d)?$/.test(sp.sl) ? sp.sl : "";
-  return <LogForm plots={plots} items={items} today={todayVN()} init={{ plot: plot.id, kind, item, pest, qty }} />;
+  return <LogForm plots={plots} items={items} drugs={drugs} own={own} today={todayVN()} init={{ plot: plot.id, kind, item, pest, qty }} />;
 }
 
 export default function LogPage({ searchParams }: PageProps<"/thuoc/ghi">) {

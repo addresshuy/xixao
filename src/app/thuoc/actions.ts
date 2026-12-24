@@ -41,10 +41,16 @@ export async function logInput(_prev: FormState, formData: FormData): Promise<Fo
   const item = String(formData.get("item") ?? "");
   const drug = kind === "thuoc" ? findDrug(item) : null;
   const fert = kind === "phan" ? findFert(item) : null;
-  if (!drug && !fert) return { error: kind === "thuoc" ? "Chọn thuốc đã phun nhé." : "Chọn phân đã bón nhé." };
+  // Thuốc chưa có trong danh mục: tự ghi tên, loại bao bì, số ngày cách ly trên nhãn
+  const own = kind === "thuoc" && item === "khac";
+  const nameOnPack = String(formData.get("item_name") ?? "").trim().replace(/\s+/g, " ").slice(0, 60);
+  const phiRaw = String(formData.get("item_phi") ?? "").trim();
+  if (own && nameOnPack.length < 2) return { error: "Bạn ghi tên thuốc trên gói nhé." };
+  if ((own || (drug && formData.has("item_phi"))) && !(/^\d{1,3}$/.test(phiRaw) && Number(phiRaw) <= 120)) return { error: "Bạn ghi phun xong mấy ngày mới được thu, coi trên nhãn (từ 0 tới 120)." };
+  if (!drug && !fert && !own) return { error: kind === "thuoc" ? "Chọn thuốc đã phun nhé." : "Chọn phân đã bón nhé." };
   const qty = Number(String(formData.get("qty") ?? "").replace(",", "."));
   if (!Number.isFinite(qty) || qty <= 0 || qty > 100000) return { error: "Số lượng chưa đúng." };
-  const unit = drug ? drug.unit : "kg";
+  const unit = drug ? drug.unit : own ? (formData.get("item_unit") === "chai" ? "chai" : "gói") : "kg";
   const used = String(formData.get("used_on") ?? "");
   const today = todayVN();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(used) || used > today) return { error: "Ngày chưa đúng, không chọn ngày tới nhé." };
@@ -53,7 +59,9 @@ export async function logInput(_prev: FormState, formData: FormData): Promise<Fo
   const cost = costRaw ?? 0;
   const pestKey = String(formData.get("pest") ?? "");
   const pest = pestKey ? findPest(plot.crop, pestKey) : null;
-  const label = drug ? `${drug.brand} (${drug.active})` : fert!.name;
+  // Khớp theo hoạt chất (tên trên gói khác tên trong danh mục): không ghi nhầm sang tên thuốc khác
+  const byActive = !!drug && formData.has("item_name");
+  const label = own ? nameOnPack : drug ? (byActive ? (nameOnPack ? `${nameOnPack.slice(0, 40)} (${drug.active})` : `Thuốc ${drug.active}`) : `${drug.brand} (${drug.active})`) : fert!.name;
 
   let costId: string | null = null;
   if (cost > 0) {
@@ -74,7 +82,7 @@ export async function logInput(_prev: FormState, formData: FormData): Promise<Fo
     qty: Math.round(qty * 10) / 10,
     unit,
     cost,
-    phi_days: drug?.phi ?? 0,
+    phi_days: kind === "thuoc" && phiRaw ? Number(phiRaw) : (drug?.phi ?? 0),
     used_on: used,
     public: formData.get("public") === "on",
     cost_id: costId,

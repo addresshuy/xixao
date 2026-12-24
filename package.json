@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "doc-chu": "node scripts/chep-doc-chu.mjs",
+    "predev": "npm run doc-chu",
     "dev": "next dev",
+    "prebuild": "npm run doc-chu",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -14,12 +17,14 @@
     "@anthropic-ai/sdk": "^1.20.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "@tesseract.js-data/vie": "^1.0.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.95.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-leaflet": "^5.0.0",
+    "tesseract.js": "^7.0.0",
     "web-push": "^3.6.7"
   },
   "devDependencies": {

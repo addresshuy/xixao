@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# bộ đọc chữ trên ảnh, chép từ node_modules lúc build (scripts/chep-doc-chu.mjs)
+/public/doc-chu
