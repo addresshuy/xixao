@@ -5,7 +5,7 @@ import type { createClient } from "@/lib/supabase/server";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-/** Đầu trang chợ: tiêu đề, 2 tab (Hàng đang bán / Thương lái cần mua), bảng giá, nút đăng tin. */
+/** Đầu trang chợ: tiêu đề, 3 tab (nông sản đang bán, thương lái cần mua, vật tư của đại lý), bảng giá, nút đăng tin. */
 export async function MarketTop({
   supabase,
   role,
@@ -17,7 +17,7 @@ export async function MarketTop({
   role: string;
   lat?: number | null;
   lng?: number | null;
-  tab: "ban" | "mua";
+  tab: "ban" | "mua" | "vattu";
 }) {
   // Trang theo nông sản đã có giá trên từng thẻ: chỉ trang Cần mua còn dải giá
   const { data } = supabase ? await supabase.rpc("market_prices", { p_lat: lat ?? null, p_lng: lng ?? null, p_km: 50, p_days: 30 }) : { data: null };
@@ -28,8 +28,8 @@ export async function MarketTop({
   return (
     <>
       <header className="flex items-end justify-between gap-3">
-        <h1 className="text-3xl font-extrabold text-brand">{role === "buyer" && tab === "ban" ? "Tìm hàng" : "Chợ nông sản"}</h1>
-        {(role === "farmer" || role === "buyer") && (
+        <h1 className="text-3xl font-extrabold text-brand">{tab === "vattu" ? "Vật tư nhà nông" : role === "buyer" && tab === "ban" ? "Tìm hàng" : "Chợ nông sản"}</h1>
+        {(role === "farmer" || role === "buyer") && tab !== "vattu" && (
           <Link href="/cho/cua-toi" className="shrink-0 rounded-full bg-mint px-4 py-2 font-semibold text-brand-dark">
             <Ico e="📦" /> Đơn của tôi
           </Link>
@@ -38,10 +38,13 @@ export async function MarketTop({
 
       <nav className="flex gap-1 rounded-full bg-mint p-1" aria-label="Xem">
         <Link href="/cho" className={tabCls(tab === "ban")} aria-current={tab === "ban" ? "page" : undefined}>
-          <Ico e="🧺" /> Nông sản
+          Nông sản
         </Link>
         <Link href="/cho/can-mua" className={tabCls(tab === "mua")} aria-current={tab === "mua" ? "page" : undefined}>
-          <Ico e="🛻" /> Cần mua
+          Cần mua
+        </Link>
+        <Link href="/cho/vat-tu" className={tabCls(tab === "vattu")} aria-current={tab === "vattu" ? "page" : undefined}>
+          Vật tư
         </Link>
       </nav>
 
@@ -78,12 +81,12 @@ export async function MarketTop({
       </section>
       )}
 
-      {role === "farmer" && (
+      {role === "farmer" && tab !== "vattu" && (
         <Link href="/cho/ban" className="btn-primary">
           <Ico e="🧺" /> Đăng bán nông sản
         </Link>
       )}
-      {role === "buyer" && (
+      {role === "buyer" && tab !== "vattu" && (
         <Link href="/cho/can-mua/moi" className="btn-primary">
           <Ico e="🛻" /> Đăng tin cần mua
         </Link>

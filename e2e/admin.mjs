@@ -37,7 +37,7 @@ const SJ = sql(`insert into jobs (owner_id, job_type, work_date, commune, lat, l
 // 1. Người làm báo cáo tin
 const w = await session("0987654321"); cur = w;
 // Báo cáo nằm ở trang chi tiết tin: chạm card để mở
-await w.locator("article").filter({ hasText: "test-scam" }).locator("a").first().click();
+await w.locator("article").filter({ hasText: "test-scam" }).locator("a[href^='/viec/']").first().click();
 await w.waitForURL(/\/viec\//);
 const card = w.locator("main");
 await card.getByText("Báo tin xấu").click();

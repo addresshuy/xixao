@@ -2,7 +2,7 @@
  * Phiên bản Điều khoản + Chính sách. Đổi nội dung quan trọng thì tăng phiên bản:
  * người dùng phải đồng ý lại ở lần đăng nhập sau.
  */
-export const TERMS_VERSION = "2026-12-24-2";
+export const TERMS_VERSION = "2026-12-24-3";
 
 /** Thông tin đơn vị vận hành, đặt trên Vercel. Chưa đặt thì hai trang ghi rõ app đang chạy thử. */
 export const OPERATOR = {

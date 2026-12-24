@@ -84,10 +84,15 @@ export async function saveProfile(
     update.license_no = text(formData.get("license_no"), 40);
     delete update.price_note;
   }
+  if (role === "dealer") delete update.price_note;
 
   const { error } = await supabase.from("profiles").update(update).eq("id", userId);
   if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
 
+  if (role === "dealer") {
+    const { data: shop } = await supabase.from("shops").select("owner_id").eq("owner_id", userId).maybeSingle();
+    redirect(shop ? "/cua-hang" : "/cua-hang/thong-tin");
+  }
   if (role === "hauler") redirect(current?.haul_vehicle ? "/xe-cho" : "/xe-cho/xe-cua-toi");
   if (role === "buyer" && current?.buy_truck == null) redirect("/ho-so/xe-thu-mua");
   redirect(role === "buyer" ? "/cho" : "/trang-chu");

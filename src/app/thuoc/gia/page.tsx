@@ -111,6 +111,7 @@ async function Content({ searchParams }: { searchParams: Promise<{ mon?: string;
         </>
       )}
 
+      <Link href={`/cho/vat-tu?q=${encodeURIComponent(item.label)}`} className="btn-line"><Ico e="🏪" /> Coi đại lý đang bán {item.label}</Link>
       {canReport && <InputReportForm key={item.key} item={item.key} label={item.label} unit={item.unit} />}
       <p className="text-sm text-stone-600">Giá do bà con báo sau khi mua, không phải đại lý tự đăng. Không hiện tên người báo.</p>
     </>

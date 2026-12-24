@@ -14,7 +14,7 @@ import {
  */
 const MAP: Record<string, LucideIcon> = {
   "🧺": ShoppingBasket, "✅": CircleCheck, "✔": Check, "🌱": Sprout, "📍": MapPin, "📅": Calendar, "💰": Wallet, "🤝": Handshake, "🚚": Truck, "🚛": Truck,
-  "🙋": Hand, "🌟": Star, "⭐": Star, "⚠": CircleAlert, "🛻": Store, "📖": BookOpen, "👥": Users, "🚜": Tractor, "💧": Droplet, "🐛": Bug, "🐞": Bug,
+  "🙋": Hand, "🌟": Star, "⭐": Star, "⚠": CircleAlert, "🛻": Store, "🏪": Store, "📖": BookOpen, "👥": Users, "🚜": Tractor, "💧": Droplet, "🐛": Bug, "🐞": Bug,
   "🎉": PartyPopper, "🚨": Siren, "👷": HardHat, "📣": Megaphone, "📢": Megaphone, "📋": ClipboardList, "💹": TrendingUp, "📈": TrendingUp, "🏡": House, "🏠": House,
   "✏": Pencil, "✍": Pencil, "🧾": Receipt, "🗺": MapIcon, "📷": Camera, "🎤": Mic, "🧪": FlaskConical, "🧑‍🌾": Shovel, "🔔": Bell, "🔕": BellOff, "📦": Package,
   "📉": TrendingDown, "💬": MessageCircle, "🙌": Hand, "💊": Pill, "👀": Eye, "🌿": Leaf, "🌊": Waves, "➕": Plus, "➖": Minus, "🧰": Briefcase, "🛡": Shield, "🛠": Wrench,

@@ -19,7 +19,7 @@ export default function TermsPage() {
 
       <LegalSection title="1. Xì Xào làm gì, không làm gì">
         <p>
-          Xì Xào là nơi bà con đăng tin và tìm thấy nhau: thuê người, tìm việc, thuê máy, mua bán nông sản, tìm xe chở, hỏi đáp chuyện đồng áng.
+          Xì Xào là nơi bà con đăng tin và tìm thấy nhau: thuê người, tìm việc, thuê máy, mua bán nông sản, tìm xe chở, coi giá vật tư, hỏi đáp chuyện đồng áng.
         </p>
         <p>
           Xì Xào không thuê người, không mua bán hàng, không chở hàng và không giữ tiền của ai. Tiền công, giá hàng, giá chở do hai bên tự thoả thuận và trả trực tiếp cho nhau.
@@ -85,7 +85,20 @@ export default function TermsPage() {
         />
       </LegalSection>
 
-      <LegalSection title="7. Tìm xe chở hàng">
+      <LegalSection title="7. Đại lý bán vật tư">
+        <LegalList
+          items={[
+            "Đại lý chịu trách nhiệm về hàng mình bán, giá, công dụng và hình đã đăng. Công dụng phải ghi đúng như trên nhãn, không hứa quá sự thật.",
+            "Chỉ đăng hàng được phép bán. Thuốc bảo vệ thực vật chỉ hiện cho bà con sau khi đại lý gửi giấy đủ điều kiện buôn bán còn hạn. Quản trị viên coi ảnh giấy, việc này không thay cho kiểm tra của cơ quan nhà nước.",
+            "Giấy hết hạn hoặc bị thu hồi thì đại lý phải ngừng đăng thuốc và báo Xì Xào.",
+            "Xì Xào không bán, không giao hàng, không giữ tiền và không bảo đảm hàng thật. Người mua coi nhãn, hạn dùng, xin hóa đơn trước khi trả tiền.",
+            "Tên và số điện thoại của người đã gọi chỉ dùng để trả lời việc mua hàng đó.",
+            "Chỉ ghi “đã mua” khi có mua thật. Đại lý không nhờ người khen khống.",
+          ]}
+        />
+      </LegalSection>
+
+      <LegalSection title="8. Tìm xe chở hàng">
         <LegalList
           items={[
             "Chủ hàng và người có xe tự thoả thuận giá, giờ, đường đi, cách trả tiền. Giá app hiện chỉ để tham khảo.",
@@ -95,36 +108,36 @@ export default function TermsPage() {
         />
       </LegalSection>
 
-      <LegalSection title="8. Vần công, việc chung và Nhà mình">
+      <LegalSection title="9. Vần công, việc chung và Nhà mình">
         <p>
           Sổ vần công, số tiền góp việc chung và sổ thu chi chỉ là ghi chép giúp nhớ. Hai bên ghi khác nhau thì tự đối chiếu với nhau. Khi mời người nhà vào xem ruộng, bạn tự chọn người mình tin.
         </p>
       </LegalSection>
 
-      <LegalSection title="9. Thông tin để tham khảo">
+      <LegalSection title="10. Thông tin để tham khảo">
         <p>
           Giá, thời tiết, độ mặn, cảnh báo sâu bệnh, ngày thu, lời lỗ, sổ tay, câu trả lời của AI và kinh nghiệm bà con đều có thể sai. Trước khi phun thuốc, hãy đọc nhãn và hỏi cán bộ khuyến nông. Huy hiệu Nông dân giỏi không phải bằng cấp chuyên môn.
         </p>
       </LegalSection>
 
-      <LegalSection title="10. Chấm sao">
+      <LegalSection title="11. Chấm sao">
         <p>
           Chỉ chấm người bạn đã làm việc, mua bán hoặc chở hàng cùng, và viết đúng sự thật. Không nhờ người chấm khống, không doạ chấm xấu để ép giá. Thấy nhận xét sai thì báo Xì Xào xem lại.
         </p>
       </LegalSection>
 
-      <LegalSection title="11. Tranh chấp, báo cáo và xử lý vi phạm">
+      <LegalSection title="12. Tranh chấp, báo cáo và xử lý vi phạm">
         <LegalList
           items={[
-            "Thấy tin sai hoặc lừa đảo, bấm “Báo tin xấu” hoặc liên hệ theo mục 14. Bị lừa tiền hoặc bị doạ thì báo công an ngay.",
+            "Thấy tin sai hoặc lừa đảo, bấm “Báo tin xấu” hoặc liên hệ theo mục 15. Bị lừa tiền hoặc bị doạ thì báo công an ngay.",
             "Hai bên tranh chấp thì thương lượng trước. Xì Xào có thể cung cấp thông tin trong app theo quy định của pháp luật, nhưng không phân xử thay toà án.",
             "Xì Xào có thể ẩn tin, gỡ huy hiệu hoặc khoá tài khoản vi phạm. Bạn hỏi lý do thì được trả lời.",
-            "Bạn thấy bị xử lý oan thì gửi khiếu nại theo mục 14. Xì Xào trả lời trong 7 ngày làm việc.",
+            "Bạn thấy bị xử lý oan thì gửi khiếu nại theo mục 15. Xì Xào trả lời trong 7 ngày làm việc.",
           ]}
         />
       </LegalSection>
 
-      <LegalSection title="12. Trách nhiệm của mỗi bên">
+      <LegalSection title="13. Trách nhiệm của mỗi bên">
         <p>
           Người đăng tin chịu trách nhiệm về tin của mình. Hai bên chịu trách nhiệm về thoả thuận với nhau. Xì Xào chịu trách nhiệm về lỗi của mình theo pháp luật, và không điều nào ở đây làm mất quyền mà pháp luật đã cho bạn.
         </p>
@@ -133,7 +146,7 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="13. Phí, thay đổi và ngừng dùng">
+      <LegalSection title="14. Phí, thay đổi và ngừng dùng">
         <LegalList
           items={[
             "Hiện nay Xì Xào không thu phí. Nếu sau này có phí, Xì Xào báo trước và chỉ thu khi bạn đồng ý.",
@@ -143,7 +156,7 @@ export default function TermsPage() {
         />
       </LegalSection>
 
-      <LegalSection title="14. Luật áp dụng và liên hệ">
+      <LegalSection title="15. Luật áp dụng và liên hệ">
         <p>
           Điều khoản này theo pháp luật Việt Nam. Tranh chấp với Xì Xào mà không tự giải quyết được thì đưa ra toà án có thẩm quyền tại Việt Nam.
         </p>

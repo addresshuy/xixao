@@ -1,0 +1,129 @@
+import { Ico } from "@/components/ico";
+import { Suspense } from "react";
+import Link from "next/link";
+import { AppNav } from "@/components/app-nav";
+import { Loading } from "@/components/loading";
+import { formatDateVN, todayVN } from "@/lib/constants";
+import { norm } from "@/lib/pests";
+import { daysOld, priceAge, SUPPLY_KINDS, supplyKind } from "@/lib/supplies";
+import { loadSupplies } from "@/lib/supplies-load";
+import { confirmPrices } from "./actions";
+import { requireDealer } from "./guard";
+import { ProductRow } from "./product-row";
+
+const DONE: Record<string, string> = {
+  them: "Đã thêm món mới.",
+  sua: "Đã lưu.",
+  xoa: "Đã xoá món đó.",
+  thuoc: "Đã lưu. Đây là thuốc nên app xếp vào mục Thuốc.",
+};
+const PAGE = 40;
+
+/** Cửa hàng của đại lý: các món đang bán, sửa giá, còn hay hết. */
+async function MyShop({ searchParams }: { searchParams: Promise<{ loai?: string; q?: string; xong?: string; xem?: string }> }) {
+  const { supabase, userId, profile } = await requireDealer();
+  const sp = await searchParams;
+  const [all, { data: shop }, { data: papers }] = await Promise.all([
+    loadSupplies(supabase, [userId]),
+    supabase.from("shops").select("licensed_until").eq("owner_id", userId).maybeSingle(),
+    supabase.from("shop_papers").select("state").eq("owner_id", userId).maybeSingle(),
+  ]);
+  const licensed = !!shop?.licensed_until && shop.licensed_until >= todayVN();
+  const count = (k: string) => all.filter((p) => p.kind === k).length;
+  const kind = supplyKind(sp.loai)?.value ?? null;
+  const q = (sp.q ?? "").trim().slice(0, 40);
+  const list = all.filter((p) => (!kind || p.kind === kind) && (!q || norm(`${p.name} ${p.code ?? ""}`).includes(norm(q))));
+  const pages = Math.max(1, Math.min(25, Number.parseInt(sp.xem ?? "1", 10) || 1));
+  const oldest = all.length ? all.reduce((a, p) => (p.price_at < a ? p.price_at : a), all[0].price_at) : null;
+  const drugs = count("thuoc");
+  const href = (o: { loai?: string | null; xem?: number }) => {
+    const s = new URLSearchParams();
+    const l = o.loai === undefined ? kind : o.loai;
+    if (l) s.set("loai", l);
+    if (q) s.set("q", q);
+    if (o.xem) s.set("xem", String(o.xem));
+    return `/cua-hang${s.size ? `?${s}` : ""}`;
+  };
+
+  return (
+    <div className="flex flex-col gap-4 pt-4">
+      <header>
+        <h1 className="text-3xl font-extrabold text-brand">Cửa hàng của tôi</h1>
+        <p className="text-stone-600">
+          {profile.full_name}. {all.length ? `${all.length} món đang đăng.` : "Chưa có món nào."}
+        </p>
+      </header>
+      {sp.xong && DONE[sp.xong] && <p className="rounded-2xl bg-mint p-4 text-lg font-semibold text-brand-dark" role="status"><Ico e="✅" /> {DONE[sp.xong]}</p>}
+      {profile.lat == null && (
+        <Link href="/ho-so#sua" className="rounded-2xl bg-amber-50 p-4 text-amber-950">
+          <b className="block text-lg">Cửa hàng chưa có vị trí</b>
+          Bà con gần đây khó thấy bạn. <span className="font-semibold underline">Chọn vị trí</span>
+        </Link>
+      )}
+
+      <div className="grid grid-cols-2 gap-2">
+        <Link href="/cua-hang/them" className="btn-primary"><Ico e="➕" /> Thêm món</Link>
+        <Link href="/cua-hang/bang-hang" className="btn-soft"><Ico e="📋" /> Gửi bảng tính</Link>
+      </div>
+
+      {drugs > 0 && !licensed && (
+        <Link href="/cua-hang/thong-tin#giay" className="rounded-2xl bg-amber-50 p-4 text-amber-950" data-testid="license-warning">
+          <b className="block text-lg">Bà con chưa thấy {drugs} món thuốc</b>
+          {papers?.state === "cho" ? "Giấy bán thuốc của bạn đang chờ quản trị viên coi." : <>Bán thuốc bảo vệ thực vật phải có giấy đủ điều kiện buôn bán. <span className="font-semibold underline">Gửi ảnh giấy</span></>}
+        </Link>
+      )}
+      {licensed && drugs > 0 && shop!.licensed_until! <= todayVN(30) && (
+        <Link href="/cua-hang/thong-tin#giay" className="rounded-2xl bg-amber-50 p-4 text-amber-950">Giấy bán thuốc hết hạn {formatDateVN(shop!.licensed_until!).toLowerCase()}. <span className="font-semibold underline">Gửi giấy mới</span></Link>
+      )}
+
+      {oldest && daysOld(oldest) >= 1 && (
+        <form action={confirmPrices} className="card flex flex-col gap-2">
+          <p>Có món giá {priceAge(oldest)}. Giá không đổi thì bấm một cái cho bà con yên tâm.</p>
+          <button className="btn-soft w-full"><Ico e="✔" /> Giá vẫn như cũ</button>
+        </form>
+      )}
+
+      {all.length > 0 && (
+        <>
+          {all.length > 10 && (
+            <form action="/cua-hang" className="flex gap-2" role="search">
+              {kind && <input type="hidden" name="loai" value={kind} />}
+              <input name="q" defaultValue={q} className="input flex-1" placeholder="Tìm tên hoặc mã hàng" aria-label="Tìm món" />
+              <button className="btn-soft shrink-0">Tìm</button>
+            </form>
+          )}
+          <nav className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" aria-label="Loại hàng">
+            {[{ value: null, label: "Tất cả", n: all.length }, ...SUPPLY_KINDS.map((k) => ({ value: k.value, label: k.label, n: count(k.value) }))].filter((k) => k.n > 0).map((k) => (
+              <Link key={k.label} href={href({ loai: k.value })} scroll={false} aria-current={kind === k.value ? "true" : undefined} className={`chip px-4! whitespace-nowrap ${kind === k.value ? "bg-brand! text-white!" : ""}`}>
+                {k.label} ({k.n})
+              </Link>
+            ))}
+          </nav>
+          <ul className="flex flex-col gap-3">
+            {list.slice(0, pages * PAGE).map((p) => <ProductRow key={`${p.id}${p.price}${p.in_stock}`} p={p} />)}
+          </ul>
+          {!list.length && <p className="rounded-2xl bg-stone-50 p-4 text-lg">Không có món nào.</p>}
+          {list.length > pages * PAGE && <Link href={href({ xem: pages + 1 })} scroll={false} className="btn-line">Xem thêm</Link>}
+        </>
+      )}
+      {all.length === 0 && (
+        <p className="rounded-2xl bg-stone-50 p-4 text-lg">Ít món thì bấm <b>Thêm món</b>. Nhiều món thì tải bảng mẫu, điền rồi gửi lên một lần ở <b>Gửi bảng tính</b>.</p>
+      )}
+      <div className="flex flex-col gap-2">
+        <Link href={`/cho/dai-ly/${userId}`} className="btn-line"><Ico e="👀" /> Xem như bà con thấy</Link>
+        <Link href="/cua-hang/thong-tin" className="btn-line"><Ico e="🕘" /> Giờ mở cửa, giao hàng, giấy phép</Link>
+      </div>
+    </div>
+  );
+}
+
+export default function MyShopPage({ searchParams }: PageProps<"/cua-hang">) {
+  return (
+    <>
+      <Suspense fallback={<Loading />}>
+        <MyShop searchParams={searchParams as Promise<{ loai?: string; q?: string; xong?: string; xem?: string }>} />
+      </Suspense>
+      <AppNav />
+    </>
+  );
+}
