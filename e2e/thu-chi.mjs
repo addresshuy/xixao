@@ -58,7 +58,7 @@ async function add(p, inDialog, dir, kind, amount, note = "") {
   const d = p.getByRole("dialog").filter({ visible: true });
   await d.getByRole("button", { name: dir === "thu" ? "Tiền thu" : "Tiền chi" }).click();
   await d.getByRole("button", { name: kind }).click();
-  await d.locator("input[name=amount]").fill(amount);
+  await d.getByLabel("Số tiền", { exact: true }).fill(amount);
   if (note) await d.locator("input[name=note]").fill(note);
   await d.getByRole("button", { name: dir === "thu" ? "Lưu khoản thu" : "Lưu khoản chi" }).click();
   await d.getByText("Đã ghi vào sổ").waitFor();
@@ -134,7 +134,7 @@ try {
     const d = p.getByRole("dialog").filter({ visible: true });
     await d.getByRole("button", { name: "Khoản chi" }).click();
     await d.getByRole("button", { name: "Bao bì, thùng" }).click();
-    await d.locator("input[name=amount]").fill("abc");
+    await d.getByLabel("Số tiền", { exact: true }).fill("abc");
     await d.getByRole("button", { name: "Lưu khoản chi" }).click();
     return seen(d.getByText("Số tiền chưa đúng"));
   })());

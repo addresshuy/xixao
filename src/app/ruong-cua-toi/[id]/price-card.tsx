@@ -2,6 +2,7 @@
 
 import { Ico } from "@/components/ico";
 import { startTransition, useState } from "react";
+import { NumberField, readMoney } from "@/components/number-field";
 import { useFormAction } from "@/lib/use-form-action";
 import { updatePrice, type PriceFormState } from "../actions";
 import { formatKg, formatMoneyShort, formatVND, parsePriceInput } from "@/lib/money";
@@ -90,43 +91,37 @@ export function PriceCard(p: Props) {
           }}
         >
           <input type="hidden" name="id" value={p.id} />
-          <div className="grid grid-cols-2 gap-2">
-            {/* Hai cột cùng 2 hàng (nhãn, ô nhập) nên ô nhập luôn thẳng hàng */}
-            <div className="row-span-2 grid grid-rows-subgrid gap-1">
-              <label htmlFor={`gia-${p.id}`} className="self-center text-lg leading-tight font-semibold">Giá (ngàn)</label>
-              <input
-                id={`gia-${p.id}`}
-                name="price"
-                inputMode="decimal"
-                aria-label={`Giá ${p.cropLabel.toLowerCase()}, ngàn đồng một ký`}
-                className="input text-center text-2xl font-bold"
-                placeholder="10"
-                value={price}
-                onChange={(e) => {
-                  setPrice(e.target.value);
-                  setEmpty(false);
-                }}
-              />
-            </div>
-            <div className="row-span-2 grid grid-rows-subgrid gap-1">
-              <div className="grid grid-cols-2 rounded-2xl border border-stone-300 bg-white p-0.5" role="group" aria-label="Số lượng tính theo">
-                {UNITS.map((u) => (
-                  <button key={u.value} type="button" aria-pressed={unit.value === u.value} onClick={() => changeUnit(u)} className={`min-h-11 rounded-xl text-lg font-semibold ${unit.value === u.value ? "bg-brand text-white" : "text-stone-700"}`}>
-                    {u.label}
-                  </button>
-                ))}
-              </div>
-              <input inputMode="decimal" aria-label={`Dự kiến thu, ${unit.label.toLowerCase()}`} className="input text-center text-2xl font-bold" placeholder={unit.kg === 1 ? "500" : "2"} value={qty} onChange={(e) => setQty(e.target.value)} />
-            </div>
-          </div>
+          <NumberField
+            label="Giá bán"
+            name="price"
+            value={price}
+            onChange={(v) => {
+              setPrice(v);
+              setEmpty(false);
+            }}
+            unit={/^\d{4,}$/.test(price.replace(/[.\s]/g, "")) ? "đồng / Kg" : "ngàn / Kg"}
+            placeholder="10"
+            bad={empty || priceVal === "invalid"}
+            read={empty ? "Bạn chưa ghi giá bán." : priceVal === "invalid" ? "Chỉ gõ số thôi, ví dụ 10." : priceVal == null ? "Ví dụ gõ 10 là 10.000 đồng một Kg." : `${readMoney(priceVal)} một Kg`}
+          />
+          <NumberField
+            label="Dự kiến thu"
+            value={qty}
+            onChange={setQty}
+            units={UNITS}
+            unitValue={unit.value}
+            onUnit={(v) => changeUnit(UNITS.find((u) => u.value === v)!)}
+            placeholder={unit.kg === 1 ? "500" : "2"}
+            bad={kgVal != null && !Number.isFinite(kgVal)}
+            read={kgVal == null ? "Gõ số rồi chọn Kg hay Tấn." : !Number.isFinite(kgVal) ? "Chỉ gõ số thôi, ví dụ 500." : unit.kg === 1 ? (kgVal >= 1000 ? `= ${formatKg(kgVal)}` : `= ${show(kgVal)} Kg`) : `= ${Math.round(kgVal).toLocaleString("vi-VN")} Kg`}
+          />
           <input type="hidden" name="kg" value={kgVal == null ? "" : Number.isFinite(kgVal) ? show(kgVal) : qty} />
-          {empty && <p className="font-semibold text-red-700" role="alert">Bạn chưa ghi giá bán.</p>}
           <div className="rounded-xl bg-white px-4 py-3" aria-live="polite" data-testid="expected-income">
             <p className="flex flex-wrap items-baseline justify-between gap-x-3">
               <span className="font-semibold">Thu dự kiến</span>
               <b className="text-2xl text-amber-800">{total != null ? formatMoneyShort(total) : "chưa tính được"}</b>
             </p>
-            {total != null && typeof priceVal === "number" && <p className="text-stone-600">{k(priceVal)} ngàn một ký × {formatKg(kgVal!)}</p>}
+            {total != null && typeof priceVal === "number" && <p className="text-stone-600">{formatVND(priceVal)} × {Math.round(kgVal!).toLocaleString("vi-VN")} Kg</p>}
           </div>
           {p.refPrice && (
             <p className="rounded-xl bg-white px-3 py-2 text-stone-700" data-testid="price-ref">

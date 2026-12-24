@@ -5,7 +5,9 @@ import { startTransition, useState } from "react";
 import { useFormAction } from "@/lib/use-form-action";
 import { addCost, deleteCost, type CostFormState } from "../actions";
 import { byKind, COST_KINDS, findCostKind, sumCosts, type Cost } from "@/lib/costs";
-import { formatMoneyShort, formatVND, parseMoneyInput } from "@/lib/money";
+import { DateQuick } from "@/components/date-quick";
+import { MoneyField, NumberField } from "@/components/number-field";
+import { formatMoneyShort, parseTypedMoney, type MoneyUnit } from "@/lib/money";
 
 /** Chi phí của thửa và tiền lời: thu dự kiến − chi. Công nhà tính riêng. */
 export function CostCard({ plotId, costs, today, seedHint }: { plotId: string; costs: Cost[]; revenue?: number | null; today: string; seedHint: string | null }) {
@@ -13,6 +15,8 @@ export function CostCard({ plotId, costs, today, seedHint }: { plotId: string; c
   const [amount, setAmount] = useState("");
   const [days, setDays] = useState("");
   const [perDay, setPerDay] = useState("300");
+  const [unit, setUnit] = useState<MoneyUnit>("ngan");
+  const [perUnit, setPerUnit] = useState<MoneyUnit>("ngan");
   const [state, action, pending] = useFormAction<CostFormState>(async (prev, fd) => {
     const r = await addCost(prev, fd);
     if (r?.ok) {
@@ -28,10 +32,9 @@ export function CostCard({ plotId, costs, today, seedHint }: { plotId: string; c
   const k = kind ? findCostKind(kind) : null;
   const famPreview = (() => {
     const d = Number(days.replace(",", "."));
-    const p = parseMoneyInput(perDay);
+    const p = parseTypedMoney(perDay, perUnit);
     return Number.isFinite(d) && d > 0 && typeof p === "number" ? d * p : null;
   })();
-  const amtPreview = parseMoneyInput(amount);
 
   return (
     <section className="rounded-2xl bg-white p-4 border border-stone-200">
@@ -92,28 +95,22 @@ export function CostCard({ plotId, costs, today, seedHint }: { plotId: string; c
             {k.hint && <span className="font-normal text-stone-600"> ({k.hint})</span>}
           </p>
           {k.value === "cong_nha" ? (
-            <div className="grid grid-cols-2 items-end gap-2">
-              <label className="block">
-                <span className="text-sm font-semibold">Số ngày công</span>
-                <input name="days" inputMode="decimal" className="input mt-1 text-center text-xl font-bold" placeholder="3" value={days} onChange={(e) => setDays(e.target.value)} />
-              </label>
-              <label className="block">
-                <span className="text-sm font-semibold">Tiền 1 công (ngàn)</span>
-                <input name="per_day" inputMode="decimal" className="input mt-1 text-center text-xl font-bold" value={perDay} onChange={(e) => setPerDay(e.target.value)} />
-              </label>
-              {famPreview != null && <p className="col-span-2 text-center">= {formatVND(famPreview)}</p>}
-            </div>
+            <>
+              <NumberField label="Nhà mình làm mấy ngày?" name="days" value={days} onChange={setDays} unit="ngày công" placeholder="3" />
+              <MoneyField label="Tính một ngày công" name="per_day" value={perDay} onChange={setPerDay} unit={perUnit} onUnit={setPerUnit} />
+              {famPreview != null && (
+                <p className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-xl bg-white px-4 py-3">
+                  <span className="font-semibold">Tổng công nhà</span>
+                  <b className="text-2xl text-red-800">{formatMoneyShort(famPreview)}</b>
+                </p>
+              )}
+            </>
           ) : (
-            <label className="block">
-              <span className="text-sm font-semibold">Số tiền (gõ 500 là 500 ngàn, 1,5tr là 1,5 triệu)</span>
-              <input name="amount" inputMode="decimal" className="input mt-1 text-center text-2xl font-bold" placeholder={k.value === "giong" && seedHint ? seedHint : "500"} value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
-              {typeof amtPreview === "number" && <span className="mt-1 block text-center">= {formatVND(amtPreview)}</span>}
-            </label>
+            <MoneyField label="Số tiền" name="amount" value={amount} onChange={setAmount} unit={unit} onUnit={setUnit} placeholder={k.value === "giong" && seedHint ? seedHint : "500"} autoFocus />
           )}
-          <div className="grid grid-cols-2 gap-2">
-            <input name="note" className="input" placeholder="Ghi chú (không bắt buộc)" maxLength={120} />
-            <input name="spent_on" type="date" defaultValue={today} max={today} className="input" aria-label="Ngày chi" />
-          </div>
+          <input name="note" className="input" placeholder="Ghi chú (không bắt buộc)" aria-label="Ghi chú" maxLength={120} />
+          <p className="text-lg leading-tight font-semibold">Chi ngày nào?</p>
+          <DateQuick label="Ngày chi" name="spent_on" today={today} defaultValue={today} past />
           {state?.error && <p className="font-semibold text-red-700">{state.error}</p>}
           <button className="btn-primary" disabled={pending}>
             {pending ? "Đang lưu..." : "Lưu khoản chi"}

@@ -114,11 +114,11 @@ await c.setOffline(false);
 await p.goto(`${BASE}/ruong-cua-toi/${RICE}?mo=thu`);
 const money = p.getByRole("dialog", { name: "Thu chi, lời lỗ" });
 ok("Ghi rõ chưa có giá bán cây gì", await seen(money.getByText("Chưa có giá bán Lúa")));
-const gia = money.locator("input[name=price]"), sl = money.getByLabel("Dự kiến thu, kg");
+const gia = money.locator("input[name=price]"), sl = money.getByLabel("Dự kiến thu", { exact: true }), boxes = money.getByTestId("number-box");
 for (const fs of ["", "rat_to"]) {
   await p.evaluate((v) => (v ? (document.documentElement.dataset.fs = v) : delete document.documentElement.dataset.fs), fs);
-  const [g, q] = [await gia.boundingBox(), await sl.boundingBox()];
-  ok(`Ô giá và ô số lượng thẳng hàng${fs ? " (chữ rất to)" : ""}`, Math.abs(g.y - q.y) < 1 && Math.abs(g.height - q.height) < 1 && Math.abs(g.width - q.width) < 1, JSON.stringify([g, q]));
+  const [g, q] = [await boxes.nth(0).boundingBox(), await boxes.nth(1).boundingBox()];
+  ok(`Ô giá và ô số lượng thẳng hàng${fs ? " (chữ rất to)" : ""}`, Math.abs(g.x - q.x) < 1 && Math.abs(g.height - q.height) < 1 && Math.abs(g.width - q.width) < 1, JSON.stringify([g, q]));
 }
 await p.evaluate(() => delete document.documentElement.dataset.fs);
 await money.getByRole("button", { name: "Lưu giá" }).click();
@@ -126,12 +126,27 @@ ok("Chưa ghi giá thì nhắc", await seen(money.getByText("Bạn chưa ghi gi�
 await gia.fill("8,5");
 await sl.fill("2500");
 await money.getByRole("button", { name: "Tấn", exact: true }).click();
-ok("Đổi Kg sang Tấn tự tính lại", (await money.getByLabel("Dự kiến thu, tấn").inputValue()) === "2,5");
+ok("Đọc lại đúng giá và số lượng", (await seen(money.getByText("= 8.500 đồng một Kg"))) && (await seen(money.getByText("= 2.500 Kg"))));
+ok("Đổi Kg sang Tấn tự tính lại", (await sl.inputValue()) === "2,5");
 ok("Thu dự kiến", (await money.getByTestId("expected-income").innerText()).includes("21,3 triệu"));
 await money.getByTestId("expected-income").scrollIntoViewIfNeeded();
 await p.screenshot({ path: SHOT + "98-thu-chi.png" });
 await money.getByRole("button", { name: "Lưu giá" }).click();
 ok("Lưu đúng số ký", (await seen(money.getByText("Đã lưu giá"))) && sql(`select price_per_kg::int || '|' || expected_kg::int from plots where id='${RICE}'`) === "8500|2500");
+// Khoản chi: chọn Ngàn hay Triệu, đọc lại đủ số đồng
+await money.getByRole("button", { name: "Phân bón" }).click();
+const tien = money.getByLabel("Số tiền", { exact: true });
+await tien.fill("1500");
+ok("1500 Ngàn đọc là 1,5 triệu", await seen(money.getByText("= 1.500.000 đồng (1,5 triệu)")));
+await tien.fill("350000");
+ok("Gõ đủ số thì hiểu là đồng", await seen(money.getByText("= 350.000 đồng")));
+await tien.fill("1,5");
+await money.getByRole("button", { name: "Triệu", exact: true }).click();
+ok("1,5 Triệu đọc đủ số", await seen(money.getByText("= 1.500.000 đồng (1,5 triệu)")));
+await tien.scrollIntoViewIfNeeded();
+await p.screenshot({ path: SHOT + "101-ghi-chi.png" });
+await money.getByRole("button", { name: "Lưu khoản chi" }).click();
+ok("Lưu khoản chi đúng số", (await seen(money.getByText("Đã ghi khoản chi"))) && sql(`select amount::int from plot_costs where plot_id='${RICE}'`) === "1500000");
 
 // 4. Nút không có form riêng (ô tích): trang báo lỗi có nút Tải lại trang
 await p.goto(`${BASE}/ruong-cua-toi/${RICE}`);

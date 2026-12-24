@@ -43,7 +43,7 @@ await p.getByRole("dialog").getByText("Liếp rau muống").click();
 await p.waitForURL(/mo=chi/);
 ok("Mở thửa ở đúng bảng thu chi", await seen(p.getByRole("dialog", { name: "Thu chi, lời lỗ" })));
 await p.getByRole("dialog").getByRole("button", { name: "Phân bón" }).click();
-await p.getByRole("dialog").locator("input[name=amount]").fill("200");
+await p.getByRole("dialog").getByLabel("Số tiền", { exact: true }).fill("200");
 await p.getByRole("dialog").getByRole("button", { name: "Lưu khoản chi" }).click();
 ok("Ghi chi trong bảng", await seen(p.getByText("Đã ghi khoản chi")));
 await p.getByRole("button", { name: "Đóng" }).click();

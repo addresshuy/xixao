@@ -6,7 +6,8 @@ import { startTransition, useState } from "react";
 import { useFormAction } from "@/lib/use-form-action";
 import { addEntry, type EntryFormState } from "@/app/thu-chi/actions";
 import type { LedgerKind } from "@/lib/ledger";
-import { formatVND, parseMoneyInput } from "@/lib/money";
+import type { MoneyUnit } from "@/lib/money";
+import { MoneyField } from "@/components/number-field";
 
 /** Ghi 1 khoản thu / chi: chọn Thu hay Chi, chạm loại, gõ số tiền (ngàn). */
 export function EntryForm({
@@ -31,6 +32,7 @@ export function EntryForm({
   const [dir, setDir] = useState<"thu" | "chi">(startDir);
   const [kind, setKind] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
+  const [unit, setUnit] = useState<MoneyUnit>("ngan");
   const [state, action, pending] = useFormAction<EntryFormState>(async (prev, fd) => {
     const r = await addEntry(prev, fd);
     if (r?.ok) {
@@ -41,7 +43,6 @@ export function EntryForm({
   }, null);
   const list = kinds[dir];
   const k = list.find((x) => x.value === kind) ?? null;
-  const preview = parseMoneyInput(amount);
 
   return (
     <section className="rounded-2xl bg-white p-4 border border-stone-200" data-testid="ledger-form">
@@ -105,11 +106,7 @@ export function EntryForm({
           <p className="font-bold">
             <Ico e={k.icon} /> {k.label}
           </p>
-          <label className="block">
-            <span className="text-sm font-semibold">Số tiền (gõ 500 là 500 ngàn, 1,5tr là 1,5 triệu)</span>
-            <input name="amount" inputMode="decimal" className="input mt-1 text-center text-2xl font-bold" placeholder="500" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
-            {typeof preview === "number" && <span className="mt-1 block text-center">= {formatVND(preview)}</span>}
-          </label>
+          <MoneyField label="Số tiền" name="amount" value={amount} onChange={setAmount} unit={unit} onUnit={setUnit} placeholder="500" autoFocus />
             <input name="note" className="input" placeholder={k.value === "lam_may" ? "Làm cho ai, việc gì" : "Ghi chú (không bắt buộc)"} maxLength={120} />
             <DateQuick label="Ngày thu chi" name="spent_on" today={today} defaultValue={today} past />
           {state?.error && <p className="font-semibold text-red-700">{state.error}</p>}

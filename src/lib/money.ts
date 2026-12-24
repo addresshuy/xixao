@@ -79,3 +79,23 @@ export function parseMillions(raw: string): number | null | "invalid" {
   if (!Number.isFinite(n) || n < 0) return "invalid";
   return Math.round(n * 1e6);
 }
+
+export type MoneyUnit = "ngan" | "trieu";
+
+/**
+ * Ô tiền có nút Ngàn / Triệu: "500" + Ngàn = 500.000đ, "1500" + Ngàn = 1.500.000đ, "1,5" + Triệu = 1.500.000đ.
+ * Gõ đủ số từ 10.000 trở lên ("350000", "350.000") thì hiểu là đồng; gõ kèm chữ ("2tr") thì theo chữ.
+ */
+export function parseTypedMoney(raw: string, unit: MoneyUnit): number | null | "invalid" {
+  const s = raw.trim();
+  if (s === "") return null;
+  if (!/^[\d.,\s]+$/.test(s)) return parseMoneyInput(s);
+  const full = s.replace(/[.\s]/g, "");
+  if (/^\d{1,3}(\.\d{3})+$/.test(s) || /^\d{4,}$/.test(full)) {
+    const n = Number(full);
+    if (n >= 10_000) return n > 1e11 ? "invalid" : n;
+    return n * (unit === "trieu" ? 1e6 : 1e3);
+  }
+  const n = Number(s.replace(/\s/g, "").replace(",", "."));
+  return Number.isFinite(n) ? Math.round(n * (unit === "trieu" ? 1e6 : 1e3)) : "invalid";
+}
