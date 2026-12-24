@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/", "/dang-nhap", "/chinh-sach", "/dieu-khoan", "/offline.html"];
+const PUBLIC_PATHS = ["/", "/dang-nhap", "/chinh-sach", "/dieu-khoan", "/cai-app", "/offline.html"];
 // API tự kiểm tra quyền (chữ ký hook, khoá cron); link mời /moi/<ấp>, /nha/moi/<mã> chỉ ghi cookie rồi chuyển tiếp; /nha/<mã> là trang đặt hàng công khai
 const PUBLIC_PREFIXES = ["/api/", "/moi/", "/nha/"];
 
@@ -29,9 +29,10 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  // Làm mới session. Đây là kiểm tra lạc quan; trang vẫn tự kiểm tra lại.
-  const { data } = await supabase.auth.getClaims();
-  const loggedIn = Boolean(data?.claims?.sub);
+  // Làm mới session khi sắp hết hạn. Chỉ xem có phiên hay không, chưa xác thực chữ ký, để khỏi gọi sang
+  // máy chủ đăng nhập trước mỗi trang. Trang nào cũng tự xác thực lại (getCurrentProfile) và RLS chặn ở dữ liệu.
+  const { data } = await supabase.auth.getSession();
+  const loggedIn = Boolean(data.session?.access_token);
   const path = request.nextUrl.pathname;
 
   if (!loggedIn && !PUBLIC_PATHS.includes(path) && !PUBLIC_PREFIXES.some((p) => path.startsWith(p))) {

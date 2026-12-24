@@ -75,6 +75,7 @@ export async function createGroup(_prev: SwapState, formData: FormData): Promise
   const { data: g, error } = await supabase.rpc("create_swap_group", { p_name: name, p_members: members });
   if (error || !g) return { msg: "Chưa lập được nhóm. Bạn thử lại nhé." };
   pushAfter();
+  refresh();
   redirect(`/van-cong/nhom/${g}`);
 }
 
@@ -116,5 +117,6 @@ export async function leaveGroup(formData: FormData) {
   const group = uuid(formData.get("group"));
   if (!group) return;
   await supabase.rpc("leave_swap_group", { p_group: group });
+  refresh();
   redirect("/van-cong");
 }

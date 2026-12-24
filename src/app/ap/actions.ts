@@ -21,6 +21,7 @@ export async function chooseHamlet(_prev: HamletState, formData: FormData): Prom
   if (error || !hamlet) return { error: "Chưa lưu được. Bạn xem lại xã trong hồ sơ rồi thử lại nhé." };
   (await cookies()).delete("xx-ap");
   const back = String(formData.get("back") ?? "");
+  refresh();
   redirect(back.startsWith("/") && !back.startsWith("//") ? back : `/ap/${hamlet}`);
 }
 

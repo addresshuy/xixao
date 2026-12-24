@@ -103,5 +103,6 @@ export async function postForRequest(formData: FormData) {
     if (!res?.id) redirect(`/dang-giup?loi=${res?.error ?? "bad"}`);
     pid = res.id;
   }
+  refresh();
   redirect(req.kind === "ban" ? `/cho/ban?cho=${pid}` : `/dang-viec?cho=${pid}`);
 }

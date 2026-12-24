@@ -8,6 +8,7 @@ import { moodsFor } from "@/lib/moods";
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
+  refresh();
   redirect("/");
 }
 

@@ -88,6 +88,7 @@ export async function createPost(_prev: FormState, formData: FormData): Promise<
     return { error: "Chưa đăng được. Bạn thử lại nhé." };
   }
   pushAfter();
+  refresh();
   redirect(`/bang-tin/${row.id}?moi=1`);
 }
 
@@ -158,6 +159,7 @@ export async function deletePost(formData: FormData) {
   await supabase.from("posts").delete().eq("id", id).eq("author_id", userId);
   // Ảnh câu hỏi đã vào sổ tay thì giữ lại cho bài sổ tay
   if (post.status !== "solved" && post.photos?.length) await supabase.storage.from("posts").remove(post.photos);
+  refresh();
   redirect("/bang-tin");
 }
 

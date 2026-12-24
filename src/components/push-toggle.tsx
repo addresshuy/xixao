@@ -1,6 +1,8 @@
 "use client";
 
 import { Ico } from "@/components/ico";
+import { X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { removeSubscription, saveSubscription } from "@/app/thong-bao/actions";
 
@@ -11,6 +13,8 @@ function keyBytes(base64: string) {
   const raw = atob((base64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
+
+const HIDE_INSTALL = "xx-an-cai-app";
 
 type State = "loading" | "unsupported" | "ios-install" | "off" | "on" | "denied" | "error";
 
@@ -25,7 +29,11 @@ export function PushToggle({ compact = false }: { compact?: boolean }) {
     (async () => {
       if (!KEY || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
         const ios = /iPhone|iPad/.test(navigator.userAgent) && !window.matchMedia("(display-mode: standalone)").matches;
-        return done(ios ? "ios-install" : "unsupported");
+        let hidden = false;
+        try {
+          hidden = compact && localStorage.getItem(HIDE_INSTALL) === "1";
+        } catch {}
+        return done(ios && !hidden ? "ios-install" : "unsupported");
       }
       if (Notification.permission === "denied") return done("denied");
       const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
@@ -36,7 +44,14 @@ export function PushToggle({ compact = false }: { compact?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [compact]);
+
+  function hideInstall() {
+    try {
+      localStorage.setItem(HIDE_INSTALL, "1");
+    } catch {}
+    setState("unsupported");
+  }
 
   async function turnOn() {
     setBusy(true);
@@ -67,14 +82,20 @@ export function PushToggle({ compact = false }: { compact?: boolean }) {
   }
 
   if (state === "loading" || state === "unsupported") return null;
-  if (compact && state !== "off" && state !== "error") return null; // trang chủ chỉ nhắc khi chưa bật
+  if (compact && state !== "off" && state !== "error" && state !== "ios-install") return null; // trang chủ chỉ nhắc khi chưa bật, chưa cài
 
   const box = "rounded-2xl p-4 shadow-sm";
   if (state === "ios-install")
     return (
-      <p className={`${box} bg-sky-50 text-sky-900`}>
-        <Ico e="📲" /> iPhone: bấm nút <b>Chia sẻ</b> rồi <b>Thêm vào MH chính</b>, mở Xì Xào từ màn hình chính để bật thông báo.
-      </p>
+      <div className="flex items-center gap-2 rounded-2xl bg-sky-50 py-2 pr-2 pl-4 text-sky-900" data-testid="ios-install">
+        <span className="flex-1 leading-snug font-semibold"><Ico e="📲" /> Cài app lên iPhone, chạm là mở</span>
+        <Link href="/cai-app" className="flex min-h-11 shrink-0 items-center rounded-full bg-brand px-4 font-bold text-white">Xem cách</Link>
+        {compact && (
+          <button type="button" onClick={hideInstall} aria-label="Ẩn lời nhắc cài app" className="flex h-11 w-11 shrink-0 items-center justify-center">
+            <X aria-hidden className="h-6 w-6" />
+          </button>
+        )}
+      </div>
     );
   if (state === "denied")
     return (

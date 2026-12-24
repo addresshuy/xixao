@@ -51,6 +51,7 @@ export async function postTask(_prev: TaskState, formData: FormData): Promise<Ta
   const res = data as { id?: string; error?: string } | null;
   if (!res?.id) return { error: COMMUNITY_ERRORS[res?.error ?? ""] ?? "Chưa đăng được, bạn thử lại nhé." };
   pushAfter();
+  refresh();
   redirect(`/viec-chung/${res.id}?moi=1`);
 }
 

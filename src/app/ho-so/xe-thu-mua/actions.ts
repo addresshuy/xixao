@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { VEHICLES } from "@/lib/market";
 import { createClient } from "@/lib/supabase/server";
@@ -21,5 +22,6 @@ export async function saveBuyTruck(_prev: TruckState, fd: FormData): Promise<Tru
   if (kg != null && !(kg >= 50 && kg <= 50_000)) return { error: "Số tấn chưa đúng. Ví dụ: 2,5." };
   const { error } = await supabase.from("profiles").update({ buy_truck: has, vehicles, buy_truck_kg: kg }).eq("id", userId).eq("role", "buyer");
   if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
+  refresh();
   redirect("/ho-so");
 }

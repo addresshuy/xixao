@@ -67,6 +67,7 @@ try {
   await send(pf);
   await pf.waitForURL(/bao-nhanh\/[0-9a-f-]{36}\?moi=1/);
   const A = alertId(pf.url());
+  await pf.getByText("Mới 1 nhà báo").locator("visible=true").first().waitFor().catch(() => {});
   ok("Đăng xong mở trang tin, ghi đã báo 5 km", (await vis(pf, "[role=status]").innerText()).includes("5 cây số"));
   ok("Tin mới ghi mấy nhà báo", (await vis(pf, "main").innerText()).includes("Mới 1 nhà báo"));
   ok("Người báo không tự xác nhận", (await vis(pf, "[data-testid=vote-form]").count()) === 0);

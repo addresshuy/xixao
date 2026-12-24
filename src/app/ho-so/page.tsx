@@ -7,7 +7,7 @@ import Link from "next/link";
 import { ExpertBadge } from "@/components/expert-badge";
 import { ChevronRight } from "lucide-react";
 import { redirect } from "next/navigation";
-import { getCurrentProfile } from "@/lib/supabase/server";
+import { countUnread, getCurrentProfile } from "@/lib/supabase/server";
 import { buyerHasTruck } from "@/lib/deal";
 import { ROLES } from "@/lib/constants";
 import { ProfileForm } from "./profile-form";
@@ -19,7 +19,7 @@ import { DeleteAccount } from "./delete-account";
 type LinkItem = { href: string; icon: string; label: string; sub?: string; hot?: boolean };
 
 async function ProfilePageContent() {
-  const { supabase, userId, profile } = await getCurrentProfile();
+  const { userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
   if (!profile?.role) redirect("/chon-vai-tro");
 
@@ -30,7 +30,7 @@ async function ProfilePageContent() {
   const hauler = profile.role === "hauler";
   const dealer = profile.role === "dealer";
   const working = profile.role === "worker" || profile.role === "service";
-  const { count: unread } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null);
+  const unread = await countUnread();
   const has = (on: boolean, l: LinkItem) => (on ? [l] : []);
   const groups: LinkItem[][] = [
     [
@@ -61,6 +61,7 @@ async function ProfilePageContent() {
       { href: "/bang-tin", icon: "📰", label: "Bà con hỏi đáp" },
       // Huy hiệu dành cho người làm ruộng giỏi: đội máy, thương lái không cần thấy
       ...has(farmer || profile.role === "worker" || !!profile.expert, { href: "/ho-so/huy-hieu", icon: "🌟", label: "Huy hiệu Nông dân giỏi" }),
+      { href: "/cai-app", icon: "📲", label: "Cài app lên điện thoại", sub: "iPhone, Android" },
       { href: "#sua", icon: "👤", label: "Sửa tên, chỗ ở" },
       ...has(!!profile.is_admin, { href: "/quan-tri", icon: "🛡", label: "Trang quản trị" }),
     ],
