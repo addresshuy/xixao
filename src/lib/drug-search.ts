@@ -117,7 +117,21 @@ function inText(words: string[], name: string) {
       if (joined.length >= n.length - slack && distance(joined, n) <= slack) return true;
     }
   }
-  return false;
+  // Tên dài bị dính vào chữ bên cạnh ("chatOypermethrin"): tìm trong cả dòng chữ liền nhau
+  return n.length >= 9 && within(words.join(""), n) <= Math.floor(n.length / 8);
+}
+
+/** Số chữ phải sửa ít nhất để `n` khớp với một đoạn nào đó trong `text`. */
+function within(text: string, n: string) {
+  let prev = Array.from({ length: n.length + 1 }, (_, i) => i);
+  let best = n.length;
+  for (const ch of text) {
+    const row = [0];
+    for (let j = 1; j <= n.length; j++) row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (ch === n[j - 1] ? 0 : 1));
+    best = Math.min(best, row[n.length]);
+    prev = row;
+  }
+  return best;
 }
 
 /** Hoạt chất viết trên nhãn khác với tên trong danh mục của app. */
@@ -131,6 +145,20 @@ const LABEL_ACTIVES: Record<string, string[][]> = {
   fosetyl: [["fosetyl"]],
 };
 
+/**
+ * Hoạt chất hay gặp ngoài danh mục của app, chỉ để nhận ra tên trên nhãn khi máy đọc sai vài chữ.
+ * Có tên ở đây không có nghĩa là được phép dùng, và app chưa có hướng dẫn cho các chất này.
+ */
+const OTHER_ACTIVES = [
+  "Cypermethrin", "Alpha-cypermethrin", "Lambda-cyhalothrin", "Permethrin", "Deltamethrin", "Fenvalerate", "Etofenprox", "Fenpropathrin", "Bifenthrin",
+  "Imidacloprid", "Thiamethoxam", "Acetamiprid", "Clothianidin", "Thiacloprid", "Nitenpyram", "Sulfoxaflor", "Triflumezopyrim", "Flonicamid", "Fenobucarb", "Isoprocarb",
+  "Cartap", "Dimethoate", "Profenofos", "Quinalphos", "Diazinon", "Phenthoate", "Indoxacarb", "Flubendiamide", "Cyantraniliprole", "Chlorfenapyr", "Lufenuron", "Chlorfluazuron",
+  "Diafenthiuron", "Pyridaben", "Propargite", "Fenpyroximate", "Hexythiazox", "Spirotetramat", "Spiromesifen", "Spirodiclofen", "Matrine", "Azadirachtin", "Rotenone",
+  "Propineb", "Chlorothalonil", "Tebuconazole", "Trifloxystrobin", "Pyraclostrobin", "Kresoxim-methyl", "Cymoxanil", "Dimethomorph", "Mandipropamid", "Iprodione", "Thiophanate-methyl",
+  "Kasugamycin", "Ningnanmycin", "Streptomycin", "Oxytetracycline", "Bismerthiazol", "Oxolinic acid", "Fenoxanil", "Iprobenfos", "Edifenphos", "Pencycuron", "Flusilazole", "Cyproconazole",
+  "Pretilachlor", "Butachlor", "Bispyribac-sodium", "Pyrazosulfuron", "Penoxsulam", "Quinclorac", "Cyhalofop", "Fenoxaprop", "Glufosinate", "Metolachlor", "Atrazine", "Paclobutrazol", "Gibberellic",
+];
+
 export type LabelRead = {
   /** Thuốc trong danh mục, khớp nhất trước. */
   matches: { key: string; by: "ten" | "hoat-chat" }[];
@@ -138,6 +166,8 @@ export type LabelRead = {
   phi: number | null;
   /** Hoạt chất đã cấm có trên nhãn. */
   banned: string | null;
+  /** Hoạt chất đọc được nhưng app chưa có hướng dẫn. */
+  other: string | null;
 };
 
 /** Từ chữ máy đọc trên nhãn, tìm ra thuốc trong danh mục, ngày cách ly và chất cấm. */
@@ -155,8 +185,11 @@ export function readLabel(text: string): LabelRead {
   if (matches.some((m) => m.key === "metalaxyl")) matches = matches.filter((m) => m.key !== "mancozeb");
   const flat = words.join(" ");
   const m = flat.match(/cach l[yi][a-z ]{0,30}?(\d{1,2}) ?ng/);
-  return { matches, phi: m ? Number(m[1]) : null, banned: bannedIn(text) };
+  return { matches, phi: m ? Number(m[1]) : null, banned: bannedIn(text), other: matches.length ? null : otherActive(words) };
 }
+
+/** Hoạt chất ngoài danh mục có trên nhãn: tên khớp dài nhất ("Alpha-cypermethrin" trước "Cypermethrin"). */
+const otherActive = (words: string[]) => OTHER_ACTIVES.filter((a) => inText(words, a)).sort((a, b) => b.length - a.length)[0] ?? null;
 
 /** Chất cấm có trong tên hoặc chữ trên nhãn. */
 export function bannedIn(text: string) {

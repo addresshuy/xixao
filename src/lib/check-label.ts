@@ -50,6 +50,14 @@ export function expiryOf(text: string): Ymd | null {
 const flat = (s: string) => norm(s).replace(/đ/g, "d").replace(/\s+/g, " ");
 const num = (x: Ymd) => x.y * 10000 + x.m * 100 + x.d;
 
+/** Nhãn ghi rõ là thuốc hay phân; không rõ thì null. */
+export function kindOf(text: string): LabelKind | null {
+  const t = flat(text);
+  const drug = /thuoc (?:tr[ui]|bao ve|di?et|sau|benh|co\b)|cndkt|\bbvtv\b|hoat chat/.test(t);
+  const fert = /ph[ao]n bon|\bnpk\b|\bhumic\b|fertili[sz]er|p2o5|k2o/.test(t);
+  return drug === fert ? null : drug ? "thuoc" : "phan";
+}
+
 /** `texts`: chữ đọc được của từng ảnh (mặt trước, mặt sau). `today`: "2026-12-24". */
 export function checkLabel(texts: string[], kind: LabelKind, today: string): LabelCheck {
   const text = texts.join("\n");
@@ -60,19 +68,21 @@ export function checkLabel(texts: string[], kind: LabelKind, today: string): Lab
 
   let name: string | null = null;
   if (kind === "thuoc") {
-    const m = readLabel(text).matches[0];
+    const read = readLabel(text), m = read.matches[0];
     const drug = m && DRUGS.find((d) => d.key === m.key);
+    if (read.other) name = `Thuốc có chất ${read.other}`;
     if (drug) name = m.by === "ten" ? drug.brand : `Thuốc có chất ${drug.active}`;
     const amount = /\d\s*(?:g ?\/ ?(?:kg|l|lit)\b|% ?w ?\/ ?[wv]\b)/.test(t);
     if (drug) add("chat", true, [`Hoạt chất: ${drug.active}`, "Có trong danh sách của app"], ["", ""]);
+    else if (read.other) add("chat", true, [`Hoạt chất: ${read.other}`, "App chưa có hướng dẫn cho chất này. Coi kỹ liều pha và ngày cách ly trên nhãn."], ["", ""]);
     else add("chat", amount, ["Có ghi hoạt chất", "Chất này chưa có trong danh sách của app"], ["Hoạt chất", "Tìm dòng tên chất kèm số g/kg, g/l hoặc %"]);
     add("so", /so dang k[yi]|\bs[do]dk\b|\bsdk\b|\d+ ?\/ ?cndkt|cndkt ?- ?bvtv/.test(t), ["Số đăng ký", "Có ghi trên nhãn"], ["Số đăng ký", "Tìm chữ “Số đăng ký” hoặc “SĐK”"]);
   } else {
-    const parts = /\b(?:nts|n|p2o5(?:hh)?|k2o(?:hh)?|dam|lan|kali)\b[^0-9%]{0,24}\d{1,2}(?:[.,]\d+)? ?%/.test(t);
+    const parts = /\b(?:nts|n|p2o5(?:hh)?|k2o(?:hh)?|dam|lan|kali)\b[^0-9%]{0,24}\d{1,2}(?:[.,]\d+)? ?%/.test(t) || /thanh ph[a-z]{1,2}\b|\b(?:axit|acid) humic|\bhuu co\b[^0-9%]{0,12}\d{1,2} ?%/.test(t);
     const npk = t.match(/npk[^0-9]{0,6}(\d{1,2}) ?- ?(\d{1,2}) ?- ?(\d{1,2})/);
     if (npk) name = `NPK ${npk[1]}-${npk[2]}-${npk[3]}`;
-    add("chat", parts, ["Đạm, lân, kali bao nhiêu %", "Có ghi trên bao"], ["Đạm, lân, kali bao nhiêu %", "Tìm dòng thành phần có N, P2O5, K2O"]);
-    add("so", /luu hanh|ma so phan bon|\bmspb\b/.test(t), ["Số quyết định lưu hành", "Có ghi trên bao"], ["Số quyết định lưu hành", "Tìm chữ “lưu hành” hoặc “Mã số phân bón”"]);
+    add("chat", parts, ["Thành phần", "Có ghi trên bao"], ["Thành phần", "Tìm dòng ghi đạm, lân, kali hay hữu cơ bao nhiêu %"]);
+    add("so", /luu hanh|ma so phan bon|\bmspb\b/.test(t), ["Số quyết định lưu hành", "Có ghi trên bao"], ["Số quyết định lưu hành", "Tìm chữ “lưu hành”, “Mã số phân bón” hoặc “MSPB”"]);
   }
 
   const until = expiryOf(text);
@@ -80,7 +90,7 @@ export function checkLabel(texts: string[], kind: LabelKind, today: string): Lab
   if (until) {
     const old = num(until) < num({ y, m, d });
     const shown = `${String(until.m).padStart(2, "0")}/${until.y}`;
-    rows.push({ key: "han", state: old ? "xau" : "co", title: `Hạn dùng: ${shown}`, note: old ? "Đã hết hạn, đừng mua" : "Còn hạn" });
+    rows.push({ key: "han", state: old ? "xau" : "co", title: `Hạn dùng: ${shown}`, note: old ? "Máy đọc thấy đã hết hạn. Coi lại trên gói, đúng vậy thì đừng mua." : "Còn hạn. Coi lại trên gói cho chắc." });
   } else rows.push({ key: "han", state: "thieu", title: "Hạn dùng", note: "Thường in ở đáy, nắp hoặc mép gói. Coi còn hạn không." });
   add("lo", /\bso lo\b|\blo (?:sx|san xuat)\b|\blot\b|\bbatch\b/.test(t), ["Số lô sản xuất", "Có ghi trên nhãn"], ["Số lô sản xuất", "Thường in gần hạn dùng"]);
   add("cong-ty", /cong ty|\bcty\b|nha may|co\.? ?, ?ltd/.test(t), ["Công ty sản xuất", "Có ghi trên nhãn"], ["Công ty sản xuất", "Tìm tên công ty và địa chỉ rõ ràng"]);
