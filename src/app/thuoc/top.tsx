@@ -29,6 +29,9 @@ export function ThuocTop({ tab, crop, title, chips = true }: { tab: (typeof TABS
           </Link>
         ))}
       </nav>
+      <Link href={`/thuoc/kiem-tra${tab === "phan" ? "?loai=phan" : ""}`} className="btn-soft w-full" data-testid="check-entry">
+        <Ico e="🛡" /> Kiểm tra trước khi mua
+      </Link>
       {chips && (
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
           {CROPS.map((c) => (
