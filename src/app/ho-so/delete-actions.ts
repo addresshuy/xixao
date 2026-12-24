@@ -22,7 +22,8 @@ export async function deleteAccount(_prev: DeleteState, formData: FormData): Pro
   if (!admin) return { error: "Chưa xoá được lúc này. Bạn liên hệ quản trị viên để được xoá giúp." };
   // Ảnh nông sản đã đăng (thư mục của mình trong bucket 'produce'): xoá trước, bảng dữ liệu xoá theo user.
   // Ảnh bảng tin (bucket 'posts') cũng vậy
-  for (const bucket of ["produce", "posts"]) {
+  // Hình hàng của đại lý ('supplies') và ảnh giấy phép ('licenses') cũng vậy
+  for (const bucket of ["produce", "posts", "supplies", "licenses"]) {
     const { data: files } = await admin.storage.from(bucket).list(userId, { limit: 1000 });
     if (files?.length) await admin.storage.from(bucket).remove(files.map((f) => `${userId}/${f.name}`));
   }

@@ -56,6 +56,14 @@ type Candidate = {
   expert_note: string | null;
 };
 
+type License = {
+  owner_id: string;
+  license_no: string | null;
+  license_photo: string | null;
+  license_until: string | null;
+  owner: { full_name: string | null; phone: string | null; commune: string | null } | null;
+};
+
 type Report = {
   id: number;
   reason_code: string;
@@ -130,6 +138,16 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
     supabase.rpc("admin_expert_candidates"),
   ]);
   const { data: leaders } = await supabase.from("profiles").select("id, full_name, phone, commune, help_limit").gt("help_limit", HELP_LIMIT).limit(50);
+  const { data: licenseRows } = await supabase
+    .from("shop_papers")
+    .select("owner_id, license_no, license_photo, license_until, owner:profiles!shop_papers_owner_id_fkey(full_name, phone, commune)")
+    .eq("state", "cho")
+    .order("submitted_at")
+    .limit(30);
+  const licenses = (licenseRows ?? []) as unknown as License[];
+  const paths = licenses.map((l) => l.license_photo).filter((x): x is string => !!x);
+  const { data: signed } = paths.length ? await supabase.storage.from("licenses").createSignedUrls(paths, 3600) : { data: [] };
+  const photoUrl = new Map((signed ?? []).flatMap((x) => (x.path && x.signedUrl ? [[x.path, x.signedUrl] as const] : [])));
   const f = fstats as FeedStats | null;
   const candidates = (cands ?? []) as Candidate[];
   const s = stats as Stats | null;
@@ -172,7 +190,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
               </p>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <Stat label="Người dùng" value={Object.values(s.users ?? {}).reduce((a, b) => a + b, 0)} sub={`🌾 ${s.users?.farmer ?? 0} · 🧑‍🌾 ${s.users?.worker ?? 0} · 🚜 ${s.users?.service ?? 0} · 🛻 ${s.users?.buyer ?? 0} · mới ${s.new_users}`} />
+              <Stat label="Người dùng" value={Object.values(s.users ?? {}).reduce((a, b) => a + b, 0)} sub={`🌾 ${s.users?.farmer ?? 0} · 🧑‍🌾 ${s.users?.worker ?? 0} · 🚜 ${s.users?.service ?? 0} · 🛻 ${s.users?.buyer ?? 0} · 🚚 ${s.users?.hauler ?? 0} · 🏪 ${s.users?.dealer ?? 0} · mới ${s.new_users}`} />
               <Stat label="Tin có người liên hệ" value={pct(s.jobs_with_contact, s.jobs)} sub={`${s.contacts} lượt gọi / Zalo`} />
               <Stat label="Lượt nhận việc" value={s.applications} sub={`được chọn ${s.chosen}`} />
               <Stat label="Không tới" value={pct(s.no_show, s.chosen)} sub={`${s.no_show} lần`} />
@@ -226,6 +244,39 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
           </div>
         </section>
       )}
+
+      <section id="giay-dai-ly" className="flex scroll-mt-4 flex-col gap-3" aria-label="Giấy bán thuốc chờ duyệt">
+        <h2 className="text-xl font-bold"><Ico e="🏪" /> Giấy bán thuốc chờ duyệt ({licenses.length})</h2>
+        <p className="text-stone-600">Coi ảnh có đúng Giấy chứng nhận đủ điều kiện buôn bán thuốc bảo vệ thực vật, đúng tên, đúng số, còn hạn. Duyệt rồi thì bà con mới thấy các món thuốc.</p>
+        {licenses.map((l) => (
+          <article key={l.owner_id} className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-4" data-testid="license-row">
+            <div>
+              <h3 className="text-lg font-bold">{l.owner?.full_name ?? "?"}</h3>
+              <p>{[l.owner?.commune, l.owner?.phone && localPhone(l.owner.phone)].filter(Boolean).join(", ")}</p>
+              <p>Số giấy: <b>{l.license_no}</b></p>
+            </div>
+            {l.license_photo && photoUrl.get(l.license_photo) ? (
+              <a href={photoUrl.get(l.license_photo)} target="_blank" rel="noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photoUrl.get(l.license_photo)} alt="Ảnh giấy bán thuốc" className="max-h-96 w-full rounded-xl bg-stone-50 object-contain" />
+              </a>
+            ) : <p className="text-red-800">Không mở được ảnh.</p>}
+            <form action={adminAction} className="flex flex-col gap-2">
+              <input type="hidden" name="kind" value="license_ok" />
+              <input type="hidden" name="id" value={l.owner_id} />
+              <label className="label" htmlFor={`until-${l.owner_id}`}>Hạn ghi trên giấy</label>
+              <input id={`until-${l.owner_id}`} type="date" name="until" required min={todayVN()} defaultValue={l.license_until ?? ""} className="input" />
+              <button className="btn-primary">Duyệt</button>
+            </form>
+            <form action={adminAction} className="flex gap-2">
+              <input type="hidden" name="kind" value="license_no" />
+              <input type="hidden" name="id" value={l.owner_id} />
+              <input name="reason" required maxLength={200} className="input min-w-0 flex-1" placeholder="Lý do, vd: Ảnh mờ, chưa thấy số" aria-label="Lý do không duyệt" />
+              <button className="rounded-xl bg-stone-100 px-3 py-3 font-semibold">Không duyệt</button>
+            </form>
+          </article>
+        ))}
+      </section>
 
       <section className="flex flex-col gap-2" aria-label="Nông dân giỏi">
         <h2 className="text-xl font-bold"><Ico e="🌟" /> Nông dân giỏi</h2>
@@ -325,7 +376,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
                 <>
                   <p className="text-sm text-stone-600">Tài khoản · {rs.length} báo cáo</p>
                   <h3 className="text-lg font-bold">
-                    {r0.target?.full_name ?? "?"} {r0.target?.role === "worker" ? <Ico e="🧑‍🌾" /> : r0.target?.role === "service" ? <Ico e="🚜" /> : r0.target?.role === "buyer" ? <Ico e="🛻" /> : r0.target?.role === "hauler" ? <Ico e="🚚" /> : <Ico e="🌾" />}
+                    {r0.target?.full_name ?? "?"} {r0.target?.role === "worker" ? <Ico e="🧑‍🌾" /> : r0.target?.role === "service" ? <Ico e="🚜" /> : r0.target?.role === "buyer" ? <Ico e="🛻" /> : r0.target?.role === "hauler" ? <Ico e="🚚" /> : r0.target?.role === "dealer" ? <Ico e="🏪" /> : <Ico e="🌾" />}
                   </h3>
                   {r0.target?.phone && <p className="text-stone-600">SĐT {localPhone(r0.target.phone)}</p>}
                 </>

@@ -29,6 +29,12 @@ const BY_ROLE: Record<string, Choice[]> = {
     { href: "/bang-tin/dang?loai=hoi", icon: "🙋", title: "Hỏi bà con", sub: "Hỏi việc, hỏi cách làm" },
     { href: "/bang-tin/dang", icon: "✏️", title: "Viết bài", sub: "Kinh nghiệm, rao vặt, cho thuê máy" },
   ],
+  dealer: [
+    { href: "/cua-hang/them", icon: "🏪", title: "Thêm món hàng", sub: "Hình, giá, công dụng, dùng cho cây nào" },
+    { href: "/cua-hang/bang-hang", icon: "📋", title: "Cập nhật bằng bảng tính", sub: "Gửi file Excel hoặc link Google Sheet, nhiều món một lần" },
+    { href: "/cua-hang/thu-chi", icon: "💰", title: "Ghi bán hàng, thu chi", sub: "Bán món nào, nhập hàng bao nhiêu tiền" },
+    { href: "/bang-tin/dang", icon: "✏️", title: "Viết bài", sub: "Chia sẻ cách dùng phân, thuốc cho đúng" },
+  ],
   hauler: [
     { href: "/lich-cho/ghi", icon: "🚚", title: "Ghi chuyến nhận ngoài app", sub: "Người quen gọi chở, ghi vô lịch cho khỏi quên" },
     { href: "/bang-tin/dang", icon: "✏️", title: "Viết bài", sub: "Rao có xe, chia sẻ" },
