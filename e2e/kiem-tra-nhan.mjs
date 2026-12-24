@@ -60,10 +60,21 @@ await shot("kt-3-du");
 
 await open();
 await scan(await label("ANVIL 5SC", "Hexaconazole 50 g/l<br>SĐK: 88/CNĐKT-BVTV<br>Số lô: 77<br>NSX: 01/03/2021<br>HSD: 01/03/2024<br>Công ty Ví Dụ"));
-ok("hết hạn: đừng mua", (await verdict()).includes("Đừng mua") && (await state("han")) === "xau", await p.getByTestId("label-result").innerText());
+ok("hết hạn: đừng mua", (await verdict()).includes("hết hạn") && (await state("han")) === "xau", await p.getByTestId("label-result").innerText());
 await open();
 await scan(await label("CO CHAY 20SL", "Paraquat 20% w/v<br>Số lô: 5"));
 ok("chất cấm: đừng mua", /Đừng mua[\s\S]*Paraquat/.test(await verdict()), await verdict());
+
+// Ảnh nhỏ tải trên mạng (chai tròn, chữ trắng trên nền cam, chữ nhỏ), quên đổi mục Phân bón / Thuốc
+await maker.setViewportSize({ width: 780, height: 1100 });
+await maker.setContent(`<body style="margin:0;background:#fff"><div style="margin:40px 190px;width:360px;height:1000px;border-radius:40px;background:linear-gradient(90deg,#777,#eee 30%,#fff 50%,#ccc 75%,#666);padding-top:300px;box-sizing:border-box;font-family:Arial"><div style="background:linear-gradient(90deg,#d8d060,#fffbd0 45%,#c9bf50);padding:10px 14px"><b style="font-size:15px">Thuốc trừ sâu cao cấp</b><div style="font-size:52px;font-weight:900;color:#d3121a">Vidutox 250EC</div><div style="background:#e8602c;color:#fff;font-weight:bold;font-size:17px;padding:4px 8px">Hoạt chất: Cypermethrin: 25% w/v</div><div style="height:220px;background:repeating-linear-gradient(40deg,#2c7a2c,#8bc34a 14px,#6b3f1d 22px)"></div><span style="font-size:15px">SĐK: 1406/CNĐKT-BVTV</span></div></div></body>`);
+const small = { name: "nho.png", mimeType: "image/png", buffer: await maker.screenshot() };
+await open("?loai=phan");
+await scan(small);
+const n = await p.getByTestId("label-result").innerText();
+ok("ảnh nhỏ, chữ trắng nền màu: ra hoạt chất, số đăng ký", n.includes("Cypermethrin") && (await state("so")) === "co", n);
+ok("tự chuyển sang mục Thuốc", (await p.getByRole("button", { name: "Thuốc", exact: true }).getAttribute("aria-pressed")) === "true");
+await maker.setViewportSize({ width: 1200, height: 1300 });
 
 await open("?loai=phan");
 await scan(await label("NPK 20-20-15", "Công nghệ Mỹ<br>Đạm tổng số (Nts): 20%<br>Khối lượng tịnh 50 kg<br>Công ty Ví Dụ"));
