@@ -1,17 +1,24 @@
 /** Bảng hàng của đại lý: cột nào nghĩa gì, dòng nào là món mới, dòng nào đổi giá. */
+import { dayMonth } from "./constants";
 import { fold } from "./drug-search";
 import type { SheetData, SheetOut } from "./sheet";
-import { cleanSupply, cropName, readCrops, readKind, readSheetPrice, readStock, SUPPLY_KINDS, supplyKind, type CleanSupply, type Supply } from "./supplies";
+import { cleanSupply, cropName, readCrops, readKind, readSheetPrice, readStock, SUPPLY_KINDS, supplyKind, type CleanSupply, type Stock, type Supply } from "./supplies";
+import { groupLabel, groupsOf, num2, qtyText, readGroup, readQty } from "./supply-groups";
 
 export const SHEET_COLUMNS = [
   { key: "code", label: "Mã hàng", width: 12, names: ["mahang", "ma", "mahh", "masp", "masanpham", "mavattu", "sku", "code"] },
   { key: "name", label: "Tên hàng", width: 30, names: ["tenhang", "ten", "tensanpham", "tensp", "tenhanghoa", "sanpham", "mathang", "hanghoa", "tenvattu", "name"] },
-  { key: "kind", label: "Loại hàng", width: 16, names: ["loaihang", "loai", "nhomhang", "nhom", "danhmuc", "phanloai"] },
+  { key: "kind", label: "Loại hàng", width: 16, names: ["loaihang", "loai", "danhmuc", "phanloai"] },
+  { key: "grp", label: "Nhóm", width: 20, names: ["nhom", "nhomhang"] },
   { key: "pack", label: "Quy cách", width: 16, names: ["quycach", "donvi", "donvitinh", "dvt", "donggoi", "khoiluong", "dungtich"] },
   { key: "price", label: "Giá bán (đồng)", width: 16, names: ["giaban", "gia", "dongia", "giabanle", "giale", "price", "giabandong", "giadong", "giabanvnd"] },
   { key: "uses", label: "Công dụng", width: 44, names: ["congdung", "tacdung", "mota", "dungdelamgi"] },
   { key: "crops", label: "Dùng cho cây", width: 26, names: ["dungchocay", "dungcho", "cay", "caytrong", "nongsan", "dungchonongsan", "loaicay", "loainongsan"] },
-  { key: "stock", label: "Còn hàng", width: 11, names: ["conhang", "tinhtrang", "tonkho", "ton", "trangthai", "soluongton"] },
+  { key: "stock", label: "Còn hàng", width: 11, names: ["conhang", "tinhtrang", "trangthai"] },
+  { key: "add", label: "Nhập thêm", width: 14, names: ["nhapthem", "nhap", "soluongnhap", "slnhap", "nhapkho"] },
+  { key: "cost", label: "Giá nhập (đồng)", width: 16, names: ["gianhap", "giavon", "giamua", "gianhapdong"] },
+  { key: "now", label: "Đang tồn (chỉ xem)", width: 14, names: ["dangton"] },
+  { key: "count", label: "Đếm lại kho", width: 14, names: ["demlaikho", "demlai", "kiemke", "tonkho", "ton", "soluongton", "slton", "toncuoi"] },
   { key: "photo", label: "Hình", width: 16, names: ["hinh", "hinhanh", "anh", "photo"] },
 ] as const;
 type Key = (typeof SHEET_COLUMNS)[number]["key"];
@@ -28,6 +35,8 @@ export type RowPlan = {
   /** Nên coi lại, vẫn lưu được. */
   warn: string | null;
   image: Blob | null;
+  /** Nhập, đếm kho theo dòng này. `again`: giống hệt lần nhập gần nhất nên mặc định không cộng nữa. */
+  stock: { add: number; cost: number | null; count: number | null; again: string | null } | null;
 };
 export type SheetPlan = { rows: RowPlan[]; missing: Supply[] };
 
@@ -48,7 +57,7 @@ function findHeader(rows: string[][]) {
 }
 
 /** So bảng với các món đang có: khớp theo mã hàng, không có mã thì theo tên và quy cách. Ô trống là giữ như cũ. */
-export function planSheet(sheets: SheetData[], current: Supply[]): SheetPlan | null {
+export function planSheet(sheets: SheetData[], current: Supply[], stock: Map<string, Stock> = new Map()): SheetPlan | null {
   const sheet = sheets.map((s) => ({ s, h: findHeader(s.rows) })).find((x) => x.h);
   if (!sheet?.h) return null;
   const { s, h } = { s: sheet.s, h: sheet.h };
@@ -64,7 +73,7 @@ export function planSheet(sheets: SheetData[], current: Supply[]): SheetPlan | n
     if (![...h.cols.keys()].some((k) => k !== "photo" && get(k))) continue;
     const line = r + 1;
     const image = s.images.get(r) ?? null;
-    const bad = (note: string) => rows.push({ line, title: name || code || `Dòng ${line}`, state: "loi", id: null, data: null, notes: [note], warn: null, image: null });
+    const bad = (note: string) => rows.push({ line, title: name || code || `Dòng ${line}`, state: "loi", id: null, data: null, notes: [note], warn: null, image: null, stock: null });
 
     const old = (code && byCode.get(code.toLowerCase())) || byName.get(nameKey(name, get("pack") || null)) || null;
     if (!name && !old) { bad("Thiếu tên hàng."); continue; }
@@ -73,35 +82,63 @@ export function planSheet(sheets: SheetData[], current: Supply[]): SheetPlan | n
     if (twice || (old && used.has(old.id))) { bad(`Trùng với dòng ${twice ?? "ở trên"}.`); continue; }
     const price = readSheetPrice(get("price"));
     if (price === "invalid") { bad(`Không đọc được giá “${get("price")}”.`); continue; }
-    const kindText = get("kind");
-    const kind = readKind(kindText) ?? (kindText ? null : (old?.kind ?? readKind(name)));
+    const kindText = get("kind"), grpText = get("grp");
+    // Bảng của phần mềm bán hàng hay chỉ có cột nhóm ("Phân đạm"), nên loại và nhóm đọc bù cho nhau
+    const kind = readKind(kindText) ?? (kindText ? (readGroup(kindText, null)?.kind ?? null) : (readKind(grpText) ?? readGroup(grpText, null)?.kind ?? old?.kind ?? readKind(name)));
     if (!kind) { bad(kindText ? `Chưa hiểu loại “${kindText}”. Ghi: ${SUPPLY_KINDS.map((k) => k.label).join("; ")}.` : "Thiếu loại hàng."); continue; }
     const cropText = get("crops");
+    const pack = get("pack") || old?.pack || null;
+    const add = readQty(get("add"), pack);
+    if (add === "invalid") { bad(`Không đọc được số nhập “${get("add")}”. Ghi 200 hoặc 10 tấn.`); continue; }
+    if (add === "no_pack") { bad(`Quy cách chưa ghi mấy ký nên không đổi được ${get("add")} ra số bao. Ghi quy cách kiểu “Bao 50 ký”.`); continue; }
+    const cost = readSheetPrice(get("cost"));
+    if (cost === "invalid") { bad(`Không đọc được giá nhập “${get("cost")}”.`); continue; }
+    // Cột "Tồn kho" của bảng khác có khi ghi chữ Còn / Hết
+    const counted = readQty(get("count"), pack);
+    if (counted === "no_pack" || (counted === "invalid" && /\d/.test(get("count")))) { bad(`Không đọc được tồn kho “${get("count")}”.`); continue; }
+    const count = typeof counted === "number" ? counted : null;
+    const stockText = get("stock") || (counted === "invalid" ? get("count") : "");
+    const grp = readGroup(grpText, kind)?.grp ?? readGroup(kindText, kind)?.grp ?? (old?.kind === kind && old.name === (name || old.name) ? old.grp : null);
     const res = cleanSupply({
       kind,
+      grp,
       code: code ?? old?.code ?? null,
       name: name || old!.name,
-      pack: get("pack") || old?.pack || null,
+      pack,
       price: price === "hoi" ? null : (price ?? old?.price ?? null),
       uses: get("uses") || old?.uses || null,
       crops: cropText ? readCrops(cropText) : (old?.crops ?? []),
-      in_stock: readStock(get("stock")) ?? old?.in_stock ?? true,
+      in_stock: readStock(stockText) ?? old?.in_stock ?? true,
     });
     if ("error" in res) { bad(res.error); continue; }
     dup.forEach((k) => seen.set(k, line));
     if (old) used.add(old.id);
     const d = res.ok;
+    const have = old ? stock.get(old.id) : undefined;
+    const costNum = typeof cost === "number" ? cost : null;
+    const again = add && have?.last_on && have.last_qty === add && (costNum == null || have.cost === costNum) ? have.last_on : null;
+    const move = add || (count != null && count !== have?.qty) ? { add: add ?? 0, cost: costNum, count: count !== have?.qty ? count : null, again } : null;
+    const before = have?.qty ?? 0;
+    const after = move ? (move.count ?? before) + (again ? 0 : move.add) : before;
+    // Có theo dõi kho thì còn hay hết đi theo số trong kho, bảng cũ ghi "Còn" không làm sai
+    if ((have || move) && after <= 0) d.in_stock = false;
+    else if (move && before <= 0) d.in_stock = true;
     const notes: string[] = [];
     if (old) {
       if (old.price !== d.price) notes.push(`Giá ${money(old.price)} thành ${money(d.price)}`);
       if (old.in_stock !== d.in_stock) notes.push(d.in_stock ? "Có hàng lại" : "Hết hàng");
       if (old.name !== d.name) notes.push(`Đổi tên, trước là ${old.name}`);
       if (old.kind !== d.kind) notes.push(`Đổi sang ${supplyKind(d.kind)!.label.toLowerCase()}`);
+      if (old.kind === d.kind && old.grp !== d.grp && d.grp) notes.push(`Nhóm ${groupLabel(d.kind, d.grp)}`);
       if (old.pack !== d.pack) notes.push(`Quy cách ${d.pack}`);
       if (old.uses !== d.uses) notes.push("Sửa công dụng");
       if (old.crops.join() !== d.crops.join()) notes.push(`Dùng cho cây: ${d.crops.map(cropName).join(", ")}`);
       if (old.code !== d.code) notes.push(`Mã hàng ${d.code}`);
-    } else notes.push([supplyKind(d.kind)!.label, d.pack, money(d.price)].filter(Boolean).join(", "));
+    } else notes.push([supplyKind(d.kind)!.label, groupLabel(d.kind, d.grp), d.pack, money(d.price)].filter(Boolean).join(", "));
+    if (move) {
+      if (move.count != null) notes.push(have ? `Đếm lại: ${num2(before)} thành ${qtyText(move.count, d.pack)}` : `Trong kho có ${qtyText(move.count, d.pack, true)}`);
+      if (move.add) notes.push(again ? `Đã nhập ${qtyText(move.add, d.pack)} hôm ${dayMonth(again)}` : `Nhập ${qtyText(move.add, d.pack, true)}${costNum ? ` giá ${money(costNum)}` : ""}, kho thành ${qtyText(after, d.pack, true)}`);
+    }
     const jump = old?.price && d.price ? d.price / old.price : 1;
     const warn = res.moved
       ? "Đây là thuốc nên xếp vào mục Thuốc."
@@ -109,40 +146,53 @@ export function planSheet(sheets: SheetData[], current: Supply[]): SheetPlan | n
         ? `Giá chỉ ${money(d.price)}, coi lại có thiếu số 0 không.`
         : jump >= 3 || jump <= 1 / 3
           ? "Giá lệch nhiều so với giá cũ, bạn coi lại."
-          : null;
-    rows.push({ line, title: d.name, state: old ? (notes.length ? "doi" : "cu") : "moi", id: old?.id ?? null, data: d, notes, warn, image });
+          : costNum && d.price && costNum > d.price
+            ? "Giá nhập cao hơn giá bán, bạn coi lại."
+            : null;
+    rows.push({ line, title: d.name, state: old ? (notes.length ? "doi" : "cu") : "moi", id: old?.id ?? null, data: d, notes, warn, image, stock: move });
   }
   return { rows, missing: current.filter((p) => !used.has(p.id)) };
 }
 
-const row = (p: Pick<Supply, "code" | "name" | "kind" | "pack" | "price" | "uses" | "crops" | "in_stock">) => [
-  p.code, p.name, supplyKind(p.kind)!.label, p.pack, p.price ?? "Gọi hỏi", p.uses, p.crops.map(cropName).join(", "), p.in_stock ? "Còn" : "Hết", null,
-];
+const KEYS = SHEET_COLUMNS.map((c) => c.key);
+const line = (cells: Partial<Record<Key, string | number | null>>) => KEYS.map((k) => cells[k] ?? null);
+const row = (p: Supply, s: Stock | undefined) => line({
+  code: p.code, name: p.name, kind: supplyKind(p.kind)!.label, grp: groupLabel(p.kind, p.grp), pack: p.pack, price: p.price ?? "Gọi hỏi", uses: p.uses,
+  crops: p.crops.map(cropName).join(", "), stock: p.in_stock ? "Còn" : "Hết", now: s ? s.qty : null,
+});
+const GROUP_NAMES = [...new Set(["phan", "thuoc", "giong"].flatMap((k) => groupsOf(k).map((g) => g.label)))];
 
 const GUIDE = [
   ["Cột", "Ghi gì"],
   ["Mã hàng", "Mã riêng của cửa hàng, ví dụ P01. Lần sau cập nhật, app dò theo mã này. Không có mã thì app dò theo tên và quy cách."],
   ["Tên hàng", "Bắt buộc."],
   ["Loại hàng", `Bắt buộc. Chọn một: ${SUPPLY_KINDS.map((k) => k.label).join("; ")}.`],
+  ["Nhóm", `Ghi: ${GROUP_NAMES.join("; ")}. Để trống thì app tự đoán theo tên hàng.`],
   ["Quy cách", "Bao 50 ký, chai 100 ml, cái, đôi..."],
   ["Giá bán (đồng)", "Ghi đủ số: 610000. Ghi “Gọi hỏi” nếu không muốn hiện giá."],
   ["Công dụng", "Ghi đúng như trên nhãn."],
   ["Dùng cho cây", "Nhiều cây thì cách nhau dấu phẩy: Lúa, Xoài. Cây nào cũng dùng được thì ghi: Tất cả."],
-  ["Còn hàng", "Còn hoặc Hết."],
+  ["Còn hàng", "Còn hoặc Hết. Món có theo dõi kho thì app tự đổi theo số trong kho."],
+  ["Nhập thêm", "Đợt này nhập bao nhiêu: ghi 200 (bao, chai) hoặc 10 tấn. App cộng vào kho. Ghi tấn thì quy cách phải có số ký, ví dụ Bao 50 ký."],
+  ["Giá nhập (đồng)", "Giá mua vào của một bao, một chai. Chỉ bạn thấy."],
+  ["Đang tồn (chỉ xem)", "App điền sẵn số đang có trong kho lúc tải bảng. Sửa cột này không có tác dụng."],
+  ["Đếm lại kho", "Chỉ ghi khi bạn vừa đếm kho, hoặc lần đầu dùng app. App lấy đúng số này làm số tồn."],
   ["Hình", "Dán một hình vào đúng dòng của món đó."],
   ["Lưu ý", "Ô để trống thì app giữ như cũ. Xoá một dòng khỏi bảng không làm mất món đó trên app."],
 ];
 
 /** Bảng để tải về: các món đang có, hoặc bảng trống nếu chưa có món nào. Dòng ví dụ để trang riêng, khỏi đăng nhầm. */
-export function sheetFor(products: Supply[]): SheetOut[] {
+export function sheetFor(products: Supply[], stock: Map<string, Stock> = new Map()): SheetOut[] {
   const sample = [
-    ["P01", "Phân NPK 16-16-8", "Phân bón", "Bao 50 ký", 850000, "Bón thúc, giúp cây ra lá, ra rễ", "Lúa, Bắp", "Còn", null],
-    ["N01", "Bình phun đeo vai", "Nông cụ", "20 lít", 950000, "Phun thuốc, phun phân bón lá", "Tất cả", "Còn", null],
-    ["B01", "Găng tay cao su dài", "Đồ bảo hộ", "Đôi", 45000, "Che tay khi pha thuốc", "Tất cả", "Còn", null],
+    line({ code: "P01", name: "Phân NPK 16-16-8", kind: "Phân bón", grp: "NPK", pack: "Bao 50 ký", price: 850000, uses: "Bón thúc, giúp cây ra lá, ra rễ", crops: "Lúa, Bắp", stock: "Còn", add: "10 tấn", cost: 780000 }),
+    line({ code: "N01", name: "Bình phun đeo vai", kind: "Nông cụ", pack: "Cái 20 lít", price: 950000, uses: "Phun thuốc, phun phân bón lá", crops: "Tất cả", stock: "Còn", add: 5, cost: 800000 }),
+    line({ code: "B01", name: "Găng tay cao su dài", kind: "Đồ bảo hộ", pack: "Đôi", price: 45000, uses: "Che tay khi pha thuốc", crops: "Tất cả", stock: "Còn", count: 60 }),
   ];
+  const widths = SHEET_COLUMNS.map((c) => c.width), head = SHEET_COLUMNS.map((c) => c.label);
+  const at = (k: Key) => KEYS.indexOf(k);
   return [
-    { name: "Bảng hàng", widths: SHEET_COLUMNS.map((c) => c.width), rows: [SHEET_COLUMNS.map((c) => c.label), ...products.map(row), ...Array.from({ length: 40 }, () => SHEET_COLUMNS.map(() => null))], choices: { 2: SUPPLY_KINDS.map((k) => k.label), 7: ["Còn", "Hết"] }, tall: true },
-    { name: "Ví dụ", widths: SHEET_COLUMNS.map((c) => c.width), rows: [SHEET_COLUMNS.map((c) => c.label), ...sample], tall: true },
-    { name: "Hướng dẫn", widths: [22, 90], rows: GUIDE },
+    { name: "Bảng hàng", widths, rows: [head, ...products.map((p) => row(p, stock.get(p.id))), ...Array.from({ length: 40 }, () => head.map(() => null))], choices: { [at("kind")]: SUPPLY_KINDS.map((k) => k.label), [at("stock")]: ["Còn", "Hết"] }, tall: true },
+    { name: "Ví dụ", widths, rows: [head, ...sample], tall: true },
+    { name: "Hướng dẫn", widths: [24, 96], rows: GUIDE },
   ];
 }

@@ -6,15 +6,15 @@ import { useMemo, useState } from "react";
 import { isNetworkError, isStaleApp, NETWORK_TEXT, STALE_TEXT } from "@/lib/form-errors";
 import { buildXlsx, readSheetFile, SheetError, type SheetData } from "@/lib/sheet";
 import { shrinkImage } from "@/lib/shrink-image";
-import type { Supply } from "@/lib/supplies";
+import type { Stock, Supply } from "@/lib/supplies";
 import { planSheet, sheetFor, type RowPlan } from "@/lib/supply-sheet";
-import { finishImport, importRows, type ImportRow } from "../actions";
+import { finishImport, importRows, receiveStock, type ImportRow, type StockRow } from "../actions";
 
 type Step =
   | { at: "chon" }
   | { at: "xem"; sheets: SheetData[]; from: string; sheetId: string | null }
   | { at: "gui"; done: number; total: number }
-  | { at: "xong"; saved: number; failed: { line: number; title: string; error: string }[] };
+  | { at: "xong"; saved: number; stocked: number; failed: { line: number; title: string; error: string }[] };
 
 const STATES: { key: RowPlan["state"]; label: string; cls: string }[] = [
   { key: "loi", label: "Cần sửa trong bảng", cls: "bg-red-50 text-red-900" },
@@ -31,23 +31,27 @@ async function fingerprint(b: Blob) {
 }
 const sheetIdOf = (link: string) => link.match(/\/spreadsheets\/d\/(?!e\/)([A-Za-z0-9_-]{20,100})/)?.[1] ?? null;
 
-export function SheetImport({ current, licensed, savedSheet }: { current: Supply[]; licensed: boolean; savedSheet: string | null }) {
+export function SheetImport({ current, stock, licensed, savedSheet }: { current: Supply[]; stock: Map<string, Stock>; licensed: boolean; savedSheet: string | null }) {
   const [step, setStep] = useState<Step>({ at: "chon" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [link, setLink] = useState(savedSheet ? `https://docs.google.com/spreadsheets/d/${savedSheet}/edit` : "");
   const [soldOut, setSoldOut] = useState(false);
-  const plan = useMemo(() => (step.at === "xem" ? planSheet(step.sheets, current) : null), [step, current]);
+  const [spend, setSpend] = useState(true);
+  const [again, setAgain] = useState(false);
+  const plan = useMemo(() => (step.at === "xem" ? planSheet(step.sheets, current, stock) : null), [step, current, stock]);
 
   const read = async (get: () => Promise<Blob & { name?: string }>, from: string, sheetId: string | null) => {
     setBusy(true);
     setError(null);
     try {
       const sheets = await readSheetFile(await get());
-      const p = planSheet(sheets, current);
+      const p = planSheet(sheets, current, stock);
       if (!p) throw new SheetError("Không thấy cột “Tên hàng” trong bảng. Dòng đầu phải là tên các cột như trong bảng mẫu.");
       if (!p.rows.length) throw new SheetError("Bảng chưa có món nào. Bạn điền từ dòng thứ hai trở đi.");
       setSoldOut(false);
+      setSpend(true);
+      setAgain(false);
       setStep({ at: "xem", sheets, from, sheetId });
     } catch (e) {
       setError(e instanceof SheetError ? e.message : isNetworkError(e) ? NETWORK_TEXT : "Không đọc được bảng này. Bạn lưu lại dạng .xlsx rồi thử lại.");
@@ -67,7 +71,7 @@ export function SheetImport({ current, licensed, savedSheet }: { current: Supply
   };
 
   const download = () => {
-    const url = URL.createObjectURL(buildXlsx(sheetFor(current)));
+    const url = URL.createObjectURL(buildXlsx(sheetFor(current, stock)));
     const a = document.createElement("a");
     a.href = url;
     a.download = current.length ? "bang-hang-cua-toi.xlsx" : "bang-hang-mau.xlsx";
@@ -77,12 +81,13 @@ export function SheetImport({ current, licensed, savedSheet }: { current: Supply
 
   const send = async () => {
     if (step.at !== "xem" || !plan) return;
-    const { sheetId } = step;
+    const { sheetId, from } = step;
     const missing = soldOut ? plan.missing.filter((p) => p.in_stock).map((p) => p.id) : [];
     const rows = plan.rows.filter((r) => r.data);
     const photoOf = new Map(current.map((p) => [p.id, p.photo]));
     const failed: { line: number; title: string; error: string }[] = [];
-    let saved = 0;
+    const ids = new Map<number, string>();
+    const key = crypto.randomUUID();
     setStep({ at: "gui", done: 0, total: rows.length });
     for (let i = 0; i < rows.length; i += BATCH) {
       const part = rows.slice(i, i + BATCH);
@@ -104,7 +109,7 @@ export function SheetImport({ current, licensed, savedSheet }: { current: Supply
       fd.set("rows", JSON.stringify(payload));
       try {
         const res = await importRows(fd);
-        saved += res.saved;
+        res.saved.forEach((x) => ids.set(x.line, x.id));
         res.failed.forEach((f) => fail(f.line, f.error));
       } catch (e) {
         const why = isStaleApp(e) ? STALE_TEXT : NETWORK_TEXT;
@@ -114,9 +119,21 @@ export function SheetImport({ current, licensed, savedSheet }: { current: Supply
       setStep({ at: "gui", done: Math.min(i + BATCH, rows.length), total: rows.length });
     }
     // Chỉ báo hết hàng khi cả bảng đã lên trọn, để rớt mạng giữa chừng không làm sai
-    const whole = saved === rows.length;
+    const whole = ids.size === rows.length;
     await finishImport({ missing: whole ? missing : [], sheet: sheetId }).catch(() => {});
-    setStep({ at: "xong", saved, failed });
+    // Cộng kho một lần sau khi các món đã lưu. Rớt mạng thì gửi lại cùng mã, máy chủ không cộng hai lần
+    const moves = rows.flatMap((r): (StockRow & { line: number })[] => {
+      const id = ids.get(r.line), add = r.stock && (!r.stock.again || again) ? r.stock.add : 0;
+      return id && r.stock && (add > 0 || r.stock.count != null) ? [{ line: r.line, id, add, cost: r.stock.cost, count: r.stock.count }] : [];
+    });
+    let stocked = 0;
+    if (moves.length) {
+      const push = () => receiveStock({ key, rows: moves.map(({ id, add, cost, count }) => ({ id, add, cost, count })), note: `Nhập từ ${from}`.slice(0, 120), spend });
+      const res = await push().catch(() => push()).catch(() => ({ error: NETWORK_TEXT }));
+      if (res.error) moves.forEach((m) => failed.push({ line: m.line, title: rows.find((r) => r.line === m.line)?.title ?? "", error: "Đã lưu món, nhưng chưa cộng vào kho. Gửi lại bảng này." }));
+      else stocked = moves.length;
+    }
+    setStep({ at: "xong", saved: ids.size, stocked, failed });
   };
 
   if (step.at === "gui") {
@@ -132,7 +149,7 @@ export function SheetImport({ current, licensed, savedSheet }: { current: Supply
   if (step.at === "xong") {
     return (
       <div className="flex flex-col gap-4" data-testid="import-done">
-        <p className="rounded-2xl bg-mint p-4 text-xl font-bold text-brand-dark" role="status"><Ico e="✅" /> Đã lưu {step.saved} món.</p>
+        <p className="rounded-2xl bg-mint p-4 text-xl font-bold text-brand-dark" role="status"><Ico e="✅" /> Đã lưu {step.saved} món.{step.stocked > 0 ? ` Đã cập nhật kho ${step.stocked} món.` : ""}</p>
         {step.failed.length > 0 && (
           <div className="rounded-2xl bg-red-50 p-4 text-red-900">
             <b className="text-lg">Có {step.failed.length} dòng cần coi lại</b>
@@ -142,7 +159,7 @@ export function SheetImport({ current, licensed, savedSheet }: { current: Supply
             <p className="mt-2">Sửa trong bảng rồi gửi lại cả bảng. Món đã lưu không bị đăng trùng.</p>
           </div>
         )}
-        <Link href="/cua-hang" className="btn-primary">Về cửa hàng</Link>
+        <Link href={step.stocked ? "/cua-hang/kho" : "/cua-hang"} className="btn-primary">{step.stocked ? "Xem kho hàng" : "Về cửa hàng"}</Link>
         <button type="button" className="btn-line" onClick={() => setStep({ at: "chon" })}>Gửi bảng khác</button>
       </div>
     );
@@ -153,6 +170,10 @@ export function SheetImport({ current, licensed, savedSheet }: { current: Supply
     const drugs = good.filter((r) => r.data!.kind === "thuoc").length;
     const images = good.filter((r) => r.image).length;
     const noImage = good.filter((r) => !r.image && !current.find((p) => p.id === r.id)?.photo).length;
+    const repeats = good.filter((r) => r.stock?.again).length;
+    const incoming = good.filter((r) => r.stock && r.stock.add > 0 && (!r.stock.again || again));
+    const cost = incoming.reduce((s, r) => s + Math.round(r.stock!.add * (r.stock!.cost ?? 0)), 0);
+    const noCost = incoming.filter((r) => r.stock!.cost == null).length;
     const stillSelling = plan.missing.filter((p) => p.in_stock).length;
     return (
       <div className="flex flex-col gap-4" data-testid="import-preview">
@@ -186,6 +207,24 @@ export function SheetImport({ current, licensed, savedSheet }: { current: Supply
             </details>
           );
         })}
+        {repeats > 0 && (
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-amber-50 p-4 text-amber-950" data-testid="stock-again">
+            <input type="checkbox" className="mt-1 h-6 w-6 shrink-0 accent-[#007e2f]" checked={again} onChange={(e) => setAgain(e.target.checked)} />
+            <span><b>{repeats} món có số nhập giống hệt lần trước</b> nên app không cộng vào kho nữa, để khỏi tính hai lần. Đúng là nhập thêm đợt mới thì đánh dấu ô này.</span>
+          </label>
+        )}
+        {incoming.length > 0 && (
+          <section className="card flex flex-col gap-2" data-testid="stock-sum">
+            <h2 className="text-lg font-bold">Nhập kho {incoming.length} món{cost ? `, hết ${cost.toLocaleString("vi-VN")}đ` : ""}</h2>
+            {noCost > 0 && <p className="text-stone-700">{noCost} món chưa có giá nhập nên chưa tính vào tiền nhập.</p>}
+            {cost > 0 && (
+              <label className="flex cursor-pointer items-start gap-3">
+                <input type="checkbox" className="mt-1 h-6 w-6 shrink-0 accent-[#007e2f]" checked={spend} onChange={(e) => setSpend(e.target.checked)} />
+                <span>Ghi số tiền này vào phần chi của sổ thu chi. Chưa trả tiền cho hãng thì bỏ đánh dấu.</span>
+              </label>
+            )}
+          </section>
+        )}
         {stillSelling > 0 && (
           <label className="card flex cursor-pointer items-start gap-3">
             <input type="checkbox" className="mt-1 h-6 w-6 shrink-0 accent-[#007e2f]" checked={soldOut} onChange={(e) => setSoldOut(e.target.checked)} />
@@ -202,7 +241,7 @@ export function SheetImport({ current, licensed, savedSheet }: { current: Supply
     <div className="flex flex-col gap-4">
       <section className="card flex flex-col gap-3">
         <h2 className="text-xl font-bold">1. Tải bảng về điền</h2>
-        <p>{current.length ? `Bảng có sẵn ${current.length} món đang đăng. Bạn sửa giá, thêm dòng cho món mới.` : "Mỗi dòng một món. Bảng có trang ví dụ và hướng dẫn."} Hình thì dán ngay vào dòng của món đó.</p>
+        <p>{current.length ? `Bảng có sẵn ${current.length} món đang đăng. Bạn sửa giá, thêm dòng cho món mới, ghi số vừa nhập ở cột Nhập thêm.` : "Mỗi dòng một món: nhóm, giá, nhập bao nhiêu. Bảng có trang ví dụ và hướng dẫn."} Hình thì dán ngay vào dòng của món đó.</p>
         <button type="button" className="btn-soft" onClick={download}><Ico e="⬇" /> {current.length ? "Tải bảng hàng của tôi" : "Tải bảng mẫu"}</button>
       </section>
       <section className="card flex flex-col gap-3">
@@ -227,7 +266,7 @@ export function SheetImport({ current, licensed, savedSheet }: { current: Supply
         </details>
         {error && <p className="font-semibold text-red-700" role="alert">{error}</p>}
       </section>
-      <p className="text-stone-600">Bảng riêng của cửa hàng cũng dùng được, miễn dòng tên cột có “Tên hàng”, “Loại hàng”, “Giá bán”. App cho coi lại trước, chưa lưu gì khi bạn chưa bấm Lưu.</p>
+      <p className="text-stone-600">Bảng riêng của cửa hàng cũng dùng được, miễn dòng tên cột có “Tên hàng”, “Nhóm hàng”, “Giá bán”, “Tồn kho”. App cho coi lại trước, chưa lưu gì khi bạn chưa bấm Lưu.</p>
     </div>
   );
 }

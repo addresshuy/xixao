@@ -92,6 +92,7 @@ export async function saveProduct(_prev: ShopState, fd: FormData): Promise<ShopS
   if (price === "invalid") return { error: "Giá chưa đúng. Ví dụ gõ 610 rồi chọn Ngàn." };
   const res = cleanSupply({
     kind: String(fd.get("kind") ?? ""),
+    grp: String(fd.get("grp") ?? ""),
     code: text(fd.get("code"), 40),
     name: String(fd.get("name") ?? ""),
     pack: text(fd.get("pack"), 40),
@@ -161,16 +162,16 @@ export type ImportRow = { line: number; id: string | null; data: SupplyInput; ta
 
 /**
  * Lưu một đợt món từ bảng tính (tối đa 10 món, hình kèm theo tên `photo-<số dòng>`).
- * Trả về các dòng chưa lưu được kèm lý do.
+ * Trả về mã món của từng dòng (để nhập kho) và các dòng chưa lưu được kèm lý do.
  */
-export async function importRows(fd: FormData): Promise<{ saved: number; failed: { line: number; error: string }[] }> {
+export async function importRows(fd: FormData): Promise<{ saved: { line: number; id: string }[]; failed: { line: number; error: string }[] }> {
   const { supabase, userId, ok } = await dealer();
   let rows: ImportRow[] = [];
   try {
     const raw: unknown = JSON.parse(String(fd.get("rows") ?? "[]"));
     if (Array.isArray(raw)) rows = raw.slice(0, 10) as ImportRow[];
   } catch {}
-  if (!ok) return { saved: 0, failed: rows.map((r) => ({ line: r.line, error: "Chỉ tài khoản đại lý mới đăng hàng được." })) };
+  if (!ok) return { saved: [], failed: rows.map((r) => ({ line: r.line, error: "Chỉ tài khoản đại lý mới đăng hàng được." })) };
   const ids = rows.map((r) => r.id).filter(isUuid);
   const { data: olds } = ids.length ? await supabase.from("supply_products").select("id, photo").eq("owner_id", userId).in("id", ids) : { data: [] };
   const oldPhoto = new Map((olds ?? []).map((o) => [o.id as string, o.photo as string | null]));
@@ -199,7 +200,7 @@ export async function importRows(fd: FormData): Promise<{ saved: number; failed:
   );
   const done = results.map((r) => r.id).filter(isUuid);
   if (done.length) await supabase.rpc("confirm_supply_prices", { p_ids: done });
-  return { saved: done.length, failed: results.filter((r) => r.error).map((r) => ({ line: r.line, error: r.error! })) };
+  return { saved: results.flatMap((r) => (r.id ? [{ line: r.line, id: r.id }] : [])), failed: results.filter((r) => r.error).map((r) => ({ line: r.line, error: r.error! })) };
 }
 
 /** Sau khi gửi hết bảng: món không có trong bảng thì đánh dấu hết hàng (nếu đại lý chọn), nhớ link Google Sheet. */
@@ -208,5 +209,30 @@ export async function finishImport(o: { missing: string[]; sheet: string | null 
   const ids = (Array.isArray(o.missing) ? o.missing : []).filter(isUuid).slice(0, 1000);
   for (let i = 0; i < ids.length; i += 100) await supabase.from("supply_products").update({ in_stock: false }).eq("owner_id", userId).in("id", ids.slice(i, i + 100));
   if (o.sheet && /^[A-Za-z0-9_-]{20,100}$/.test(o.sheet)) await supabase.rpc("set_shop_sheet", { p_sheet: o.sheet });
+  refresh();
+}
+
+export type StockRow = { id: string; add: number; cost: number | null; count: number | null };
+
+/** Nhập kho hoặc đếm lại một lượt. `key` do máy của đại lý tạo: gửi lại cùng `key` thì không cộng hai lần. */
+export async function receiveStock(o: { key: string; rows: StockRow[]; note: string | null; spend: boolean }): Promise<{ error?: string }> {
+  const { supabase, ok } = await dealer();
+  if (!ok) return { error: "Chỉ tài khoản đại lý mới có kho hàng." };
+  const n = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max ? v : null);
+  const rows = (Array.isArray(o.rows) ? o.rows : []).slice(0, 1000).flatMap((r) => {
+    const add = n(r?.add, 1_000_000) ?? 0, count = n(r?.count, 1_000_000), cost = n(r?.cost, 2_000_000_000);
+    return isUuid(r?.id) && (add > 0 || count != null) ? [{ id: r.id, add, count, cost: cost == null ? null : Math.round(cost) }] : [];
+  });
+  if (!isUuid(o.key) || !rows.length) return { error: "Bạn ghi số lượng nhập nhé." };
+  const { data, error } = await supabase.rpc("receive_stock", { p_key: o.key, p_rows: rows, p_on: null, p_note: typeof o.note === "string" ? o.note : null, p_spend: o.spend === true });
+  if (error || (data !== "ok" && data !== "done")) return { error: "Chưa nhập kho được. Bạn thử lại nhé." };
+  refresh();
+  return {};
+}
+
+export async function undoReceive(fd: FormData) {
+  const { supabase } = await dealer();
+  const id = fd.get("batch");
+  if (isUuid(id)) await supabase.rpc("undo_receive", { p_batch: id });
   refresh();
 }

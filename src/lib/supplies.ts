@@ -1,5 +1,6 @@
 /** Hàng vật tư của đại lý: loại hàng, đọc và kiểm tra từng món. Dùng chung cho form, file bảng tính và máy chủ. */
 import { bannedIn, brandName, fold } from "./drug-search";
+import { groupsOf, guessGroup } from "./supply-groups";
 import { customPriceKey, findPriceCropByName, priceCrop } from "./prices";
 import { DRUGS, FERT_PLANS, FERTS, findFert, type InputItem, INPUT_ITEMS } from "./thuoc";
 
@@ -18,6 +19,7 @@ export type Supply = {
   id: string;
   owner_id: string;
   kind: SupplyKind;
+  grp: string | null;
   code: string | null;
   name: string;
   pack: string | null;
@@ -29,7 +31,7 @@ export type Supply = {
   hidden: boolean;
   price_at: string;
 };
-export const SUPPLY_COLUMNS = "id, owner_id, kind, code, name, pack, price, uses, crops, photo, in_stock, hidden, price_at";
+export const SUPPLY_COLUMNS = "id, owner_id, kind, grp, code, name, pack, price, uses, crops, photo, in_stock, hidden, price_at";
 
 export const LIMITS = { name: 100, pack: 40, uses: 600, code: 40, crops: 30, products: 1000 } as const;
 /** Giá để quá lâu thì nhắc bà con gọi hỏi lại. */
@@ -128,8 +130,8 @@ export function readStock(raw: string): boolean | null {
   return true;
 }
 
-export type SupplyInput = { kind: string; code: string | null; name: string; pack: string | null; price: number | null; uses: string | null; crops: string[]; in_stock: boolean };
-export type CleanSupply = Omit<SupplyInput, "kind"> & { kind: SupplyKind };
+export type SupplyInput = { kind: string; grp?: string | null; code: string | null; name: string; pack: string | null; price: number | null; uses: string | null; crops: string[]; in_stock: boolean };
+export type CleanSupply = Omit<SupplyInput, "kind" | "grp"> & { kind: SupplyKind; grp: string | null };
 
 const cut = (s: unknown, max: number) => (typeof s === "string" ? s.replace(/[ \t]+/g, " ").trim().slice(0, max) || null : null);
 
@@ -147,7 +149,8 @@ export function cleanSupply(x: Partial<SupplyInput>): { ok: CleanSupply; moved: 
   const price = x.price ?? null;
   if (price != null && (!Number.isInteger(price) || price < 500 || price > 2_000_000_000)) return { error: "Giá chưa đúng." };
   const crops = [...new Set((Array.isArray(x.crops) ? x.crops : []).filter((c): c is string => typeof c === "string" && (c === ALL_CROPS || !!priceCrop(c))))].slice(0, LIMITS.crops);
-  return { ok: { kind, code: cut(x.code, LIMITS.code), name, pack: cut(x.pack, LIMITS.pack), price, uses, crops, in_stock: x.in_stock !== false }, moved };
+  const grp = groupsOf(kind).some((g) => g.value === x.grp) ? x.grp! : guessGroup(kind, name, uses, matchItem(name)?.key);
+  return { ok: { kind, grp, code: cut(x.code, LIMITS.code), name, pack: cut(x.pack, LIMITS.pack), price, uses, crops, in_stock: x.in_stock !== false }, moved };
 }
 
 /** Đợt bón sắp tới trong `ahead` ngày của một thửa, theo lịch bón gợi ý. */
@@ -161,3 +164,6 @@ export const fertNeed = (items: [string, number][], cong: number) =>
     const total = kg * cong;
     return f && total >= f.kg ? `${Math.ceil(total / f.kg)} bao ${f.name}` : `${String(Math.round(total * 10) / 10).replace(".", ",")} ký ${f?.name ?? k}`;
   }).join(", ");
+
+/** Tồn kho của một món. Không có dòng nào nghĩa là món đó chưa theo dõi kho. */
+export type Stock = { product_id: string; qty: number; cost: number | null; last_qty: number | null; last_on: string | null };

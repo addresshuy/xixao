@@ -9,6 +9,7 @@ import { SupplyThumb } from "@/components/supply-thumb";
 import { CROPS } from "@/lib/crops";
 import type { MoneyUnit } from "@/lib/money";
 import { ALL_CROPS, cropName, LIMITS, SUPPLY_KINDS, type Supply } from "@/lib/supplies";
+import { groupsOf } from "@/lib/supply-groups";
 import { useFormAction } from "@/lib/use-form-action";
 import { saveProduct, type ShopState } from "./actions";
 
@@ -18,6 +19,7 @@ export function ProductForm({ p, licensed }: { p: Supply | null; licensed: boole
   const [state, action, pending] = useFormAction<ShopState>(saveProduct, null);
   const photos = usePhotos(1);
   const [kind, setKind] = useState<string>(p?.kind ?? "");
+  const groups = groupsOf(kind);
   const [price, setPrice] = useState(p?.price != null ? String(p.price / (p.price >= 1e7 ? 1e6 : 1e3)).replace(".", ",") : "");
   const [unit, setUnit] = useState<MoneyUnit>((p?.price ?? 0) >= 1e7 ? "trieu" : "ngan");
   const [all, setAll] = useState(p?.crops.includes(ALL_CROPS) ?? false);
@@ -49,6 +51,16 @@ export function ProductForm({ p, licensed }: { p: Supply | null; licensed: boole
         </div>
         {kind === "thuoc" && !licensed && <p className="mt-2 rounded-2xl bg-amber-50 p-3 text-amber-950">Bạn cứ ghi trước. Bà con chỉ thấy món thuốc sau khi quản trị viên duyệt giấy bán thuốc của bạn.</p>}
       </fieldset>
+
+      {groups.length > 0 && (
+        <div>
+          <label className="label" htmlFor="grp">Nhóm</label>
+          <select id="grp" key={kind} name="grp" className="input" defaultValue={p?.kind === kind ? (p.grp ?? "") : ""}>
+            <option value="">App tự xếp theo tên hàng</option>
+            {groups.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
+          </select>
+        </div>
+      )}
 
       <div>
         <label className="label" htmlFor="name">Tên hàng</label>

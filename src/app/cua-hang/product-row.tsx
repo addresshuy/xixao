@@ -6,13 +6,14 @@ import { useState, useTransition } from "react";
 import { SupplyThumb } from "@/components/supply-thumb";
 import { formatVND, parseTypedMoney } from "@/lib/money";
 import type { Supply } from "@/lib/supplies";
+import { qtyText } from "@/lib/supply-groups";
 import { quickUpdate } from "./actions";
 
 /** Ô giá tính theo ngàn; từ 10 triệu trở lên thì ghi đủ số cho khỏi nhầm. */
 const show = (p: number | null) => (p == null ? "" : p >= 1e7 ? p.toLocaleString("vi-VN") : String(p / 1000).replace(".", ","));
 
 /** Một món trong cửa hàng: sửa giá, bấm còn hay hết ngay tại chỗ. */
-export function ProductRow({ p }: { p: Supply }) {
+export function ProductRow({ p, have }: { p: Supply; have: number | null }) {
   const [price, setPrice] = useState(show(p.price));
   const [stock, setStock] = useState(p.in_stock);
   const [msg, setMsg] = useState<{ bad: boolean; text: string } | null>(null);
@@ -36,6 +37,7 @@ export function ProductRow({ p }: { p: Supply }) {
         <div className="min-w-0 flex-1">
           <h3 className="text-lg leading-tight font-bold">{p.name}</h3>
           <p className="text-stone-600">{[p.pack, p.code && `Mã ${p.code}`].filter(Boolean).join(", ")}</p>
+          {have != null && <p className={have <= 0 ? "font-semibold text-red-700" : "font-semibold text-brand-dark"}>{have <= 0 ? "Kho đã hết" : `Trong kho còn ${qtyText(have, p.pack)}`}</p>}
           {p.hidden && <p className="font-semibold text-red-700">Quản trị viên đã ẩn món này</p>}
           {!p.photo && <Link href={`/cua-hang/${p.id}`} className="font-semibold text-amber-800 underline">Thêm hình</Link>}
         </div>

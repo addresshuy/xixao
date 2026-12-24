@@ -61,6 +61,9 @@ export async function postTrip(_prev: HaulState, formData: FormData): Promise<Ha
   });
   const res = data as { id?: string; error?: string } | null;
   if (!res?.id) return { error: HAUL_ERRORS[res?.error ?? ""] ?? "Chưa đăng được, bạn thử lại nhé." };
+  // Đại lý đăng từ đơn bán: nối chuyến vào đơn để màn Giao hàng hiện người chở
+  const sale = String(formData.get("sale") ?? "");
+  if (isUuid(sale)) await supabase.rpc("link_sale_trip", { p_sale: sale, p_trip: res.id });
   pushAfter();
   refresh();
   redirect(`/xe-cho/${res.id}?moi=1`);

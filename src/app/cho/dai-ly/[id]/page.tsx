@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
+import { GroupChips } from "@/components/group-chips";
 import { Loading } from "@/components/loading";
 import { ReportButton } from "@/components/report-button";
 import { ShopContact } from "@/components/shop-contact";
@@ -11,6 +12,7 @@ import { formatDateVN, nextStepFor, todayVN } from "@/lib/constants";
 import { searchDrugs } from "@/lib/drug-search";
 import { norm } from "@/lib/pests";
 import { vnd } from "@/lib/prices";
+import { groupLabel, groupsIn } from "@/lib/supply-groups";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { ALL_CROPS, cropName, cropsText, daysOld, matchItem, OLD_PRICE_DAYS, SUPPLY_KINDS, supplyKind, type Supply } from "@/lib/supplies";
 import { loadShopsNear, loadSupplies } from "@/lib/supplies-load";
@@ -19,7 +21,7 @@ import { reviewShop } from "../../vat-tu/actions";
 const PAGE = 40;
 
 /** Trang của một đại lý: chỗ ở, giấy tờ, bà con khen, các món đang bán. */
-async function ShopPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ loai?: string; xem?: string; q?: string; cay?: string }> }) {
+async function ShopPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ loai?: string; nhom?: string; xem?: string; q?: string; cay?: string }> }) {
   const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
   const next = nextStepFor(profile);
@@ -39,15 +41,17 @@ async function ShopPage({ params, searchParams }: { params: Promise<{ id: string
   const products = every.filter((p) => !p.hidden && (p.kind !== "thuoc" || s.licensed));
   const kinds = SUPPLY_KINDS.filter((k) => products.some((p) => p.kind === k.value));
   const kind = kinds.find((k) => k.value === supplyKind(sp.loai)?.value) ?? null;
+  const groups = kind ? groupsIn(products.filter((p) => p.kind === kind.value)) : [];
+  const grp = groups.find((g) => g.value === sp.nhom)?.value ?? null;
   const q = (sp.q ?? "").trim().slice(0, 40);
   const drugKeys = new Set(q ? searchDrugs(q) : []);
   const cropKeys = [...new Set(products.filter((p) => !kind || p.kind === kind.value).flatMap((p) => p.crops))].filter((c) => c !== ALL_CROPS).slice(0, 30);
   const crop = sp.cay && cropKeys.includes(sp.cay) ? sp.cay : null;
-  const hit = (p: Supply) => !q || norm(`${p.name} ${p.uses ?? ""} ${p.pack ?? ""}`).includes(norm(q)) || (p.kind === "thuoc" && drugKeys.has(matchItem(p.name)?.key ?? "-"));
-  const list = products.filter((p) => (!kind || p.kind === kind.value) && (!crop || p.crops.includes(crop) || p.crops.includes(ALL_CROPS)) && hit(p)).sort((a, b) => Number(b.in_stock) - Number(a.in_stock));
+  const hit = (p: Supply) => !q || norm(`${p.name} ${groupLabel(p.kind, p.grp) ?? ""} ${p.uses ?? ""} ${p.pack ?? ""}`).includes(norm(q)) || (p.kind === "thuoc" && drugKeys.has(matchItem(p.name)?.key ?? "-"));
+  const list = products.filter((p) => (!kind || p.kind === kind.value) && (!grp || p.grp === grp) && (!crop || p.crops.includes(crop) || p.crops.includes(ALL_CROPS)) && hit(p)).sort((a, b) => Number(b.in_stock) - Number(a.in_stock));
   const pages = Math.max(1, Math.min(25, Number.parseInt(sp.xem ?? "1", 10) || 1));
-  const href = (o: { loai?: string | null; cay?: string | null; q?: string | null; xem?: number }) => {
-    const v = { loai: kind?.value, cay: crop, q, ...o };
+  const href = (o: { loai?: string | null; nhom?: string | null; cay?: string | null; q?: string | null; xem?: number }) => {
+    const v = { loai: kind?.value, nhom: grp, cay: crop, q, ...o };
     const qs = new URLSearchParams(Object.entries(v).filter((e) => !!e[1]).map(([k, x]) => [k, String(x)]));
     return `/cho/dai-ly/${id}${qs.size ? `?${qs}` : ""}`;
   };
@@ -100,9 +104,10 @@ async function ShopPage({ params, searchParams }: { params: Promise<{ id: string
       )}
       {kinds.length > 1 && (
         <nav className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" aria-label="Loại hàng">
-          {[null, ...kinds].map((k) => <Link key={k?.value ?? "all"} href={href({ loai: k?.value ?? null, cay: null })} scroll={false} aria-current={kind?.value === k?.value ? "true" : undefined} className={chip(kind?.value === k?.value)}>{k?.label ?? "Tất cả"}</Link>)}
+          {[null, ...kinds].map((k) => <Link key={k?.value ?? "all"} href={href({ loai: k?.value ?? null, nhom: null, cay: null })} scroll={false} aria-current={kind?.value === k?.value ? "true" : undefined} className={chip(kind?.value === k?.value)}>{k?.label ?? "Tất cả"}</Link>)}
         </nav>
       )}
+      {groups.length > 1 && <GroupChips groups={groups} active={grp} href={(g) => href({ nhom: g })} />}
       {kind && ["phan", "giong", "thuoc"].includes(kind.value) && cropKeys.length > 1 && (
         <nav className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" aria-label="Dùng cho cây">
           {[null, ...cropKeys].map((c) => <Link key={c ?? "all"} href={href({ cay: c })} scroll={false} aria-current={crop === c ? "true" : undefined} className={chip(crop === c)}>{c ? cropName(c) : "Mọi cây"}</Link>)}
@@ -142,7 +147,7 @@ export default function DealerPage({ params, searchParams }: PageProps<"/cho/dai
   return (
     <>
       <Suspense fallback={<Loading />}>
-        <ShopPage params={params} searchParams={searchParams as Promise<{ loai?: string; xem?: string; q?: string; cay?: string }>} />
+        <ShopPage params={params} searchParams={searchParams as Promise<{ loai?: string; nhom?: string; xem?: string; q?: string; cay?: string }>} />
       </Suspense>
       <AppNav />
     </>

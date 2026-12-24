@@ -35,6 +35,8 @@ const DATA = [
   ["Cửa hàng của đại lý: địa chỉ, giờ mở cửa, các món đang bán, hình, giá", "Cho bà con chọn đại lý, xem hàng và giá.", LOGGED_IN],
   ["Ảnh, số giấy đủ điều kiện bán thuốc của đại lý; link Google Sheet đại lý đã dùng", "Kiểm tra giấy trước khi cho hiện thuốc; lấy lại bảng hàng lần sau.", "Chỉ đại lý và quản trị viên. Bà con chỉ thấy có giấy hay không và hạn tới ngày nào"],
   ["Lượt bấm Gọi, Zalo cho đại lý, món đang hỏi", "Để đại lý gọi lại. Đại lý nhận tên, số điện thoại, xã của bạn.", "Bạn và đại lý"],
+  ["Kho hàng, giá nhập, sổ bán hàng, chuyến giao của đại lý", "Trừ kho, tính tiền còn thiếu, nhắc đơn cần giao.", "Chỉ đại lý đó. Bà con chỉ thấy còn hàng hay hết hàng"],
+  ["Tên, số điện thoại, chỗ giao hàng của khách và người chở do đại lý tự ghi", "Để đại lý gọi giao hàng, nhớ ai còn thiếu tiền.", "Chỉ đại lý đó. Đăng tìm xe thì người có xe thấy món hàng, chỗ lấy, chỗ giao, không thấy tên và số của khách"],
   ["Bạn đã mua ở đại lý nào, ưng hay chưa, có hóa đơn không", "Đếm số người mua, số người khen.", "Bà con chỉ thấy số người, không thấy tên bạn"],
   ["Loại cây, ngày trồng của các thửa quanh đại lý", "Cho đại lý biết tuần tới quanh đây chừng bao nhiêu thửa cần phân.", "Đại lý chỉ thấy số thửa theo loại cây, từ 3 thửa trở lên, không thấy tên hay chỗ ở"],
   ["Thông tin máy để gửi thông báo, nhật ký lỗi", "Gửi thông báo khi bạn bật, sửa lỗi app.", "Người vận hành"],

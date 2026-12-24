@@ -2,11 +2,13 @@ import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { AppNav } from "@/components/app-nav";
+import { GroupChips } from "@/components/group-chips";
 import { Loading } from "@/components/loading";
 import { formatDateVN, todayVN } from "@/lib/constants";
 import { norm } from "@/lib/pests";
 import { daysOld, priceAge, SUPPLY_KINDS, supplyKind } from "@/lib/supplies";
-import { loadSupplies } from "@/lib/supplies-load";
+import { groupsIn } from "@/lib/supply-groups";
+import { loadStock, loadSupplies } from "@/lib/supplies-load";
 import { confirmPrices } from "./actions";
 import { requireDealer } from "./guard";
 import { ProductRow } from "./product-row";
@@ -20,26 +22,32 @@ const DONE: Record<string, string> = {
 const PAGE = 40;
 
 /** Cửa hàng của đại lý: các món đang bán, sửa giá, còn hay hết. */
-async function MyShop({ searchParams }: { searchParams: Promise<{ loai?: string; q?: string; xong?: string; xem?: string }> }) {
+async function MyShop({ searchParams }: { searchParams: Promise<{ loai?: string; nhom?: string; q?: string; xong?: string; xem?: string }> }) {
   const { supabase, userId, profile } = await requireDealer();
   const sp = await searchParams;
-  const [all, { data: shop }, { data: papers }] = await Promise.all([
+  const [all, stock, { data: shop }, { data: papers }, { count: toShip }] = await Promise.all([
     loadSupplies(supabase, [userId]),
+    loadStock(supabase, userId),
     supabase.from("shops").select("licensed_until").eq("owner_id", userId).maybeSingle(),
     supabase.from("shop_papers").select("state").eq("owner_id", userId).maybeSingle(),
+    supabase.from("shop_sales").select("id", { count: "exact", head: true }).eq("owner_id", userId).neq("ship", "lay").neq("ship_state", "xong").is("cancelled_at", null),
   ]);
   const licensed = !!shop?.licensed_until && shop.licensed_until >= todayVN();
   const count = (k: string) => all.filter((p) => p.kind === k).length;
   const kind = supplyKind(sp.loai)?.value ?? null;
   const q = (sp.q ?? "").trim().slice(0, 40);
-  const list = all.filter((p) => (!kind || p.kind === kind) && (!q || norm(`${p.name} ${p.code ?? ""}`).includes(norm(q))));
+  const groups = kind ? groupsIn(all.filter((p) => p.kind === kind)) : [];
+  const grp = groups.find((g) => g.value === sp.nhom)?.value ?? null;
+  const list = all.filter((p) => (!kind || p.kind === kind) && (!grp || p.grp === grp) && (!q || norm(`${p.name} ${p.code ?? ""}`).includes(norm(q))));
   const pages = Math.max(1, Math.min(25, Number.parseInt(sp.xem ?? "1", 10) || 1));
   const oldest = all.length ? all.reduce((a, p) => (p.price_at < a ? p.price_at : a), all[0].price_at) : null;
   const drugs = count("thuoc");
-  const href = (o: { loai?: string | null; xem?: number }) => {
+  const href = (o: { loai?: string | null; nhom?: string | null; xem?: number }) => {
     const s = new URLSearchParams();
     const l = o.loai === undefined ? kind : o.loai;
     if (l) s.set("loai", l);
+    const g = o.nhom === undefined && o.loai === undefined ? grp : o.nhom;
+    if (g) s.set("nhom", g);
     if (q) s.set("q", q);
     if (o.xem) s.set("xem", String(o.xem));
     return `/cua-hang${s.size ? `?${s}` : ""}`;
@@ -61,11 +69,24 @@ async function MyShop({ searchParams }: { searchParams: Promise<{ loai?: string;
         </Link>
       )}
 
+      <Link href="/cua-hang/ban/moi" className="btn-primary"><Ico e="🧾" /> Ghi bán hàng</Link>
+      <nav className="grid grid-cols-2 gap-2" aria-label="Việc của cửa hàng">
+        {[
+          { href: "/cua-hang/kho", icon: "📦", label: "Kho hàng", n: 0 },
+          { href: "/cua-hang/giao-hang", icon: "🚚", label: "Giao hàng", n: toShip ?? 0 },
+          { href: "/cua-hang/ban", icon: "📒", label: "Sổ bán hàng", n: 0 },
+          { href: "/cua-hang/thu-chi", icon: "💰", label: "Sổ thu chi", n: 0 },
+        ].map((x) => (
+          <Link key={x.href} href={x.href} className="card flex min-h-24 flex-col items-center justify-center gap-1 p-3! text-center text-lg leading-tight font-semibold">
+            <span className="text-3xl text-brand"><Ico e={x.icon} /></span>
+            {x.label}{x.n > 0 && <span className="rounded-full bg-red-700 px-2.5 text-sm font-bold text-white">{x.n} cần giao</span>}
+          </Link>
+        ))}
+      </nav>
       <div className="grid grid-cols-2 gap-2">
-        <Link href="/cua-hang/them" className="btn-primary"><Ico e="➕" /> Thêm món</Link>
-        <Link href="/cua-hang/bang-hang" className="btn-soft"><Ico e="📋" /> Gửi bảng tính</Link>
+        <Link href="/cua-hang/bang-hang" className="btn-soft px-2!"><Ico e="📋" /> Nhập Excel</Link>
+        <Link href="/cua-hang/them" className="btn-line px-2!"><Ico e="➕" /> Thêm món</Link>
       </div>
-      <Link href="/cua-hang/thu-chi" className="btn-line"><Ico e="💰" /> Ghi bán hàng, sổ thu chi</Link>
 
       {drugs > 0 && !licensed && (
         <Link href="/cua-hang/thong-tin#giay" className="rounded-2xl bg-amber-50 p-4 text-amber-950" data-testid="license-warning">
@@ -100,15 +121,16 @@ async function MyShop({ searchParams }: { searchParams: Promise<{ loai?: string;
               </Link>
             ))}
           </nav>
+          {groups.length > 1 && <GroupChips groups={groups} active={grp} href={(g) => href({ nhom: g })} />}
           <ul className="flex flex-col gap-3">
-            {list.slice(0, pages * PAGE).map((p) => <ProductRow key={`${p.id}${p.price}${p.in_stock}`} p={p} />)}
+            {list.slice(0, pages * PAGE).map((p) => <ProductRow key={`${p.id}${p.price}${p.in_stock}`} p={p} have={stock.get(p.id)?.qty ?? null} />)}
           </ul>
           {!list.length && <p className="rounded-2xl bg-stone-50 p-4 text-lg">Không có món nào.</p>}
           {list.length > pages * PAGE && <Link href={href({ xem: pages + 1 })} scroll={false} className="btn-line">Xem thêm</Link>}
         </>
       )}
       {all.length === 0 && (
-        <p className="rounded-2xl bg-stone-50 p-4 text-lg">Ít món thì bấm <b>Thêm món</b>. Nhiều món thì tải bảng mẫu, điền rồi gửi lên một lần ở <b>Gửi bảng tính</b>.</p>
+        <p className="rounded-2xl bg-stone-50 p-4 text-lg">Ít món thì bấm <b>Thêm món</b>. Nhiều món thì tải bảng mẫu, điền rồi gửi lên một lần ở <b>Nhập Excel</b>.</p>
       )}
       <div className="flex flex-col gap-2">
         <Link href={`/cho/dai-ly/${userId}`} className="btn-line"><Ico e="👀" /> Xem như bà con thấy</Link>
@@ -122,7 +144,7 @@ export default function MyShopPage({ searchParams }: PageProps<"/cua-hang">) {
   return (
     <>
       <Suspense fallback={<Loading />}>
-        <MyShop searchParams={searchParams as Promise<{ loai?: string; q?: string; xong?: string; xem?: string }>} />
+        <MyShop searchParams={searchParams as Promise<{ loai?: string; nhom?: string; q?: string; xong?: string; xem?: string }>} />
       </Suspense>
       <AppNav />
     </>

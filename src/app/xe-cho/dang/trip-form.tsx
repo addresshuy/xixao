@@ -12,6 +12,9 @@ import { postTrip, type HaulState } from "../actions";
 
 export type TripPrefill = {
   listing: string | null;
+  /** Đơn bán của đại lý cần giao. */
+  sale: string | null;
+  price?: string;
   goods: string;
   quantity: string;
   from: string;
@@ -59,6 +62,8 @@ export function TripForm({ p, today }: { p: TripPrefill; today: string }) {
       )}
       <div hidden={!!rows} className="flex flex-col gap-5 [&[hidden]]:hidden">
       <input type="hidden" name="listing" value={p.listing ?? ""} />
+      <input type="hidden" name="sale" value={p.sale ?? ""} />
+      {p.sale && <p className="rounded-2xl bg-amber-50 p-3 text-amber-950">Người có xe nào cũng đọc được tin này, nên chỉ ghi ấp, xã. Tên và số của khách, bạn nói khi họ gọi.</p>}
       <label className="flex flex-col gap-1">
         <span className="label">Hàng gì</span>
         <input name="goods" className="input" defaultValue={p.goods} placeholder="VD: Khoai lang 24 bao" maxLength={80} required />
@@ -106,7 +111,7 @@ export function TripForm({ p, today }: { p: TripPrefill; today: string }) {
       )}
       <label className="flex flex-col gap-1">
         <span className="label">Giá bạn muốn trả (không bắt buộc)</span>
-        <input name="price" inputMode="decimal" className="input" placeholder="VD: 500 ngàn" />
+        <input name="price" inputMode="decimal" className="input" defaultValue={p.price} placeholder="VD: 500 ngàn" />
         <span className="text-stone-600">Bạn và tài xế tự thỏa giá, tự trả với nhau. App không thu tiền.</span>
       </label>
       <label className="flex flex-col gap-1">

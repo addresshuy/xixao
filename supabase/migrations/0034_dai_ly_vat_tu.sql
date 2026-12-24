@@ -50,6 +50,7 @@ create table public.supply_products (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references public.profiles (id) on delete cascade,
   kind text not null check (kind in ('phan', 'giong', 'thuoc', 'nong_cu', 'bao_ho', 'khac')),
+  grp text check (grp is null or grp ~ '^[a-z_]{1,20}$'),               -- nhóm: đạm, lân, kali, trừ sâu... khoá trong src/lib/supply-groups.ts
   code text check (code is null or char_length(code) between 1 and 40),  -- mã hàng của đại lý, để cập nhật bằng file
   name text not null check (char_length(name) between 2 and 100),
   pack text check (pack is null or char_length(pack) <= 40),             -- "bao 50 ký", "chai 100 ml"
@@ -90,8 +91,8 @@ create policy "supply: đại lý tự sửa" on public.supply_products for upda
 create policy "supply: đại lý tự xoá" on public.supply_products for delete to authenticated using (owner_id = auth.uid());
 revoke all on public.supply_products from anon, authenticated;
 grant select, delete on public.supply_products to authenticated;
-grant insert (owner_id, kind, code, name, pack, price, uses, crops, photo, in_stock) on public.supply_products to authenticated;
-grant update (kind, code, name, pack, price, uses, crops, photo, in_stock) on public.supply_products to authenticated;
+grant insert (owner_id, kind, grp, code, name, pack, price, uses, crops, photo, in_stock) on public.supply_products to authenticated;
+grant update (kind, grp, code, name, pack, price, uses, crops, photo, in_stock) on public.supply_products to authenticated;
 
 create or replace function public.supply_before() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -260,9 +261,6 @@ grant execute on function public.confirm_supply_prices(uuid[]), public.submit_sh
   public.admin_hide_supply(uuid, boolean), public.set_shop_sheet(text), public.call_shop(uuid, uuid, text), public.review_shop(uuid, boolean, boolean),
   public.shop_stats(uuid[]), public.supply_demand() to authenticated;
 
--- Sổ thu chi của đại lý: bán món nào thì ref = món đó, qty = bán mấy cái / bao
-alter table public.money_entries add column qty numeric(10, 2) check (qty is null or qty > 0);
-
 -- 8. Ảnh: hình món hàng công khai; ảnh giấy phép chỉ đại lý và quản trị viên mở được
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
   ('supplies', 'supplies', true, 1048576, array['image/jpeg', 'image/webp', 'image/png']),
@@ -274,3 +272,359 @@ create policy "supplies, licenses: tự xoá ảnh của mình" on storage.objec
   using (bucket_id in ('supplies', 'licenses') and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "supplies, licenses: xem trong thư mục của mình" on storage.objects for select to authenticated
   using ((bucket_id in ('supplies', 'licenses') and (storage.foldername(name))[1] = auth.uid()::text) or (bucket_id = 'licenses' and public.is_admin()));
+
+-- 9. Kho hàng: mỗi lần nhập, bán, đếm lại là một dòng; tồn kho = tổng các dòng. Chỉ đại lý thấy, bà con chỉ thấy còn hay hết.
+-- Món chưa nhập, chưa đếm lần nào thì coi như không theo dõi kho (không có dòng trong supply_stock).
+create table public.stock_batches (
+  id uuid primary key,                           -- máy của đại lý tạo, để gửi lại không bị nhập hai lần
+  owner_id uuid not null references public.profiles (id) on delete cascade,
+  on_date date not null,
+  note text check (note is null or char_length(note) <= 120),
+  lines int not null default 0,
+  spend bigint not null default 0,               -- tiền nhập đã ghi vào sổ chi
+  created_at timestamptz not null default now()
+);
+create index stock_batches_owner_idx on public.stock_batches (owner_id, created_at desc);
+
+create table public.shop_sales (
+  id uuid primary key,                           -- máy của đại lý tạo, như trên
+  owner_id uuid not null references public.profiles (id) on delete cascade,
+  buyer_name text check (buyer_name is null or char_length(buyer_name) <= 60),
+  buyer_phone text check (buyer_phone is null or buyer_phone ~ '^84[0-9]{9}$'),
+  sold_on date not null,
+  goods bigint not null check (goods >= 0),      -- tiền hàng
+  paid bigint not null default 0 check (paid >= 0),
+  note text check (note is null or char_length(note) <= 200),
+  -- Giao hàng: khách tự lấy / cửa hàng chở / tìm người chở. Giá chở hai bên tự thỏa.
+  ship text not null default 'lay' check (ship in ('lay', 'tu_cho', 'thue')),
+  ship_state text not null default 'cho' check (ship_state in ('cho', 'dang', 'xong')),
+  ship_to text check (ship_to is null or char_length(ship_to) <= 120),
+  ship_on date,
+  ship_fee bigint check (ship_fee is null or ship_fee between 1000 and 1000000000),
+  ship_payer text not null default 'khach' check (ship_payer in ('khach', 'shop')),
+  carrier_name text check (carrier_name is null or char_length(carrier_name) <= 60),
+  carrier_phone text check (carrier_phone is null or carrier_phone ~ '^84[0-9]{9}$'),
+  trip_id uuid references public.haul_trips (id) on delete set null,
+  shipped_at timestamptz,
+  cancelled_at timestamptz,
+  created_at timestamptz not null default now(),
+  -- khách trả: tiền hàng, cộng tiền chở khi cửa hàng tự chở và khách chịu tiền chở
+  total bigint generated always as (goods + case when ship = 'tu_cho' and ship_payer = 'khach' then coalesce(ship_fee, 0) else 0 end) stored,
+  owed bigint generated always as (goods + case when ship = 'tu_cho' and ship_payer = 'khach' then coalesce(ship_fee, 0) else 0 end - paid) stored
+);
+create index shop_sales_owner_idx on public.shop_sales (owner_id, sold_on desc, created_at desc);
+create index shop_sales_trip_idx on public.shop_sales (trip_id) where trip_id is not null;
+
+create table public.shop_sale_items (
+  id bigint generated always as identity primary key,
+  sale_id uuid not null references public.shop_sales (id) on delete cascade,
+  product_id uuid references public.supply_products (id) on delete set null,
+  name text not null,                            -- chép lại lúc bán, sau này đổi tên hay xoá món vẫn đúng
+  pack text,
+  qty numeric(10, 2) not null check (qty > 0),
+  price bigint not null check (price >= 0),
+  amount bigint generated always as (round(qty * price)) stored
+);
+create index shop_sale_items_sale_idx on public.shop_sale_items (sale_id);
+
+create table public.stock_moves (
+  id bigint generated always as identity primary key,
+  owner_id uuid not null references public.profiles (id) on delete cascade,
+  product_id uuid not null references public.supply_products (id) on delete cascade,
+  kind text not null check (kind in ('nhap', 'ban', 'kiem')),
+  qty numeric(12, 2) not null,                   -- nhập là số dương, bán là số âm, đếm lại là phần chênh
+  cost bigint check (cost is null or cost >= 0), -- giá nhập một bao / chai
+  batch_id uuid references public.stock_batches (id) on delete cascade,
+  sale_id uuid references public.shop_sales (id) on delete cascade,
+  on_date date not null,
+  created_at timestamptz not null default now()
+);
+create index stock_moves_product_idx on public.stock_moves (product_id, id);
+create index stock_moves_owner_idx on public.stock_moves (owner_id, on_date);
+create index stock_moves_sale_idx on public.stock_moves (sale_id) where sale_id is not null;
+create index stock_moves_batch_idx on public.stock_moves (batch_id) where batch_id is not null;
+
+create table public.supply_stock (
+  product_id uuid primary key references public.supply_products (id) on delete cascade,
+  owner_id uuid not null references public.profiles (id) on delete cascade,
+  qty numeric(12, 2) not null,
+  cost bigint,                                   -- giá nhập gần nhất
+  last_qty numeric(12, 2),                       -- lần nhập gần nhất, để nhận ra bảng gửi lại
+  last_on date
+);
+create index supply_stock_owner_idx on public.supply_stock (owner_id);
+
+alter table public.stock_batches enable row level security;
+alter table public.shop_sales enable row level security;
+alter table public.shop_sale_items enable row level security;
+alter table public.stock_moves enable row level security;
+alter table public.supply_stock enable row level security;
+create policy "stock_batches: chỉ mình xem" on public.stock_batches for select to authenticated using (owner_id = (select auth.uid()));
+create policy "shop_sales: chỉ mình xem" on public.shop_sales for select to authenticated using (owner_id = (select auth.uid()));
+create policy "shop_sale_items: chỉ mình xem" on public.shop_sale_items for select to authenticated
+  using (exists (select 1 from public.shop_sales s where s.id = sale_id and s.owner_id = (select auth.uid())));
+create policy "stock_moves: chỉ mình xem" on public.stock_moves for select to authenticated using (owner_id = (select auth.uid()));
+create policy "supply_stock: chỉ mình xem" on public.supply_stock for select to authenticated using (owner_id = (select auth.uid()));
+revoke all on public.stock_batches, public.shop_sales, public.shop_sale_items, public.stock_moves, public.supply_stock from anon, authenticated;
+grant select on public.stock_batches, public.shop_sales, public.shop_sale_items, public.stock_moves, public.supply_stock to authenticated;
+
+-- Tính lại tồn kho của một món. Kho về 0 thì tự báo Hết hàng, có hàng lại thì tự báo Còn hàng.
+create or replace function public.stock_changed() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare pid uuid := coalesce(new.product_id, old.product_id); own uuid; q numeric; was numeric; l record;
+begin
+  select owner_id into own from public.supply_products where id = pid for update;
+  if not found then return null; end if; -- món vừa bị xoá
+  select qty into was from public.supply_stock where product_id = pid;
+  select sum(qty) into q from public.stock_moves where product_id = pid;
+  if q is null then
+    delete from public.supply_stock where product_id = pid;
+    return null;
+  end if;
+  select qty, cost, on_date into l from public.stock_moves where product_id = pid and kind = 'nhap' order by id desc limit 1;
+  insert into public.supply_stock (product_id, owner_id, qty, cost, last_qty, last_on)
+  values (pid, own, q, (select cost from public.stock_moves where product_id = pid and kind = 'nhap' and cost is not null order by id desc limit 1), l.qty, l.on_date)
+  on conflict (product_id) do update set qty = excluded.qty, cost = excluded.cost, last_qty = excluded.last_qty, last_on = excluded.last_on;
+  if q <= 0 then
+    update public.supply_products set in_stock = false where id = pid and in_stock;
+  elsif coalesce(was, 0) <= 0 then
+    update public.supply_products set in_stock = true where id = pid and not in_stock;
+  end if;
+  return null;
+end $$;
+revoke all on function public.stock_changed() from public, anon, authenticated;
+create trigger stock_changed after insert or delete on public.stock_moves for each row execute function public.stock_changed();
+
+create or replace function public.is_dealer() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role::text = 'dealer' and not is_banned);
+$$;
+
+-- Nhập kho / đếm lại nhiều món một lượt. p_rows: [{id, add, cost, count}]. count = đếm được bao nhiêu (đặt lại trước khi cộng phần nhập).
+create or replace function public.receive_stock(p_key uuid, p_rows jsonb, p_on date, p_note text, p_spend boolean) returns text
+language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); r record; n int := 0; money bigint := 0; today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date; d date;
+begin
+  if not public.is_dealer() then return 'not_dealer'; end if;
+  if p_key is null or jsonb_typeof(p_rows) is distinct from 'array' or jsonb_array_length(p_rows) not between 1 and 1000 then return 'bad'; end if;
+  d := least(coalesce(p_on, today), today);
+  insert into public.stock_batches (id, owner_id, on_date, note) values (p_key, me, d, left(nullif(trim(p_note), ''), 120)) on conflict (id) do nothing;
+  if not found then return 'done'; end if;
+  for r in
+    select p.id, round(x.add, 2) as add, x.cost, round(x.count, 2) as count
+      from jsonb_to_recordset(p_rows) as x(id uuid, add numeric, cost bigint, count numeric)
+      join public.supply_products p on p.id = x.id and p.owner_id = me
+     order by p.id for update of p
+  loop
+    if r.add < 0 or r.add > 1000000 or r.count < 0 or r.count > 1000000 or r.cost < 0 or r.cost > 2000000000 then raise exception 'bad_row'; end if;
+    if r.count is not null then
+      insert into public.stock_moves (owner_id, product_id, kind, qty, batch_id, on_date)
+      values (me, r.id, 'kiem', r.count - coalesce((select qty from public.supply_stock where product_id = r.id), 0), p_key, d);
+    end if;
+    if r.add > 0 then
+      insert into public.stock_moves (owner_id, product_id, kind, qty, cost, batch_id, on_date) values (me, r.id, 'nhap', r.add, r.cost, p_key, d);
+      money := money + round(r.add * coalesce(r.cost, 0));
+    end if;
+    n := n + 1;
+  end loop;
+  if n = 0 then
+    delete from public.stock_batches where id = p_key;
+    return 'bad';
+  end if;
+  if coalesce(p_spend, false) and money > 0 then
+    if money > 100000000000 then raise exception 'bad_row'; end if;
+    insert into public.money_entries (owner_id, dir, kind, amount, note, spent_on, ref)
+    values (me, 'chi', 'nhap_hang', money, left(coalesce(nullif(trim(p_note), ''), 'Nhập ' || n || ' món'), 120), d, p_key);
+  else money := 0; end if;
+  update public.stock_batches set lines = n, spend = money where id = p_key;
+  return 'ok';
+end $$;
+
+-- Ghi nhầm một lần nhập: bỏ cả lần đó, trả kho và sổ chi về như trước
+create or replace function public.undo_receive(p_batch uuid) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.stock_batches where id = p_batch and owner_id = auth.uid();
+  if not found then return 'none'; end if;
+  delete from public.money_entries where owner_id = auth.uid() and ref = p_batch and dir = 'chi' and kind = 'nhap_hang';
+  return 'ok';
+end $$;
+
+-- Nhập, bán của từng món trong một khoảng ngày
+create or replace function public.stock_report(p_from date, p_to date) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_object_agg(product_id, jsonb_build_object('nhap', n, 'ban', b, 'kiem', k)), '{}'::jsonb)
+    from (select product_id, coalesce(sum(qty) filter (where kind = 'nhap'), 0) as n, coalesce(-sum(qty) filter (where kind = 'ban'), 0) as b,
+                 coalesce(sum(qty) filter (where kind = 'kiem'), 0) as k
+            from public.stock_moves where owner_id = auth.uid() and on_date between p_from and p_to group by product_id) x;
+$$;
+
+-- 10. Sổ bán hàng: ghi ai mua gì, trừ kho, khách trả bao nhiêu, còn thiếu bao nhiêu
+create or replace function public.sale_ship(p_sale uuid, p jsonb) returns text
+language plpgsql security definer set search_path = public as $$
+declare s public.shop_sales; v text := coalesce(p ->> 'ship', 'lay');
+begin
+  select * into s from public.shop_sales where id = p_sale and owner_id = auth.uid() for update;
+  if not found or s.cancelled_at is not null then return 'none'; end if;
+  if v not in ('lay', 'tu_cho', 'thue') then return 'bad'; end if;
+  if s.trip_id is not null and v <> 'thue' and exists (select 1 from public.haul_trips where id = s.trip_id and status in ('open', 'booked')) then return 'has_trip'; end if;
+  if v <> 'lay' and (nullif(trim(p ->> 'to'), '') is null or coalesce(nullif(p ->> 'phone', ''), s.buyer_phone) is null) then return 'no_contact'; end if;
+  begin
+    update public.shop_sales set ship = v,
+           ship_to = case when v = 'lay' then null else left(trim(p ->> 'to'), 120) end,
+           ship_on = case when v = 'lay' then null else nullif(p ->> 'on', '')::date end,
+           ship_fee = case when v = 'lay' then null else nullif(p ->> 'fee', '')::bigint end,
+           ship_payer = case when p ->> 'payer' = 'shop' then 'shop' else 'khach' end,
+           carrier_name = case when v = 'lay' then null else left(nullif(trim(p ->> 'carrier_name'), ''), 60) end,
+           carrier_phone = case when v = 'lay' then null else nullif(p ->> 'carrier_phone', '') end,
+           buyer_phone = coalesce(nullif(p ->> 'phone', ''), buyer_phone),
+           trip_id = case when v = 'thue' then trip_id end,
+           ship_state = case when v = 'lay' then 'cho' else ship_state end
+     where id = p_sale returning * into s;
+  exception when check_violation or invalid_text_representation or datetime_field_overflow or invalid_datetime_format or numeric_value_out_of_range then return 'bad';
+  end;
+  if s.paid > s.total then raise exception 'paid_more'; end if;
+  return 'ok';
+end $$;
+
+create or replace function public.pay_sale(p_sale uuid, p_amount bigint, p_on date default null) returns text
+language plpgsql security definer set search_path = public as $$
+declare s public.shop_sales; today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date; what text;
+begin
+  select * into s from public.shop_sales where id = p_sale and owner_id = auth.uid() for update;
+  if not found or s.cancelled_at is not null then return 'none'; end if;
+  if p_amount is null or p_amount <= 0 then return 'bad'; end if;
+  if p_amount > s.total - s.paid then return 'too_much'; end if;
+  select string_agg(name, ', ' order by id) into what from public.shop_sale_items where sale_id = p_sale;
+  insert into public.money_entries (owner_id, dir, kind, amount, note, spent_on, ref)
+  values (s.owner_id, 'thu', 'ban_hang', p_amount, left(coalesce(s.buyer_name || ', ', '') || what, 120), least(coalesce(p_on, today), today), p_sale);
+  update public.shop_sales set paid = paid + p_amount where id = p_sale;
+  return 'ok';
+end $$;
+
+-- Xoá khoản thu trong sổ thu chi thì đơn đó tính lại là còn thiếu
+create or replace function public.sale_money_gone() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.shop_sales set paid = greatest(0, paid - old.amount) where id = old.ref and owner_id = old.owner_id;
+  return null;
+end $$;
+revoke all on function public.sale_money_gone() from public, anon, authenticated;
+create trigger sale_money_gone after delete on public.money_entries for each row
+  when (old.kind = 'ban_hang' and old.dir = 'thu' and old.ref is not null) execute function public.sale_money_gone();
+
+-- p: {id, name, phone, on, note, paid, items: [{id, qty, price}], ship: {...như sale_ship}}
+create or replace function public.add_sale(p jsonb) returns text
+language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); sid uuid := (p ->> 'id')::uuid; r record; n int := 0; sum0 bigint := 0; res text; d date;
+        today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
+begin
+  if not public.is_dealer() then return 'not_dealer'; end if;
+  if sid is null or jsonb_typeof(p -> 'items') is distinct from 'array' or jsonb_array_length(p -> 'items') not between 1 and 40 then return 'bad'; end if;
+  if exists (select 1 from public.shop_sales where id = sid) then return 'done'; end if;
+  if (select count(*) from public.shop_sales where owner_id = me and created_at > now() - interval '24 hours') >= 500 then return 'too_many'; end if;
+  d := least(coalesce(nullif(p ->> 'on', '')::date, today), today);
+  insert into public.shop_sales (id, owner_id, buyer_name, buyer_phone, sold_on, goods, note)
+  values (sid, me, left(nullif(trim(p ->> 'name'), ''), 60), nullif(p ->> 'phone', ''), d, 0, left(nullif(trim(p ->> 'note'), ''), 200));
+  for r in
+    select s.id, s.name, s.pack, round(x.qty, 2) as qty, x.price
+      from jsonb_to_recordset(p -> 'items') as x(id uuid, qty numeric, price bigint)
+      join public.supply_products s on s.id = x.id and s.owner_id = me
+     order by s.id for update of s
+  loop
+    if r.qty is null or r.qty <= 0 or r.qty > 100000 or r.price is null or r.price < 0 or r.price > 2000000000 then raise exception 'bad_row'; end if;
+    insert into public.shop_sale_items (sale_id, product_id, name, pack, qty, price) values (sid, r.id, r.name, r.pack, r.qty, r.price);
+    sum0 := sum0 + round(r.qty * r.price);
+    -- Món chưa theo dõi kho thì chỉ ghi sổ, không trừ
+    if exists (select 1 from public.supply_stock where product_id = r.id) then
+      insert into public.stock_moves (owner_id, product_id, kind, qty, sale_id, on_date) values (me, r.id, 'ban', -r.qty, sid, d);
+    end if;
+    n := n + 1;
+  end loop;
+  if n <> jsonb_array_length(p -> 'items') then raise exception 'gone'; end if;
+  if sum0 > 100000000000 then raise exception 'bad_row'; end if;
+  update public.shop_sales set goods = sum0 where id = sid;
+  if coalesce(p -> 'ship' ->> 'ship', 'lay') <> 'lay' then
+    res := public.sale_ship(sid, p -> 'ship');
+    if res <> 'ok' then raise exception '%', res; end if;
+  end if;
+  if coalesce((p ->> 'paid')::bigint, 0) > 0 then
+    res := public.pay_sale(sid, (p ->> 'paid')::bigint, d);
+    if res <> 'ok' then raise exception '%', res; end if;
+  end if;
+  return 'ok';
+end $$;
+
+-- Đang giao / đã giao. Giao xong mà cửa hàng chịu tiền thuê xe ngoài app thì tự ghi vào sổ chi.
+create or replace function public.ship_state(p_sale uuid, p_state text) returns text
+language plpgsql security definer set search_path = public as $$
+declare s public.shop_sales;
+begin
+  select * into s from public.shop_sales where id = p_sale and owner_id = auth.uid() for update;
+  if not found or s.cancelled_at is not null or s.ship = 'lay' then return 'none'; end if;
+  if p_state not in ('cho', 'dang', 'xong') then return 'bad'; end if;
+  if s.ship_state = p_state then return 'ok'; end if;
+  update public.shop_sales set ship_state = p_state, shipped_at = case when p_state = 'xong' then now() end where id = p_sale;
+  if s.ship = 'thue' and s.ship_payer = 'shop' and s.ship_fee is not null and s.trip_id is null then
+    if p_state = 'xong' then
+      insert into public.money_entries (owner_id, dir, kind, amount, note, spent_on, ref)
+      values (s.owner_id, 'chi', 'xe_cho', s.ship_fee, left('Chở hàng cho ' || coalesce(s.buyer_name, 'khách'), 120), (now() at time zone 'Asia/Ho_Chi_Minh')::date, p_sale);
+    elsif s.ship_state = 'xong' then
+      delete from public.money_entries where owner_id = s.owner_id and ref = p_sale and dir = 'chi' and kind = 'xe_cho';
+    end if;
+  end if;
+  return 'ok';
+end $$;
+
+-- Ghi nhầm, hoặc khách trả lại hàng: hàng về kho, bỏ khoản thu
+create or replace function public.cancel_sale(p_sale uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare s public.shop_sales;
+begin
+  select * into s from public.shop_sales where id = p_sale and owner_id = auth.uid() for update;
+  if not found or s.cancelled_at is not null then return 'none'; end if;
+  if exists (select 1 from public.haul_trips where id = s.trip_id and status = 'open') then perform public.cancel_haul_trip(s.trip_id); end if;
+  delete from public.stock_moves where sale_id = p_sale;
+  delete from public.money_entries where owner_id = s.owner_id and ref = p_sale and dir = 'thu' and kind = 'ban_hang';
+  update public.shop_sales set cancelled_at = now(), paid = 0 where id = p_sale;
+  return 'ok';
+end $$;
+
+-- Nối đơn với chuyến đã đăng ở Xe chở
+create or replace function public.link_sale_trip(p_sale uuid, p_trip uuid) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.haul_trips where id = p_trip and owner_id = auth.uid()) then return 'none'; end if;
+  update public.shop_sales set trip_id = p_trip, ship = 'thue', ship_state = 'cho', carrier_name = null, carrier_phone = null
+   where id = p_sale and owner_id = auth.uid() and cancelled_at is null and ship <> 'lay' and ship_state <> 'xong';
+  return case when found then 'ok' else 'none' end;
+end $$;
+
+-- Chuyến xe xong: như 0031, thêm đại lý (trừ khi khách chịu tiền chở) và báo đơn hàng đã giao
+create or replace function public.finish_haul_trip(p_trip uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare t public.haul_trips; me uuid := auth.uid(); r text; ck text;
+begin
+  select * into t from public.haul_trips where id = p_trip and me in (owner_id, driver_id) for update;
+  if not found then return 'not_yours'; end if;
+  if t.status <> 'booked' then return 'not_booked'; end if;
+  update public.haul_trips set status = 'done', done_at = now() where id = t.id;
+  update public.shop_sales set ship_state = 'xong', shipped_at = now() where trip_id = t.id and cancelled_at is null;
+  update public.profiles set haul_trip_count = haul_trip_count + 1 where id = t.driver_id;
+  select role::text into r from public.profiles where id = t.owner_id;
+  if t.agreed_price is not null and r in ('farmer', 'buyer', 'dealer') and not exists (select 1 from public.shop_sales where trip_id = t.id and ship_payer = 'khach') then
+    if r = 'farmer' then select case when crop = 'khac' then left('x:' || crop_label, 60) else crop end into ck from public.produce_listings where id = t.listing_id; end if;
+    insert into public.money_entries (owner_id, dir, kind, amount, note, spent_on, crop)
+    values (t.owner_id, 'chi', 'xe_cho', t.agreed_price, left('Chở ' || t.goods, 120), (now() at time zone 'Asia/Ho_Chi_Minh')::date, ck);
+  end if;
+  perform public.notify(case when me = t.owner_id then t.driver_id else t.owner_id end, 'haul_done', left('✅ Chuyến ' || t.goods || ' đã xong', 120),
+                        case when me = t.owner_id then 'Chạm để ghi tiền và chấm sao cho chủ hàng' else 'Chạm để chấm sao cho người chở' end, '/xe-cho/' || t.id, null);
+  return 'ok';
+end $$;
+
+revoke all on function public.is_dealer(), public.receive_stock(uuid, jsonb, date, text, boolean), public.undo_receive(uuid), public.stock_report(date, date),
+  public.sale_ship(uuid, jsonb), public.pay_sale(uuid, bigint, date), public.add_sale(jsonb), public.ship_state(uuid, text), public.cancel_sale(uuid),
+  public.link_sale_trip(uuid, uuid) from public, anon;
+grant execute on function public.is_dealer(), public.receive_stock(uuid, jsonb, date, text, boolean), public.undo_receive(uuid), public.stock_report(date, date),
+  public.sale_ship(uuid, jsonb), public.pay_sale(uuid, bigint, date), public.add_sale(jsonb), public.ship_state(uuid, text), public.cancel_sale(uuid),
+  public.link_sale_trip(uuid, uuid) to authenticated;

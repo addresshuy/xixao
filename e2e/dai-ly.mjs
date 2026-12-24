@@ -1,5 +1,5 @@
 // Đại lý vật tư (migration 0034): đăng món, sửa giá, cập nhật bằng Excel / CSV / Google Sheet (máy chủ giả ở 3199, cần
-// GOOGLE_SHEETS_BASE_URL=http://127.0.0.1:3199), giấy bán thuốc chờ duyệt, bà con chọn đại lý rồi xem giá, gọi, khen, sổ thu chi, quyền (RLS).
+// GOOGLE_SHEETS_BASE_URL=http://127.0.0.1:3199), giấy bán thuốc chờ duyệt, bà con chọn đại lý rồi xem giá, gọi, khen, ghi bán, sổ thu chi, quyền (RLS). Kho và giao hàng: dai-ly-kho.mjs.
 // Dùng 0901000006 = đại lý, 0912345678 = chủ ruộng, 0900000001 = quản trị. File mẫu: du-lieu/bang-hang.xlsx.
 import { chromium, devices } from "playwright";
 import { execFileSync } from "node:child_process";
@@ -57,8 +57,10 @@ const d = await session("0901000006");
 const f = await session("0912345678");
 const a = await session("0900000001");
 const did = idOf("84901000006"), fid = idOf("84912345678"), aid = idOf("84900000001");
-sql(`delete from supply_products where owner_id='${did}'; delete from shops where owner_id='${did}'; delete from shop_papers where owner_id='${did}'; delete from shop_reviews where shop_id='${did}'; delete from contacts where to_id='${did}'; delete from notifications where user_id='${did}'; delete from money_entries where owner_id='${did}'`);
+sql(`delete from supply_products where owner_id='${did}'; delete from shops where owner_id='${did}'; delete from shop_papers where owner_id='${did}'; delete from shop_reviews where shop_id='${did}'; delete from contacts where to_id='${did}'; delete from notifications where user_id='${did}'; delete from money_entries where owner_id='${did}'; delete from shop_sales where owner_id='${did}'; delete from stock_batches where owner_id='${did}'`);
 sql(`update profiles set role=null, full_name=null, lat=null, lng=null, commune=null where id='${did}'`);
+// Chạy xong trả tên, vai trò, chỗ ở của hai tài khoản dùng chung về như cũ, để bài test khác không bị ảnh hưởng
+const saved = sql(`select string_agg(format('update profiles set role=%L, full_name=%L, lat=%L, lng=%L, district=%L, commune=%L, is_admin=%L where id=%L;', role, full_name, lat, lng, district, commune, is_admin, id), ' ') from profiles where id in ('${fid}', '${aid}')`);
 sql(`update profiles set role='farmer', full_name='Chú Tư', lat=10.031, lng=105.781, district='Phong Điền', commune='Tân Phú', is_admin=false, is_banned=false where id='${fid}'`);
 sql(`update profiles set role='farmer', full_name='Quản trị', lat=10.031, lng=105.781, commune='Tân Phú', is_admin=true, is_banned=false where id='${aid}'`);
 sql(`delete from plots where owner_id='${fid}' and name like 'DL %'`);
@@ -261,16 +263,16 @@ ok("10 người không phải đại lý không coi được số thửa", asUse
 // 10b. Sổ thu chi của đại lý
 await d.goto(BASE + "/thu-chi");
 await d.waitForURL(/cua-hang\/thu-chi/);
-await d.getByText("Ghi bán hàng").first().click();
+await d.getByRole("link", { name: "Ghi bán hàng" }).click();
 await d.getByLabel("Tìm món đã bán").fill("ure");
 await d.getByRole("button", { name: /Phân urê/ }).click();
-await d.locator("input[name=qty]").fill("2");
-ok("10 tính tiền theo số lượng", (await d.locator("form:has(input[name=qty]) input[inputmode=decimal]").nth(1).inputValue()) === "1210", await d.locator("form:has(input[name=qty])").innerText());
-await d.locator("input[name=who]").fill("Chú Tư");
-await shot(d, "13-ghi-ban");
+await d.getByLabel("Số lượng Phân urê").fill("2");
+ok("10 tính tiền theo số lượng", (await d.getByTestId("sale-total").innerText()) === "1.210.000đ", await d.getByTestId("sale-total").innerText());
+await d.getByRole("button", { name: "Chú Tư", exact: true }).click();
+ok("10 người vừa gọi có sẵn để chọn, kèm số", (await d.locator("input[name=buyer_phone]").inputValue()) === "0912345678");
 await d.getByRole("button", { name: "Ghi vào sổ" }).click();
-ok("10 ghi bán xong", await seen(d.getByText("Đã ghi vào sổ")));
-ok("10 sổ có món, số lượng, tiền", sql(`select dir, kind, amount, qty, note from money_entries where owner_id='${did}'`) === "thu|ban_hang|1210000|2.00|Phân urê, Chú Tư", sql(`select dir, kind, amount, qty, note from money_entries where owner_id='${did}'`));
+await d.waitForURL(/ban\/[0-9a-f-]{36}/);
+ok("10 sổ có món, tiền", sql(`select dir, kind, amount, note from money_entries where owner_id='${did}'`) === "thu|ban_hang|1210000|Chú Tư, Phân urê", sql(`select dir, kind, amount, note from money_entries where owner_id='${did}'`));
 await d.goto(BASE + "/cua-hang/thu-chi");
 await d.getByText("Ghi khoản thu chi khác").click();
 await d.getByTestId("ledger-form").getByRole("button", { name: "Nhập hàng" }).click();
@@ -280,8 +282,7 @@ await d.getByText("Đã ghi vào sổ").first().waitFor();
 await d.goto(BASE + "/cua-hang/thu-chi");
 const sum = await d.getByTestId("ledger-sum").innerText();
 ok("10 thu, chi, còn lời 310 ngàn", /Còn lời/.test(sum) && sum.includes("310"), sum);
-ok("10 món bán trong tháng", (await d.getByTestId("sold-items").innerText()).includes("Bán 2"), await d.getByTestId("sold-items").innerText());
-await shot(d, "14-so-thu-chi");
+ok("10 món bán trong tháng", (await d.getByTestId("sold-items").innerText()).includes("Bán 2 bao"), await d.getByTestId("sold-items").innerText());
 ok("10 người khác không xem được sổ", asUser(fid, `select count(*) from money_entries where owner_id='${did}'`) === "0");
 await d.getByTestId("ledger-entries").getByRole("button", { name: /Xoá/ }).first().click();
 await d.getByTestId("ledger-entries").locator("li").nth(1).waitFor({ state: "detached" });
@@ -304,6 +305,7 @@ for (const u of ["/trang-chu", "/ho-so", "/dang", "/cho", "/cuoc-goi", "/chinh-s
   ok(`11 đại lý mở ${u}`, res.status() < 400 && !(await d.getByText("Có lỗi").count()));
 }
 ok("không lỗi trang", errs.length === 0, errs.join(" | "));
+sql(saved);
 console.log(R.join("\n"));
 console.log(`${R.filter((r) => r.startsWith("PASS")).length}/${R.length}`);
 google.close();

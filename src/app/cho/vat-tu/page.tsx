@@ -10,6 +10,7 @@ import { searchDrugs } from "@/lib/drug-search";
 import { MARKET_KM, readKm } from "@/lib/market-crops";
 import { CONG_PER_UNIT } from "@/lib/money";
 import { norm } from "@/lib/pests";
+import { groupLabel } from "@/lib/supply-groups";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { fertNeed, matchItem, nextFert, SUPPLY_KINDS, supplyKind, type Supply } from "@/lib/supplies";
 import { loadShopsNear, loadSupplies } from "@/lib/supplies-load";
@@ -41,7 +42,7 @@ async function Supplies({ searchParams }: { searchParams: Promise<Search> }) {
   const drugKeys = new Set(q ? searchDrugs(q) : []);
   const hit = (x: Supply) => {
     if (!q) return true;
-    if (norm(`${x.name} ${x.uses ?? ""} ${x.pack ?? ""}`).includes(norm(q))) return true;
+    if (norm(`${x.name} ${groupLabel(x.kind, x.grp) ?? ""} ${x.uses ?? ""} ${x.pack ?? ""}`).includes(norm(q))) return true;
     return x.kind === "thuoc" && drugKeys.has(matchItem(x.name)?.key ?? "-");
   };
   const filtering = !!(kind || q);

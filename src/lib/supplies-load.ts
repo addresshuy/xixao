@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { formatDistance, rankByProximity, type Place } from "./geo";
-import { SUPPLY_COLUMNS, type Supply } from "./supplies";
+import { SUPPLY_COLUMNS, type Stock, type Supply } from "./supplies";
 
 export type Shop = Place & {
   id: string;
@@ -73,4 +73,10 @@ export async function loadSupplies(supabase: SupabaseClient, owners: string[], k
     if ((data?.length ?? 0) < 1000) break;
   }
   return out;
+}
+
+/** Tồn kho các món của chính đại lý, theo mã món. */
+export async function loadStock(supabase: SupabaseClient, owner: string): Promise<Map<string, Stock>> {
+  const { data } = await supabase.from("supply_stock").select("product_id, qty, cost, last_qty, last_on").eq("owner_id", owner).limit(1000);
+  return new Map((data ?? []).map((s) => [s.product_id as string, { ...s, qty: Number(s.qty), cost: s.cost == null ? null : Number(s.cost), last_qty: s.last_qty == null ? null : Number(s.last_qty) } as Stock]));
 }

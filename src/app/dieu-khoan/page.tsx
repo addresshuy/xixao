@@ -93,6 +93,8 @@ export default function TermsPage() {
             "Giấy hết hạn hoặc bị thu hồi thì đại lý phải ngừng đăng thuốc và báo Xì Xào.",
             "Xì Xào không bán, không giao hàng, không giữ tiền và không bảo đảm hàng thật. Người mua coi nhãn, hạn dùng, xin hóa đơn trước khi trả tiền.",
             "Tên và số điện thoại của người đã gọi chỉ dùng để trả lời việc mua hàng đó.",
+            "Đại lý ghi tên, số điện thoại của khách và người chở vào sổ thì chỉ dùng để bán hàng, giao hàng, tính tiền với chính người đó. Khách đòi bỏ thì đại lý phải bỏ.",
+            "Số trong kho, tiền còn thiếu là do đại lý tự ghi. Hai bên có sổ riêng hay giấy tờ thì coi lại với nhau, Xì Xào không đứng ra phân xử.",
             "Chỉ ghi “đã mua” khi có mua thật. Đại lý không nhờ người khen khống.",
           ]}
         />
