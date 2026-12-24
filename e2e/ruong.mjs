@@ -38,12 +38,15 @@ try {
   const iL = names.findIndex((x) => x.includes("test-ruong lúa"));
   const iX = names.findIndex((x) => x.includes("test-ruong xoài"));
   ok("Mỗi thửa một cảnh, thửa sắp thu đứng trước", iL >= 0 && iX > iL, names.join("|"));
-  const imgL = strip.locator("article").nth(iL).locator('img[src^="/nong-san/lua/"]');
+  const imgL = strip.locator("article").nth(iL).locator('[data-testid=plot-photo][src^="/nong-san/lua/"]');
   ok("Lúa dùng ảnh nông sản theo giai đoạn (sắp thu = ảnh 3)", (await imgL.count()) === 1 && (await imgL.getAttribute("src")) === "/nong-san/lua/3.webp");
   ok("Ảnh tải được", await imgL.evaluate((i) => i.complete && i.naturalWidth > 0));
-  ok("Xoài cũng có ảnh nông sản", (await strip.locator("article").nth(iX).locator('img[src^="/nong-san/xoai/"]').count()) === 1);
+  ok("Xoài cũng có ảnh nông sản", (await strip.locator("article").nth(iX).locator('[data-testid=plot-photo][src^="/nong-san/xoai/"]').count()) === 1);
   ok("Nhãn còn mấy ngày thu", (await strip.locator("article").nth(iL).innerText()).includes("Còn 5 ngày thu"));
   ok("Ô cuối là Thêm thửa", (await strip.locator("> a").last().getAttribute("href")) === "/ruong-cua-toi/them");
+  await strip.locator("article").nth(iL).getByRole("button", { name: /^Trồng/ }).click();
+  ok("Chạm giai đoạn Trồng: hình đổi qua cây mới trồng", (await imgL.getAttribute("src")) === "/nong-san/lua/1.webp");
+  await p.screenshot({ path: "/tmp/xixao-shots/99-ruong-giai-doan.png" });
   // Bấm › tới thửa xoài
   for (let k = 0; k < iX; k++) {
     await p.getByRole("button", { name: "Thửa sau" }).click();

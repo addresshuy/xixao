@@ -65,7 +65,25 @@ try {
   ok("Mới nhất lên trước", order.indexOf("hoi") < order.indexOf("mua") && order.indexOf("mua") < order.indexOf("ban") && order.indexOf("ban") < order.indexOf("viec"), order.join(","));
   ok("Không hiện việc ở xa", !k.some((x) => x.includes("việc xa")));
   ok("Việc có nút Gọi", (await feed(p).locator("li[data-kind=viec]", { hasText: "test-home việc gần" }).getByRole("link", { name: "Gọi", exact: true }).count()) === 1);
-  ok("Dải giá hôm nay", await p.locator("[data-testid=home-prices]:visible").isVisible());
+  ok("Dải giá hôm nay", await p.locator("[data-testid=home-prices]:visible").first().isVisible());
+  // Hàng thẻ trượt ngang: có thẻ sâu bệnh, bấm nút qua thẻ sau, kéo chuột không mở nhầm thẻ
+  const slide = p.locator("[data-testid=info-row]:visible");
+  ok("Có đủ thẻ thời tiết, giá, phân bón, sâu bệnh", await slide.innerText().then((t) => /Thời tiết/.test(t) && /Phân/.test(t) && /Sâu bệnh/.test(t)));
+  const left = () => slide.locator("ul").evaluate((e) => e.scrollLeft);
+  const nextBtn = slide.getByRole("button", { name: "Tin nhanh: xem thẻ sau" }), prevBtn = slide.getByRole("button", { name: "Tin nhanh: xem thẻ trước" });
+  ok("Ở thẻ đầu: nút lùi khoá", (await prevBtn.isDisabled()) && (await nextBtn.isEnabled()));
+  await p.screenshot({ path: "/tmp/xixao-shots/100-slide-tin.png" });
+  await nextBtn.click();
+  await p.waitForFunction(() => [...document.querySelectorAll("[data-testid=info-row] ul")].some((e) => e.scrollLeft > 100));
+  await p.waitForTimeout(500);
+  ok("Bấm › trượt qua thẻ sau", (await prevBtn.isEnabled()) && (await left()) > 100);
+  const bx = await slide.locator("ul").boundingBox(), was = await left();
+  await p.mouse.move(bx.x + 300, bx.y + 40);
+  await p.mouse.down();
+  await p.mouse.move(bx.x + 120, bx.y + 40, { steps: 6 });
+  await p.mouse.up();
+  await p.waitForTimeout(500);
+  ok("Kéo chuột cũng trượt, không mở nhầm thẻ", (await left()) > was && new URL(p.url()).pathname === "/trang-chu", `${was} → ${await left()}`);
   await p.locator("[data-testid=filter-kind]:visible").selectOption("viec");
   await p.waitForURL(/loai=viec/);
   k = await kinds(p);

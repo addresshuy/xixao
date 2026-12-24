@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Loading } from "@/components/loading";
+import { stagePhotos } from "@/lib/crop-photos";
 import { TileSheet } from "@/components/tile-sheet";
 import { WeatherTile } from "@/components/weather-card";
 import { cropOf, daysBetween, isCustom, STAGES, stagesReached, type Stage } from "@/lib/crops";
@@ -216,7 +217,7 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
         </section>
       )}
 
-      <StageProgress plotId={plot.id} rows={rows} reached={reached} current={current} initial={STAGES.find((s) => s.value === gd)?.value} editable={growing} pests={stagePests} cropLabel={crop.label.toLowerCase()} />
+      <StageProgress plotId={plot.id} photos={stagePhotos(plot)} rows={rows} reached={reached} current={current} initial={STAGES.find((s) => s.value === gd)?.value} editable={growing} pests={stagePests} cropLabel={crop.label.toLowerCase()} />
       <div className="-mt-2 flex flex-wrap justify-center gap-x-5">
         {growing && (
           <Link href={`/ruong-cua-toi/${plot.id}/sua-viec`} className="py-2 font-semibold text-green-800 underline"><Ico e="✏" /> Sửa việc của cả mùa vụ</Link>

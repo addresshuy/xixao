@@ -35,7 +35,10 @@ ok("Đang ở Chăm sóc theo lịch, dù việc trước chưa tích", await se
 ok("Giai đoạn trước báo còn việc", await seen(prog.getByRole("button", { name: "Chuẩn bị, còn việc chưa làm" })));
 ok("Tới giai đoạn: có ô tích và thuê người", (await tick.count()) > 0 && (await hire.count()) === 1);
 await prog.screenshot({ path: SHOT + "90-tien-do-dang-toi.png" });
+const photo = prog.getByTestId("stage-photo");
+ok("Hình cây theo giai đoạn: Chăm sóc = hình 2", (await photo.getAttribute("src")) === "/nong-san/lua/2.webp");
 await prog.getByRole("button", { name: "Thu hoạch, chưa tới" }).click();
+ok("Hình cây theo giai đoạn: Thu hoạch = hình 3", (await photo.getAttribute("src")) === "/nong-san/lua/3.webp");
 ok("Chưa tới: ghi rõ Chưa tới, vẫn thấy việc", (await seen(prog.getByText("Chưa tới", { exact: true }))) && (await seen(prog.getByText(/gặt lúa/))));
 ok("Chưa tới: không có ô tích, không thuê người", (await tick.count()) === 0 && (await hire.count()) === 0);
 await prog.screenshot({ path: SHOT + "91-tien-do-chua-toi.png" });

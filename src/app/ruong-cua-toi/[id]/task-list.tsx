@@ -159,6 +159,7 @@ export function StageProgress({
   initial,
   editable,
   pests = {},
+  photos = {},
   cropLabel = "",
 }: {
   plotId: string;
@@ -169,6 +170,8 @@ export function StageProgress({
   initial?: Stage;
   editable: boolean;
   pests?: Partial<Record<Stage, StagePest[]>>;
+  /** Ảnh cây ở từng giai đoạn; cây chưa có ảnh thì dùng biểu tượng. */
+  photos?: Partial<Record<Stage, string>>;
   cropLabel?: string;
 }) {
   const stages = STAGES.filter((s) => rows.some((r) => r.stage === s.value));
@@ -211,7 +214,17 @@ export function StageProgress({
                     state === "done" ? "bg-green-700 text-white" : state === "now" ? "bg-amber-300 ring-[3px] ring-green-700" : state === "late" ? "bg-amber-100 ring-2 ring-amber-500" : "bg-stone-100"
                   }`}
                 >
-                  {state === "done" ? "✓" : st.icon}
+                  {photos[st.value] ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={photos[st.value]} alt="" className={`h-9 w-9 rounded-full object-contain ${state === "done" ? "bg-white" : ""}`} />
+                      {state === "done" && <span aria-hidden className="absolute -right-1.5 -bottom-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-green-700 text-xs text-white ring-2 ring-white">✓</span>}
+                    </>
+                  ) : state === "done" ? (
+                    "✓"
+                  ) : (
+                    st.icon
+                  )}
                   {state !== "done" && pests[st.value]?.some((p) => p.hot) && (
                     <span aria-hidden className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[11px] text-white">!</span>
                   )}
@@ -225,6 +238,12 @@ export function StageProgress({
         })}
       </ol>
       <div className="mt-3 rounded-2xl border-2 border-green-100 p-3">
+        {photos[s.value] && (
+          <div className="mb-3 flex h-40 items-center justify-center rounded-xl bg-gradient-to-b from-amber-50 to-mint p-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photos[s.value]} alt={`Hình ${cropLabel || "cây"} lúc ${s.label.toLowerCase()}`} data-testid="stage-photo" className="h-full w-auto object-contain" />
+          </div>
+        )}
         <p className="text-lg font-bold">
           <Ico e={s.icon} /> {s.label}{" "}
           {sel === curIdx && <span className="rounded-lg bg-amber-100 px-2 text-sm text-amber-900">Đang ở đây</span>}

@@ -1,3 +1,4 @@
+import type { Stage } from "./crops";
 import { norm } from "./pests";
 
 /**
@@ -47,6 +48,12 @@ export function cropPhoto(p: { crop: string; crop_name?: string | null }, artSta
   const slug = p.crop === "khac" ? (p.crop_name ? BY_NAME[norm(p.crop_name).replace(/\s+/g, " ")] : undefined) : BY_CROP[p.crop];
   if (!slug) return null;
   return `/nong-san/${slug}/${Math.min(2, Math.max(0, artStage)) + 1}.webp`;
+}
+
+/** Ảnh cho từng giai đoạn trong STAGES: Chuẩn bị chưa có cây nên null; Ra hoa trái và Thu hoạch cùng ảnh đã có nông sản. */
+export function stagePhotos(p: { crop: string; crop_name?: string | null }): Partial<Record<Stage, string>> {
+  const [young, mid, ripe] = [0, 1, 2].map((i) => cropPhoto(p, i) ?? undefined);
+  return { tr: young, cs: mid, rh: ripe, th: ripe };
 }
 
 /**
