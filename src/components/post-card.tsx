@@ -61,7 +61,7 @@ export function PostCard({ p, author, distance, mine = false, liked = null, coun
         avg={author?.rating_avg}
         count={author?.rating_count}
         expert={author?.expert}
-        meta={[author?.commune ?? p.commune, distance].filter(Boolean).join(", ")}
+        meta={[author?.commune ?? p.commune, distance?.toLowerCase()].filter(Boolean).join(", ")}
         mine={mine}
       />
       <Link href={`/bang-tin/${p.id}`} className="flex flex-col gap-3 active:scale-[.99]">

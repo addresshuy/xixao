@@ -24,7 +24,7 @@ export function ReactionBar({ postId, mine, counts, children }: { postId: string
   const picked = REACTIONS.find((r) => r.key === state.mine);
   return (
     <div className="flex flex-col gap-1" data-testid="reactions">
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex flex-wrap items-center gap-0.5">
         {REACTIONS.map((r) => {
           const n = state.counts[r.key] ?? 0;
           const on = state.mine === r.key;
@@ -36,7 +36,7 @@ export function ReactionBar({ postId, mine, counts, children }: { postId: string
               aria-pressed={on}
               aria-label={`${r.label}${n ? `, ${n} người` : ""}`}
               title={r.label}
-              className={`flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-base font-bold active:scale-95 ${on ? "bg-mint text-brand-dark ring-2 ring-brand" : "text-stone-700"}`}
+              className={`flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-1 text-base font-bold active:scale-95 ${on ? "bg-mint text-brand-dark ring-2 ring-brand" : "text-stone-700"}`}
             >
               <span aria-hidden className="text-xl">{r.icon}</span>
               {n > 0 && n}

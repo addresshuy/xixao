@@ -77,7 +77,7 @@ export function PostActions({
     <>
       {kind === "khoe_mua" ? (
         <ReactionBar postId={postId} mine={liked} counts={counts ?? {}}>
-          <button type="button" onClick={show} className={`${small} text-stone-700`} aria-label={count ? `${count} ${word}` : "Bình luận"}>
+          <button type="button" onClick={show} className={`${small} px-2! text-stone-700`} aria-label={count ? `${count} ${word}` : "Bình luận"}>
             <Ico e="💬" /> {count || "Chat"}
           </button>
         </ReactionBar>
