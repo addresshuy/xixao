@@ -65,6 +65,7 @@ async function MyShop({ searchParams }: { searchParams: Promise<{ loai?: string;
         <Link href="/cua-hang/them" className="btn-primary"><Ico e="➕" /> Thêm món</Link>
         <Link href="/cua-hang/bang-hang" className="btn-soft"><Ico e="📋" /> Gửi bảng tính</Link>
       </div>
+      <Link href="/cua-hang/thu-chi" className="btn-line"><Ico e="💰" /> Ghi bán hàng, sổ thu chi</Link>
 
       {drugs > 0 && !licensed && (
         <Link href="/cua-hang/thong-tin#giay" className="rounded-2xl bg-amber-50 p-4 text-amber-950" data-testid="license-warning">

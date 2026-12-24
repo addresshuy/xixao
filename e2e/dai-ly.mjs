@@ -1,5 +1,5 @@
 // Đại lý vật tư (migration 0034): đăng món, sửa giá, cập nhật bằng Excel / CSV / Google Sheet (máy chủ giả ở 3199, cần
-// GOOGLE_SHEETS_BASE_URL=http://127.0.0.1:3199), giấy bán thuốc chờ duyệt, bà con tìm và so giá, gọi đại lý, khen, quyền (RLS).
+// GOOGLE_SHEETS_BASE_URL=http://127.0.0.1:3199), giấy bán thuốc chờ duyệt, bà con chọn đại lý rồi xem giá, gọi, khen, sổ thu chi, quyền (RLS).
 // Dùng 0901000006 = đại lý, 0912345678 = chủ ruộng, 0900000001 = quản trị. File mẫu: du-lieu/bang-hang.xlsx.
 import { chromium, devices } from "playwright";
 import { execFileSync } from "node:child_process";
@@ -57,7 +57,7 @@ const d = await session("0901000006");
 const f = await session("0912345678");
 const a = await session("0900000001");
 const did = idOf("84901000006"), fid = idOf("84912345678"), aid = idOf("84900000001");
-sql(`delete from supply_products where owner_id='${did}'; delete from shops where owner_id='${did}'; delete from shop_papers where owner_id='${did}'; delete from shop_reviews where shop_id='${did}'; delete from contacts where to_id='${did}'; delete from notifications where user_id='${did}'`);
+sql(`delete from supply_products where owner_id='${did}'; delete from shops where owner_id='${did}'; delete from shop_papers where owner_id='${did}'; delete from shop_reviews where shop_id='${did}'; delete from contacts where to_id='${did}'; delete from notifications where user_id='${did}'; delete from money_entries where owner_id='${did}'`);
 sql(`update profiles set role=null, full_name=null, lat=null, lng=null, commune=null where id='${did}'`);
 sql(`update profiles set role='farmer', full_name='Chú Tư', lat=10.031, lng=105.781, district='Phong Điền', commune='Tân Phú', is_admin=false, is_banned=false where id='${fid}'`);
 sql(`update profiles set role='farmer', full_name='Quản trị', lat=10.031, lng=105.781, commune='Tân Phú', is_admin=true, is_banned=false where id='${aid}'`);
@@ -99,7 +99,7 @@ await shot(d, "02-gui-bang");
 await d.getByTestId("sheet-file").setInputFiles(FILE);
 await d.getByTestId("import-preview").waitFor();
 const n = async (k) => (await d.getByTestId(`count-${k}`).count()) ? Number(await d.getByTestId(`count-${k}`).locator("b").innerText()) : 0;
-ok("3 đếm món mới, lỗi", (await n("moi")) === 6 && (await n("loi")) === 3, await d.getByTestId("import-preview").innerText());
+ok("3 đếm món mới, lỗi", (await n("moi")) === 7 && (await n("loi")) === 3, await d.getByTestId("import-preview").innerText());
 const bad = await d.getByTestId("row-loi").allInnerTexts();
 ok("3 chất cấm bị chặn", bad.some((x) => /paraquat/i.test(x) && /cấm/i.test(x) && x.includes("dòng 9")), bad.join(" / "));
 ok("3 báo giá không đọc được, loại lạ", bad.some((x) => x.includes("ba trăm")) && bad.some((x) => x.includes("đồ linh tinh")), bad.join(" / "));
@@ -107,9 +107,10 @@ ok("3 đếm hình, nhắc thuốc chờ giấy", await d.getByTestId("import-pr
 await shot(d, "03-coi-lai");
 await d.getByRole("button", { name: /^Lưu \d+ món/ }).click();
 await d.getByTestId("import-done").waitFor({ timeout: 30000 });
-ok("3 lưu đủ 6 món", (await d.getByTestId("import-done").innerText()).includes("Đã lưu 6 món") , await d.getByTestId("import-done").innerText());
+ok("3 lưu đủ 7 món", (await d.getByTestId("import-done").innerText()).includes("Đã lưu 7 món") , await d.getByTestId("import-done").innerText());
 ok("3 đủ 5 hình", sql(`select count(photo) from supply_products where owner_id='${did}'`) === "5", sql(`select name, photo from supply_products where owner_id='${did}'`));
 ok("3 đọc đúng ô", sql(`select kind, pack, price, crops, in_stock from supply_products where owner_id='${did}' and code='P02'`) === "phan|Bao 50 ký|610000|{*}|t", sql(`select kind, pack, price, crops, in_stock from supply_products where owner_id='${did}' and code='P02'`));
+ok("3 giống cây trồng có nhóm riêng", sql(`select kind from supply_products where owner_id='${did}' and code='G01'`) === "giong");
 ok("3 hết hàng", sql(`select in_stock from supply_products where owner_id='${did}' and code='N03'`) === "f");
 
 // 4. Gửi lại y file cũ: không đổi gì, không tải hình lần nữa
@@ -122,7 +123,7 @@ ok("4 Google Sheet riêng tư: chỉ cách mở", await seen(d.getByText(/đang 
 await d.locator("#sheet-link").fill(`https://docs.google.com/spreadsheets/d/${OPEN}/edit?usp=sharing`);
 await d.getByRole("button", { name: "Lấy bảng mới nhất" }).click();
 await d.getByTestId("import-preview").waitFor();
-ok("4 lấy từ Google Sheet, thấy 6 món giữ như cũ", (await n("cu")) === 6 && (await n("moi")) === 0, await d.getByTestId("import-preview").innerText());
+ok("4 lấy từ Google Sheet, thấy 7 món giữ như cũ", (await n("cu")) === 7 && (await n("moi")) === 0, await d.getByTestId("import-preview").innerText());
 await d.getByRole("button", { name: /^Lưu \d+ món/ }).click();
 await d.getByTestId("import-done").waitFor({ timeout: 30000 });
 ok("4 không tải lại hình", sql(`select string_agg(photo, ',' order by code) from supply_products where owner_id='${did}'`) === photos);
@@ -146,7 +147,7 @@ const [mine] = await Promise.all([d.waitForEvent("download"), d.goto(BASE + "/cu
 await mine.saveAs("/tmp/bang-cua-toi.xlsx");
 await d.getByTestId("sheet-file").setInputFiles("/tmp/bang-cua-toi.xlsx");
 await d.getByTestId("import-preview").waitFor();
-ok("5 tải về gửi lại: giữ như cũ hết", (await n("cu")) === 7 && (await n("doi")) === 0, await d.getByTestId("import-preview").innerText());
+ok("5 tải về gửi lại: giữ như cũ hết", (await n("cu")) === 8 && (await n("doi")) === 0, await d.getByTestId("import-preview").innerText());
 await d.getByRole("button", { name: "Chọn bảng khác" }).click();
 await d.getByTestId("sheet-file").setInputFiles({ name: "x.xlsx", mimeType: "application/octet-stream", buffer: Buffer.from("PK hỏng") });
 ok("5 file hỏng: báo rõ", await seen(d.locator("p[role=alert]")));
@@ -196,42 +197,43 @@ await lic.waitFor({ state: "detached" });
 ok("7 duyệt xong bà con thấy thuốc", asUser(fid, `select count(*) from supply_products where owner_id='${did}' and kind='thuoc'`) === "1");
 ok("7 đại lý được báo", sql(`select count(*) from notifications where user_id='${did}' and title like '%được duyệt%'`) === "1");
 
-// 8. Nông dân: mục Vật tư, so giá hai đại lý
+// 8. Nông dân: chọn đại lý trước, giá chỉ thấy trong trang từng đại lý
 const other = sql("select id from profiles where phone='84901000005'") || (await session("0901000005"), idOf("84901000005"));
 sql(`update profiles set role='dealer', full_name='Vật tư Hai Lúa', lat=10.09, lng=105.82, commune='Trường Long', is_banned=false where id='${other}'; delete from supply_products where owner_id='${other}'`);
-sql(`insert into supply_products (owner_id, kind, name, pack, price, uses, crops, price_at) values ('${other}', 'phan', 'Phân Urê', 'bao 50 ký', 640000, 'Bón đạm', '{lua}', now()), ('${other}', 'nong_cu', 'Bình phun đeo vai', '20 lít', 900000, null, '{*}', now())`);
+sql(`insert into supply_products (owner_id, kind, name, pack, price, uses, crops, price_at) values ('${other}', 'phan', 'Phân Urê', 'bao 50 ký', 640000, 'Bón đạm', '{lua}', now())`);
 cur = f;
+const cards = () => f.getByTestId("shop-card").allInnerTexts();
 await f.goto(BASE + "/cho");
 await f.getByRole("link", { name: "Vật tư" }).first().click();
 await f.waitForURL(/cho\/vat-tu/);
 ok("8 nhắc đợt bón của thửa", await seen(f.getByTestId("fert-soon")));
-ok("8 thấy đại lý gần", (await f.getByTestId("shop-card").allInnerTexts()).join().includes("Bảy Phước"));
+ok("8 danh sách đại lý, gần trước", (await cards())[0].includes("Bảy Phước") && (await cards())[1].includes("Hai Lúa"), (await cards()).join(" / "));
+ok("8 danh sách không có giá", !/\d{3}đ/.test(await f.locator("main").innerText()), await f.locator("main").innerText());
 await shot(f, "08-cho-vat-tu");
-const ure = f.getByTestId("supply-card").filter({ hasText: /urê/i });
-ok("8 cùng món gom lại, giá từ thấp nhất", (await ure.count()) === 1 && /Từ 605.000đ[\s\S]*2 đại lý/.test(await ure.innerText()), await ure.allInnerTexts().then((x) => x.join(" / ")));
-await f.getByRole("link", { name: "Đồ bảo hộ" }).click();
-await f.waitForURL(/loai=bao_ho/);
-await f.getByTestId("supply-card").filter({ hasText: "Phân" }).first().waitFor({ state: "detached" });
-ok("8 lọc đồ bảo hộ", (await f.getByTestId("supply-card").allInnerTexts()).join().includes("Găng tay"));
+await f.getByRole("link", { name: "Giống cây trồng" }).click();
+await f.waitForURL(/loai=giong/);
+await f.getByTestId("shop-card").filter({ hasText: "Hai Lúa" }).waitFor({ state: "detached" });
+ok("8 lọc đại lý bán giống", (await cards()).length === 1 && (await cards())[0].includes("Bảy Phước"));
 await f.goto(BASE + "/cho/vat-tu?q=ure");
-ok("8 tìm không dấu", (await f.getByTestId("supply-card").first().innerText()).includes("urê"));
-await f.getByTestId("supply-card").first().click();
+ok("8 tìm món: ra đại lý có bán, không kèm giá", (await cards()).length === 2 && (await cards()).every((x) => /Có Phân urê/i.test(x)) && !/\d{3}đ/.test((await cards()).join()), (await cards()).join(" / "));
+await shot(f, "09-tim-mon");
+await f.getByTestId("shop-card").first().click();
+await f.waitForURL(/dai-ly\/.*q=ure/);
+await f.getByTestId("shop-product").first().waitFor();
+ok("8 vào đại lý thấy đúng món, có giá", (await f.getByTestId("shop-product").allInnerTexts()).join() .includes("605.000đ") && (await f.getByTestId("shop-product").count()) === 1);
+await f.getByTestId("shop-product").first().click();
 await f.waitForURL(/vat-tu\/[0-9a-f-]{36}/);
-await f.getByTestId("offer").first().waitFor();
-const offers = await f.getByTestId("offer").allInnerTexts();
-ok("8 so giá: rẻ trước, có dấu Rẻ nhất", offers.length === 2 && offers[0].includes("605.000đ") && offers[0].includes("Rẻ nhất") && offers[1].includes("640.000đ"), offers.join(" / "));
-ok("8 có công dụng, cây", (await f.locator("dl").innerText()).includes("Bón đạm") && (await f.locator("dl").innerText()).includes("Dùng cho cây"));
+await f.getByTestId("seller").waitFor();
+const item = await f.locator("main").innerText();
+ok("8 món có giá, công dụng, cây", ["605.000đ", "Bón đạm", "Dùng cho cây", "Bảy Phước"].every((x) => item.includes(x)), item);
+ok("8 trang món không có giá đại lý khác", !item.includes("Hai Lúa") && !item.includes("640.000") && !item.includes("Rẻ nhất"));
 await f.locator("main img, img").first().evaluate((i) => i.decode());
-await shot(f, "09-so-gia");
-await f.getByTestId("offer").first().getByRole("link", { name: /Gọi/ }).click();
+await shot(f, "10-mot-mon");
+await f.getByTestId("seller").getByRole("link", { name: /Gọi/ }).click();
 await f.waitForTimeout(1500);
 ok("8 gọi: ghi đúng món", sql(`select count(*) from contacts c join supply_products s on s.id=c.product_id where c.from_id='${fid}' and c.to_id='${did}' and s.code='P02'`) === "1");
-await f.goto(BASE + "/cho/vat-tu?q=binh phun");
-await f.getByTestId("supply-card").first().click();
-await f.getByTestId("offer").first().waitFor();
-ok("8 giá đã lâu: nên gọi hỏi lại", (await f.getByTestId("offer").allInnerTexts()).some((x) => x.includes("Bảy Phước") && x.includes("nên gọi hỏi lại")), (await f.getByTestId("offer").allInnerTexts()).join(" / "));
-ok("8 món chưa có hình, công dụng thì mượn của chỗ khác", (await f.locator("dl").innerText()).includes("Phun thuốc") && (await f.locator("main img, img").count()) > 0);
-await shot(f, "10-nong-cu");
+await f.goto(`${BASE}/cho/vat-tu/${sql(`select id from supply_products where owner_id='${did}' and code='N01'`)}`);
+ok("8 giá đã lâu: nên gọi hỏi lại", await seen(f.getByText("nên gọi hỏi lại")));
 
 // 9. Trang đại lý, khen
 await f.goto(`${BASE}/cho/dai-ly/${did}`);
@@ -256,6 +258,35 @@ ok("10 số thửa sắp cần phân, không tên", /3[\s\S]*thửa lúa/.test(a
 await shot(d, "12-khach-hoi");
 ok("10 người không phải đại lý không coi được số thửa", asUser(fid, "select supply_demand()") === "[]");
 
+// 10b. Sổ thu chi của đại lý
+await d.goto(BASE + "/thu-chi");
+await d.waitForURL(/cua-hang\/thu-chi/);
+await d.getByText("Ghi bán hàng").first().click();
+await d.getByLabel("Tìm món đã bán").fill("ure");
+await d.getByRole("button", { name: /Phân urê/ }).click();
+await d.locator("input[name=qty]").fill("2");
+ok("10 tính tiền theo số lượng", (await d.locator("form:has(input[name=qty]) input[inputmode=decimal]").nth(1).inputValue()) === "1210", await d.locator("form:has(input[name=qty])").innerText());
+await d.locator("input[name=who]").fill("Chú Tư");
+await shot(d, "13-ghi-ban");
+await d.getByRole("button", { name: "Ghi vào sổ" }).click();
+ok("10 ghi bán xong", await seen(d.getByText("Đã ghi vào sổ")));
+ok("10 sổ có món, số lượng, tiền", sql(`select dir, kind, amount, qty, note from money_entries where owner_id='${did}'`) === "thu|ban_hang|1210000|2.00|Phân urê, Chú Tư", sql(`select dir, kind, amount, qty, note from money_entries where owner_id='${did}'`));
+await d.goto(BASE + "/cua-hang/thu-chi");
+await d.getByText("Ghi khoản thu chi khác").click();
+await d.getByTestId("ledger-form").getByRole("button", { name: "Nhập hàng" }).click();
+await d.getByTestId("ledger-form").locator("input[inputmode=decimal]").fill("900");
+await d.getByRole("button", { name: "Lưu khoản chi" }).click();
+await d.getByText("Đã ghi vào sổ").first().waitFor();
+await d.goto(BASE + "/cua-hang/thu-chi");
+const sum = await d.getByTestId("ledger-sum").innerText();
+ok("10 thu, chi, còn lời 310 ngàn", /Còn lời/.test(sum) && sum.includes("310"), sum);
+ok("10 món bán trong tháng", (await d.getByTestId("sold-items").innerText()).includes("Bán 2"), await d.getByTestId("sold-items").innerText());
+await shot(d, "14-so-thu-chi");
+ok("10 người khác không xem được sổ", asUser(fid, `select count(*) from money_entries where owner_id='${did}'`) === "0");
+await d.getByTestId("ledger-entries").getByRole("button", { name: /Xoá/ }).first().click();
+await d.getByTestId("ledger-entries").locator("li").nth(1).waitFor({ state: "detached" });
+ok("10 xoá một khoản", sql(`select count(*) from money_entries where owner_id='${did}'`) === "1");
+
 // 11. Quản trị ẩn món, giấy hết hạn thì thuốc tự ẩn
 const p02 = sql(`select id from supply_products where owner_id='${did}' and code='P02'`);
 cur = a;
@@ -268,7 +299,7 @@ sql(`update shops set licensed_until=(now() at time zone 'Asia/Ho_Chi_Minh')::da
 ok("11 giấy hết hạn: thuốc ẩn", asUser(fid, `select count(*) from supply_products where owner_id='${did}' and kind='thuoc'`) === "0");
 await d.goto(BASE + "/thu-chi");
 ok("11 trang khác của đại lý không lỗi", !/500|lỗi/i.test(await d.locator("h1").first().innerText()));
-for (const u of ["/trang-chu", "/ho-so", "/dang", "/cho", "/cuoc-goi", "/chinh-sach", "/dieu-khoan"]) {
+for (const u of ["/trang-chu", "/ho-so", "/dang", "/cho", "/cuoc-goi", "/chinh-sach", "/dieu-khoan", "/cho/vat-tu", `/cho/dai-ly/${other}`]) {
   const res = await d.goto(BASE + u);
   ok(`11 đại lý mở ${u}`, res.status() < 400 && !(await d.getByText("Có lỗi").count()));
 }

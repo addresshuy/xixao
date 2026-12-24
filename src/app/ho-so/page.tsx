@@ -37,6 +37,7 @@ async function ProfilePageContent() {
       { href: "/thong-bao", icon: "🔔", label: "Thông báo", sub: unread ? `${unread} tin chưa đọc` : undefined, hot: true },
       ...has(dealer, { href: "/cua-hang", icon: "🏪", label: "Cửa hàng của tôi", sub: "Món đang bán, giá, còn hay hết" }),
       ...has(dealer, { href: "/cua-hang/thong-tin", icon: "🛡", label: "Giờ mở cửa, giấy bán thuốc" }),
+      ...has(dealer, { href: "/cua-hang/thu-chi", icon: "💰", label: "Sổ thu chi", sub: "Bán được bao nhiêu, nhập hàng bao nhiêu" }),
       ...has(farmer, { href: "/viec-cua-toi", icon: "📋", label: "Việc tôi đã đăng", sub: "Ai đã gọi, đã hẹn ai" }),
       ...has(working, { href: "/lich-lam", icon: "📅", label: "Lịch làm của tôi" }),
       ...has(farmer || buyer, { href: "/cho/cua-toi", icon: "🧺", label: buyer ? "Đơn mua của tôi" : "Đơn bán của tôi", sub: "Còn thiếu tiền, đang làm, đã đủ" }),

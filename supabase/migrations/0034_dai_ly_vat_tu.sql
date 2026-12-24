@@ -49,7 +49,7 @@ grant select on public.shop_papers to authenticated;
 create table public.supply_products (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references public.profiles (id) on delete cascade,
-  kind text not null check (kind in ('phan', 'thuoc', 'nong_cu', 'bao_ho', 'khac')),
+  kind text not null check (kind in ('phan', 'giong', 'thuoc', 'nong_cu', 'bao_ho', 'khac')),
   code text check (code is null or char_length(code) between 1 and 40),  -- mã hàng của đại lý, để cập nhật bằng file
   name text not null check (char_length(name) between 2 and 100),
   pack text check (pack is null or char_length(pack) <= 40),             -- "bao 50 ký", "chai 100 ml"
@@ -259,6 +259,9 @@ revoke all on function public.confirm_supply_prices(uuid[]), public.submit_shop_
 grant execute on function public.confirm_supply_prices(uuid[]), public.submit_shop_license(text, text, date), public.admin_check_license(uuid, boolean, date, text),
   public.admin_hide_supply(uuid, boolean), public.set_shop_sheet(text), public.call_shop(uuid, uuid, text), public.review_shop(uuid, boolean, boolean),
   public.shop_stats(uuid[]), public.supply_demand() to authenticated;
+
+-- Sổ thu chi của đại lý: bán món nào thì ref = món đó, qty = bán mấy cái / bao
+alter table public.money_entries add column qty numeric(10, 2) check (qty is null or qty > 0);
 
 -- 8. Ảnh: hình món hàng công khai; ảnh giấy phép chỉ đại lý và quản trị viên mở được
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values

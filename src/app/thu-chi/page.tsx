@@ -126,7 +126,7 @@ async function LedgerContent({ searchParams }: { searchParams: Promise<{ thang?:
   const today = todayVN();
   const { thang } = await searchParams;
   const month = pickMonth(thang);
-  if (role === "dealer") redirect("/cua-hang");
+  if (role === "dealer") redirect(`/cua-hang/thu-chi?thang=${month}`);
   if (role === "hauler") redirect(`/lich-cho/thu-chi?thang=${month}`);
   if (role === "farmer") return <FarmLedgerPage supabase={supabase} userId={userId} month={month} />;
   const d = await loadLedger(supabase, userId, role, month);

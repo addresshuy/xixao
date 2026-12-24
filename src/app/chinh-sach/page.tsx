@@ -32,7 +32,7 @@ const DATA = [
   ["Sổ vần công, nhóm vần công", "Nhớ ai còn thiếu công ai.", "Người trong sổ, trong nhóm"],
   ["Bà con biết nhà, Việc chung", "Giới thiệu người quen, rủ nhau làm việc xóm.", "Bà con đã đăng nhập, hoặc bà con cùng ấp, cùng xã tuỳ việc"],
   ["Giấy phép, mã số thuế, khi thương lái tự khai", "Giúp người bán yên tâm hơn.", LOGGED_IN],
-  ["Cửa hàng của đại lý: địa chỉ, giờ mở cửa, các món đang bán, hình, giá", "Cho bà con tìm và so giá vật tư.", LOGGED_IN],
+  ["Cửa hàng của đại lý: địa chỉ, giờ mở cửa, các món đang bán, hình, giá", "Cho bà con chọn đại lý, xem hàng và giá.", LOGGED_IN],
   ["Ảnh, số giấy đủ điều kiện bán thuốc của đại lý; link Google Sheet đại lý đã dùng", "Kiểm tra giấy trước khi cho hiện thuốc; lấy lại bảng hàng lần sau.", "Chỉ đại lý và quản trị viên. Bà con chỉ thấy có giấy hay không và hạn tới ngày nào"],
   ["Lượt bấm Gọi, Zalo cho đại lý, món đang hỏi", "Để đại lý gọi lại. Đại lý nhận tên, số điện thoại, xã của bạn.", "Bạn và đại lý"],
   ["Bạn đã mua ở đại lý nào, ưng hay chưa, có hóa đơn không", "Đếm số người mua, số người khen.", "Bà con chỉ thấy số người, không thấy tên bạn"],

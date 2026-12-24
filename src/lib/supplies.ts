@@ -5,10 +5,11 @@ import { DRUGS, FERT_PLANS, FERTS, findFert, type InputItem, INPUT_ITEMS } from 
 
 export const SUPPLY_KINDS = [
   { value: "phan", icon: "📦", label: "Phân bón", short: "Phân" },
+  { value: "giong", icon: "🌱", label: "Giống cây trồng", short: "Giống" },
   { value: "thuoc", icon: "🧴", label: "Thuốc", short: "Thuốc" },
   { value: "nong_cu", icon: "⛏", label: "Nông cụ", short: "Nông cụ" },
   { value: "bao_ho", icon: "🦺", label: "Đồ bảo hộ", short: "Bảo hộ" },
-  { value: "khac", icon: "🌱", label: "Giống và món khác", short: "Khác" },
+  { value: "khac", icon: "🧺", label: "Món khác", short: "Khác" },
 ] as const;
 export type SupplyKind = (typeof SUPPLY_KINDS)[number]["value"];
 export const supplyKind = (v: string | null | undefined) => SUPPLY_KINDS.find((k) => k.value === v) ?? null;
@@ -50,7 +51,7 @@ export function priceAge(iso: string) {
 const DRUG_WORDS = /\bthuoc (tru|tri|diet|bao ve thuc vat|bvtv|sau|benh|co|ray|oc|nam)\b|\btru (sau|benh|co|ray|oc|nam|nhen)\b|\bdiet co\b/;
 const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 
-/** Món này là thuốc hay phân nào trong danh mục của app, để so giá giữa các đại lý. */
+/** Món này là thuốc hay phân nào trong danh mục của app, để tìm theo tên gọi khác và nhận ra thuốc. */
 export function matchItem(name: string): InputItem | null {
   const f = fold(name);
   const drug = DRUGS.find((d) => f.includes(fold(d.brand)) || (fold(brandName(d)).length >= 4 && f.startsWith(fold(brandName(d)))));
@@ -68,12 +69,6 @@ export function matchItem(name: string): InputItem | null {
   return FERTS.some((x) => x.key === key) ? (INPUT_ITEMS.find((i) => i.key === key) ?? null) : null;
 }
 
-/** Khoá để gom cùng một món ở nhiều đại lý: tên và quy cách, bỏ dấu, bỏ chữ thừa. */
-export function sameKey(p: { name: string; pack: string | null }) {
-  const pack = plain(p.pack ?? "").replace(/\bky\b/g, "kg").replace(/[^a-z0-9]/g, "");
-  return `${matchItem(p.name)?.key ?? fold(p.name)}|${/^\d/.test(pack) ? pack : pack.replace(/^(bao|goi|chai|hop|cai|bo)/, "")}`;
-}
-
 /** Thuốc bảo vệ thực vật mà để nhầm loại khác thì phải xếp lại là thuốc (cần giấy mới được bày). */
 export function looksLikeDrug(name: string, uses: string | null) {
   if (INPUT_ITEMS.some((i) => i.kind === "thuoc" && i.key === matchItem(name)?.key)) return true;
@@ -84,6 +79,7 @@ const KIND_WORDS: [SupplyKind, RegExp][] = [
   ["bao_ho", /bao ho|khau trang|gang tay|\bung\b|ao mua|kinh che|mat na/],
   ["thuoc", /^thuoc|bvtv/],
   ["phan", /^phan|\bnpk\b|\bdap\b|\bure\b|\bkali\b|^dam\b|^lan\b/],
+  ["giong", /giong|\bcay con\b/],
   ["nong_cu", /nong cu|dung cu|binh phun|\bmay\b|cuoc|leng|liem|\bkeo\b|ong tuoi|bec tuoi|\bbat\b/],
 ];
 /** Đọc cột "Loại": "Phân bón", "thuốc BVTV", "Dụng cụ"... */
@@ -92,7 +88,7 @@ export function readKind(raw: string): SupplyKind | null {
   if (!s) return null;
   const exact = SUPPLY_KINDS.find((k) => plain(k.label) === s || plain(k.short) === s || k.value === s);
   if (exact) return exact.value;
-  return KIND_WORDS.find(([, re]) => re.test(s))?.[0] ?? (/khac|giong/.test(s) ? "khac" : null);
+  return KIND_WORDS.find(([, re]) => re.test(s))?.[0] ?? (/khac/.test(s) ? "khac" : null);
 }
 
 /** Đọc cột "Dùng cho cây": "Lúa, xoài; sầu riêng". "Tất cả" là cây nào cũng dùng. */
@@ -146,7 +142,7 @@ export function cleanSupply(x: Partial<SupplyInput>): { ok: CleanSupply; moved: 
   const uses = cut(x.uses, LIMITS.uses);
   const banned = kind === "nong_cu" || kind === "bao_ho" ? null : bannedIn(`${name} ${uses ?? ""}`);
   if (banned) return { error: `Có chất ${banned} đã bị cấm, không đăng được.` };
-  const moved = kind !== "thuoc" && (kind === "phan" || kind === "khac") && looksLikeDrug(name, uses);
+  const moved = kind !== "thuoc" && (kind === "phan" || kind === "giong" || kind === "khac") && looksLikeDrug(name, uses);
   if (moved) kind = "thuoc";
   const price = x.price ?? null;
   if (price != null && (!Number.isInteger(price) || price < 500 || price > 2_000_000_000)) return { error: "Giá chưa đúng." };
