@@ -2,7 +2,7 @@
 
 import { Camera, CircleAlert, CircleCheck, CircleX, Package, SprayCan } from "lucide-react";
 import { useState } from "react";
-import { checkLabel, type CheckKey, type LabelKind } from "@/lib/check-label";
+import { checkLabel, kindOf, type CheckKey, type LabelKind } from "@/lib/check-label";
 import { scanLabel } from "@/lib/scan-label";
 
 const KINDS = [
@@ -14,6 +14,8 @@ const KINDS = [
 export function LabelChecker({ today, init }: { today: string; init: LabelKind }) {
   const [kind, setKind] = useState<LabelKind>(init);
   const [texts, setTexts] = useState<string[]>([]);
+  /** Mấy dòng chữ to nhất đọc được, hiện khi app không biết tên món. */
+  const [lines, setLines] = useState<string[]>([]);
   const [seen, setSeen] = useState<CheckKey[]>([]);
   const [pct, setPct] = useState<number | null>(null);
   const [fail, setFail] = useState(false);
@@ -21,6 +23,7 @@ export function LabelChecker({ today, init }: { today: string; init: LabelKind }
   const restart = (k: LabelKind) => {
     setKind(k);
     setTexts([]);
+    setLines([]);
     setSeen([]);
     setFail(false);
   };
@@ -29,9 +32,15 @@ export function LabelChecker({ today, init }: { today: string; init: LabelKind }
     setFail(false);
     setPct(0);
     try {
-      const s = await scanLabel(file, setPct);
-      if (/\p{L}{3,}/u.test(s.text)) setTexts((t) => [...t, s.text]);
-      else setFail(true);
+      // Mặt đang chụp đã thấy hai dòng đầu, hoặc đã đủ cả, thì khỏi đọc lượt sau
+      const s = await scanLabel(file, setPct, (t) => checkLabel([...texts, t], kindOf(t) ?? kind, today).rows.slice(0, texts.length ? undefined : 2).every((r) => r.state !== "thieu"));
+      if (/\p{L}{3,}/u.test(s.text)) {
+        setTexts((t) => [...t, s.text]);
+        if (!texts.length) setLines(s.lines.slice(0, 2));
+        // Quên đổi mục Thuốc / Phân bón: theo chữ ghi trên nhãn
+        const real = texts.length ? null : kindOf(s.text);
+        if (real) setKind(real);
+      } else setFail(true);
     } catch {
       setFail(true);
     }
@@ -63,12 +72,12 @@ export function LabelChecker({ today, init }: { today: string; init: LabelKind }
       {result && (
         <section className="flex flex-col gap-4" aria-live="polite" data-testid="label-result">
           <div className={`rounded-2xl border p-4 ${bad ? "border-red-300 bg-red-50 text-red-900" : missing ? "border-amber-300 bg-amber-50 text-amber-950" : "border-brand bg-mint text-brand-dark"}`} data-testid="label-verdict">
-            <p className="text-xl leading-tight font-bold">{bad ? "Đừng mua món này" : missing ? `Có ${missing} chỗ cần coi lại` : "Nhãn ghi đủ thông tin"}</p>
+            <p className="text-xl leading-tight font-bold">{result.banned ? "Đừng mua món này" : bad ? "Coi lại hạn dùng" : missing ? `Có ${missing} chỗ cần coi lại` : "Nhãn ghi đủ thông tin"}</p>
             <p>
               {result.banned
                 ? `Có chất ${result.banned}, đã bị cấm dùng ở Việt Nam.`
                 : bad
-                  ? "Hàng đã hết hạn dùng."
+                  ? "Máy đọc thấy đã hết hạn. Coi lại trên gói, đúng vậy thì đừng mua."
                   : missing
                     ? "Chụp thêm mặt sau, hoặc hỏi người bán trước khi trả tiền."
                     : "Nhớ coi gói còn nguyên niêm phong và xin hóa đơn."}
@@ -76,6 +85,7 @@ export function LabelChecker({ today, init }: { today: string; init: LabelKind }
           </div>
           <div className="flex flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-4">
             {result.name && <h2 className="text-xl font-bold">{result.name}</h2>}
+            {!result.name && lines.length > 0 && <p className="text-stone-700">Máy đọc được chữ: <b>{lines.join(", ")}</b></p>}
             <ul className="flex flex-col gap-4">
               {rows.map((r) => {
                 const [Icon, color] = r.state === "co" ? [CircleCheck, "text-brand"] : r.state === "xau" ? [CircleX, "text-red-700"] : [CircleAlert, "text-amber-700"];
@@ -118,6 +128,13 @@ export function LabelChecker({ today, init }: { today: string; init: LabelKind }
               type="file"
               accept="image/*"
               className="sr-only"
+              ref={(el) => {
+                // Chọn ảnh lúc trang chưa tải xong: đọc bù
+                const early = el?.files?.[0];
+                if (!el || !early) return;
+                el.value = "";
+                void read(early);
+              }}
               onChange={(e) => {
                 void read(e.target.files?.[0]);
                 e.target.value = "";

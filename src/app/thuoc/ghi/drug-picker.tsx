@@ -15,7 +15,7 @@ export type DrugPick =
   | { type: "drug"; key: string; byActive: boolean; askPhi: boolean; name: string; phi: string }
   | { type: "khac"; name: string; unit: string; phi: string };
 
-type ScanState = { step: "doc"; pct: number } | { step: "loi" } | { step: "xong"; matches: { key: string; by: "ten" | "hoat-chat" }[]; phi: number | null; banned: string | null; lines: string[] };
+type ScanState = { step: "doc"; pct: number } | { step: "loi" } | { step: "xong"; matches: { key: string; by: "ten" | "hoat-chat" }[]; phi: number | null; banned: string | null; other: string | null; lines: string[] };
 
 export const OWN_UNITS = ["gói", "chai"] as const;
 
@@ -57,7 +57,7 @@ export function DrugPicker({ drugs, own, first, value, onChange }: {
     if (!file) return;
     setScan({ step: "doc", pct: 0 });
     try {
-      const s = await scanLabel(file, (pct) => setScan({ step: "doc", pct }));
+      const s = await scanLabel(file, (pct) => setScan({ step: "doc", pct }), (t) => readLabel(t).matches.some((m) => m.by === "ten"));
       setScan({ step: "xong", ...readLabel(s.text), lines: s.lines });
     } catch {
       setScan({ step: "loi" });
@@ -167,6 +167,13 @@ export function DrugPicker({ drugs, own, first, value, onChange }: {
           type="file"
           accept="image/*"
           className="sr-only"
+          ref={(el) => {
+            // Chọn ảnh lúc trang chưa tải xong: đọc bù
+            const early = el?.files?.[0];
+            if (!el || !early) return;
+            el.value = "";
+            void read(early);
+          }}
           disabled={scan?.step === "doc"}
           onChange={(e) => {
             void read(e.target.files?.[0]);
@@ -200,9 +207,9 @@ export function DrugPicker({ drugs, own, first, value, onChange }: {
                   </ul>
                 </>
               ) : (
-                <p>{scan.lines.length ? "Thuốc này chưa có trong danh sách. Máy đọc được mấy chữ dưới đây, chạm vào dòng đúng tên thuốc:" : "Máy chưa đọc ra chữ. Bạn chụp gần, đủ sáng, cho tên thuốc nằm ngang rồi thử lại."}</p>
+                <p>{scan.other ? `Nhãn ghi chất ${scan.other}, chưa có trong danh sách. Chạm vào dòng dưới để ghi, rồi sửa tên theo gói:` : scan.lines.length ? "Thuốc này chưa có trong danh sách. Máy đọc được mấy chữ dưới đây, chạm vào dòng đúng tên thuốc:" : "Máy chưa đọc ra chữ. Bạn chụp gần, đủ sáng, cho tên thuốc nằm ngang rồi thử lại."}</p>
               )}
-              {scan.matches.length === 0 && scan.lines.map((l) => (
+              {scan.matches.length === 0 && [...(scan.other ? [`Thuốc có chất ${scan.other}`] : []), ...scan.lines].map((l) => (
                 <button key={l} type="button" onClick={() => pickOwn(l, "gói", scan.phi)} className="btn-line w-full justify-start! text-left">{l}</button>
               ))}
             </>
