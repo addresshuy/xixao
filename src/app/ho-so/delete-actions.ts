@@ -25,8 +25,17 @@ export async function deleteAccount(_prev: DeleteState, formData: FormData): Pro
     const { data: files } = await admin.storage.from(bucket).list(userId, { limit: 1000 });
     if (files?.length) await admin.storage.from(bucket).remove(files.map((f) => `${userId}/${f.name}`));
   }
+  // Ảnh trả tiền nằm theo đơn (bucket 'receipts'). Đơn mất theo tài khoản, nên lấy đường dẫn trước, xoá ảnh sau khi xoá xong
+  const { data: paid } = await admin
+    .from("deal_payments")
+    .select("photos, offer:produce_offers!inner(buyer_id, farmer_id)")
+    .or(`buyer_id.eq.${userId},farmer_id.eq.${userId}`, { referencedTable: "produce_offers" })
+    .neq("photos", "{}")
+    .limit(1000);
+  const receipts = (paid ?? []).flatMap((x) => x.photos as string[]);
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) return { error: "Chưa xoá được. Bạn thử lại sau nhé." };
+  for (let i = 0; i < receipts.length; i += 500) await admin.storage.from("receipts").remove(receipts.slice(i, i + 500));
   await supabase.auth.signOut();
   redirect("/");
 }

@@ -3,13 +3,16 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppNav } from "@/components/app-nav";
+import { DayNotes } from "@/components/day-notes";
 import { JOB_COLUMNS, JobCard, type Job } from "@/components/job-card";
 import { JobContact } from "@/components/job-contact";
 import { Loading } from "@/components/loading";
 import { formatDateFull, formatDateVN, nextStepFor, todayVN } from "@/lib/constants";
 import { formatDistance, rankByProximity } from "@/lib/geo";
 import { contactPhone } from "@/lib/help";
+import { byTime, checkDay, slotText } from "@/lib/gio";
 import { countable, inCalendar, isDone, loadSpots, loadWork } from "@/lib/lich";
+import { loadBusy, loadMyCalls, loadSlots, workItem } from "@/lib/lich-ban";
 import { lunarShort } from "@/lib/lunar";
 import { formatMoneyShort } from "@/lib/money";
 import { formatRating } from "@/lib/specialties";
@@ -49,10 +52,14 @@ async function Calendar({ searchParams }: { searchParams: Promise<{ ngay?: strin
     { label: "Bữa kia", date: todayVN(3) },
   ];
   const day = ngay && /^\d{4}-\d{2}-\d{2}$/.test(ngay) && ngay >= today ? ngay : quick[0].date;
-  const all = await loadWork(supabase, userId, monthStart, day > quick[2].date ? day : quick[2].date);
+  const end = day > quick[2].date ? day : quick[2].date;
+  const [all, busy, slots] = await Promise.all([loadWork(supabase, userId, monthStart, end), loadBusy(supabase, userId, today, end), loadSlots(supabase, userId)]);
   const live = all.filter(inCalendar);
-  const of = (d: string) => live.filter((e) => e.date === d);
-  const days = quick.map((q) => ({ ...q, count: of(q.date).length }));
+  const of = (d: string) => live.filter((e) => e.date === d).sort((a, b) => byTime(workItem(a, slots), workItem(b, slots)));
+  // Vừa đi làm vừa có chuyến chở thì coi chung một ngày
+  const itemsOf = (d: string) => busy.filter((x) => x.date === d);
+  const check = (d: string) => (of(d).length ? checkDay(itemsOf(d)) : null);
+  const days = quick.map((q) => ({ ...q, count: of(q.date).length, level: check(q.date)?.level }));
   const list = of(day);
   const todayList = day === today ? [] : of(today).filter((e) => e.state === "booked");
   const label = quick.find((q) => q.date === day)?.label ?? formatDateVN(day);
@@ -69,13 +76,16 @@ async function Calendar({ searchParams }: { searchParams: Promise<{ ngay?: strin
           <b className="text-lg">Hôm nay bạn đi làm</b>
           {todayList.map((e) => (
             <p key={e.key}>
+              {slotText(workItem(e, slots)) && <b>{slotText(workItem(e, slots))}: </b>}
               {e.title}
               {e.who ? `, cho ${e.who}` : ""}
               {e.place ? `, ở ${e.place}` : ""}
             </p>
           ))}
+          <Link href={`/lich-lam?ngay=${today}`} className="flex min-h-11 items-center font-semibold underline">Coi giờ, báo làm lâu hơn hay xong sớm</Link>
         </section>
       )}
+      {todayList.length > 0 && <DayNotes check={check(today)} />}
 
       {!quick.some((q) => q.date === day) && (
         <p className="text-lg font-semibold">
@@ -85,14 +95,16 @@ async function Calendar({ searchParams }: { searchParams: Promise<{ ngay?: strin
       {list.length > 0 ? (
         <>
           <h2 className="text-xl font-bold">Việc của bạn {label.toLowerCase()}</h2>
-          {list.map((e) => (
-            <WorkCard key={e.key} e={e} viewer={profile!} />
-          ))}
+          <DayNotes check={check(day)} />
+          {list.map((e) => {
+            const slot = workItem(e, slots);
+            return <WorkCard key={e.key} e={e} viewer={profile!} slot={slot} busy={itemsOf(day).filter((x) => x.sure && x.ref !== slot.ref)} />;
+          })}
         </>
       ) : (
         <>
-          <div className="rounded-3xl border-2 border-dashed border-stone-400 bg-stone-50 p-4" data-testid="empty-day">
-            <p className="text-lg font-bold">{label} bạn chưa có việc</p>
+          <div className="rounded-3xl border border-dashed border-stone-300 p-4" data-testid="empty-day">
+            <p className="text-lg font-bold">{label} bạn đang rảnh</p>
             <p className="text-stone-600">Dưới đây là việc của người khác đang cần. Bạn chưa hẹn việc nào.</p>
           </div>
           <Suggestions day={day} taken={new Set(all.filter((e) => e.kind === "app").map((e) => e.id))} />
@@ -130,7 +142,7 @@ async function Suggestions({ day, taken }: { day: string; taken: Set<string> }) 
     .limit(200);
   // Chủ ruộng, đội máy chỉ đi đổi công trong ấp
   if (profile!.role !== "worker") q = q.neq("pay_kind", "tien");
-  const { data } = await q;
+  const [{ data }, calls] = await Promise.all([q, loadMyCalls(supabase, userId!)]);
   const near = rankByProximity(profile!, ((data ?? []) as unknown as OpenJob[]).filter((j) => !taken.has(j.id)).map((j) => ({ ...j, lat: j.lat ?? null, lng: j.lng ?? null }))).filter(
     (r) => r.km == null || r.km <= 30,
   );
@@ -152,7 +164,7 @@ async function Suggestions({ day, taken }: { day: string; taken: Set<string> }) 
               ownerRating={formatRating(j.owner?.rating_avg, j.owner?.rating_count)}
               spotsLeft={spots.get(j.id)}
             >
-              <JobContact jobId={j.id} toId={j.owner_id} phone={contactPhone(j.for_phone, j.owner?.phone) ?? null} ownerName={j.for_name ?? j.owner?.full_name} />
+              <JobContact jobId={j.id} toId={j.owner_id} phone={contactPhone(j.for_phone, j.owner?.phone) ?? null} ownerName={j.for_name ?? j.owner?.full_name} clash={calls.clash(j)} />
             </JobCard>
           ))}
         </>

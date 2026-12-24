@@ -1,7 +1,8 @@
 import { Ico } from "@/components/ico";
 import { contactPhone } from "@/lib/help";
 import Link from "next/link";
-import { loadMyCalls, loadSpots } from "@/lib/lich";
+import { loadSpots } from "@/lib/lich";
+import { loadMyCalls } from "@/lib/lich-ban";
 import { JobContact } from "@/components/job-contact";
 import { JOB_COLUMNS, JobCard, type Job } from "@/components/job-card";
 import { ListingCard, RequestCard } from "@/components/listing-card";

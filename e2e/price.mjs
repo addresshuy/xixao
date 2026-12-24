@@ -18,7 +18,7 @@ const clean = () => {
 };
 clean();
 sql(`update profiles set role='farmer', is_banned=false where id='${E}'`);
-sql(`update profiles set is_admin=true, commune='Tân Phú' where id='${F}'`);
+sql(`update profiles set is_admin=true, commune='Tân Phú', district='Châu Thành', lat=10.3, lng=105.9 where id='${F}'`);
 
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 async function session(phone) {

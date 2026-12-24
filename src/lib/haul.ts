@@ -31,16 +31,17 @@ export type HaulTrip = {
   lat: number | null;
   lng: number | null;
   status: "open" | "booked" | "done" | "cancelled" | "hidden";
+  pay_later: boolean;
   driver_id: string | null;
   agreed_price: number | null;
   created_at: string;
 };
 
 export const TRIP_COLUMNS =
-  "id, owner_id, listing_id, goods, quantity_kg, from_place, to_place, trip_date, trip_time, need_helper, need_cover, price_offer, note, commune, district, lat, lng, status, driver_id, agreed_price, created_at";
+  "id, owner_id, listing_id, goods, quantity_kg, from_place, to_place, trip_date, trip_time, need_helper, need_cover, price_offer, note, commune, district, lat, lng, status, driver_id, agreed_price, pay_later, created_at";
 
-export type HaulBid = { id: string; trip_id: string; driver_id: string; price: number | null; note: string | null; status: string; created_at: string };
-export const BID_COLUMNS = "id, trip_id, driver_id, price, note, status, created_at";
+export type HaulBid = { id: string; trip_id: string; driver_id: string; price: number | null; note: string | null; status: string; created_at: string; claimed_at: string | null; trip_date: string | null; trip_time: string | null; pay_later: boolean };
+export const BID_COLUMNS = "id, trip_id, driver_id, price, note, status, created_at, claimed_at, trip_date, trip_time, pay_later";
 
 /** Cột hồ sơ người có xe (để hiện thẻ xe). */
 export const HAULER_COLUMNS =
@@ -86,6 +87,7 @@ export const HAUL_ERRORS: Record<string, string> = {
   not_yours: "Không làm được việc này.",
   not_pending: "Lời nhận này không còn chờ nữa.",
   not_booked: "Chuyến chưa chọn xe.",
+  no_call: "Bạn bấm Gọi hoặc Zalo cho chủ hàng trước, rồi mới ghi giá.",
 };
 
 /** "1,2 tấn" / "600 ký". */
@@ -107,3 +109,6 @@ export function vehicleLine(h: Pick<Hauler, "haul_vehicle" | "haul_capacity_kg" 
     .filter(Boolean)
     .join(", ");
 }
+
+/** "Chở lúa, 1,2 tấn" */
+export const tripTitle = (t: { goods: string; quantity_kg?: number | null }) => `Chở ${t.goods.charAt(0).toLowerCase()}${t.goods.slice(1)}${t.quantity_kg != null ? `, ${formatLoad(t.quantity_kg)}` : ""}`;

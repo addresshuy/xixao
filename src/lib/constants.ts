@@ -1,10 +1,11 @@
-export type Role = "farmer" | "worker" | "service" | "buyer";
+export type Role = "farmer" | "worker" | "service" | "buyer" | "hauler";
 
 export const ROLES: { value: Role; icon: string; title: string; desc: string }[] = [
   { value: "farmer", icon: "🌾", title: "Chủ ruộng / chủ vườn", desc: "Tôi cần thuê người làm hoặc đội máy" },
   { value: "worker", icon: "🧑‍🌾", title: "Người lao động", desc: "Tôi muốn tìm việc làm gần nhà" },
   { value: "service", icon: "🚜", title: "Đội dịch vụ", desc: "Tôi có máy gặt, drone, máy cày" },
   { value: "buyer", icon: "🛻", title: "Thương lái / nhà thu mua", desc: "Tôi cần mua nông sản tận ruộng, tận vườn" },
+  { value: "hauler", icon: "🚚", title: "Người có xe", desc: "Tôi chở hàng thuê: xe tải, ba gác, ghe" },
 ];
 
 export const SKILLS = [
@@ -100,3 +101,6 @@ export function formatDateFull(iso: string) {
 export function localPhone(phone: string) {
   return "0" + phone.replace(/^\+?84/, "");
 }
+
+/** Viết thường chữ đầu để đặt giữa câu, giữ nguyên tên giống: "Lúa OM18" thành "lúa OM18". */
+export const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);

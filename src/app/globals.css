@@ -70,8 +70,11 @@ body {
   @apply flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl leading-none text-brand;
 }
 
-.tag {
-  @apply rounded-full bg-mint px-2.5 py-0.5 text-sm font-semibold text-brand-dark;
+/* Trong layer để chỗ dùng đổi được màu nền, màu chữ (vàng, đỏ, xám) */
+@layer components {
+  .tag {
+    @apply rounded-full bg-mint px-2.5 py-0.5 text-sm font-semibold text-brand-dark;
+  }
 }
 
 .input {

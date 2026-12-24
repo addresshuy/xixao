@@ -1,6 +1,6 @@
 // Xe chở hàng: đăng bán xong thấy thương lái quanh đây chia Có xe / Chưa có xe, đơn chốt với thương lái chưa có xe
 // thì nhắc tìm xe, đăng chuyến điền sẵn từ tin bán, người có xe trong bán kính được báo (ở xa thì không),
-// bấm "Tôi chở được" kèm giá, người chưa bật nhận chở không gửi được, xe có phù hiệu hiện trước, chọn xe
+// bấm Gọi rồi ghi giá đã chốt, chủ hàng bấm "Đúng rồi", người chưa bật nhận chở không gửi được, xe có phù hiệu hiện trước, chọn xe
 // (xe khác được báo), chở xong + chấm sao hai bên, giá tham khảo từ chuyến đã xong, sắp thu hoạch quanh đây,
 // hồ sơ xe, huỷ chuyến báo người đã nhận, quyền (RLS), nút ＋ Đăng.
 import { chromium, devices } from "playwright";
@@ -90,6 +90,9 @@ try {
   await pf.goto(BASE + `/cho/${L}`);
   const sec = vis(pf, "[data-testid=buyers-near]");
   ok("Tin bán có mục thương lái quanh đây", await seen(sec));
+  ok("Tab tất cả có cả hai", (await seen(vis(pf, "[data-testid=buyer-row]", { hasText: "Vựa Hai Tải" }))) && (await seen(vis(pf, "[data-testid=buyer-row]", { hasText: "Cô Năm Vựa" }))));
+  await vis(pf, "[data-testid=tab-truck]").click();
+  await pf.waitForURL(/xe=co/);
   ok("Tab có xe: thương lái có xe", await seen(vis(pf, "[data-testid=buyer-row]", { hasText: "Vựa Hai Tải" })));
   ok("Tab có xe không có thương lái chưa có xe", (await vis(pf, "[data-testid=buyer-row]", { hasText: "Cô Năm Vựa" }).count()) === 0);
   ok("Hiện loại xe", await seen(vis(pf, "[data-testid=buyer-row]", { hasText: "Xe tải" })));
@@ -97,7 +100,6 @@ try {
   await vis(pf, "[data-testid=tab-no-truck]").click();
   await pf.waitForURL(/xe=khong/);
   ok("Tab chưa có xe: thương lái chưa có xe", await seen(vis(pf, "[data-testid=buyer-row]", { hasText: "Cô Năm Vựa" })));
-  ok("Tab chưa có xe có nút Tìm xe chở hàng", await seen(vis(pf, `[data-testid=find-truck][href='/xe-cho/dang?tin=${L}']`)));
   ok("Người có xe (không phải thương lái) không hiện ở danh sách thương lái", (await vis(pf, "[data-testid=buyer-row]", { hasText: "Anh Tư" }).count()) === 0);
   // Thương lái chỉ mua loại khác thì không hiện
   sql(`update profiles set buy_crops='{xoai}' where id='${T}'`);
@@ -129,19 +131,23 @@ try {
   ok("Người có xe gần được báo", sql(`select count(*) from notifications where user_id='${H}' and dedupe='ht:${TR}'`) === "1");
   ok("Người có xe ở xa không được báo", sql(`select count(*) from notifications where user_id='${H2}' and dedupe='ht:${TR}'`) === "0");
   ok("Người chưa bật nhận chở không được báo", sql(`select count(*) from notifications where user_id='${T}' and dedupe='ht:${TR}'`) === "0");
-  ok("Chủ hàng thấy chưa có xe nhận", await seen(vis(pf, "[data-testid=trip-bids]", { hasText: "Chưa có xe nhận" })));
+  ok("Chủ hàng thấy chưa có xe nhận", await seen(vis(pf, "[data-testid=trip-bids]", { hasText: "Chưa có xe nào gọi" })));
 
-  // 5. Người có xe thấy chuyến quanh đây, bấm Tôi chở được
+  // 5. Người có xe thấy chuyến quanh đây, bấm Gọi, gọi xong ghi giá
   await ph.goto(BASE + "/xe-cho");
-  ok("Chuyến quanh đây", await seen(vis(ph, "[data-testid=trips-near] [data-testid=trip-row]", { hasText: "Lúa" })));
-  await vis(ph, "[data-testid=trips-near] [data-testid=trip-row]", { hasText: "Lúa" }).click();
-  await ph.waitForURL(new RegExp(TR));
-  await vis(ph, "form[aria-label='Tôi chở được'] input[name=price]").fill("550");
-  await vis(ph, "form[aria-label='Tôi chở được'] input[name=note]").fill("Tôi tới 6 giờ sáng");
-  await vis(ph, "button", { hasText: "Tôi chở được" }).click();
-  ok("Gửi lời nhận chở", await seen(vis(ph, "[role=status]", { hasText: "Đã báo chủ hàng" })));
-  ok("Lưu giá đề nghị", sql(`select price || '|' || status from haul_bids where trip_id='${TR}' and driver_id='${H}'`) === "550000|pending");
-  ok("Chủ hàng được báo", sql(`select count(*) from notifications where user_id='${F}' and dedupe='hb:${TR}:${H}'`) === "1");
+  const near = vis(ph, "[data-testid=trips-near] [data-testid=trip-card]", { hasText: "lúa" });
+  ok("Chuyến quanh đây", await seen(near));
+  await near.locator("a[href^='tel:']").first().click();
+  ok("Gọi xong hỏi nhận chở chưa", await seen(vis(ph, "[data-testid=ask-call]", { hasText: "Nhận chở chưa?" })));
+  ok("Chủ hàng được báo có tên, số", (await wait(500), sql(`select body from notifications where user_id='${F}' and dedupe='hb:${TR}:${H}'`)).includes("0987654321"));
+  await vis(ph, "[data-testid=ask-call]").getByRole("link", { name: /Nhận rồi, ghi giá/ }).click();
+  await ph.waitForURL(/\/ghi/);
+  await vis(ph, "input[name=price]").fill("550");
+  await vis(ph, "button", { hasText: "Sáng" }).first().click();
+  await vis(ph, "button", { hasText: "Ghi vào lịch chở" }).click();
+  await ph.waitForURL(/lich-cho/);
+  ok("Lưu giá đã chốt", sql(`select price || '|' || status || '|' || trip_time from haul_bids where trip_id='${TR}' and driver_id='${H}'`) === "550000|pending|Buổi sáng");
+  ok("Chủ hàng được báo để xác nhận", sql(`select count(*) from notifications where user_id='${F}' and dedupe='hk:${TR}:${H}'`) === "1");
   ok("Người chưa bật nhận chở không gửi được", as(N, `select bid_haul_trip('${TR}', 400000, null);`) === "not_hauler");
   ok("Không tự nhận chuyến của mình", as(F, `update profiles set haul_on=true where id='${F}'; select bid_haul_trip('${TR}', 400000, null);`) === "own");
   sql(`update profiles set haul_on=false where id='${F}'`);
@@ -149,19 +155,16 @@ try {
   sql(`update profiles set is_admin=false where id='${N}'`); // quản trị thì xem được, bài này thử người thường
   ok("Thương lái khác không xem được lời nhận", as(N, `select count(*) from haul_bids where trip_id='${TR}';`) === "0");
   ok("Người nhận chỉ thấy lời của mình", as(H2, `select count(*) from haul_bids where trip_id='${TR}';`) === "1");
-  await ph.goto(BASE + "/xe-cho");
-  ok("Trang xe chở ghi đã nhận lời", await seen(vis(ph, "[data-testid=trips-near] [data-testid=trip-row]", { hasText: "Bạn đã nhận lời" })));
 
-  // 6. Chủ hàng chọn xe: xe có phù hiệu hiện trước
+  // 6. Chủ hàng coi xe đã gọi (có phù hiệu hiện trước), bấm "Đúng rồi"
   await pf.goto(BASE + `/xe-cho/${TR}`);
   const cards = vis(pf, "[data-testid=trip-bids] [data-testid=hauler-card]");
   await cards.first().waitFor();
   ok("2 xe muốn chở", (await cards.count()) === 2);
   ok("Xe có phù hiệu hiện trước", (await cards.first().textContent()).includes("Anh Tư Ba Gác"));
-  ok("Hiện giá đề nghị + lời nhắn", (await cards.first().textContent()).includes("550 ngàn") && (await cards.first().textContent()).includes("6 giờ"));
+  ok("Hỏi chủ hàng giá đã chốt", (await vis(pf, "[data-testid=confirm-trip]").textContent()).includes("550.000đ"));
   ok("Mỗi xe chỉ có nút Gọi và Zalo", (await cards.first().getByRole("link", { name: "Gọi", exact: true }).count()) === 1 && (await cards.first().getByRole("link", { name: "Zalo" }).count()) === 1 && (await cards.first().getByRole("button", { name: /Chọn xe/ }).count()) === 0);
-  await vis(pf, "button", { hasText: "Tôi đã có xe" }).click();
-  await pf.getByRole("dialog").getByRole("button", { name: /Anh Tư Ba Gác/ }).click();
+  await vis(pf, "[data-testid=confirm-trip] button", { hasText: "Đúng rồi" }).first().click();
   await vis(pf, "[data-testid=trip-status]", { hasText: "Đã có xe" }).waitFor();
   ok("Chuyến đã có xe", sql(`select status || '|' || driver_id || '|' || agreed_price from haul_trips where id='${TR}'`) === `booked|${H}|550000`);
   ok("Xe khác bị từ chối", sql(`select status from haul_bids where trip_id='${TR}' and driver_id='${H2}'`) === "declined");
@@ -187,8 +190,8 @@ try {
   ok("Người không chở không chấm được", as(H2, `insert into ratings (trip_id, from_id, to_id, stars) values ('${TR}', '${H2}', '${F}', 1) returning 1;`) !== "1");
   await ph.goto(BASE + "/xe-cho/xe-cua-toi");
   ok("Hồ sơ xe: số chuyến + tiền tháng", await seen(vis(ph, "[data-testid=hauler-stats]", { hasText: "550 ngàn" })));
-  await ph.goto(BASE + "/xe-cho");
-  ok("Chuyến tôi nhận chở", await seen(vis(ph, "[data-testid=trips-taken] [data-testid=trip-row]", { hasText: "Bạn đã chở xong" })));
+  await ph.goto(BASE + "/lich-cho/thu-chi");
+  ok("Chuyến tôi nhận chở vào sổ", await seen(vis(ph, "[data-testid=trip-line]", { hasText: "550.000đ" })));
 
   // 8. Giá tham khảo cho chuyến sau
   await pf.goto(BASE + "/xe-cho/dang");

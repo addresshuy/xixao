@@ -1,5 +1,5 @@
 import {
-  AlarmClock, ArrowLeft, Banknote, Bell, BellOff, BookOpen, Box, Briefcase, Bug, Building2, Bus, Calendar, CalendarDays, Camera, ChartNoAxesColumn,
+  AlarmClock, ArrowLeft, Banknote, Bell, BellOff, Bike, BookOpen, Box, Briefcase, Bug, Building2, Bus, Calendar, CalendarDays, Camera, ChartNoAxesColumn,
   Check, CircleAlert, CircleCheck, CircleX, ClipboardList, Clock, CloudLightning, CloudRain, CloudSun, Coffee, Cloud, CloudFog, Compass,
   Droplet, Eye, FlaskConical, Flag, Flower2, Footprints, Fuel, Gift, Globe, Hand, Handshake, HardHat, Heart, House, Image as Picture, Landmark, Leaf,
   Lightbulb, Link2, ListChecks, Lock, MapPin, Map as MapIcon, Megaphone, MessageCircle, Mic, Minus, MonitorSmartphone, Moon, Newspaper, NotebookPen, Package,
@@ -19,7 +19,7 @@ const MAP: Record<string, LucideIcon> = {
   "✏": Pencil, "✍": Pencil, "🧾": Receipt, "🗺": MapIcon, "📷": Camera, "🎤": Mic, "🧪": FlaskConical, "🧑‍🌾": Shovel, "🔔": Bell, "🔕": BellOff, "📦": Package,
   "📉": TrendingDown, "💬": MessageCircle, "🙌": Hand, "💊": Pill, "👀": Eye, "🌿": Leaf, "🌊": Waves, "➕": Plus, "➖": Minus, "🧰": Briefcase, "🛡": Shield, "🛠": Wrench,
   "🔧": Wrench, "💵": Banknote, "💸": Banknote, "💚": Heart, "🌧": CloudRain, "🌦": CloudRain, "❌": CircleX, "⚖": Scale, "🚩": Flag, "🙏": Heart, "🗑": Trash2, "📞": Phone,
-  "☎": Phone, "📝": NotebookPen, "📒": NotebookPen, "💡": Lightbulb, "✂": Scissors, "🛶": Ship, "🛵": Footprints, "🚌": Bus, "🔒": Lock, "🔁": RefreshCw, "🔄": RefreshCw,
+  "☎": Phone, "📝": NotebookPen, "📒": NotebookPen, "💡": Lightbulb, "✂": Scissors, "🛶": Ship, "🛵": Bike, "🚌": Bus, "🔒": Lock, "🔁": RefreshCw, "🔄": RefreshCw,
   "♻": RefreshCw, "📰": Newspaper, "🏆": Trophy, "🎁": Gift, "✨": ListChecks, "⛽": Fuel, "☀": Sun, "👍": ThumbsUp, "🏷": Tag, "🍚": Utensils, "🍲": Utensils, "⛏": Shovel,
   "⛈": CloudLightning, "🌤": CloudSun, "☁": Cloud, "🌫": CloudFog, "☔": CloudRain, "☕": Coffee, "🧱": Box, "🧭": Compass, "🦺": HardHat, "🥗": Utensils, "🚁": Plane, "🙂": Smile, "😊": Smile,
   "😴": Moon, "💤": Moon, "🕘": Clock, "🕒": Clock, "🕑": Clock, "⏰": AlarmClock, "⏳": Clock, "🔗": Link2, "🔎": Search, "📤": Share2, "📏": Ruler, "📊": ChartNoAxesColumn, "👤": User, "👵": User,

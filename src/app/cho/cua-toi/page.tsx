@@ -1,153 +1,141 @@
-import { Ico, Txt } from "@/components/ico";
-import { Suspense } from "react";
+import { ChevronRight, Plus, type LucideIcon, Phone, Wallet } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { AppNav } from "@/components/app-nav";
 import { ListingCard, RequestCard } from "@/components/listing-card";
 import { Loading } from "@/components/loading";
-import {
-  LISTING_COLUMNS,
-  OFFER_COLUMNS,
-  REQUEST_COLUMNS,
-  type BuyRequest,
-  type Listing,
-  type Offer,
-} from "@/lib/market";
+import { PendingCalls } from "@/components/pending-calls";
 import { todayVN } from "@/lib/constants";
-import { formatMoneyShort } from "@/lib/money";
+import { dealOther, dealOwed, dealTab, type Deal, type DealTab } from "@/lib/deal";
+import { loadDeals } from "@/lib/deal-load";
+import { LISTING_COLUMNS, REQUEST_COLUMNS, type BuyRequest, type Listing } from "@/lib/market";
+import { formatVND } from "@/lib/money";
 import { getCurrentProfile } from "@/lib/supabase/server";
-import { Ledger } from "@/components/ledger/ledger";
-import { OfferRow, type OfferPerson } from "../offer-row";
+import { DealCard, dealAsk } from "./deal-card";
 
-const PERSON = "id, full_name, phone, rating_avg, rating_count, expert";
-type OfferFull = Offer & {
-  buyer: OfferPerson | null;
-  farmer: OfferPerson | null;
-  listing: { crop_label: string; variety: string | null } | null;
-  request: { crop_label: string; variety: string | null } | null;
-};
+function More({ href, icon: Icon, title, sub }: { href: string; icon: LucideIcon; title: string; sub: string }) {
+  return (
+    <li className="border-b border-stone-200 last:border-0">
+      <Link href={href} className="flex min-h-16 items-center gap-3 py-2">
+        <Icon aria-hidden className="h-7 w-7 shrink-0 text-brand" />
+        <span className="min-w-0 flex-1"><b className="block text-lg leading-tight">{title}</b><span className="text-stone-600">{sub}</span></span>
+        <ChevronRight aria-hidden className="h-6 w-6 shrink-0 text-stone-500" />
+      </Link>
+    </li>
+  );
+}
 
-/** Đơn của tôi: đề nghị cần trả lời, đơn đã chốt, đề nghị đã gửi, và các tin mình đã đăng. */
-async function MyMarketContent() {
+/** Đơn mua (thương lái) hoặc Đơn bán (chủ ruộng): chưa đủ tiền, đang mua bán, đã đủ. Việc cần mình bấm đứng đầu. */
+async function MyDeals({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
-  const role = profile?.role;
+  const role = profile?.role ?? null;
   if (role !== "farmer" && role !== "buyer") redirect("/cho");
+  const buyer = role === "buyer";
+  const today = todayVN();
+  const [{ tab: raw }, deals] = await Promise.all([searchParams, loadDeals(supabase, userId)]);
 
-  const { data: offerData } = await supabase
-    .from("produce_offers")
-    .select(
-      `${OFFER_COLUMNS}, buyer:profiles!produce_offers_buyer_id_fkey(${PERSON}), farmer:profiles!produce_offers_farmer_id_fkey(${PERSON}),
-       listing:produce_listings(crop_label, variety), request:buy_requests(crop_label, variety)`,
-    )
-    .or(`buyer_id.eq.${userId},farmer_id.eq.${userId}`)
-    .order("updated_at", { ascending: false })
-    .limit(100);
-  const offers = (offerData ?? []) as unknown as OfferFull[];
-  const { data: rated } = await supabase.from("ratings").select("offer_id, stars").eq("from_id", userId).in("offer_id", offers.map((o) => o.id));
-  const starsOf = (oid: string) => rated?.find((r) => r.offer_id === oid)?.stars ?? null;
-
-  const groups = [
-    { key: "in", title: "🔔 Cần bạn trả lời", list: offers.filter((o) => o.status === "pending" && o.to_id === userId) },
-    { key: "deal", title: "🤝 Đơn đã chốt, chờ giao", list: offers.filter((o) => o.status === "accepted") },
-    { key: "out", title: "⏳ Đã gửi, chờ bên kia", list: offers.filter((o) => o.status === "pending" && o.from_id === userId) },
-    { key: "done", title: "✅ Đã giao xong", list: offers.filter((o) => o.status === "done") },
+  const by: Record<DealTab, Deal[]> = { chua: [], dang: [], du: [] };
+  for (const d of deals) {
+    const t = dealTab(d);
+    if (t) by[t].push(d);
+  }
+  const asks = deals.filter((d) => dealAsk(d, userId));
+  const askIds = new Set(asks.map((d) => d.id));
+  const tab: DealTab = raw === "chua" || raw === "dang" || raw === "du" ? raw : by.chua.length ? "chua" : "dang";
+  // Trễ hẹn lâu nhất lên trước; đơn đang làm thì tới ngày cân trước đứng trước
+  by.chua.sort((a, b) => (a.pay_due ?? "9999").localeCompare(b.pay_due ?? "9999"));
+  by.dang.sort((a, b) => a.pickup_date.localeCompare(b.pickup_date));
+  const list = by[tab].filter((d) => !askIds.has(d.id));
+  const owes = (buying: boolean) => by.chua.filter((d) => dealOther(d, userId).buying === buying);
+  const toGet = owes(false);
+  const toPay = owes(true);
+  const sum = (l: Deal[]) => l.reduce((s, d) => s + dealOwed(d), 0);
+  const TABS: { v: DealTab; t: string }[] = [
+    { v: "chua", t: "Chưa đủ" },
+    { v: "dang", t: buyer ? "Đang mua" : "Đang bán" },
+    { v: "du", t: "Đã đủ" },
   ];
+  const empty: Record<DealTab, string> = {
+    chua: buyer ? "Bạn không còn thiếu tiền ai." : "Không ai còn thiếu tiền bạn.",
+    dang: asks.length ? "Các đơn đang làm nằm ở phần trên." : buyer ? "Chưa có đơn nào đang mua. Vào chợ, bấm Gọi chủ ruộng, chốt giá xong thì ghi lại." : "Chưa có đơn nào đang bán. Đăng bán để thương lái gọi, chốt giá xong thì ghi lại.",
+    du: "Chưa có đơn nào trả đủ tiền.",
+  };
+  const now = by.dang.filter((d) => d.status === "accepted" && d.pickup_date <= today && !askIds.has(d.id));
 
-  // Thu (chủ ruộng bán) / chi (thương lái mua) tháng này: đơn đã chốt hoặc đã giao, theo ngày lấy hàng
-  const month = todayVN().slice(0, 7);
-  const deals = offers.filter((o) => (o.status === "accepted" || o.status === "done") && o.pickup_date.startsWith(month));
-  const dealSum = deals.reduce((s, o) => s + o.price_per_kg * Number(o.quantity_kg), 0);
-  const doneSum = deals.filter((o) => o.status === "done").reduce((s, o) => s + o.price_per_kg * Number(o.quantity_kg), 0);
-  const money =
-    role === "buyer" ? (
-      <div data-testid="market-money">
-        <Ledger supabase={supabase} userId={userId} role="buyer" variant="wide" />
-      </div>
-    ) : (
-    <section className="rounded-2xl bg-amber-50 p-4" data-testid="market-money">
-      <p className="text-amber-900">{role === "buyer" ? <><Ico e="🧾" /> Chi mua hàng</> : <><Ico e="💰" /> Thu bán hàng</>} tháng {Number(month.slice(5))}</p>
-      <p className="text-3xl font-bold text-amber-800">{formatMoneyShort(dealSum)}</p>
-      <p className="text-stone-700">
-        {deals.length} đơn đã chốt{doneSum ? `, đã giao xong ${formatMoneyShort(doneSum)}` : ""}
-      </p>
-    </section>
-    );
-
-  let mine: React.ReactNode = null;
-  if (role === "farmer") {
+  let mine: React.ReactNode;
+  if (!buyer) {
     const { data } = await supabase.from("produce_listings").select(LISTING_COLUMNS).eq("owner_id", userId).order("created_at", { ascending: false }).limit(30);
-    const list = (data ?? []) as unknown as Listing[];
+    const rows = (data ?? []) as unknown as Listing[];
     mine = (
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-bold"><Ico e="🧺" /> Hàng tôi đăng bán</h2>
-        {list.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Bạn chưa đăng bán gì.</p>}
-        {list.map((l) => (
-          <ListingCard key={l.id} l={l} />
-        ))}
-        <Link href="/cho/ban" className="btn-primary"><Ico e="🧺" /> Đăng bán nông sản</Link>
+      <section className="flex flex-col gap-3" data-testid="my-listings">
+        <h2 className="text-xl font-bold">Hàng tôi đăng bán</h2>
+        {rows.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Bạn chưa đăng bán gì.</p>}
+        {rows.map((l) => <ListingCard key={l.id} l={l} />)}
+        <Link href="/cho/ban" className="btn-soft"><Plus aria-hidden className="h-6 w-6" /> Đăng bán nông sản</Link>
       </section>
     );
   } else {
     const { data } = await supabase.from("buy_requests").select(REQUEST_COLUMNS).eq("buyer_id", userId).order("created_at", { ascending: false }).limit(30);
-    const list = (data ?? []) as unknown as BuyRequest[];
+    const rows = (data ?? []) as unknown as BuyRequest[];
     mine = (
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-bold"><Ico e="🛻" /> Tin cần mua của tôi</h2>
-        {list.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Bạn chưa đăng tin cần mua.</p>}
-        {list.map((r) => (
-          <RequestCard key={r.id} r={r} />
-        ))}
-        <Link href="/cho/can-mua/moi" className="btn-primary"><Ico e="🛻" /> Đăng tin cần mua</Link>
+      <section className="flex flex-col gap-3" data-testid="my-requests">
+        <h2 className="text-xl font-bold">Tin cần mua của tôi</h2>
+        {rows.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Bạn chưa đăng tin cần mua.</p>}
+        {rows.map((r) => <RequestCard key={r.id} r={r} />)}
+        <Link href="/cho/can-mua/moi" className="btn-soft"><Plus aria-hidden className="h-6 w-6" /> Đăng tin cần mua</Link>
       </section>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <Link href={role === "buyer" ? "/cho" : "/cho/can-mua"} className="back"><Ico e="←" /> Chợ</Link>
-        <h1 className="mt-2 text-3xl font-extrabold text-brand">Đơn của tôi</h1>
-      </div>
-      <Link href="/nha-minh" className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-lg font-semibold" data-testid="family-card"><Ico e="🏠" /> Con cháu ở xa: xem ruộng nhà ba mẹ, bán hàng quê ›</Link>
-      {money}
-      {offers.length === 0 && (
-        <p className="rounded-2xl bg-stone-50 p-4 text-lg text-stone-700">
-          {role === "buyer" ? "Bạn chưa gửi giá hỏi mua tin nào. Vào chợ, chọn hàng rồi bấm “Gửi giá hỏi mua”." : "Chưa có đề nghị mua bán nào. Đăng bán, hoặc báo có hàng cho thương lái đang cần mua."}
-        </p>
+    <div className="flex flex-col gap-4 pt-2">
+      <h1 className="text-3xl font-extrabold text-brand">{buyer ? "Đơn mua của tôi" : "Đơn bán của tôi"}</h1>
+      <PendingCalls supabase={supabase} userId={userId} role={role} />
+      {asks.length > 0 && (
+        <section className="flex flex-col gap-3" data-testid="deal-asks">
+          <h2 className="text-xl font-bold">Cần bạn trả lời ({asks.length})</h2>
+          {asks.map((d) => <DealCard key={d.id} d={d} me={userId} today={today} />)}
+        </section>
       )}
-      {groups.map(
-        (g) =>
-          g.list.length > 0 && (
-            <section key={g.key} className="flex flex-col gap-3">
-              <h2 className="text-xl font-bold">
-                <Txt t={g.title} /> ({g.list.length})
-              </h2>
-              {g.list.map((o) => {
-                const item = o.listing ?? o.request;
-                const title = item ? item.crop_label + (item.variety ? `, ${item.variety}` : "") : null;
-                return (
-                  <div key={o.id} className="flex flex-col gap-1">
-                    <OfferRow o={o} viewerId={userId} other={o.buyer_id === userId ? o.farmer : o.buyer} title={title} myStars={starsOf(o.id)} />
-                    <Link href={o.listing_id ? `/cho/${o.listing_id}` : `/cho/can-mua/${o.request_id}`} className="px-2 text-brand underline">
-                      Xem tin
-                    </Link>
-                  </div>
-                );
-              })}
-            </section>
-          ),
+      {now.length > 0 && tab !== "dang" && (
+        <Link href="?tab=dang" className="flex min-h-14 items-center justify-between rounded-2xl border border-amber-300 bg-amber-50 px-4 font-bold">{now.length} đơn tới ngày cân <ChevronRight aria-hidden className="h-6 w-6" /></Link>
       )}
+
+      <nav className="grid grid-cols-3 gap-1 rounded-2xl bg-stone-100 p-1" aria-label="Loại đơn">
+        {TABS.map((t) => (
+          <Link key={t.v} href={`?tab=${t.v}`} scroll={false} aria-current={tab === t.v ? "page" : undefined} className={`flex min-h-14 flex-col items-center justify-center rounded-xl text-center leading-tight ${tab === t.v ? "bg-brand font-bold text-white" : "font-semibold text-stone-700"}`} data-testid={`tab-${t.v}`}>
+            {t.t}<b>{by[t.v].length}</b>
+          </Link>
+        ))}
+      </nav>
+      {tab === "chua" && toGet.length > 0 && (
+        <p className="rounded-2xl border border-red-200 bg-red-50 p-4" data-testid="owed-to-me"><span className="block font-semibold">Người ta còn thiếu bạn</span><b className="text-3xl font-extrabold text-red-700">{formatVND(sum(toGet))}</b></p>
+      )}
+      {tab === "chua" && toPay.length > 0 && (
+        <p className="rounded-2xl border border-red-200 bg-red-50 p-4" data-testid="owed-by-me"><span className="block font-semibold">Bạn còn phải trả</span><b className="text-3xl font-extrabold text-red-700">{formatVND(sum(toPay))}</b></p>
+      )}
+      <section className="flex flex-col gap-3" data-testid="deal-list">
+        {list.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-lg text-stone-700">{empty[tab]}</p>}
+        {list.map((d) => <DealCard key={d.id} d={d} me={userId} today={today} />)}
+      </section>
+
+      {buyer && <Link href="/cho/chot?ngoai=1" className="btn-line"><Plus aria-hidden className="h-6 w-6" /> Ghi lô mua ngoài app</Link>}
+      <ul className="card py-1!">
+        <More href="/cuoc-goi" icon={Phone} title="Đã gọi, đã nhắn" sub="Coi lại ai gọi, gọi ai, ngày nào" />
+        <More href="/thu-chi" icon={Wallet} title="Sổ thu chi" sub={buyer ? "Vốn, lời từng lô" : "Tiền bán vào sổ sẵn"} />
+      </ul>
       {mine}
     </div>
   );
 }
 
-export default function MyMarketPage() {
+export default function MyMarketPage({ searchParams }: PageProps<"/cho/cua-toi">) {
   return (
     <>
       <Suspense fallback={<Loading />}>
-        <MyMarketContent />
+        <MyDeals searchParams={searchParams as Promise<{ tab?: string }>} />
       </Suspense>
       <AppNav />
     </>

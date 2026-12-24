@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { MACHINES, SKILLS, type Role } from "@/lib/constants";
 import { readLatLng } from "@/lib/geo";
 import { readSpecialties } from "@/lib/specialties";
-import { MARKET_CROPS, PAY_TERMS, VEHICLES } from "@/lib/market";
+import { MARKET_CROPS, PAY_TERMS } from "@/lib/market";
 
 export type ProfileFormState = { error?: string } | null;
 
@@ -28,7 +28,7 @@ export async function saveProfile(
 
   const { data: current } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, haul_vehicle, buy_truck")
     .eq("id", userId)
     .single();
   const role = current?.role as Role | null;
@@ -78,7 +78,6 @@ export async function saveProfile(
       return [...new Set(formData.getAll(name).map(String).filter((v) => ok.has(v)))];
     };
     update.buy_crops = pick("buy_crops", MARKET_CROPS.filter((c) => c.value !== "khac"));
-    update.vehicles = pick("vehicles", VEHICLES);
     update.pay_terms = pick("pay_terms", PAY_TERMS);
     const radius = toInt(formData.get("buy_radius_km"));
     update.buy_radius_km = radius ? Math.min(300, Math.max(1, radius)) : 30;
@@ -89,5 +88,7 @@ export async function saveProfile(
   const { error } = await supabase.from("profiles").update(update).eq("id", userId);
   if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
 
+  if (role === "hauler") redirect(current?.haul_vehicle ? "/xe-cho" : "/xe-cho/xe-cua-toi");
+  if (role === "buyer" && current?.buy_truck == null) redirect("/ho-so/xe-thu-mua");
   redirect(role === "buyer" ? "/cho" : "/trang-chu");
 }

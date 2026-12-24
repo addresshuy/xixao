@@ -1,10 +1,11 @@
 import { Ico } from "@/components/ico";
+import Link from "next/link";
 import { ContactButtons } from "@/components/contact-buttons";
 import { formatDateVN } from "@/lib/constants";
 import { formatPricePerKg, formatQty, OFFER_STATUS_LABEL, type Offer } from "@/lib/market";
 import { formatMoneyShort } from "@/lib/money";
 import { formatRating } from "@/lib/specialties";
-import { offerAction, rateOffer } from "./actions";
+import { offerAction } from "./actions";
 
 export type OfferPerson = { id: string; full_name: string | null; phone: string | null; rating_avg: number | null; rating_count: number | null; expert?: boolean };
 
@@ -26,14 +27,13 @@ function Act({ id, act, label, cls }: { id: string; act: string; label: string; 
 
 /**
  * Một đề nghị, nhìn từ phía người xem: ai gửi, giá, số lượng, ngày, thoả thuận chất lượng,
- * và nút theo trạng thái (đồng ý / từ chối / rút / gọi / đã giao xong / chấm sao).
+ * và nút theo trạng thái (đồng ý / từ chối / rút / gọi). Đã chốt thì mở đơn để cân, trả tiền.
  */
 export function OfferRow({
   o,
   viewerId,
   other,
   title,
-  myStars,
 }: {
   o: Offer;
   viewerId: string;
@@ -41,7 +41,6 @@ export function OfferRow({
   other: OfferPerson | null;
   /** Tên hàng (ở trang Đơn của tôi). */
   title?: string | null;
-  myStars?: number | null;
 }) {
   const incoming = o.to_id === viewerId;
   const otherName = other?.full_name ?? (o.buyer_id === viewerId ? "Chủ ruộng" : "Thương lái");
@@ -77,38 +76,13 @@ export function OfferRow({
           </>
         )}
         {o.status === "pending" && !incoming && <Act id={o.id} act="cancel" label="Thôi, không mua" cls="w-full py-2 text-stone-600 underline" />}
-        {(o.status === "accepted" || (o.status === "pending" && incoming)) && other && (
-          <div className="flex w-full gap-2">
-            <ContactButtons toId={other.id} phone={other.phone} />
-          </div>
-        )}
-        {o.status === "accepted" && (
-          <>
-            <Act id={o.id} act="done" label="Đã giao nhận xong" cls="btn-primary" />
-            <Act id={o.id} act="cancel" label="Huỷ đơn" cls="w-full py-2 text-stone-600 underline" />
-          </>
+        {o.status === "pending" && incoming && other && <ContactButtons toId={other.id} phone={other.phone} />}
+        {(o.status === "accepted" || o.status === "done") && (
+          <Link href={`/cho/don/${o.id}`} className="btn-primary" data-testid="open-deal">
+            Mở đơn
+          </Link>
         )}
       </div>
-      {o.status === "done" && other && (
-        <form action={rateOffer} className="flex flex-col gap-2 rounded-2xl bg-amber-50 p-3">
-          <input type="hidden" name="offer_id" value={o.id} />
-          <input type="hidden" name="to_id" value={other.id} />
-          <p className="font-semibold">{myStars ? `Bạn đã chấm ${otherName} ${myStars} sao. Chấm lại:` : `Chấm sao ${otherName}:`}</p>
-          <div className="flex gap-1" role="group" aria-label="Số sao">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button
-                key={n}
-                name="stars"
-                value={n}
-                aria-label={`${n} sao`}
-                className={`h-12 flex-1 rounded-xl text-2xl ${myStars && n <= myStars ? "bg-amber-300" : "bg-white"}`}
-              >
-                <Ico e="⭐" />
-              </button>
-            ))}
-          </div>
-        </form>
-      )}
     </article>
   );
 }

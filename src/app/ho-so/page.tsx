@@ -8,6 +8,7 @@ import { ExpertBadge } from "@/components/expert-badge";
 import { ChevronRight } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/supabase/server";
+import { buyerHasTruck } from "@/lib/deal";
 import { ROLES } from "@/lib/constants";
 import { ProfileForm } from "./profile-form";
 import { FontSizePicker } from "@/components/font-size-picker";
@@ -26,6 +27,7 @@ async function ProfilePageContent() {
   // Mục chưa có trên menu dưới cùng thì để ở đây, chia nhóm: của mình, trong xóm, học hỏi và sửa hồ sơ
   const farmer = profile.role === "farmer";
   const buyer = profile.role === "buyer";
+  const hauler = profile.role === "hauler";
   const working = profile.role === "worker" || profile.role === "service";
   const { count: unread } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null);
   const has = (on: boolean, l: LinkItem) => (on ? [l] : []);
@@ -34,16 +36,21 @@ async function ProfilePageContent() {
       { href: "/thong-bao", icon: "🔔", label: "Thông báo", sub: unread ? `${unread} tin chưa đọc` : undefined, hot: true },
       ...has(farmer, { href: "/viec-cua-toi", icon: "📋", label: "Việc tôi đã đăng", sub: "Ai đã gọi, đã hẹn ai" }),
       ...has(working, { href: "/lich-lam", icon: "📅", label: "Lịch làm của tôi" }),
-      ...has(!working, { href: "/cho/cua-toi", icon: "🧺", label: "Mua bán của tôi" }),
-      { href: "/thu-chi", icon: "💰", label: "Sổ thu chi" },
+      ...has(farmer || buyer, { href: "/cho/cua-toi", icon: "🧺", label: buyer ? "Đơn mua của tôi" : "Đơn bán của tôi", sub: "Còn thiếu tiền, đang làm, đã đủ" }),
+      ...has(hauler || !!profile.haul_on, { href: "/lich-cho", icon: "🚚", label: "Lịch chở của tôi" }),
+      { href: "/cuoc-goi", icon: "📞", label: "Đã gọi, đã nhắn", sub: "Gọi ai, ai gọi mình" },
+      ...has(!hauler, { href: "/thu-chi", icon: "💰", label: "Sổ thu chi" }),
+      ...has(hauler || !!profile.haul_on, { href: "/lich-cho/thu-chi", icon: "💰", label: "Thu chi chở hàng" }),
+      ...has(buyer, { href: "/ho-so/xe-thu-mua", icon: "🚚", label: "Xe tới lấy hàng", sub: buyerHasTruck(profile) ? "Có xe, tới ruộng lấy" : profile.buy_truck === false ? "Chưa có xe" : "Chưa ghi" }),
+      ...has(hauler, { href: "/xe-cho/xe-cua-toi", icon: "🔧", label: "Xe của tôi", sub: "Loại xe, chở bao nhiêu, chạy bao xa" }),
     ],
     [
       { href: "/ap", icon: "🏡", label: "Ấp của tôi" },
-      ...has(!buyer, { href: "/van-cong", icon: "🤝", label: "Sổ đổi công", sub: "Ai nợ công ai" }),
+      ...has(!buyer && !hauler, { href: "/van-cong", icon: "🤝", label: "Sổ đổi công", sub: "Ai nợ công ai" }),
       ...has(!buyer, { href: "/nha-minh", icon: "👥", label: "Con cháu ở xa", sub: farmer ? "Cho xem ruộng, góp tiền" : "Xem ruộng ba mẹ ở quê" }),
       ...has(farmer, { href: "/doi-dich-vu", icon: "🚜", label: "Tìm máy cày, máy gặt" }),
       { href: "/xe-cho", icon: "🚚", label: farmer || buyer ? "Xe chở hàng" : profile.haul_on ? "Chuyến hàng cần xe" : "Có xe? Nhận chở hàng thuê" },
-      ...has(working, { href: "/cho", icon: "🧺", label: "Chợ nông sản" }),
+      ...has(working || hauler, { href: "/cho", icon: "🧺", label: "Chợ nông sản" }),
     ],
     [
       { href: "/so-tay", icon: "📖", label: aiEnabled() ? "Sổ tay nhà nông, hỏi máy" : "Sổ tay nhà nông", sub: "Cách trồng, sâu bệnh, thuốc" },

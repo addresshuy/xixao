@@ -5,7 +5,7 @@ import { startTransition, useActionState } from "react";
 import { LocationPicker } from "@/components/location-picker";
 import { MACHINES, SKILLS, type Role } from "@/lib/constants";
 import { SPECIALTY_PRESETS } from "@/lib/specialties";
-import { MARKET_CROPS, PAY_TERMS, VEHICLES } from "@/lib/market";
+import { MARKET_CROPS, PAY_TERMS } from "@/lib/market";
 import { saveProfile, type ProfileFormState } from "./actions";
 
 type Profile = {
@@ -25,7 +25,6 @@ type Profile = {
   price_note: string | null;
   bio: string | null;
   buy_crops?: string[];
-  vehicles?: string[];
   pay_terms?: string[];
   buy_radius_km?: number | null;
   license_no?: string | null;
@@ -206,14 +205,6 @@ export function ProfileForm({ profile }: { profile: Profile }) {
             </div>
           </fieldset>
           <fieldset>
-            <legend className="label">Xe chở hàng</legend>
-            <div className="grid grid-cols-2 gap-3">
-              {VEHICLES.map((v) => (
-                <Chip key={v.value} name="vehicles" {...v} checked={(profile.vehicles ?? []).includes(v.value)} />
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
             <legend className="label">Cách trả tiền cho bà con</legend>
             <div className="grid grid-cols-2 gap-3">
               {PAY_TERMS.map((t) => (
@@ -235,7 +226,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         </>
       )}
 
-      {role !== "farmer" && role !== "buyer" && (
+      {role !== "farmer" && role !== "buyer" && role !== "hauler" && (
         <div>
           <label className="label" htmlFor="price_note">Giá tham khảo</label>
           <input

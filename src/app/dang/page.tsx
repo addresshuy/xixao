@@ -29,6 +29,11 @@ const BY_ROLE: Record<string, Choice[]> = {
     { href: "/bang-tin/dang?loai=hoi", icon: "🙋", title: "Hỏi bà con", sub: "Hỏi việc, hỏi cách làm" },
     { href: "/bang-tin/dang", icon: "✏️", title: "Viết bài", sub: "Kinh nghiệm, rao vặt, cho thuê máy" },
   ],
+  hauler: [
+    { href: "/lich-cho/ghi", icon: "🚚", title: "Ghi chuyến nhận ngoài app", sub: "Người quen gọi chở, ghi vô lịch cho khỏi quên" },
+    { href: "/bang-tin/dang", icon: "✏️", title: "Viết bài", sub: "Rao có xe, chia sẻ" },
+    { href: "/bang-tin/dang?loai=hoi", icon: "🙋", title: "Hỏi bà con", sub: "Hỏi đường, hỏi vùng nào có hàng" },
+  ],
   buyer: [
     { href: "/cho/can-mua/moi", icon: "🛻", title: "Đăng cần mua", sub: "Loại hàng, số lượng, giá, chất lượng" },
     { href: "/gia/bao", icon: "📣", title: "Báo giá hôm nay", sub: "Giá bạn đang mua tại ruộng" },

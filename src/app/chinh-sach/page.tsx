@@ -17,6 +17,11 @@ const DATA = [
   ["Tin việc, tin bán, tin cần mua, chuyến xe, kèm vị trí của tin", "Để hai bên tìm thấy nhau và chỉ đường tới chỗ làm, chỗ lấy hàng.", LOGGED_IN],
   ["Nhận việc, trả giá, nhận chở", "Để hai bên chốt với nhau. Giá đã chốt được gộp lại, không kèm tên, để tính giá chung trên chợ.", "Hai bên liên quan"],
   ["Lượt bấm Gọi, Zalo", "Biết ai đã liên hệ để được chấm sao, chống lừa đảo. Khi bạn bấm Gọi hay Zalo trên một tin việc, bên thuê nhận được tên và số điện thoại của bạn để gọi lại.", "Hai bên liên quan"],
+  ["Lượt gọi về tin bán, tin cần mua, chuyến xe", "Hỏi bạn đã chốt giá chưa, nhắc bạn ghi đơn. Người được gọi nhận tên và số điện thoại của bạn để gọi lại.", "Hai bên liên quan"],
+  ["Đơn mua bán: giá đã chốt, từng lần cân, lịch sử sửa số ký, từng lần trả tiền", "Để hai bên ghi giống nhau, biết còn thiếu bao nhiêu. Giá đã chốt được gộp lại, không kèm tên, để tính giá chung trên chợ.", "Người mua và người bán trong đơn. Tiền xe, tiền bốc xếp thương lái ghi thì chỉ thương lái thấy"],
+  ["Ảnh trả tiền: ảnh chuyển khoản, tiền mặt, giấy ký nhận", "Làm bằng chứng đã trả tiền.", "Người mua và người bán trong đơn"],
+  ["Lô hàng, chuyến chở bạn tự ghi ngoài app, kèm tên và số điện thoại của người kia", "Nhớ mua của ai, chở cho ai, tính thu chi.", "Chỉ bạn"],
+  ["Giờ bắt đầu, làm chừng bao lâu", "Báo khi hai việc trong ngày trùng giờ hoặc sát giờ.", "Chỉ bạn. Giờ hẹn chở hàng thì chủ hàng cũng thấy"],
   ["Lịch làm, việc bạn tự ghi hẹn ngoài app", "Nhắc bạn tối hôm trước, tính tiền công đã nhận.", "Chỉ bạn. Việc trên app thì bên thuê thấy bạn đã gọi, đã hẹn"],
   ["Thửa ruộng, lịch mùa vụ", "Nhắc việc, tính ngày thu.", "Bạn và người nhà bạn đã mời"],
   ["Thu chi", "Tính lời lỗ.", "Bạn. Riêng chi phí từng thửa thì người nhà bạn đã mời cũng xem được"],
@@ -133,7 +138,7 @@ export default function PrivacyPage() {
         <LegalList
           items={[
             "Thông tin được giữ khi bạn còn dùng tài khoản. Nhật ký lỗi tự xoá sau 60 ngày.",
-            "Khi bạn xoá tài khoản, hồ sơ, tin đăng, thửa ruộng, thu chi, bình luận và ảnh của bạn bị xoá, không khôi phục được.",
+            "Khi bạn xoá tài khoản, hồ sơ, tin đăng, thửa ruộng, thu chi, bình luận và ảnh của bạn bị xoá, không khôi phục được. Đơn mua bán của bạn, kèm số cân và ảnh trả tiền, cũng mất ở phía người kia.",
             "Câu hỏi đã giải quyết trong Sổ tay nhà nông vẫn được giữ, nhưng không còn gắn với tài khoản của bạn. Muốn xoá luôn phần này thì liên hệ theo mục 1.",
             "Tên hoặc số điện thoại của bạn do người khác tự ghi trong sổ của họ có thể vẫn còn. Bạn liên hệ để được giúp gỡ.",
           ]}
@@ -162,7 +167,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="9. Giữ an toàn và khi có sự cố">
         <p>
-          Thông tin được mã hoá trên đường truyền. Thửa ruộng, thu chi, đề nghị giá chỉ người ghi ở mục 2 mới xem được. Không hệ thống nào an toàn tuyệt đối. Nếu lộ thông tin vị trí của bạn, Xì Xào báo cho bạn và cơ quan chức năng trong 72 giờ từ lúc phát hiện, kèm cách phòng tránh.
+          Thông tin được mã hoá trên đường truyền. Thửa ruộng, thu chi, đề nghị giá, đơn mua bán và ảnh trả tiền chỉ người ghi ở mục 2 mới xem được. Không hệ thống nào an toàn tuyệt đối. Nếu lộ thông tin vị trí của bạn, Xì Xào báo cho bạn và cơ quan chức năng trong 72 giờ từ lúc phát hiện, kèm cách phòng tránh.
         </p>
       </LegalSection>
 

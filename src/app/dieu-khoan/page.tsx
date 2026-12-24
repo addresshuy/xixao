@@ -77,6 +77,8 @@ export default function TermsPage() {
             "Nhật ký phân, thuốc phải ghi đúng. Không bán hàng chưa đủ ngày cách ly.",
             "Người mua trả đúng giá đã chốt, không ép giá lúc cân khi hàng đúng như đã nói.",
             "Hai bên nên ghi rõ giá, loại hàng, cách cân, tiền cọc và cách trả tiền trước khi giao.",
+            "Giá, số ký, số tiền hai bên ghi trên app là ghi chép giúp nhớ. Chỉ bấm “Đúng rồi” hay “Nhận đủ rồi” khi đã xem kỹ. Ảnh trả tiền phải là ảnh thật.",
+            "Ghi tên, số điện thoại của người bán ngoài app thì chỉ dùng để nhớ đơn của mình.",
             "Chứng nhận, nhật ký và giấy phép trên app do người dùng tự khai. Xì Xào chưa kiểm định. Người mua nên xem hàng và xem giấy trước khi trả tiền.",
             "Trang đặt hàng của Con em xa cũng theo các điều này. Người mở trang chịu trách nhiệm giao hàng cho người đặt.",
           ]}

@@ -325,7 +325,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
                 <>
                   <p className="text-sm text-stone-600">Tài khoản · {rs.length} báo cáo</p>
                   <h3 className="text-lg font-bold">
-                    {r0.target?.full_name ?? "?"} {r0.target?.role === "worker" ? <Ico e="🧑‍🌾" /> : r0.target?.role === "service" ? <Ico e="🚜" /> : r0.target?.role === "buyer" ? <Ico e="🛻" /> : <Ico e="🌾" />}
+                    {r0.target?.full_name ?? "?"} {r0.target?.role === "worker" ? <Ico e="🧑‍🌾" /> : r0.target?.role === "service" ? <Ico e="🚜" /> : r0.target?.role === "buyer" ? <Ico e="🛻" /> : r0.target?.role === "hauler" ? <Ico e="🚚" /> : <Ico e="🌾" />}
                   </h3>
                   {r0.target?.phone && <p className="text-stone-600">SĐT {localPhone(r0.target.phone)}</p>}
                 </>

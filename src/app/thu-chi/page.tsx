@@ -88,6 +88,7 @@ function ItemCard({ it, role, groupKey, today }: { it: LedgerItem; role: string;
           )}
           {!final && <p className="mt-2 text-stone-600">{role === "buyer" ? "Chưa chốt nên chưa tính vào thu chi." : "Chưa làm nên chưa tính vào thu chi."}</p>}
         </section>
+        {role === "buyer" && final && <Link href={`/cho/don/${it.id}`} className="btn-soft">Mở đơn này</Link>}
         {final && (
           <>
             <EntryForm
@@ -125,6 +126,7 @@ async function LedgerContent({ searchParams }: { searchParams: Promise<{ thang?:
   const today = todayVN();
   const { thang } = await searchParams;
   const month = pickMonth(thang);
+  if (role === "hauler") redirect(`/lich-cho/thu-chi?thang=${month}`);
   if (role === "farmer") return <FarmLedgerPage supabase={supabase} userId={userId} month={month} />;
   const d = await loadLedger(supabase, userId, role, month);
   const t = d.totals;
@@ -133,7 +135,7 @@ async function LedgerContent({ searchParams }: { searchParams: Promise<{ thang?:
     <div className="flex flex-col gap-4 pt-4">
       <div>
         <Link href={role === "buyer" ? "/cho/cua-toi" : "/cua-toi"} className="back">
-          <Ico e="←" /> {role === "buyer" ? "Đơn của tôi" : "Của tôi"}
+          <Ico e="←" /> {role === "buyer" ? "Đơn mua" : "Của tôi"}
         </Link>
         <h1 className="mt-2 text-3xl font-extrabold text-brand">Sổ thu chi</h1>
       </div>

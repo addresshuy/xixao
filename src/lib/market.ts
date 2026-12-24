@@ -45,7 +45,7 @@ export function missingQuality(required: string[], has: string[]) {
 
 export const VEHICLES = [
   { value: "xe_tai", icon: "🚚", label: "Xe tải" },
-  { value: "xe_ba_gac", icon: "🛻", label: "Xe ba gác / xe lôi" },
+  { value: "xe_ba_gac", icon: "🚚", label: "Xe ba gác / xe lôi" },
   { value: "xe_may", icon: "🛵", label: "Xe máy" },
   { value: "ghe", icon: "🛶", label: "Ghe / xuồng" },
 ] as const;

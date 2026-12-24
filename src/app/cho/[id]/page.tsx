@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
-import { ContactButtons } from "@/components/contact-buttons";
+import { MarketContact } from "@/components/market-contact";
 import { ListingCard } from "@/components/listing-card";
 import { Loading } from "@/components/loading";
 import { ReportButton } from "@/components/report-button";
@@ -47,19 +47,18 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
     .order("created_at", { ascending: false });
   const offers = (offerData ?? []) as unknown as OfferWithPeople[];
   const { data: diary } = l.plot_id ? await supabase.rpc("listing_inputs", { p_listing: l.id }) : { data: null };
-  const { data: rated } = await supabase.from("ratings").select("offer_id, stars").eq("from_id", userId).in("offer_id", offers.map((o) => o.id));
-  const starsOf = (oid: string) => rated?.find((r) => r.offer_id === oid)?.stars ?? null;
 
   const [ranked] = rankByProximity(profile!, [l]);
   const distance = mine || !ranked ? null : formatDistance(ranked.km, ranked.sameCommune);
   const today = todayVN();
+  const lot = `${[l.crop_label, l.variety].filter(Boolean).join(" ")}, ${formatQty(l.quantity_kg)}`;
   const myPending = offers.find((o) => o.from_id === userId && o.status === "pending");
   const waiting = offers.filter((o) => o.status === "pending").length;
 
   return (
     <div className="flex flex-col gap-5">
       <Link href={mine ? "/cho/cua-toi" : "/cho"} className="back">
-        <Ico e="←" /> {mine ? "Đơn của tôi" : "Chợ"}
+        <Ico e="←" /> {mine ? "Đơn bán" : "Chợ"}
       </Link>
       {moi && mine && <p className="rounded-2xl bg-mint p-4 text-lg font-semibold text-brand-dark"><Ico e="✅" /> Đã đăng bán. Thương lái gần bạn sẽ được báo.</p>}
 
@@ -90,7 +89,9 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
             </a>
           )}
         </div>
-        {!mine && l.owner && <ContactButtons toId={l.owner_id} phone={contactPhone(l.for_phone, l.owner.phone)} />}
+        {!mine && l.owner && l.status === "open" && (
+          <MarketContact toId={l.owner_id} phone={contactPhone(l.for_phone, l.owner.phone) ?? null} name={l.owner.full_name} listing={l.id} lot={lot} buying />
+        )}
         {mine && l.status === "open" && <StatusButton id={l.id} kind="listing" to="sold" label="Đã bán hết" />}
         {mine && (l.status === "sold" || l.status === "expired") && <StatusButton id={l.id} kind="listing" to="open" label="Mở bán lại" />}
       </ListingCard>
@@ -100,23 +101,26 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
       {mine ? (
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-bold"><Ico e="💰" /> Thương lái hỏi mua {waiting > 0 && <span className="text-amber-700">({waiting} chờ bạn trả lời)</span>}</h2>
-          {offers.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Chưa có ai hỏi mua. Khi có người gửi giá, app báo bạn ngay.</p>}
+          {offers.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Chưa có ai hỏi mua. Có người gọi hay nhắn giá, app báo bạn ngay.</p>}
           {offers.map((o) => (
-            <OfferRow key={o.id} o={o} viewerId={userId} other={o.buyer} myStars={starsOf(o.id)} />
+            <OfferRow key={o.id} o={o} viewerId={userId} other={o.buyer} />
           ))}
-          <NeedTruckBanner supabase={supabase} listingId={l.id} buyerIds={offers.filter((o) => o.status === "accepted").map((o) => o.buyer_id)} />
+          <NeedTruckBanner supabase={supabase} listingId={l.id} />
         </section>
       ) : null}
       {mine && l.status === "open" && (
-        <BuyersNear supabase={supabase} l={l} tab={xe === "khong" ? "khong" : "co"} offered={new Set(offers.map((o) => o.buyer_id))} />
+        <BuyersNear supabase={supabase} l={l} lot={lot} tab={xe === "khong" || xe === "co" ? xe : "tat-ca"} offered={new Set(offers.map((o) => o.buyer_id))} />
       )}
       {!mine && (
         <>
           {offers.map((o) => (
-            <OfferRow key={o.id} o={o} viewerId={userId} other={o.farmer} myStars={starsOf(o.id)} />
+            <OfferRow key={o.id} o={o} viewerId={userId} other={o.farmer} />
           ))}
           {l.status === "open" && profile?.role === "buyer" && (
-            <OfferForm
+            <details className="card" open={!!myPending} data-testid="offer-box">
+              <summary className="flex min-h-12 cursor-pointer items-center text-lg font-semibold text-brand">Không gọi được? Nhắn giá</summary>
+              <div className="pt-3">
+              <OfferForm
               mode="buy"
               targetId={l.id}
               defaultPrice={myPending?.price_per_kg ?? l.price_per_kg}
@@ -124,10 +128,12 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
               defaultDate={myPending?.pickup_date ?? (l.ready_from > today ? l.ready_from : today)}
               today={today}
               editing={!!myPending}
-            />
+              />
+              </div>
+            </details>
           )}
           {l.status === "open" && profile?.role !== "buyer" && (
-            <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Muốn gửi giá hỏi mua? Đổi vai trò sang “Thương lái / nhà thu mua” trong Hồ sơ.</p>
+            <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Muốn mua để bán lại? Đổi sang “Thương lái” trong mục Tôi thì chốt giá, cân hàng được trên app.</p>
           )}
           <ReportButton listingId={l.id} profileId={l.owner_id} what="tin này" market />
         </>
