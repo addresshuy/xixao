@@ -1,12 +1,13 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState } from "react";
+import { startTransition } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { addHelped, type HelpState } from "./actions";
 
 /** Thêm cô chú nhờ mình đăng giùm. Không cần cô chú có điện thoại thông minh. */
 export function AddHelpedForm({ defaultCommune, full }: { defaultCommune: string; full: boolean }) {
-  const [state, action, pending] = useActionState<HelpState, FormData>(addHelped, null);
+  const [state, action, pending] = useFormAction<HelpState>(addHelped, null);
   if (full)
     return <p className="rounded-2xl bg-stone-100 p-3 text-stone-700">Bạn đã lo giùm đủ số người. Tổ trưởng cần lo nhiều hơn thì nhờ quản trị mở thêm nhé.</p>;
   return (

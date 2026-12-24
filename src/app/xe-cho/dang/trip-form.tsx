@@ -1,7 +1,8 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { DateQuick } from "@/components/date-quick";
 import { Review, type ReviewRow } from "@/components/review";
 import { formatDateFull } from "@/lib/constants";
@@ -23,7 +24,7 @@ const k = (n: number) => `${Math.round(n / 1000).toLocaleString("vi-VN")} ngàn`
 
 /** Đăng chuyến cần xe chở: hàng gì, bao nhiêu, lấy ở đâu, giao tới đâu, ngày nào. Giá tự thỏa. */
 export function TripForm({ p, today }: { p: TripPrefill; today: string }) {
-  const [state, action, pending] = useActionState<HaulState, FormData>(postTrip, null);
+  const [state, action, pending] = useFormAction<HaulState>(postTrip, null);
   const [rows, setRows] = useState<ReviewRow[] | null>(null);
   const readBack = (fd: FormData): ReviewRow[] => {
     const get = (key: string) => String(fd.get(key) ?? "").trim();

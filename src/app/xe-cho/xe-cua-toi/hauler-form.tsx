@@ -1,13 +1,14 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState } from "react";
+import { startTransition } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { formatLoad, HAUL_VEHICLES, type Hauler } from "@/lib/haul";
 import { saveHauler, type HaulState } from "../actions";
 
 /** Hồ sơ xe: bật nhận chở hàng thuê, loại xe, chở tối đa, chạy trong bao xa, phụ bốc, bạt, giấy phép. */
 export function HaulerForm({ h }: { h: Hauler }) {
-  const [state, action, pending] = useActionState<HaulState, FormData>(saveHauler, null);
+  const [state, action, pending] = useFormAction<HaulState>(saveHauler, null);
   return (
     <form
       onSubmit={(e) => {

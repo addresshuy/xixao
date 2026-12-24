@@ -1,6 +1,7 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { DateQuick } from "@/components/date-quick";
 import { SlotFields } from "@/components/slot-fields";
 import type { SlotItem } from "@/lib/gio";
@@ -9,7 +10,7 @@ import { addOwnJob, type OwnState } from "../actions";
 
 /** Ghi nhanh một việc hẹn ngoài app: ngày, việc gì là đủ; cho ai, số điện thoại, tiền công thì tuỳ. */
 export function OwnJobForm({ today, min, date, busy }: { today: string; min: string; date: string; busy: SlotItem[] }) {
-  const [state, action, pending] = useActionState<OwnState, FormData>(addOwnJob, null);
+  const [state, action, pending] = useFormAction<OwnState>(addOwnJob, null);
   const [day, setDay] = useState(date);
   const [amount, setAmount] = useState("");
   const money = parseMoneyInput(amount);

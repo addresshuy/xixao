@@ -1,7 +1,8 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { PhotoPicker, usePhotos } from "@/components/photo-picker";
 import { ALERT_KINDS, ALERT_NEAR_KM } from "@/lib/alerts";
 import { CROPS } from "@/lib/crops";
@@ -26,7 +27,7 @@ export function AlertForm({ preset, defaultCrop }: { preset: string | null; defa
   const [crop, setCrop] = useState(defaultCrop ?? "");
   const [trend, setTrend] = useState("");
   const photo = usePhotos(1);
-  const [state, action, pending] = useActionState<AlertState, FormData>(postAlert, null);
+  const [state, action, pending] = useFormAction<AlertState>(postAlert, null);
   const k = ALERT_KINDS.find((x) => x.value === kind);
   const pests = kind === "sau" && crop ? pestsOf(crop) : [];
 

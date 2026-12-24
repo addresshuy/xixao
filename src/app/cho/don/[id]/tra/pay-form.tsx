@@ -1,7 +1,8 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { DateQuick } from "@/components/date-quick";
 import { PhotoPicker, usePhotos } from "@/components/photo-picker";
 import { formatVND, parseMillions } from "@/lib/money";
@@ -13,7 +14,7 @@ export function PayForm({ offerId, owed, buying, otherName, solo, today }: { off
   const [raw, setRaw] = useState("");
   const [method, setMethod] = useState<"chuyen_khoan" | "tien_mat" | null>(null);
   const photos = usePhotos(3);
-  const [state, action, pending] = useActionState<DealState, FormData>(addPayment, null);
+  const [state, action, pending] = useFormAction<DealState>(addPayment, null);
   const v = parseMillions(raw);
   const amount = typeof v === "number" ? v : 0;
   return (

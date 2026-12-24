@@ -1,7 +1,8 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState, useState, type ReactNode } from "react";
+import { startTransition, useState, type ReactNode } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { placeOrder, type OrderState } from "./actions";
 
 export type OrderItem = { id: string; name: string; unit: string; price: number; seller: string | null; icon: string; journey: ReactNode };
@@ -9,7 +10,7 @@ const dong = (n: number) => `${Math.round(n).toLocaleString("vi-VN")}đ`;
 
 /** Chọn số lượng từng món, điền tên + số điện thoại rồi đặt. */
 export function OrderForm({ code, items, open }: { code: string; items: OrderItem[]; open: boolean }) {
-  const [state, action, pending] = useActionState<OrderState, FormData>(placeOrder, null);
+  const [state, action, pending] = useFormAction<OrderState>(placeOrder, null);
   const [qty, setQty] = useState<Record<string, number>>({});
   const total = items.reduce((s, it) => s + (qty[it.id] ?? 0) * it.price, 0);
   const set = (id: string, n: number) => setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(100, n)) }));

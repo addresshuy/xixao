@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { createGroup, type SwapState } from "../../actions";
 
 export function GroupForm({ people }: { people: { id: string; name: string }[] }) {
-  const [state, action, pending] = useActionState<SwapState, FormData>(createGroup, null);
+  const [state, action, pending] = useFormAction<SwapState>(createGroup, null);
   return (
     <form action={action} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1">

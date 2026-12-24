@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { CropThumb } from "@/components/crop-thumb";
 import { Ico } from "@/components/ico";
+import { SlideRow } from "@/components/slide-row";
 import { WeatherTile } from "@/components/weather-card";
 import { alertFacts } from "@/components/alert-card";
 import { alertKind, alertTitle, fmtMeasure, isDoubtful, loadAlerts, salinityTone, type Alert } from "@/lib/alerts";
 import { loadBoard } from "@/lib/price-board";
+import { cropOf, daysBetween } from "@/lib/crops";
+import { todayVN } from "@/lib/constants";
+import { loadReports, outbreaksFor } from "@/lib/outbreaks";
+import { pestsNow } from "@/lib/pests";
 import { priceCrop, priceHref, refOf, vnd } from "@/lib/prices";
 import type { createClient } from "@/lib/supabase/server";
 import { FERTS, unitPrice } from "@/lib/thuoc";
@@ -29,7 +34,7 @@ function InfoCard({ href, icon, label, value, sub, urgent = false, testid }: { h
   );
 }
 
-/** Hàng thẻ vuốt ngang đầu trang Tin quanh xóm: nước mặn, mực nước, thời tiết, giá nông sản, giá phân bón. Chuyện gấp đứng đầu. */
+/** Hàng thẻ vuốt ngang đầu trang Tin quanh xóm: nước mặn, mực nước, thời tiết, giá nông sản, giá phân bón, sâu bệnh. Chuyện gấp đứng đầu. */
 export async function InfoRow({ supabase, me }: { supabase: Supabase; me: Who }) {
   const [alerts, salt, board, inputs, plots] = await Promise.all([
     loadAlerts(supabase, me, { limit: 30 }),
@@ -37,7 +42,7 @@ export async function InfoRow({ supabase, me }: { supabase: Supabase; me: Who })
     loadBoard(supabase, me),
     loadInputPrices(supabase, me),
     me.role === "farmer"
-      ? supabase.from("plots").select("crop, crop_name").eq("owner_id", me.id).eq("status", "growing").order("harvest_date").then((r) => (r.data ?? []) as { crop: string; crop_name: string | null }[])
+      ? supabase.from("plots").select("crop, crop_name, start_date").eq("owner_id", me.id).eq("status", "growing").order("harvest_date").then((r) => (r.data ?? []) as { crop: string; crop_name: string | null; start_date: string }[])
       : Promise.resolve([]),
   ]);
 
@@ -85,11 +90,14 @@ export async function InfoRow({ supabase, me }: { supabase: Supabase; me: Who })
   // Giá: cây nhà mình trồng (hoặc loại thương lái theo dõi) trước, không có thì loại nhiều người báo
   const wanted = [...plots.map((p) => (p.crop === "khac" && p.crop_name ? `x:${p.crop_name}` : p.crop)), ...(me.buy_crops ?? [])];
   const rows = board.filter((r) => r.median != null && priceCrop(r.crop));
-  const best = wanted.map((c) => rows.find((r) => r.crop === c)).find(Boolean) ?? rows[0];
-  if (best) {
+  const mine = wanted.flatMap((c) => rows.find((r) => r.crop === c) ?? []);
+  // Tối đa 3 thẻ giá, thẻ đầu là cây nhà mình
+  const shown = [...new Set([...mine, ...rows])].slice(0, 3);
+  for (const best of shown) {
     const c = priceCrop(best.crop)!;
-    normal.push(<InfoCard key="gia" testid="home-prices" href={wanted.includes(best.crop) ? priceHref(best.crop) : "/gia"} icon={<CropThumb k={best.crop} icon={c.icon} size="h-8 w-8" text="text-2xl" />} label={c.label} value={vnd(refOf(board, best.crop)!.price)} sub="một ký, chạm xem thêm" />);
-  } else {
+    normal.push(<InfoCard key={`gia-${best.crop}`} testid="home-prices" href={wanted.includes(best.crop) ? priceHref(best.crop) : "/gia"} icon={<CropThumb k={best.crop} icon={c.icon} size="h-8 w-8" text="text-2xl" />} label={c.label} value={vnd(refOf(board, best.crop)!.price)} sub="một ký, chạm xem thêm" />);
+  }
+  if (!shown.length) {
     normal.push(<InfoCard key="gia" testid="home-prices" href="/gia" icon={<Ico e="💹" />} label="Giá nông sản" value="Chưa ai báo giá" sub="Chạm để báo giúp bà con" />);
   }
 
@@ -100,15 +108,30 @@ export async function InfoRow({ supabase, me }: { supabase: Supabase; me: Who })
   normal.push(
     <InfoCard key="phan" testid="info-phan" href="/thuoc/gia" icon={<Ico e="📦" />} label={fert.name.replace(/\s*\(.*\)$/, "").replace(/^(?!Phân|Vôi|Lân|Kali)/, "Phân ")} value={vnd(fp.price)} sub={`${fert.pack}, ${fp.reported ? "bà con báo" : "giá ước"}`} />,
   );
+
+  // Sâu bệnh: bà con gần đây đang báo trên cây nhà mình, không có thì sâu bệnh cần để ý theo tuổi cây
+  const today = todayVN();
+  const reports = plots.length ? await loadReports(supabase, [...new Set(plots.map((p) => p.crop))]) : [];
+  const near = plots.flatMap((p) => outbreaksFor(p.crop, me, reports, me.id).map((o) => ({ o, crop: cropOf(p) })))[0];
+  const watch = plots.flatMap((p) => pestsNow(p.crop, daysBetween(p.start_date, today)).slice(0, 1).map((pest) => ({ pest, crop: cropOf(p) })))[0];
+  normal.push(
+    near ? (
+      <InfoCard key="sau" testid="info-sau" href={near.o.latestHref} icon={<Ico e="🐛" />} label="Sâu bệnh" value={near.o.pest.name} sub={`${near.o.count} người gần đây báo trên ${near.crop.label.toLowerCase()}`} urgent />
+    ) : watch ? (
+      <InfoCard key="sau" testid="info-sau" href={`/so-tay/${watch.pest.crop}/${watch.pest.key}`} icon={<Ico e="🐛" />} label="Sâu bệnh" value={`Để ý ${watch.pest.name}`} sub={`${watch.crop.label} nhà bạn đang tuổi hay bị`} />
+    ) : (
+      <InfoCard key="sau" testid="info-sau" href="/so-tay" icon={<Ico e="🐛" />} label="Sâu bệnh" value="Xem cách trị" sub="Theo từng loại cây" />
+    ),
+  );
   if (!saltCard) normal.push(<InfoCard key="man" testid="info-man" href="/bao-nhanh/moi?loai=man" icon={<Ico e="🌊" />} label="Nước mặn" value="Chưa ai đo" sub="Có máy đo thì báo giúp" />);
 
   return (
     <section aria-label="Tin nhanh quanh xóm" data-testid="info-row">
-      <ul className="-mx-5 flex snap-x scroll-px-5 gap-2.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
+      <SlideRow label="Tin nhanh">
         {urgent}
         {normal}
         <InfoCard href="/bao-nhanh" icon={<Ico e="📣" />} label="Báo nhanh" value={alerts.length ? `Xem ${alerts.length} tin báo` : "Báo cho xóm"} sub="Nước, sâu rầy, mưa đá, trộm" testid="info-all" />
-      </ul>
+      </SlideRow>
     </section>
   );
 }

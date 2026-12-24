@@ -1,7 +1,8 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState } from "react";
+import { startTransition } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { COST_KINDS } from "@/lib/costs";
 import { addCost, contribute, type FamilyState } from "./actions";
 
@@ -14,7 +15,7 @@ const Msg = ({ s }: { s: FamilyState }) =>
 
 /** Con góp tiền cho nhà: app chỉ ghi lại, tiền chuyển khoản bên ngoài. */
 export function ContributeForm({ parent }: { parent: string }) {
-  const [state, action, pending] = useActionState<FamilyState, FormData>(contribute, null);
+  const [state, action, pending] = useFormAction<FamilyState>(contribute, null);
   return (
     <form
       onSubmit={(e) => {
@@ -41,7 +42,7 @@ export function ContributeForm({ parent }: { parent: string }) {
 
 /** Con được sửa: ghi khoản chi giùm cho thửa. */
 export function CostForm({ plots }: { plots: { id: string; name: string }[] }) {
-  const [state, action, pending] = useActionState<FamilyState, FormData>(addCost, null);
+  const [state, action, pending] = useFormAction<FamilyState>(addCost, null);
   return (
     <form
       onSubmit={(e) => {

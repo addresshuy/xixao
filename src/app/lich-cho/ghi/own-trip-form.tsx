@@ -1,6 +1,7 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { DateQuick } from "@/components/date-quick";
 import { SlotFields } from "@/components/slot-fields";
 import type { SlotItem } from "@/lib/gio";
@@ -8,7 +9,7 @@ import { formatVND, parseMoneyInput } from "@/lib/money";
 import { addOwnTrip, type LichState } from "../actions";
 
 export function OwnTripForm({ today, min, date, busy }: { today: string; min: string; date: string; busy: SlotItem[] }) {
-  const [state, action, pending] = useActionState<LichState, FormData>(addOwnTrip, null);
+  const [state, action, pending] = useFormAction<LichState>(addOwnTrip, null);
   const [amount, setAmount] = useState("");
   const [day, setDay] = useState(date);
   const v = parseMoneyInput(amount);

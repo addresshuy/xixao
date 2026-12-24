@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { RELATIONS } from "@/lib/xom";
 import { vouchFor } from "@/app/ap/actions";
 
 /** "Tôi cũng biết nhà này": chọn mình biết người này thế nào, rồi xác nhận. */
 export function VouchForm({ to, name, left, current }: { to: string; name: string; left: number; current: string[] | null }) {
-  const [state, action, pending] = useActionState(vouchFor, null);
+  const [state, action, pending] = useFormAction(vouchFor, null);
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState<string[]>(current ?? ["hang_xom"]);
   if (!open) {

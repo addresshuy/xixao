@@ -4,9 +4,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Loading } from "@/components/loading";
+import { stagePhotos } from "@/lib/crop-photos";
 import { TileSheet } from "@/components/tile-sheet";
 import { WeatherTile } from "@/components/weather-card";
-import { cropOf, daysBetween, isCustom, STAGES, type Stage } from "@/lib/crops";
+import { cropOf, daysBetween, isCustom, STAGES, stagesReached, type Stage } from "@/lib/crops";
 import { formatDateVN, todayVN } from "@/lib/constants";
 import { COST_COLUMNS, sumCosts, type Cost } from "@/lib/costs";
 import { estimateKg, formatMoneyShort, plotValue } from "@/lib/money";
@@ -29,9 +30,9 @@ import { VarietyCard } from "./variety-card";
 import { InputLogCard } from "./input-log";
 import { INPUT_LOG_COLUMNS, safeFrom, type InputLog } from "@/lib/thuoc";
 
-async function PlotDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ mo?: string; "da-ghi"?: string }> }) {
+async function PlotDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ mo?: string; gd?: string; "da-ghi"?: string }> }) {
   const { id } = await params;
-  const { mo, "da-ghi": daGhi } = await searchParams;
+  const { mo, gd, "da-ghi": daGhi } = await searchParams;
   const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
   if (profile?.role !== "farmer") redirect("/trang-chu");
@@ -66,10 +67,13 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
       soon: !t.done && n >= 0 && n <= 7,
       isHarvest: t.isHarvest,
       stage: t.stage,
+      workers: t.workers ?? 1,
     };
   });
+  const { reached, current } = stagesReached(plan, today);
   const todo = rows.filter((t) => !t.done);
   const next = todo[0];
+  const nextReady = !!next && reached.includes(next.stage);
   const nextTask = next && plan.find((t) => t.key === next.key)!;
   const profit = revenue != null ? revenue - spent.cash : null;
   const pests = growing ? pestsNow(plot.crop, daysBetween(plot.start_date, today)) : [];
@@ -148,7 +152,7 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
           </p>
           {(
             <TileSheet variant="chip" icon="🌱" label={variety ? "Giống" : "Ghi giống"} value={variety?.name} sub="" title="Giống đang trồng" defaultOpen={mo === "giong"}>
-              <VarietyCard plotId={plot.id} crop={crop} variety={variety} />
+              <VarietyCard plotId={plot.id} cropLabel={crop.label} traitHints={crop.traitHints} dishHints={crop.dishHints} variety={variety} />
             </TileSheet>
           )}
         </div>
@@ -186,26 +190,26 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
           {next ? (
             <>
               <div className="mt-1 flex items-center gap-3">
-                <CheckButton plotId={plot.id} t={next} big />
+                {nextReady && <CheckButton plotId={plot.id} t={next} big />}
                 <div className="min-w-0 flex-1">
                   <p className="text-xl font-bold leading-tight">{next.title}</p>
                   <p className={next.late ? "font-semibold text-red-700" : next.soon ? "font-semibold text-amber-700" : "text-stone-600"}>
-                    {next.relLabel}, {next.dateLabel}
+                    {next.relLabel === next.dateLabel ? next.relLabel : `${next.relLabel}, ${next.dateLabel}`}
                   </p>
                 </div>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <Link
+              <div className={`mt-3 grid gap-2 ${nextReady ? "grid-cols-2" : ""}`}>
+                {nextReady && <Link
                   href={`/dang-viec?${new URLSearchParams({ thua: plot.id, viec: next.key }).toString()}`}
                   className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-amber-100 px-3 text-lg font-bold text-amber-900"
                 >
                   <Ico e="👥" /> Thuê người
-                </Link>
+                </Link>}
                 <a href="#tien-do" className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-stone-100 px-3 text-lg font-bold">
                   <Ico e="📋" /> Còn {todo.length} việc
                 </a>
               </div>
-              {nextTask?.workers && nextTask.workers > 1 && <p className="mt-2 text-stone-600">Việc này thường cần khoảng {nextTask.workers} người.</p>}
+              {nextReady && nextTask?.workers && nextTask.workers > 1 && <p className="mt-2 text-stone-600">Việc này thường cần khoảng {nextTask.workers} người.</p>}
             </>
           ) : (
             <p className="mt-1 text-xl font-bold"><Ico e="🎉" /> Đã làm hết việc trong kế hoạch</p>
@@ -213,10 +217,10 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
         </section>
       )}
 
-      <StageProgress plotId={plot.id} rows={rows} editable={growing} pests={stagePests} cropLabel={crop.label.toLowerCase()} />
+      <StageProgress plotId={plot.id} photos={stagePhotos(plot)} rows={rows} reached={reached} current={current} initial={STAGES.find((s) => s.value === gd)?.value} editable={growing} pests={stagePests} cropLabel={crop.label.toLowerCase()} />
       <div className="-mt-2 flex flex-wrap justify-center gap-x-5">
-        {custom && growing && (
-          <Link href={`/ruong-cua-toi/${plot.id}/sua-viec`} className="py-2 font-semibold text-green-800 underline"><Ico e="✏" /> Sửa việc: bỏ, thêm, chỉnh số người</Link>
+        {growing && (
+          <Link href={`/ruong-cua-toi/${plot.id}/sua-viec`} className="py-2 font-semibold text-green-800 underline"><Ico e="✏" /> Sửa việc của cả mùa vụ</Link>
         )}
         {!custom && (
           <Link href={`/so-tay/${crop.value}`} className="py-2 text-green-800 underline"><Ico e="📖" /> Cách trồng, bón phân {crop.label.toLowerCase()}</Link>

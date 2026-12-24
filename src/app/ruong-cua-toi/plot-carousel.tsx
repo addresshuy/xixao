@@ -24,6 +24,8 @@ export type CarouselPlot = {
   art: string | null;
   /** Ảnh nông sản theo giai đoạn (ưu tiên hơn `art`). */
   photo: string | null;
+  /** Ảnh của từng giai đoạn, cùng thứ tự với `stages`. */
+  photos: (string | null)[];
 };
 
 type Stage = { icon: string; label: string };
@@ -42,6 +44,8 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
   const track = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const [open, setOpen] = useState<CarouselPlot | null>(null);
+  // Chạm một giai đoạn để xem trước cây lúc đó
+  const [look, setLook] = useState<{ id: string; stage: number } | null>(null);
   const total = plots.length + 1; // + ô "Thêm thửa"
 
   useEffect(() => {
@@ -92,6 +96,8 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
 
       <div ref={track} className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-3 [scrollbar-width:none]" data-testid="plot-carousel">
         {plots.map((p, k) => {
+          const seen = look?.id === p.id ? look.stage : p.stage;
+          const photo = p.photos[seen] ?? p.photo;
           const badge = harvestBadge(p.daysLeft);
           return (
             <article key={p.id} className="w-[86%] shrink-0 snap-start overflow-hidden rounded-3xl bg-gradient-to-b from-amber-50 to-mint shadow-sm" aria-label={`${p.name}, ${p.cropLabel}`} data-plot={p.id}>
@@ -103,9 +109,9 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
               </div>
               <button type="button" onClick={() => setOpen(p)} className="relative block w-full active:scale-[.98]" aria-label={`Xem cây ở ${p.name}`}>
                 <div className="mx-auto flex h-52 items-center justify-center pt-8">
-                  {p.photo ? (
+                  {photo ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.photo} alt="" className="block h-full w-auto object-contain drop-shadow-sm" />
+                    <img src={photo} alt="" data-testid="plot-photo" className="block h-full w-auto object-contain drop-shadow-sm" />
                   ) : p.art ? (
                     <div className="h-full [&>svg]:block [&>svg]:h-full [&>svg]:w-auto" dangerouslySetInnerHTML={{ __html: p.art }} />
                   ) : (
@@ -113,14 +119,27 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
                   )}
                 </div>
                 <span className={`absolute top-1 left-3 rounded-full px-3 py-1 text-base font-bold shadow ${badge.tone}`}><Txt t={badge.text} /></span>
-                {k === 0 && <span className="absolute top-1 right-3 rounded-full bg-stone-900/70 px-3 py-1 text-sm font-semibold text-white">👆 Chạm xem</span>}
+                {k === 0 && <span className="absolute right-3 bottom-1 rounded-full bg-stone-900/70 px-3 py-1 text-sm font-semibold text-white">👆 Chạm xem</span>}
               </button>
               <div className="px-4 pb-4">
                 <ol className="flex justify-between gap-1" aria-label={`Giai đoạn: ${stages[p.stage]?.label}`}>
                   {stages.map((s, i) => (
-                    <li key={s.label} className={`flex flex-1 flex-col items-center rounded-xl py-1 text-center text-sm font-semibold leading-tight ${i === p.stage ? "bg-brand text-white" : i < p.stage ? "bg-white/80 text-brand-dark" : "bg-white/40 text-stone-500"}`}>
-                      <span className="text-xl leading-none" aria-hidden><Ico e={s.icon} /></span>
-                      {s.label}
+                    <li key={s.label} className="flex flex-1">
+                      <button
+                        type="button"
+                        aria-pressed={i === seen}
+                        aria-label={`${s.label}${i === p.stage ? ", đang ở đây" : ""}, xem cây lúc này`}
+                        onClick={() => setLook({ id: p.id, stage: i })}
+                        className={`flex w-full flex-col items-center gap-0.5 rounded-xl py-1 text-center text-sm font-semibold leading-tight ${i === seen ? "ring-2 ring-amber-400" : ""} ${i === p.stage ? "bg-brand text-white" : i < p.stage ? "bg-white/80 text-brand-dark" : "bg-white/60 text-stone-600"}`}
+                      >
+                        {p.photos[i] ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={p.photos[i]} alt="" className={`h-10 w-10 rounded-lg object-contain ${i === p.stage ? "bg-white" : ""}`} />
+                        ) : (
+                          <span className="flex h-10 items-center text-2xl leading-none" aria-hidden><Ico e={s.icon} /></span>
+                        )}
+                        {s.label}
+                      </button>
                     </li>
                   ))}
                 </ol>

@@ -2,7 +2,8 @@
 
 import { DateQuick } from "@/components/date-quick";
 import { todayVN } from "@/lib/constants";
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { addSwap, notifyGroup, setTurn, type SwapState } from "./actions";
 
 const Msg = ({ s }: { s: SwapState }) =>
@@ -10,7 +11,7 @@ const Msg = ({ s }: { s: SwapState }) =>
 
 /** Ghi tay: ai làm cho ai, mấy công. */
 export function AddSwapForm({ people }: { people: { id: string; name: string }[] }) {
-  const [state, action, pending] = useActionState<SwapState, FormData>(addSwap, null);
+  const [state, action, pending] = useFormAction<SwapState>(addSwap, null);
   const [dir, setDir] = useState("ho_lam");
   return (
     <form action={action} className="flex flex-col gap-3" aria-label="Ghi công">
@@ -53,7 +54,7 @@ export function AddSwapForm({ people }: { people: { id: string; name: string }[]
 
 /** Trả tiền thay công cho người mình đang nợ (người kia xác nhận thì ghi vào Sổ thu chi hai bên). */
 export function PayForm({ other, days, wage }: { other: string; days: number; wage: number | null }) {
-  const [state, action, pending] = useActionState<SwapState, FormData>(addSwap, null);
+  const [state, action, pending] = useFormAction<SwapState>(addSwap, null);
   const [d, setD] = useState(String(days).replace(".", ","));
   const n = Number(d.replace(",", "."));
   const suggest = wage && n > 0 ? Math.round((wage * n) / 1000) : null;
@@ -80,7 +81,7 @@ export function PayForm({ other, days, wage }: { other: string; days: number; wa
 
 /** Một dòng lịch trong nhóm: ngày làm ruộng nhà này, mấy công đất. */
 export function TurnForm({ group, user, date, cong, note, min }: { group: string; user: string; date: string | null; cong: number | null; note: string | null; min: string }) {
-  const [state, action, pending] = useActionState<SwapState, FormData>(setTurn, null);
+  const [state, action, pending] = useFormAction<SwapState>(setTurn, null);
   return (
     <form action={action} className="mt-2 flex flex-col gap-2 rounded-2xl bg-white p-3" aria-label="Sửa lịch">
       <input type="hidden" name="group" value={group} />
@@ -103,7 +104,7 @@ export function TurnForm({ group, user, date, cong, note, min }: { group: string
 }
 
 export function NotifyGroupForm({ group, text }: { group: string; text: string }) {
-  const [state, action, pending] = useActionState<SwapState, FormData>(notifyGroup, null);
+  const [state, action, pending] = useFormAction<SwapState>(notifyGroup, null);
   return (
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="group" value={group} />

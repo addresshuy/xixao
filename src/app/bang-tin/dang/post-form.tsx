@@ -1,7 +1,8 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { PhotoPicker, usePhotos } from "@/components/photo-picker";
 import { CROPS, OTHER_CROP } from "@/lib/crops";
 import { MAX_POST_PHOTOS, POST_KINDS } from "@/lib/feed";
@@ -9,7 +10,7 @@ import { pestsOf } from "@/lib/pests";
 import { createPost, type FormState } from "../actions";
 
 export function PostForm({ kind: kind0, crop: crop0, pest: pest0 }: { kind: string; crop: string; pest: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(createPost, null);
+  const [state, action, pending] = useFormAction<FormState>(createPost, null);
   const [kind, setKind] = useState(kind0);
   const [crop, setCrop] = useState(crop0);
   const [pest, setPest] = useState(pest0);

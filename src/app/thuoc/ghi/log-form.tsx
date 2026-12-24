@@ -1,7 +1,8 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { useActionState, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { formatVND } from "@/lib/money";
 import { logInput, type FormState } from "../actions";
 
@@ -17,7 +18,7 @@ const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 /** Ghi lần phun / bón: chọn thửa, thuốc hoặc phân, số lượng, ngày; tự tính tiền và ngày hết cách ly. */
 export function LogForm({ plots, items, today, init }: { plots: LogPlot[]; items: LogItem[]; today: string; init: { plot: string; kind: "thuoc" | "phan"; item: string; pest: string; qty: string } }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(logInput, null);
+  const [state, action, pending] = useFormAction<FormState>(logInput, null);
   const [plotId, setPlotId] = useState(init.plot);
   const [kind, setKind] = useState(init.kind);
   const [item, setItem] = useState(init.item);

@@ -1,7 +1,8 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { Pick } from "@/app/cho/chot/deal-form";
 import { Ico } from "@/components/ico";
 import { VEHICLES } from "@/lib/market";
@@ -9,7 +10,7 @@ import { saveBuyTruck, type TruckState } from "./actions";
 
 export function TruckForm({ has, vehicles, tons }: { has: boolean | null; vehicles: string[]; tons: string }) {
   const [v, setV] = useState<"co" | "khong" | null>(has == null ? null : has ? "co" : "khong");
-  const [state, action, pending] = useActionState<TruckState, FormData>(saveBuyTruck, null);
+  const [state, action, pending] = useFormAction<TruckState>(saveBuyTruck, null);
   return (
     <form
       onSubmit={(e) => {

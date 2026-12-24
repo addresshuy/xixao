@@ -1,13 +1,14 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { reportInputPrice, type FormState } from "../actions";
 
 /** Báo giá món đang xem: gõ giá 1 gói / chai / bao và đại lý đã mua. */
 export function InputReportForm({ item, label, unit }: { item: string; label: string; unit: string }) {
   const [open, setOpen] = useState(false);
-  const [state, action, pending] = useActionState<FormState, FormData>(reportInputPrice, null);
+  const [state, action, pending] = useFormAction<FormState>(reportInputPrice, null);
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="btn-primary">

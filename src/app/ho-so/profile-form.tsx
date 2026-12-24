@@ -1,7 +1,8 @@
 "use client";
 
 import { Ico } from "@/components/ico";
-import { startTransition, useActionState } from "react";
+import { startTransition } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { LocationPicker } from "@/components/location-picker";
 import { MACHINES, SKILLS, type Role } from "@/lib/constants";
 import { SPECIALTY_PRESETS } from "@/lib/specialties";
@@ -53,7 +54,7 @@ function Chip({
 }
 
 export function ProfileForm({ profile }: { profile: Profile }) {
-  const [state, action, pending] = useActionState<ProfileFormState, FormData>(saveProfile, null);
+  const [state, action, pending] = useFormAction<ProfileFormState>(saveProfile, null);
   const { role } = profile;
   const mine = profile.specialties ?? [];
   const extra = mine.filter((s) => !SPECIALTY_PRESETS.some((p) => p.label === s));

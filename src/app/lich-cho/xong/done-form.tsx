@@ -1,7 +1,8 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { Pick } from "@/app/cho/chot/deal-form";
 import { formatVND, parseMoneyInput } from "@/lib/money";
 import { saveDone, type LichState } from "../actions";
@@ -12,7 +13,7 @@ const n = (s: string) => {
 };
 
 export function DoneForm({ kind, id, amount, fuel, helper, paid }: { kind: "app" | "own"; id: string; amount: number | null; fuel: string; helper: string; paid: "1" | "0" | null }) {
-  const [state, action, pending] = useActionState<LichState, FormData>(saveDone, null);
+  const [state, action, pending] = useFormAction<LichState>(saveDone, null);
   const [f, setF] = useState(fuel);
   const [h, setH] = useState(helper);
   const [a, setA] = useState("");
