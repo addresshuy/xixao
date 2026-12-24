@@ -127,6 +127,7 @@ export async function createListing(_prev: FormState, formData: FormData): Promi
     return { error: "Chưa đăng được. Bạn thử lại nhé." };
   }
   pushAfter();
+  refresh();
   redirect(`/cho/${row.id}?moi=1`);
 }
 
@@ -182,6 +183,7 @@ export async function createRequest(_prev: FormState, formData: FormData): Promi
     .single();
   if (error || !row) return { error: "Chưa đăng được. Bạn thử lại nhé." };
   pushAfter();
+  refresh();
   redirect(`/cho/can-mua/${row.id}?moi=1`);
 }
 
@@ -304,6 +306,7 @@ export async function askHarvest(_prev: OfferState, formData: FormData): Promise
   if (error) return { ok: false, msg: "Chưa gửi được, bạn thử lại nhé." };
   if (data === "ok") {
     pushAfter();
+    refresh();
     return { ok: true, msg: "Đã báo chủ vườn. Họ sẽ gọi lại cho bạn." };
   }
   return { ok: data === "already", msg: HARVEST_ERRORS[data as string] ?? "Chưa gửi được." };

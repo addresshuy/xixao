@@ -21,6 +21,8 @@ export const viewport: Viewport = {
   themeColor: "#007e2f",
   width: "device-width",
   initialScale: 1,
+  // iPhone: cho env(safe-area-inset-bottom) có số thật, menu dưới không bị thanh vuốt đè
+  viewportFit: "cover",
 };
 
 /** Đọc cỡ chữ đã chọn (Hồ sơ → Cỡ chữ) trước khi vẽ trang, để chữ không bị nhảy. */

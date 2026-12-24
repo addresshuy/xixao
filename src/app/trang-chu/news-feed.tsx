@@ -148,8 +148,8 @@ export async function NewsFeed({
   const total = shown.length;
   const visible = shown.slice(0, PAGE * pages);
 
-  const spots = await loadSpots(supabase, visible.filter((r) => r.item.kind === "viec").map((r) => r.item.row.id as string));
-  const { mine: liked, counts } = await loadReactions(supabase, viewer.id, visible.filter((r) => r.item.kind === "post").map((r) => r.item.row.id as string));
+  const idsOf = (kind: string) => visible.filter((r) => r.item.kind === kind).map((r) => r.item.row.id as string);
+  const [spots, { mine: liked, counts }] = await Promise.all([loadSpots(supabase, idsOf("viec")), loadReactions(supabase, viewer.id, idsOf("post"))]);
 
   /** Đầu thẻ: dải màu loại tin, rồi người đăng có ảnh và sao. */
   const head = (

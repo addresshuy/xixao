@@ -73,6 +73,7 @@ export async function postAlert(_prev: AlertState, formData: FormData): Promise<
   // Giá rớt: cũng là một lần báo giá cho bảng giá tham khảo
   if (kind === "gia" && crop && price) await supabase.rpc("report_price", { p_crop: crop, p_price: price, p_variety: null });
   pushAfter();
+  refresh();
   redirect(`/bao-nhanh/${res.id}?${res.merged ? "gop=1" : "moi=1"}`);
 }
 
@@ -96,6 +97,7 @@ export async function deleteAlert(formData: FormData) {
   const { supabase } = await client();
   const id = String(formData.get("id") ?? "");
   if (/^[0-9a-f-]{36}$/.test(id)) await supabase.from("alerts").delete().eq("id", id);
+  refresh();
   redirect("/bao-nhanh");
 }
 

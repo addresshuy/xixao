@@ -24,6 +24,7 @@ export async function reportInputPrice(_prev: FormState, formData: FormData): Pr
   const { data: res, error } = await supabase.rpc("report_input_price", { p_item: item, p_price: price, p_shop: shop });
   if (error) return { error: "Chưa gửi được, bạn thử lại nhé." };
   if (res !== "ok") return { error: INPUT_ERRORS[res as string] ?? "Chưa gửi được, bạn thử lại nhé." };
+  refresh();
   redirect(`/thuoc/gia?mon=${item}&da-bao=1`);
 }
 
@@ -91,6 +92,7 @@ export async function logInput(_prev: FormState, formData: FormData): Promise<Fo
     if (costId) await supabase.from("plot_costs").delete().eq("id", costId);
     return { error: "Chưa lưu được, bạn thử lại nhé." };
   }
+  refresh();
   redirect(`/ruong-cua-toi/${plot.id}?mo=nhat-ky&da-ghi=1`);
 }
 

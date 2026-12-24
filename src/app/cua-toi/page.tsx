@@ -8,7 +8,7 @@ import { PushToggle } from "@/components/push-toggle";
 import type { Worker } from "@/components/worker-card";
 import { nextStepFor, SKILLS } from "@/lib/constants";
 import { activeMood } from "@/lib/moods";
-import { getCurrentProfile } from "@/lib/supabase/server";
+import { countUnread, getCurrentProfile } from "@/lib/supabase/server";
 import { FarmerOverview } from "../trang-chu/farmer-overview";
 import { HomeHeader } from "../trang-chu/home-header";
 import { JobFeed } from "../trang-chu/job-feed";
@@ -28,13 +28,13 @@ async function MineContent({ searchParams }: { searchParams: Promise<{ loai?: st
 
   const { loai } = await searchParams;
   const mood = activeMood(profile);
-  const { count: unread } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null);
+  const unread = await countUnread();
   const farmer = profile!.role === "farmer";
   const skill = SKILLS.some((s) => s.value === loai) ? loai! : null;
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <HomeHeader name={profile!.full_name} title={farmer ? "Ruộng của tôi" : "Việc của tôi"} unread={unread ?? 0} role={profile!.role} mood={activeMood(profile)} />
+      <HomeHeader name={profile!.full_name} title={farmer ? "Ruộng của tôi" : "Việc của tôi"} unread={unread} role={profile!.role} mood={activeMood(profile)} />
       <PushToggle compact />
       <Link href="/nha-minh" className="flex min-h-16 items-center gap-3 rounded-2xl border border-stone-200 bg-white px-4 py-3" data-testid="family-card">
         <span className="text-3xl" aria-hidden><Ico e="🏠" /></span>

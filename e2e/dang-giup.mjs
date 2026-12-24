@@ -97,6 +97,7 @@ try {
   // 3. Người xem thấy "đăng giúp" và gọi số cô Sáu
   const pf = await session("0912345678");
   await pf.goto(`${BASE}/viec/${jobId}`);
+  await pf.getByText("đăng giúp").locator("visible=true").first().waitFor().catch(() => {});
   const page = await vis(pf, "main").innerText();
   const wName = sql(`select full_name from profiles where id='${W}'`);
   ok("Tin hiện Cô Sáu Lành (… đăng giúp)", page.includes(`Cô Sáu Lành (${wName} đăng giúp)`));

@@ -41,6 +41,7 @@ export async function addOwnJob(_prev: OwnState, formData: FormData): Promise<Ow
   if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
   const slot = readSlot(formData);
   if (hasSlot(slot)) await saveSlotRow(supabase, userId, "own_job", row.id, slot);
+  refresh();
   redirect(date < today ? "/lich-lam/da-lam" : `/lich-lam?ngay=${date}`);
 }
 

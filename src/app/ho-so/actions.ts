@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { MACHINES, SKILLS, type Role } from "@/lib/constants";
@@ -88,6 +89,7 @@ export async function saveProfile(
   const { error } = await supabase.from("profiles").update(update).eq("id", userId);
   if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
 
+  refresh();
   if (role === "hauler") redirect(current?.haul_vehicle ? "/xe-cho" : "/xe-cho/xe-cua-toi");
   if (role === "buyer" && current?.buy_truck == null) redirect("/ho-so/xe-thu-mua");
   redirect(role === "buyer" ? "/cho" : "/trang-chu");

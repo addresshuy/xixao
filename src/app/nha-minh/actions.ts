@@ -42,6 +42,7 @@ export async function acceptInvite(formData: FormData) {
   const { data } = await supabase.rpc("accept_family_invite", { p_code: code });
   (await cookies()).delete("xx-nha");
   pushAfter();
+  refresh();
   redirect(data === "ok" || data === "already" ? "/nha-minh?vao=1" : `/nha-minh?loi=${data ?? "gone"}`);
 }
 
@@ -125,6 +126,7 @@ export async function openShop(_prev: FamilyState, formData: FormData): Promise<
   });
   const res = data as { id?: string; error?: string } | null;
   if (!res?.id) return { error: FAMILY_ERRORS[res?.error ?? ""] ?? "Chưa mở được trang, bạn thử lại nhé." };
+  refresh();
   redirect(`/nha-minh/don?id=${res.id}&moi=1`);
 }
 

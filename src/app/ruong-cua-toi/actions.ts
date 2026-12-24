@@ -95,6 +95,7 @@ export async function createPlot(_prev: PlotFormState, formData: FormData): Prom
     .select("id")
     .single();
   if (error || !plot) return { error: "Chưa lưu được. Bạn thử lại nhé." };
+  refresh();
   redirect(`/ruong-cua-toi/${plot.id}`);
 }
 
@@ -224,6 +225,7 @@ export async function setShareHarvest(formData: FormData) {
 export async function deletePlot(formData: FormData) {
   const { supabase, userId } = await requireFarmer();
   await supabase.from("plots").delete().eq("id", String(formData.get("id") ?? "")).eq("owner_id", userId);
+  refresh();
   redirect("/ruong-cua-toi");
 }
 
@@ -246,5 +248,6 @@ export async function updateCustomTasks(_prev: TasksFormState, formData: FormDat
   if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
   // Quay lại đúng giai đoạn vừa sửa
   const stage = STAGES.find((s) => s.value === formData.get("gd"))?.value;
+  refresh();
   redirect(`/ruong-cua-toi/${id}${stage ? `?gd=${stage}` : ""}#tien-do`);
 }

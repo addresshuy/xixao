@@ -47,6 +47,7 @@ export async function addOwnTrip(_prev: LichState, fd: FormData): Promise<LichSt
   }).select("id").single();
   if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
   if (hasSlot(slot)) await saveSlotRow(supabase, userId, "own_trip", row.id, slot);
+  refresh();
   redirect(`/lich-cho?ngay=${date < today ? today : date}`);
 }
 
@@ -97,6 +98,7 @@ export async function saveDone(_prev: LichState, fd: FormData): Promise<LichStat
     const { error } = await supabase.from("haul_books").upsert({ trip_id: id, driver_id: userId, fuel, helper, paid_at: paid ? now : null }, { onConflict: "trip_id,driver_id" });
     if (error) return { error: "Chưa lưu được. Bạn thử lại nhé." };
   }
+  refresh();
   redirect(`${own ? `/lich-cho/xong?rieng=${id}` : `/lich-cho/xong?chuyen=${id}`}&ghi=1`);
 }
 
