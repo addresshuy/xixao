@@ -1,32 +1,49 @@
 import { Ico } from "@/components/ico";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { OPERATOR, TERMS_VERSION } from "@/lib/legal";
+import { LegalList, LegalSection } from "@/components/legal";
+import { CONTACT_TEXT, OPERATOR_TEXT, TERMS_VERSION } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Chính sách quyền riêng tư, Xì Xào" };
 
+const LOGGED_IN = "Bà con đã đăng nhập";
+
+// [thông tin, dùng để làm gì, ai xem được]. Sửa tính năng thì sửa bảng này cho khớp.
 const DATA = [
-  ["Số điện thoại", "Đăng nhập bằng mã OTP; hiện cho người dùng khác đã đăng nhập khi họ bấm Gọi / Zalo về tin việc hoặc hồ sơ của bạn. Khi bạn bấm Gọi / Zalo trên một tin việc, bên thuê nhận được tên và số điện thoại của bạn để gọi lại."],
-  ["Tên, vai trò, ấp/xã, huyện", "Hiện trên tin việc và hồ sơ để bà con biết ai đăng, ai nhận."],
-  ["Vị trí ruộng / nhà (nếu bạn cho phép)", "Xếp việc và người làm theo khoảng cách. Người khác chỉ thấy khoảng cách và nút chỉ đường tới chỗ làm, không thấy vị trí nhà bạn."],
-  ["Kinh nghiệm, sở trường, trạng thái, số sao, tỉ lệ đi đúng hẹn", "Giúp chủ ruộng chọn người làm phù hợp."],
-  ["Tin việc, lượt nhận việc, lượt gọi / nhắn, đánh giá, báo cáo", "Ghép người làm với chủ ruộng, đo việc có tìm được người không, xử lý lừa đảo."],
-  ["Lịch làm, việc bạn tự ghi hẹn ngoài app", "Chỉ bạn xem được, dùng để nhắc bạn tối hôm trước."],
-  ["Thửa ruộng, lịch mùa vụ, giá bán, chi phí", "Chỉ bạn xem được, dùng để nhắc việc và tính thu chi."],
-  ["Tin bán nông sản, tin cần mua, ảnh hàng, đề nghị giá", "Tin và ảnh hàng ai đã đăng nhập cũng xem được. Đề nghị giá chỉ hai bên mua bán (và quản trị viên khi xử lý báo cáo) xem được. Giá đã chốt được gộp lại, không kèm tên, để tính bảng giá chung trên chợ."],
-  ["Giá bạn báo ở mục Giá nông sản", "Bà con chỉ thấy giá, giống và tên xã, không thấy tên hay số điện thoại của bạn. Giá được gộp với giá của người khác để ra giá tham khảo. Bạn xoá được giá mình báo; xoá tài khoản thì giá của bạn bị xoá hết."],
-  ["Bài, ảnh và bình luận trên Bảng tin xóm", "Ai đã đăng nhập cũng xem được, kèm tên và xã của bạn. Câu hỏi đã giải quyết được lưu vào Sổ tay nhà nông (câu hỏi không kèm tên người hỏi, câu trả lời ghi tên người trả lời) và vẫn giữ trong sổ tay khi bạn xoá bài gốc. Xoá tài khoản thì ảnh của bạn bị xoá hết."],
-  ["Hồ sơ thương lái: loại hàng mua, xe, cách trả tiền, giấy phép / MST", "Giúp chủ ruộng biết ai đang mua và tin tưởng hơn."],
-  ["Câu hỏi gửi AI về sâu bệnh", "Ảnh chỉ gửi đi để trả lời rồi bỏ, không lưu. Câu hỏi và câu trả lời được lưu để bạn xem lại."],
-  ["Thông tin thiết bị để gửi thông báo", "Gửi thông báo đẩy khi bạn bật. Tắt trong Hồ sơ bất cứ lúc nào."],
+  ["Số điện thoại", "Đăng nhập, để người khác gọi hoặc nhắn Zalo cho bạn.", LOGGED_IN],
+  ["Tên, vai trò, ấp, xã, huyện", "Cho biết ai đăng, ai nhận.", LOGGED_IN],
+  ["Tay nghề, máy móc, xe, số sao, nhận xét, tỉ lệ đi đúng hẹn, trạng thái", "Giúp chọn người phù hợp.", LOGGED_IN],
+  ["Vị trí trong hồ sơ", "Xếp tin gần bạn lên trước, xem thời tiết.", "Màn hình app chỉ hiện khoảng cách. Đọc thêm mục 3"],
+  ["Tin việc, tin bán, tin cần mua, chuyến xe, kèm vị trí của tin", "Để hai bên tìm thấy nhau và chỉ đường tới chỗ làm, chỗ lấy hàng.", LOGGED_IN],
+  ["Nhận việc, trả giá, nhận chở", "Để hai bên chốt với nhau. Giá đã chốt được gộp lại, không kèm tên, để tính giá chung trên chợ.", "Hai bên liên quan"],
+  ["Lượt bấm Gọi, Zalo", "Biết ai đã liên hệ để được chấm sao, chống lừa đảo. Khi bạn bấm Gọi hay Zalo trên một tin việc, bên thuê nhận được tên và số điện thoại của bạn để gọi lại.", "Hai bên liên quan"],
+  ["Lịch làm, việc bạn tự ghi hẹn ngoài app", "Nhắc bạn tối hôm trước, tính tiền công đã nhận.", "Chỉ bạn. Việc trên app thì bên thuê thấy bạn đã gọi, đã hẹn"],
+  ["Thửa ruộng, lịch mùa vụ", "Nhắc việc, tính ngày thu.", "Bạn và người nhà bạn đã mời"],
+  ["Thu chi", "Tính lời lỗ.", "Bạn. Riêng chi phí từng thửa thì người nhà bạn đã mời cũng xem được"],
+  ["Nhật ký phân, thuốc", "Tính ngày cách ly, cho người mua biết hàng được chăm thế nào.", "Bạn. Khi ghi, ô cho người mua xem đang chọn sẵn; để nguyên thì lần ghi đó hiện trên tin bán của thửa, không muốn thì bỏ dấu"],
+  ["Ruộng sắp thu hoạch, khi bạn bật chia sẻ", "Để thương lái hỏi mua trước.", "Thương lái thấy tên, số điện thoại, xã, ngày thu, sản lượng. Người có xe chỉ thấy số gộp theo xã"],
+  ["Bài, ảnh, bình luận trên Bảng tin xóm, Báo nhanh", "Hỏi đáp, báo tin trong xóm.", LOGGED_IN],
+  ["Giá nông sản, giá phân thuốc bạn báo", "Tính giá tham khảo.", "Bà con thấy giá và tên xã, không thấy tên bạn"],
+  ["Sổ vần công, nhóm vần công", "Nhớ ai còn thiếu công ai.", "Người trong sổ, trong nhóm"],
+  ["Bà con biết nhà, Việc chung", "Giới thiệu người quen, rủ nhau làm việc xóm.", "Bà con đã đăng nhập, hoặc bà con cùng ấp, cùng xã tuỳ việc"],
+  ["Giấy phép, mã số thuế, khi thương lái tự khai", "Giúp người bán yên tâm hơn.", LOGGED_IN],
+  ["Thông tin máy để gửi thông báo, nhật ký lỗi", "Gửi thông báo khi bạn bật, sửa lỗi app.", "Người vận hành"],
 ];
 
+// [bên, làm gì, nhận thông tin gì]
 const PROCESSORS = [
-  ["Supabase", "lưu dữ liệu và đăng nhập (máy chủ ở Singapore)"],
-  ["Vercel", "chạy ứng dụng web"],
-  ["Nhà cung cấp SMS tại Việt Nam", "gửi mã OTP tới số điện thoại của bạn"],
-  ["Anthropic", "trả lời câu hỏi sâu bệnh có ảnh (chỉ khi bạn dùng mục Hỏi AI)"],
-  ["Open-Meteo, OpenStreetMap", "thời tiết và bản đồ; nhận toạ độ ruộng khi bạn mở các mục này"],
+  ["Supabase", "Lưu dữ liệu, ảnh, đăng nhập. Máy chủ ở Hàn Quốc.", "Toàn bộ thông tin trong app"],
+  ["Vercel", "Chạy ứng dụng.", "Thông tin đi qua khi bạn dùng app"],
+  ["eSMS (Việt Nam)", "Gửi mã đăng nhập, khi phần gửi tin nhắn được bật.", "Số điện thoại, mã đăng nhập"],
+  ["Anthropic", "Trả lời câu hỏi sâu bệnh, khi mục Hỏi AI được bật.", "Câu hỏi, ảnh, tên thửa, loại cây, ngày trồng. Không kèm tên hay số điện thoại. Xì Xào không lưu ảnh này, chỉ lưu câu hỏi và câu trả lời để bạn xem lại"],
+  ["Open-Meteo, OpenStreetMap", "Thời tiết, bản đồ.", "Toạ độ gần đúng hoặc vùng bản đồ bạn xem, địa chỉ mạng của máy"],
+  ["Dịch vụ thông báo của Google, Apple hoặc trình duyệt", "Chuyển thông báo tới máy.", "Nội dung thông báo"],
+];
+
+const DEADLINES = [
+  ["Xem hoặc sửa thông tin", "10 ngày"],
+  ["Rút lại đồng ý, hạn chế, phản đối", "15 ngày"],
+  ["Xoá thông tin", "20 ngày"],
 ];
 
 export default function PrivacyPage() {
@@ -34,46 +51,134 @@ export default function PrivacyPage() {
     <article className="flex flex-col gap-4 pb-8 leading-relaxed">
       <Link href="/" className="back"><Ico e="←" /> Xì Xào</Link>
       <h1 className="text-3xl font-extrabold text-brand">Chính sách quyền riêng tư</h1>
-      <p className="text-stone-600">Phiên bản {TERMS_VERSION}. Áp dụng theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.</p>
+      <p className="text-stone-600">
+        Phiên bản {TERMS_VERSION}. Viết dựa theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP.
+      </p>
+      <p>Trang này nói Xì Xào giữ thông tin gì của bạn, dùng để làm gì, ai xem được, và bạn có quyền gì.</p>
 
-      <h2 className="mt-2 text-xl font-bold">Ai giữ dữ liệu của bạn</h2>
-      <p>{OPERATOR.name} vận hành Xì Xào và chịu trách nhiệm về dữ liệu cá nhân trong app. Liên hệ: {OPERATOR.contact}.</p>
+      <LegalSection title="1. Ai giữ thông tin của bạn">
+        <p>{OPERATOR_TEXT} {CONTACT_TEXT}</p>
+      </LegalSection>
 
-      <h2 className="mt-2 text-xl font-bold">Xì Xào thu thập gì, để làm gì</h2>
-      <ul className="flex flex-col gap-2">
-        {DATA.map(([what, why]) => (
-          <li key={what} className="rounded-2xl bg-stone-50 p-3">
-            <b className="block">{what}</b>
-            {why}
-          </li>
-        ))}
-      </ul>
-      <p>Xì Xào không bán dữ liệu của bạn và không dùng để quảng cáo.</p>
+      <LegalSection title="2. Xì Xào giữ thông tin gì, ai xem được">
+        <p>“Bà con đã đăng nhập” là mọi người có tài khoản Xì Xào.</p>
+        <ul className="flex flex-col gap-2">
+          {DATA.map(([what, why, who]) => (
+            <li key={what} className="rounded-2xl bg-stone-50 p-3">
+              <b className="block">{what}</b>
+              {why}
+              <span className="mt-1 block text-stone-700"><b>Ai xem được:</b> {who}.</span>
+            </li>
+          ))}
+        </ul>
+        <p>
+          <b>Ảnh:</b> ảnh bạn đăng lên chợ hoặc bảng tin có đường dẫn riêng. Ai có đường dẫn đó đều mở được, kể cả người không có tài khoản. Đừng đăng ảnh giấy tờ tuỳ thân hay số tài khoản.
+        </p>
+        <p>
+          <b>Người vận hành:</b> quản trị viên chỉ mở thông tin của bạn khi xử lý báo cáo, sửa lỗi hoặc khi pháp luật yêu cầu.
+        </p>
+      </LegalSection>
 
-      <h2 className="mt-2 text-xl font-bold">Bên xử lý dữ liệu giúp Xì Xào</h2>
-      <ul className="list-disc pl-5">
-        {PROCESSORS.map(([who, what]) => (
-          <li key={who}>
-            <b>{who}</b>: {what}
-          </li>
-        ))}
-      </ul>
-      <p>Một số bên ở ngoài Việt Nam, nên dữ liệu có thể được chuyển ra nước ngoài để xử lý cho các mục đích trên.</p>
+      <LegalSection title="3. Vị trí của bạn là thông tin nhạy cảm">
+        <p>
+          Theo luật, vị trí lấy từ định vị của điện thoại là dữ liệu cá nhân nhạy cảm. Xì Xào chỉ lấy vị trí lúc bạn bấm nút, không theo dõi bạn đi đâu.
+        </p>
+        <LegalList
+          items={[
+            "Bạn không đưa vị trí thì vẫn dùng app được, nhưng app không xếp được theo gần xa.",
+            "Màn hình app chỉ hiện khoảng cách tới bạn. App còn đang thử, toạ độ trong hồ sơ chưa được khoá riêng với người đã đăng nhập. Nếu ngại, bạn chọn một điểm gần nhà thay vì đúng nhà.",
+            "Khi đăng tin mà không chọn chỗ khác, app dùng vị trí trong hồ sơ của bạn. Người xem tin bấm chỉ đường sẽ tới đúng chỗ đó.",
+            "Muốn đổi vị trí thì vào Hồ sơ chọn chỗ khác. Muốn bỏ hẳn thì liên hệ theo mục 1.",
+          ]}
+        />
+      </LegalSection>
 
-      <h2 className="mt-2 text-xl font-bold">Giữ trong bao lâu</h2>
-      <p>Dữ liệu được giữ khi tài khoản còn dùng. Khi bạn xoá tài khoản, hồ sơ, tin việc, thửa ruộng, đánh giá và thông báo của bạn bị xoá ngay. Nhật ký lỗi kỹ thuật tự xoá sau 60 ngày.</p>
+      <LegalSection title="4. Người nhà, người được đăng giúp, người đặt hàng">
+        <p>
+          <b>Nhà mình:</b> người bạn mời vào xem được thửa ruộng và chi phí của bạn. Họ chỉ sửa được khi bạn cho phép. Hai bên gỡ nhau ra lúc nào cũng được.
+        </p>
+        <p>
+          <b>Đăng giúp:</b> người đăng phải hỏi ý trước khi ghi tên, số điện thoại của người được giúp. Tên và số đó sẽ hiện trên tin. Người được giúp muốn gỡ thì báo người đăng hoặc liên hệ theo mục 1.
+        </p>
+        <p>
+          <b>Trang đặt hàng:</b> ai có đường dẫn đều xem được, không cần tài khoản. Trang hiện tên người bán, tên nhà vườn, xã, mặt hàng, giá và hành trình của thửa ruộng. Tên và số điện thoại người đặt chỉ chủ trang và nhà vườn thấy, để giao hàng và thu tiền.
+        </p>
+      </LegalSection>
 
-      <h2 className="mt-2 text-xl font-bold">Quyền của bạn</h2>
-      <ul className="list-disc pl-5">
-        <li>Xem và sửa thông tin trong mục <b>Hồ sơ</b>.</li>
-        <li>Tắt thông báo, bỏ vị trí bất cứ lúc nào.</li>
-        <li>
-          <b>Xoá tài khoản</b> ở cuối trang Hồ sơ: xoá vĩnh viễn, không khôi phục được.
-        </li>
-        <li>Rút lại sự đồng ý, hỏi về dữ liệu của mình, hoặc khiếu nại: liên hệ {OPERATOR.contact}.</li>
-      </ul>
+      <LegalSection title="5. Xì Xào nhờ ai xử lý thông tin">
+        <ul className="flex flex-col gap-2">
+          {PROCESSORS.map(([who, what, gets]) => (
+            <li key={who} className="rounded-2xl bg-stone-50 p-3">
+              <b className="block">{who}</b>
+              {what}
+              <span className="mt-1 block text-stone-700"><b>Nhận:</b> {gets}.</span>
+            </li>
+          ))}
+        </ul>
+        <p>
+          Một số bên ở ngoài Việt Nam, nên thông tin của bạn được chuyển và lưu ở nước ngoài cho các việc trên. Khi bạn bấm Chỉ đường hoặc Zalo, Google Maps hoặc Zalo xử lý thông tin theo chính sách của họ.
+        </p>
+        <p>
+          Xì Xào không bán thông tin của bạn và không dùng để chạy quảng cáo. Xì Xào chỉ đưa thông tin cho cơ quan nhà nước khi pháp luật yêu cầu.
+        </p>
+      </LegalSection>
 
-      <p className="mt-4">
+      <LegalSection title="6. Lưu trên máy của bạn">
+        <p>
+          Xì Xào lưu cookie để giữ đăng nhập và nhớ lời mời vào Nhà mình, và lưu cỡ chữ bạn chọn. Xì Xào không dùng cookie quảng cáo.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="7. Giữ trong bao lâu">
+        <LegalList
+          items={[
+            "Thông tin được giữ khi bạn còn dùng tài khoản. Nhật ký lỗi tự xoá sau 60 ngày.",
+            "Khi bạn xoá tài khoản, hồ sơ, tin đăng, thửa ruộng, thu chi, bình luận và ảnh của bạn bị xoá, không khôi phục được.",
+            "Câu hỏi đã giải quyết trong Sổ tay nhà nông vẫn được giữ, nhưng không còn gắn với tài khoản của bạn. Muốn xoá luôn phần này thì liên hệ theo mục 1.",
+            "Tên hoặc số điện thoại của bạn do người khác tự ghi trong sổ của họ có thể vẫn còn. Bạn liên hệ để được giúp gỡ.",
+          ]}
+        />
+      </LegalSection>
+
+      <LegalSection title="8. Quyền của bạn">
+        <p>
+          Bạn được biết, xem, sửa, xoá thông tin của mình, rút lại sự đồng ý, yêu cầu hạn chế hoặc phản đối việc xử lý, khiếu nại, khởi kiện và đòi bồi thường theo pháp luật.
+        </p>
+        <p>
+          Bạn tự sửa thông tin hoặc xoá tài khoản trong mục <b>Hồ sơ</b>. Việc khác thì liên hệ theo mục 1. Xì Xào trả lời trong 2 ngày làm việc và làm xong trong thời hạn sau:
+        </p>
+        <ul className="flex flex-col gap-2">
+          {DEADLINES.map(([what, days]) => (
+            <li key={what} className="flex justify-between gap-3 rounded-2xl bg-stone-50 p-3">
+              <span>{what}</span>
+              <b className="shrink-0">{days}</b>
+            </li>
+          ))}
+        </ul>
+        <p>
+          Nếu cần thêm thời gian, Xì Xào sẽ báo bạn lý do. Rút lại đồng ý không làm mất hiệu lực của những việc đã xử lý trước đó.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="9. Giữ an toàn và khi có sự cố">
+        <p>
+          Thông tin được mã hoá trên đường truyền. Thửa ruộng, thu chi, đề nghị giá chỉ người ghi ở mục 2 mới xem được. Không hệ thống nào an toàn tuyệt đối. Nếu lộ thông tin vị trí của bạn, Xì Xào báo cho bạn và cơ quan chức năng trong 72 giờ từ lúc phát hiện, kèm cách phòng tránh.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="10. Trẻ em">
+        <p>
+          Xì Xào dành cho người từ đủ 18 tuổi. Nếu biết tài khoản là của người chưa đủ tuổi, Xì Xào sẽ khoá và xoá thông tin. Đừng đăng ảnh rõ mặt trẻ em khi chưa có cha mẹ đồng ý.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="11. Khi chính sách thay đổi">
+        <p>
+          Có thay đổi quan trọng, Xì Xào đổi số phiên bản ở đầu trang này và hỏi lại bạn ở lần đăng nhập sau.
+        </p>
+      </LegalSection>
+
+      <p className="text-stone-600">
         Xem thêm <Link href="/dieu-khoan" className="text-brand underline">Điều khoản sử dụng</Link>.
       </p>
     </article>
