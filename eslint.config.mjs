@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Bộ đọc chữ chép từ node_modules lúc build
+    "public/doc-chu/**",
   ]),
 ]);
 
