@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -136,14 +137,14 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href="/ruong-cua-toi" className="back text-green-800 underline">← Ruộng của tôi</Link>
+        <Link href="/ruong-cua-toi" className="back"><Ico e="←" /> Ruộng của tôi</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">
-          {crop?.icon} {plot.name}
+          <Ico e={crop?.icon} /> {plot.name}
         </h1>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <p className="text-stone-600">
             {crop.label}
-            {formatArea(plot) ? ` · ${formatArea(plot)}` : ""}
+            {formatArea(plot) ? `, ${formatArea(plot)}` : ""}
           </p>
           {(
             <TileSheet variant="chip" icon="🌱" label={variety ? "Giống" : "Ghi giống"} value={variety?.name} sub="" title="Giống đang trồng" defaultOpen={mo === "giong"}>
@@ -156,7 +157,7 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
             <div className="h-full rounded-full bg-green-600" style={{ width: `${growing ? plotProgress(plot) : 100}%` }} />
           </div>
           <p className="shrink-0 font-semibold text-green-800">
-            🧺 {growing ? relativeDay(plot.harvest_date) : "Đã thu hoạch"}
+            <Ico e="🧺" /> {growing ? relativeDay(plot.harvest_date) : "Đã thu hoạch"}
           </p>
         </div>
       </div>
@@ -164,11 +165,11 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
       {market && <MarketPulse {...market} />}
 
       {growing && (
-        <form action={setShareHarvest} className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm" data-testid="share-harvest">
+        <form action={setShareHarvest} className="flex flex-col gap-3 rounded-2xl bg-white p-4 border border-stone-200" data-testid="share-harvest">
           <input type="hidden" name="id" value={plot.id} />
           <input type="hidden" name="on" value={plot.share_harvest ? "0" : "1"} />
           <p>
-            <b className="text-lg">{plot.share_harvest ? "🛻 Thương lái đang thấy ngày thu" : "🛻 Cho thương lái thấy ngày thu?"}</b>
+            <b className="text-lg">{plot.share_harvest ? <><Ico e="🛻" /> Thương lái đang thấy ngày thu</> : <><Ico e="🛻" /> Cho thương lái thấy ngày thu?</>}</b>
             <span className="mt-1 block text-stone-600">
               {plot.share_harvest
                 ? "Họ thấy tên bạn, xã, ngày thu dự kiến và sản lượng ước để gọi hỏi giữ hàng. Không thấy vị trí ruộng."
@@ -180,7 +181,7 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
       )}
 
       {growing && (
-        <section className="rounded-3xl bg-white p-4 shadow-sm ring-2 ring-green-700/20">
+        <section className="rounded-3xl bg-white p-4 border border-stone-200 ring-2 ring-green-700/20">
           <p className="font-semibold text-stone-600">Việc tiếp theo</p>
           {next ? (
             <>
@@ -189,7 +190,7 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
                 <div className="min-w-0 flex-1">
                   <p className="text-xl font-bold leading-tight">{next.title}</p>
                   <p className={next.late ? "font-semibold text-red-700" : next.soon ? "font-semibold text-amber-700" : "text-stone-600"}>
-                    {next.relLabel} · {next.dateLabel}
+                    {next.relLabel}, {next.dateLabel}
                   </p>
                 </div>
               </div>
@@ -198,16 +199,16 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
                   href={`/dang-viec?${new URLSearchParams({ thua: plot.id, viec: next.key }).toString()}`}
                   className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-amber-100 px-3 text-lg font-bold text-amber-900"
                 >
-                  👥 Thuê người
+                  <Ico e="👥" /> Thuê người
                 </Link>
                 <a href="#tien-do" className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-stone-100 px-3 text-lg font-bold">
-                  📋 Còn {todo.length} việc
+                  <Ico e="📋" /> Còn {todo.length} việc
                 </a>
               </div>
               {nextTask?.workers && nextTask.workers > 1 && <p className="mt-2 text-stone-600">Việc này thường cần khoảng {nextTask.workers} người.</p>}
             </>
           ) : (
-            <p className="mt-1 text-xl font-bold">🎉 Đã làm hết việc trong kế hoạch</p>
+            <p className="mt-1 text-xl font-bold"><Ico e="🎉" /> Đã làm hết việc trong kế hoạch</p>
           )}
         </section>
       )}
@@ -215,16 +216,16 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
       <StageProgress plotId={plot.id} rows={rows} editable={growing} pests={stagePests} cropLabel={crop.label.toLowerCase()} />
       <div className="-mt-2 flex flex-wrap justify-center gap-x-5">
         {custom && growing && (
-          <Link href={`/ruong-cua-toi/${plot.id}/sua-viec`} className="py-2 font-semibold text-green-800 underline">✏️ Sửa việc: bỏ, thêm, chỉnh số người</Link>
+          <Link href={`/ruong-cua-toi/${plot.id}/sua-viec`} className="py-2 font-semibold text-green-800 underline"><Ico e="✏" /> Sửa việc: bỏ, thêm, chỉnh số người</Link>
         )}
         {!custom && (
-          <Link href={`/so-tay/${crop.value}`} className="py-2 text-green-800 underline">📖 Cách trồng, bón phân {crop.label.toLowerCase()}</Link>
+          <Link href={`/so-tay/${crop.value}`} className="py-2 text-green-800 underline"><Ico e="📖" /> Cách trồng, bón phân {crop.label.toLowerCase()}</Link>
         )}
       </div>
 
       {!market && (
         <Link href={`/cho/ban?thua=${plot.id}`} className="btn-soft">
-          🧺 Đăng bán nông sản thửa này
+          <Ico e="🧺" /> Đăng bán nông sản thửa này
         </Link>
       )}
 
@@ -242,16 +243,16 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
           defaultOpen={mo === "thu" || mo === "chi" || mo === "loi"}
         >
           <section className="rounded-2xl bg-white p-4 text-lg" data-testid="plot-money">
-            <p className="flex justify-between"><span>💰 Thu dự kiến</span><b>{revenue != null ? formatMoneyShort(revenue) : "chưa có giá"}</b></p>
-            <p className="flex justify-between"><span>🧾 Tiền mặt đã chi</span><b>− {formatMoneyShort(spent.cash)}</b></p>
+            <p className="flex justify-between"><span><Ico e="💰" /> Thu dự kiến</span><b>{revenue != null ? formatMoneyShort(revenue) : "chưa có giá"}</b></p>
+            <p className="flex justify-between"><span><Ico e="🧾" /> Tiền mặt đã chi</span><b>− {formatMoneyShort(spent.cash)}</b></p>
             <hr className="my-2" />
             <p className="flex justify-between text-2xl"><span>{profit != null && profit < 0 ? "Lỗ" : "Lời"}</span><b className={profit != null && profit < 0 ? "text-red-700" : "text-green-800"}>{profit != null ? formatMoneyShort(Math.abs(profit)) : "—"}</b></p>
             {spent.family > 0 && revenue != null && (
               <p className="mt-2 text-stone-700">Nếu tính cả công nhà ({formatMoneyShort(spent.family)}): {revenue - spent.all >= 0 ? "lời" : "lỗ"} {formatMoneyShort(Math.abs(revenue - spent.all))}</p>
             )}
-            {revenue == null && <p className="mt-2 text-stone-600">Nhập giá bán ở mục 💰 Thu bên dưới để tính lời lỗ.</p>}
+            {revenue == null && <p className="mt-2 text-stone-600">Nhập giá bán ở mục <Ico e="💰" /> Thu bên dưới để tính lời lỗ.</p>}
           </section>
-          <h3 className="mt-2 text-xl font-bold">💰 Thu</h3>
+          <h3 className="mt-2 text-xl font-bold"><Ico e="💰" /> Thu</h3>
           <PriceCard
             id={plot.id}
             cropLabel={crop.label}
@@ -262,7 +263,7 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
             refPrice={ref}
             cropKey={plot.crop}
           />
-          <h3 className="mt-2 text-xl font-bold">🧾 Chi</h3>
+          <h3 className="mt-2 text-xl font-bold"><Ico e="🧾" /> Chi</h3>
           <CostCard
             plotId={plot.id}
             costs={costs}
@@ -274,18 +275,18 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
         {growing && crop && (
           <TileSheet icon="🐛" label="Sâu bệnh" value={nearby.length ? "🚨 Gần bạn" : pests.length ? `${pests.length} cần để ý` : "Xem"} tone={nearby.length ? "bg-red-50" : "bg-lime-50"} title="Sâu bệnh cần để ý lúc này" defaultOpen={mo === "sau"}>
             {aiEnabled() && (
-              <Link href={`/hoi-ai?cay=${crop.value}&thua=${plot.id}`} className="btn-primary text-center">📷 Chụp ảnh hỏi AI</Link>
+              <Link href={`/hoi-ai?cay=${crop.value}&thua=${plot.id}`} className="btn-primary text-center"><Ico e="📷" /> Chụp ảnh hỏi AI</Link>
             )}
             {nearby.length > 0 && (
               <section className="flex flex-col gap-2 rounded-2xl border-2 border-red-200 bg-white p-4" data-testid="pest-nearby">
-                <p className="font-bold text-red-800">🚨 Bà con gần bạn đang báo bị</p>
+                <p className="font-bold text-red-800"><Ico e="🚨" /> Bà con gần bạn đang báo bị</p>
                 {nearby.slice(0, 3).map((o) => (
                   <Link key={o.pest.key} href={o.latestHref} className="flex min-h-12 items-center justify-between gap-2 rounded-xl bg-red-50 px-3 text-lg">
                     <span className="font-semibold">{o.pest.name}</span>
                     <span className="shrink-0 text-red-800">{o.count} người báo ›</span>
                   </Link>
                 ))}
-                <p className="text-sm text-stone-600">Trong {OUTBREAK_DAYS} ngày qua, cách thửa này khoảng {OUTBREAK_KM} km. Thăm đồng xem có dấu hiệu không.</p>
+                <p className="text-sm text-stone-600">Trong {OUTBREAK_DAYS} ngày qua, cách thửa này khoảng {OUTBREAK_KM} cây số. Thăm đồng xem có dấu hiệu không.</p>
               </section>
             )}
             {pests.length ? (
@@ -297,7 +298,7 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
               <p className="rounded-2xl bg-white p-4">Giai đoạn này ít sâu bệnh. Vẫn nên thăm đồng mỗi tuần.</p>
             )}
             {custom ? (
-              <Link href="/so-tay" className="block py-2 text-center text-green-800 underline">📖 Mở Sổ tay nhà nông</Link>
+              <Link href="/so-tay" className="block py-2 text-center text-green-800 underline"><Ico e="📖" /> Mở Sổ tay nhà nông</Link>
             ) : (
             <Link href={`/so-tay/${crop.value}`} className="block py-2 text-center text-green-800 underline">Xem hết sâu bệnh {crop.label.toLowerCase()}</Link>
             )}
@@ -307,7 +308,7 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
           <TileSheet
             icon="💊"
             label="Thuốc, phân"
-            value={safe && growing ? (safe <= plot.harvest_date ? "✅ Đủ cách ly" : "⚠️ Chưa đủ") : inputs.length ? `${inputs.length} lần` : "Ghi"}
+            value={safe && growing ? (safe <= plot.harvest_date ? "✅ Đủ ngày" : "⚠️ Chưa đủ") : inputs.length ? `${inputs.length} lần` : "Ghi"}
             tone={safe && growing && safe > plot.harvest_date ? "bg-red-50" : "bg-sky-50"}
             title="Nhật ký thuốc, phân"
             defaultOpen={mo === "nhat-ky"}
@@ -324,11 +325,11 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
           <section className="rounded-2xl bg-white p-4">
             <p className="text-stone-600">
               {crop?.label}
-              {formatArea(plot) ? ` · ${formatArea(plot)}` : ""} · {crop?.startLabel} {formatDateVN(plot.start_date)}
+              {formatArea(plot) ? `, ${formatArea(plot)}` : ""}, {crop?.startLabel} {formatDateVN(plot.start_date)}
             </p>
             {growing && (
               <form action={updateHarvest} className="mt-3">
-                <label className="font-semibold" htmlFor="harvest_date">🧺 Ngày dự kiến thu hoạch</label>
+                <label className="font-semibold" htmlFor="harvest_date"><Ico e="🧺" /> Ngày dự kiến thu hoạch</label>
                 <div className="mt-1 flex gap-2">
                   <input type="hidden" name="id" value={plot.id} />
                   <input id="harvest_date" type="date" name="harvest_date" min={plot.start_date} defaultValue={plot.harvest_date} className="input min-w-0 flex-1" />
@@ -341,7 +342,7 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
           <form action={setPlotStatus}>
             <input type="hidden" name="id" value={plot.id} />
             <input type="hidden" name="status" value={growing ? "harvested" : "growing"} />
-            <button className="btn-primary">{growing ? "🧺 Đã thu hoạch xong" : "Mở lại mùa vụ"}</button>
+            <button className="btn-primary">{growing ? <><Ico e="🧺" /> Đã thu hoạch xong</> : "Mở lại mùa vụ"}</button>
           </form>
           <details className="text-center">
             <summary className="cursor-pointer py-3 text-red-700 underline">Xoá thửa này</summary>

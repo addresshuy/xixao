@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -21,10 +22,10 @@ async function AlertList() {
   return (
     <div className="flex flex-col gap-3">
       <Link href="/bao-nhanh/moi" className="flex min-h-16 items-center justify-center gap-2 rounded-2xl bg-red-700 px-3 text-lg font-bold text-white">
-        📣 Báo nhanh cho bà con
+        <Ico e="📣" /> Báo nhanh cho bà con
       </Link>
       <Link href="/bao-nhanh/do-man" className="flex min-h-12 items-center justify-between rounded-2xl bg-sky-50 px-4 font-semibold text-sky-900">
-        🌊 Độ mặn hôm nay quanh đây <span aria-hidden>›</span>
+        <Ico e="🌊" /> Độ mặn hôm nay quanh đây <span aria-hidden>›</span>
       </Link>
       {list.length === 0 ? (
         <p className="rounded-2xl bg-stone-50 p-4 text-lg text-stone-700">Quanh đây đang yên. Có chuyện gì thì báo cho bà con biết nhé.</p>
@@ -38,7 +39,7 @@ async function AlertList() {
         </ul>
       )}
       <p className="rounded-2xl bg-stone-50 p-3 text-sm text-stone-600">
-        Tin mới hiện cho bà con trong {ALERT_NEAR_KM} km. Đủ 3 nhà xác nhận thì app báo cho cả vùng {ALERT_WIDE_KM} km. Tin tự hết sau {ALERT_HOURS} giờ.
+        Tin mới hiện cho bà con trong {ALERT_NEAR_KM} cây số. Đủ 3 nhà xác nhận thì app báo cho cả vùng {ALERT_WIDE_KM} cây số. Tin tự hết sau {ALERT_HOURS / 24} ngày, tin mực nước hết sau 1 ngày.
       </p>
     </div>
   );
@@ -48,7 +49,7 @@ export default function AlertsPage() {
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href="/trang-chu" className="back text-brand underline">← Trang chủ</Link>
+        <Link href="/trang-chu" className="back"><Ico e="←" /> Tin xóm</Link>
         <h1 className="mt-2 text-3xl font-extrabold text-brand">Báo nhanh quanh xóm</h1>
       </div>
       <Suspense fallback={<Loading />}>

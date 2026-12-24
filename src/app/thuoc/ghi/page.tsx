@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -30,7 +31,7 @@ async function Content({ searchParams }: { searchParams: Promise<Sp> }) {
     return (
       <div className="flex flex-col gap-3 rounded-2xl bg-white p-4">
         <p className="text-lg">Bạn chưa có thửa nào đang trồng. Thêm thửa trước rồi ghi lần phun, bón nhé.</p>
-        <Link href="/ruong-cua-toi/them" className="btn-primary">➕ Thêm thửa</Link>
+        <Link href="/ruong-cua-toi/them" className="btn-primary"><Ico e="➕" /> Thêm thửa</Link>
       </div>
     );
   const plots: LogPlot[] = rows.map((r) => ({
@@ -60,9 +61,9 @@ export default function LogPage({ searchParams }: PageProps<"/thuoc/ghi">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href="/thuoc" className="back text-green-800 underline">← Thuốc & phân</Link>
-        <h1 className="mt-1 text-3xl font-bold text-brand">📝 Ghi lần phun, bón</h1>
-        <p className="text-stone-600">Ghi lại để biết ngày hết cách ly, tính tiền vào Chi, và cho người mua thấy mình làm minh bạch.</p>
+        <Link href="/thuoc" className="back"><Ico e="←" /> Thuốc & phân</Link>
+        <h1 className="mt-1 text-3xl font-bold text-brand"><Ico e="📝" /> Ghi lần phun, bón</h1>
+        <p className="text-stone-600">Ghi lại để biết ngày được thu hoạch, tính tiền vào Chi, và cho người mua thấy mình làm minh bạch.</p>
       </div>
       <Suspense fallback={<Loading />}>
         <Content searchParams={searchParams as Promise<Sp>} />

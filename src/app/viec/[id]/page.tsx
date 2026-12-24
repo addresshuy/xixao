@@ -1,10 +1,10 @@
+import { Ico } from "@/components/ico";
 import { contactPhone } from "@/lib/help";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
-import { ApplyButton } from "@/components/apply-button";
-import { ContactButtons } from "@/components/contact-buttons";
+import { JobContact } from "@/components/job-contact";
 import { JOB_COLUMNS, JobCard, type Job } from "@/components/job-card";
 import { Loading } from "@/components/loading";
 import { ReportButton } from "@/components/report-button";
@@ -12,7 +12,7 @@ import { formatDistance, rankByProximity } from "@/lib/geo";
 import { activeMood } from "@/lib/moods";
 import { formatRating } from "@/lib/specialties";
 import { getCurrentProfile } from "@/lib/supabase/server";
-import { canApply, mineHrefFor } from "@/lib/xom";
+import { loadMyCalls, loadSpots } from "@/lib/lich";
 
 type DetailJob = Job & {
   owner_id: string;
@@ -27,7 +27,7 @@ type DetailJob = Job & {
   } | null;
 };
 
-/** Trang chi tiết một tin việc: đủ thông tin, gọi / Zalo, nhận việc, báo cáo. */
+/** Trang chi tiết một tin việc: đủ thông tin, gọi / Zalo, báo tin xấu. */
 async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
@@ -46,17 +46,18 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
 
   const { data: app } = await supabase
     .from("applications")
-    .select("status")
+    .select("status, worker_booked_at")
     .eq("job_id", job.id)
     .eq("worker_id", userId)
     .maybeSingle();
+  const [spots, calls] = await Promise.all([loadSpots(supabase, [job.id]), loadMyCalls(supabase, userId)]);
   const [ranked] = profile ? rankByProximity(profile, [{ ...job, lat: job.lat ?? null, lng: job.lng ?? null }]) : [];
   const distance = ranked ? formatDistance(ranked.km, ranked.sameCommune) : null;
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href="/trang-chu" className="text-brand underline">
-        ← Danh sách việc
+      <Link href="/trang-chu" className="back">
+        <Ico e="←" /> Tin quanh xóm
       </Link>
       <JobCard
         job={job}
@@ -66,13 +67,17 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
         ownerName={job.owner?.full_name}
         ownerRating={formatRating(job.owner?.rating_avg, job.owner?.rating_count)}
         ownerMood={activeMood(job.owner)}
+        spotsLeft={spots.get(job.id)}
       >
-        {job.status === "open" && canApply(profile?.role, job.pay_kind) && (
-          <div className="flex w-full">
-            <ApplyButton jobId={job.id} status={app?.status ?? null} clash={null} mineHref={mineHrefFor(profile?.role)} />
-          </div>
-        )}
-        <ContactButtons toId={job.owner_id} phone={contactPhone(job.for_phone, job.owner?.phone)} jobId={job.id} zalo />
+        <JobContact
+          jobId={job.id}
+          toId={job.owner_id}
+          phone={contactPhone(job.for_phone, job.owner?.phone)}
+          ownerName={job.for_name ?? job.owner?.full_name}
+          mine={app ? { status: app.status, booked: !!app.worker_booked_at } : null}
+          clash={calls.clash(job)}
+          note
+        />
       </JobCard>
       <ReportButton jobId={job.id} profileId={job.owner_id} what="tin này" />
     </div>

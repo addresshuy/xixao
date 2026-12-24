@@ -9,6 +9,20 @@
   --color-brand: #007e2f;
   --color-brand-dark: #00561f;
   --color-mint: #dff1e6;
+
+  /* Chữ cho nông dân: nhỏ nhất 16, chữ thường 18, nút 20, tiêu đề mục 22, tiêu đề trang và giá tiền 28 (cỡ "vừa") */
+  --text-xs: 0.875rem; /* chỉ dùng cho số trong chấm đỏ */
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 1.75rem;
+  --text-4xl: 2.125rem;
+
+  /* Chữ phụ đậm hơn mặc định để đọc được ngoài nắng */
+  --color-stone-500: #57534e;
+  --color-stone-600: #44403c;
 }
 
 /*
@@ -28,25 +42,32 @@ html[data-fs="rat_to"] {
 
 body {
   font-family: var(--font-be-vietnam), system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.5;
 }
 
 .btn-primary {
-  @apply flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-lg font-bold text-white shadow-sm active:bg-brand-dark disabled:opacity-50;
+  @apply flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3 text-lg leading-tight font-bold text-white active:bg-brand-dark disabled:opacity-50;
 }
 
 .btn-soft {
-  @apply flex min-h-13 items-center justify-center gap-2 rounded-full bg-mint px-5 py-3 text-lg font-bold text-brand-dark active:bg-green-200 disabled:opacity-50;
+  @apply flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-mint px-4 py-3 text-lg leading-tight font-bold text-brand-dark active:bg-green-200 disabled:opacity-50;
+}
+
+/* Nút phụ viền mỏng: việc ít quan trọng hơn nút xanh */
+.btn-line {
+  @apply flex min-h-13 items-center justify-center gap-2 rounded-2xl border border-stone-300 bg-white px-4 py-3 text-lg leading-tight font-bold text-brand-dark active:bg-stone-50 disabled:opacity-50;
 }
 
 .card {
-  @apply rounded-3xl border border-stone-200/80 bg-white p-4;
+  @apply rounded-3xl border border-stone-200 bg-white p-4;
 }
 
 .chip {
   @apply flex min-h-13 shrink-0 items-center gap-2 rounded-full bg-mint py-1.5 pr-4 pl-1.5 font-semibold text-stone-900 active:scale-95;
 }
 .chip-icon {
-  @apply flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl leading-none;
+  @apply flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl leading-none text-brand;
 }
 
 .tag {
@@ -54,12 +75,12 @@ body {
 }
 
 .input {
-  @apply w-full rounded-2xl border-2 border-stone-300 bg-white px-4 py-3 text-lg outline-none focus:border-brand;
+  @apply w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 text-lg outline-none focus:border-brand;
 }
 
 /* Link quay lại (← …): vùng bấm cao 44px cho ngón tay cô chú, chữ không nhỏ hơn. */
 .back {
-  @apply inline-flex min-h-11 items-center self-start pr-3;
+  @apply inline-flex min-h-12 items-center gap-1.5 self-start rounded-2xl bg-stone-100 py-2 pr-4 pl-3 leading-tight font-semibold text-stone-900;
 }
 
 .label {

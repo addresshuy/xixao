@@ -38,15 +38,17 @@ export async function postAlert(_prev: AlertState, formData: FormData): Promise<
   if (!alertKind(kind)) return { error: "Bạn chọn chuyện gì đang xảy ra nhé." };
   const body = text(formData.get("body"), 300);
   const measure = kind === "man" ? measureOf(formData.get("measure")) : null;
-  if (Number.isNaN(measure)) return { error: "Độ mặn chưa đúng. Ví dụ gõ 2,5 là 2,5‰." };
+  if (Number.isNaN(measure)) return { error: "Độ mặn chưa đúng. Ví dụ gõ 2,5 là 2,5 phần ngàn." };
+  const trend = kind === "nuoc" && ["len", "xuong"].includes(String(formData.get("trend"))) ? String(formData.get("trend")) : null;
+  if (kind === "nuoc" && !trend) return { error: "Bạn chọn nước lên hay nước xuống nhé." };
   const cropRaw = String(formData.get("crop") ?? "");
   const crop = kind === "sau" ? (findCrop(cropRaw) ? cropRaw : null) : kind === "gia" ? (priceCrop(cropRaw) ? cropRaw : null) : null;
   const pestRaw = String(formData.get("pest_key") ?? "");
   const pest = kind === "sau" && crop && findPest(crop, pestRaw) ? pestRaw : null;
   const priceRaw = kind === "gia" ? parsePriceInput(String(formData.get("price") ?? "")) : null;
-  if (priceRaw === "invalid") return { error: "Giá chưa đúng. Gõ 4 là 4.000đ/ký." };
+  if (priceRaw === "invalid") return { error: "Giá chưa đúng. Gõ 4 là 4.000đ một ký." };
   const price = typeof priceRaw === "number" && priceRaw >= 100 ? priceRaw : null;
-  if (!body && measure == null && !pest && !price) return { error: "Bạn nói hoặc gõ một câu cho bà con biết chuyện gì nhé." };
+  if (!body && !trend && measure == null && !pest && !price) return { error: "Bạn nói hoặc gõ một câu cho bà con biết chuyện gì nhé." };
 
   let photo: string | null = null;
   const f = formData.get("photo");
@@ -64,6 +66,7 @@ export async function postAlert(_prev: AlertState, formData: FormData): Promise<
     p_crop: crop,
     p_pest: pest,
     p_price: price,
+    p_trend: trend,
   });
   const res = data as { id?: string; merged?: boolean; error?: string } | null;
   if (error || !res?.id) return { error: ALERT_ERRORS[res?.error ?? ""] ?? "Chưa gửi được, bạn thử lại nhé." };
@@ -79,7 +82,7 @@ export async function voteAlert(_prev: AlertState, formData: FormData): Promise<
   const id = String(formData.get("id") ?? "");
   if (!/^[0-9a-f-]{36}$/.test(id)) return { error: ALERT_ERRORS.bad };
   const measure = measureOf(formData.get("measure"));
-  if (Number.isNaN(measure)) return { error: "Độ mặn chưa đúng. Ví dụ gõ 2,5 là 2,5‰." };
+  if (Number.isNaN(measure)) return { error: "Độ mặn chưa đúng. Ví dụ gõ 2,5 là 2,5 phần ngàn." };
   const { data, error } = await supabase.rpc("vote_alert", { p_id: id, p_yes: formData.get("yes") === "1", p_measure: measure });
   if (error) return { error: "Chưa gửi được, bạn thử lại nhé." };
   if (data !== "ok") return { error: ALERT_ERRORS[data as string] ?? "Chưa gửi được, bạn thử lại nhé." };

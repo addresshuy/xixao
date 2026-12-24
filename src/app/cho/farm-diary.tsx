@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import Link from "next/link";
 import { formatDateVN } from "@/lib/constants";
 import { findPest } from "@/lib/pests";
@@ -15,34 +16,34 @@ export function FarmDiary({ diary, crop, readyFrom, mine, plotId }: { diary: Dia
   if (!diary.logs.length)
     return mine && plotId ? (
       <Link href={`/ruong-cua-toi/${plotId}?mo=nhat-ky`} className="flex items-center gap-3 rounded-2xl bg-sky-50 p-4" data-testid="diary-empty">
-        <span className="text-3xl" aria-hidden>📝</span>
+        <span className="text-3xl" aria-hidden><Ico e="📝" /></span>
         <span>
           <b className="block text-lg">Ghi lần phun, bón để người mua tin hơn</b>
-          <span className="text-stone-700">Người mua sẽ thấy thuốc đã dùng và đã qua ngày cách ly chưa.</span>
+          <span className="text-stone-700">Người mua sẽ thấy thuốc đã dùng và đã qua ngày ngưng thuốc chưa.</span>
         </span>
       </Link>
     ) : null;
   const safe = safeFrom(diary.logs);
   const ok = !safe || safe <= readyFrom;
   return (
-    <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm" data-testid="farm-diary">
-      <h2 className="text-xl font-bold">📝 Nhật ký thuốc, phân</h2>
+    <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 border border-stone-200" data-testid="farm-diary">
+      <h2 className="text-xl font-bold"><Ico e="📝" /> Nhật ký thuốc, phân</h2>
       {safe && (
         <p className={`text-lg font-bold ${ok ? "text-green-800" : "text-red-800"}`} data-testid="diary-phi">
-          {ok ? `✅ Đủ ngày cách ly khi bán (an toàn từ ${formatDateVN(safe)})` : `⚠️ An toàn từ ${formatDateVN(safe)}, sau ngày bán. Hỏi lại chủ ruộng.`}
+          {ok ? <><Ico e="✅" /> Đã ngưng thuốc đủ ngày khi bán (an toàn từ {formatDateVN(safe)})</> : <><Ico e="⚠" /> An toàn từ {formatDateVN(safe)}, sau ngày bán. Hỏi lại chủ ruộng.</>}
         </p>
       )}
       <ol className="flex flex-col gap-2 border-l-2 border-stone-200 pl-3">
-        <li className="flex gap-3"><b className="w-14 shrink-0">{diary.start_date.slice(8, 10)}/{diary.start_date.slice(5, 7)}</b><span>🌱 Xuống giống</span></li>
+        <li className="flex gap-3"><b className="w-14 shrink-0">{diary.start_date.slice(8, 10)}/{diary.start_date.slice(5, 7)}</b><span><Ico e="🌱" /> Xuống giống</span></li>
         {diary.logs.map((l, i) => (
           <li key={i} className="flex gap-3">
             <b className="w-14 shrink-0">{l.used_on.slice(8, 10)}/{l.used_on.slice(5, 7)}</b>
             <span>
-              {l.kind === "thuoc" ? "💧 Phun" : "🧪 Bón"} {l.item_label}
+              {l.kind === "thuoc" ? <><Ico e="💧" /> Phun</> : <><Ico e="🧪" /> Bón</>} {l.item_label},
               <span className="text-stone-600">
-                {" "}· {numVN(Number(l.qty))} {l.unit}
-                {l.pest_key ? ` · trị ${findPest(crop, l.pest_key)?.name.toLowerCase() ?? ""}` : ""}
-                {l.kind === "thuoc" ? ` · cách ly ${l.phi_days} ngày` : ""}
+                {" "}{numVN(Number(l.qty))} {l.unit}
+                {l.pest_key ? `, trị ${findPest(crop, l.pest_key)?.name.toLowerCase() ?? ""}` : ""}
+                {l.kind === "thuoc" ? `, ngưng ${l.phi_days} ngày` : ""}
               </span>
             </span>
           </li>

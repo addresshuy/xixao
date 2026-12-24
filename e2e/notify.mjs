@@ -13,6 +13,8 @@ const b = await chromium.launch({ executablePath: process.env.CHROME_PATH, args:
 const errs = [];
 async function session(phone) {
   const c = await b.newContext({ ...devices["Pixel 7"] }); c.setDefaultTimeout(10000);
+  // Chrome không đầu treo hộp thoại "mở ứng dụng gọi": chặn việc mở trình gọi, nút Gọi vẫn chạy như thường
+  await c.addInitScript(() => addEventListener("click", (e) => e.target.closest?.("a[href^='tel:'], a[href*='zalo.me']") && e.preventDefault()));
   await c.route(/api\.open-meteo\.com/, (r) => r.abort());
   const p = await c.newPage(); p.on("pageerror", (e) => errs.push(e.message));
   await p.goto(BASE + "/dang-nhap");
@@ -47,11 +49,12 @@ fs.writeFileSync("/tmp/pushmock/log.jsonl", "");
 
 // 1. Chủ ruộng đăng tin hái rau → người làm gần, đúng việc nhận thông báo
 const f = await session("0912345678"); cur = f;
-ok("Nhắc bật thông báo ở trang chủ", await seen(f.getByRole("button", { name: "🔔 Bật thông báo" })));
+ok("Nhắc bật thông báo ở trang chủ", await seen(f.getByRole("button", { name: "Bật thông báo" })));
 await f.goto(BASE + "/dang-viec");
 await f.getByText("Hái rau").first().click();
 await f.locator("#wage_amount:visible").fill("300");
 await f.fill("textarea[name=note]", "test-notify hái rau muống");
+await f.getByRole("button", { name: "Xem lại rồi đăng" }).click();
 await f.getByRole("button", { name: "Đăng việc" }).click();
 await f.waitForURL("**/viec-cua-toi?moi=1");
 const J = sql(`select id from jobs where note like 'test-notify%'`);
@@ -67,31 +70,32 @@ const w = await session("0987654321"); cur = w;
 ok("Chuông có số chưa đọc", await seen(w.getByRole("link", { name: /Thông báo, 1 chưa đọc/ })));
 await w.getByRole("link", { name: /Thông báo, 1 chưa đọc/ }).click();
 await w.waitForURL("**/thong-bao");
-ok("Trang thông báo", await seen(w.getByText(/🆕 Việc mới gần bạn: Hái rau ngày .* ở Tân Phú/)));
+ok("Trang thông báo", await seen(w.getByText(/Việc mới gần bạn: Hái rau ngày .* ở Tân Phú/)));
 ok("Cài đặt bán kính", await seen(w.getByText("Báo khi có việc mới đúng việc tôi làm")));
 await w.screenshot({ path: SHOT + "45-thong-bao.png", fullPage: true });
-await w.getByText(/🆕 Việc mới gần bạn/).click();
+await w.getByText(/Việc mới gần bạn/).click();
 await w.waitForURL(/\/viec\//); // mở thẳng trang chi tiết tin
 ok("Chạm thông báo mở đúng trang + đã đọc", sql(`select count(*) from notifications where user_id='${wid}' and read_at is null`) === "0");
-await w.locator("article").filter({ hasText: "test-notify" }).getByRole("button", { name: "🙋 Nhận việc" }).click();
-await w.locator("article").filter({ hasText: "test-notify" }).getByText("Đã nhận · đang chờ").waitFor();
-ok("Chủ ruộng được báo có người nhận", sql(`select title from notifications where user_id='${fid}' and kind='applied'`) === "🙋 Anh Bảy muốn nhận việc");
+await w.locator("article").filter({ hasText: "test-notify" }).getByRole("link", { name: "Gọi", exact: true }).click();
+await w.locator("article").filter({ hasText: "test-notify" }).getByRole("button", { name: "Chưa chốt" }).click();
+ok("Chủ ruộng được báo có người gọi", sql(`select title from notifications where user_id='${fid}' and dedupe like 'call:%'`).includes("Anh Bảy"));
 ok("Đẩy tới điện thoại chủ ruộng", await waitPush("/f1"));
 
 // 3. Chủ ruộng chọn → người làm được báo; đủ người → người chờ khác được báo
 sql(`insert into applications (job_id, worker_id) values ('${J}', '${nid}')`);
 cur = f;
 await f.goto(BASE + "/viec-cua-toi");
-await f.locator('article[aria-label="Anh Bảy"]').first().getByRole("button", { name: "✅ Chọn người này" }).click();
+await f.locator('article[aria-label="Anh Bảy"]').first().getByRole("button", { name: "Đã hẹn người này" }).click();
 await f.waitForTimeout(1200);
-ok("Người làm được báo được chọn", sql(`select title from notifications where user_id='${wid}' and kind='chosen'`) === "🎉 Chú Tư đã chọn bạn!");
+ok("Người làm được báo được chọn", sql(`select title from notifications where user_id='${wid}' and kind='chosen'`) === "🎉 Chú Tư hẹn bạn làm");
 ok("Người chờ khác được báo đủ người", sql(`select count(*) from notifications where user_id='${nid}' and kind='filled'`) === "1");
 ok("Đẩy 'được chọn' ưu tiên cao", await waitPush("/w1", 2) && pushes().filter((p) => p.path === "/w1")[1]?.urgency === "high");
 
 // 4. Người làm rút → chủ ruộng được báo
 cur = w;
-await w.goto(BASE + "/viec-toi-nhan");
-await w.getByRole("button", { name: /Không đi được nữa/ }).click();
+await w.goto(BASE + `/lich-lam?ngay=${sql(`select work_date from jobs where id='${J}'`)}`);
+await w.getByText("Không đi được nữa").first().click();
+await w.getByRole("button", { name: "Báo tôi không đi được" }).first().click();
 await w.waitForTimeout(1200);
 ok("Chủ ruộng được báo người rút", sql(`select count(*) from notifications where user_id='${fid}' and kind='withdrawn'`) === "1");
 

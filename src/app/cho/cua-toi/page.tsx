@@ -1,3 +1,4 @@
+import { Ico, Txt } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -65,10 +66,10 @@ async function MyMarketContent() {
       </div>
     ) : (
     <section className="rounded-2xl bg-amber-50 p-4" data-testid="market-money">
-      <p className="text-amber-900">{role === "buyer" ? "🧾 Chi mua hàng" : "💰 Thu bán hàng"} tháng {Number(month.slice(5))}</p>
+      <p className="text-amber-900">{role === "buyer" ? <><Ico e="🧾" /> Chi mua hàng</> : <><Ico e="💰" /> Thu bán hàng</>} tháng {Number(month.slice(5))}</p>
       <p className="text-3xl font-bold text-amber-800">{formatMoneyShort(dealSum)}</p>
       <p className="text-stone-700">
-        {deals.length} đơn đã chốt{doneSum ? ` · đã giao xong ${formatMoneyShort(doneSum)}` : ""}
+        {deals.length} đơn đã chốt{doneSum ? `, đã giao xong ${formatMoneyShort(doneSum)}` : ""}
       </p>
     </section>
     );
@@ -79,12 +80,12 @@ async function MyMarketContent() {
     const list = (data ?? []) as unknown as Listing[];
     mine = (
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-bold">🧺 Hàng tôi đăng bán</h2>
+        <h2 className="text-xl font-bold"><Ico e="🧺" /> Hàng tôi đăng bán</h2>
         {list.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Bạn chưa đăng bán gì.</p>}
         {list.map((l) => (
           <ListingCard key={l.id} l={l} />
         ))}
-        <Link href="/cho/ban" className="btn-primary">🧺 Đăng bán nông sản</Link>
+        <Link href="/cho/ban" className="btn-primary"><Ico e="🧺" /> Đăng bán nông sản</Link>
       </section>
     );
   } else {
@@ -92,12 +93,12 @@ async function MyMarketContent() {
     const list = (data ?? []) as unknown as BuyRequest[];
     mine = (
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-bold">🛻 Tin cần mua của tôi</h2>
+        <h2 className="text-xl font-bold"><Ico e="🛻" /> Tin cần mua của tôi</h2>
         {list.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Bạn chưa đăng tin cần mua.</p>}
         {list.map((r) => (
           <RequestCard key={r.id} r={r} />
         ))}
-        <Link href="/cho/can-mua/moi" className="btn-primary">🛻 Đăng tin cần mua</Link>
+        <Link href="/cho/can-mua/moi" className="btn-primary"><Ico e="🛻" /> Đăng tin cần mua</Link>
       </section>
     );
   }
@@ -105,10 +106,10 @@ async function MyMarketContent() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Link href={role === "buyer" ? "/cho" : "/cho/can-mua"} className="back text-brand underline">← Chợ</Link>
+        <Link href={role === "buyer" ? "/cho" : "/cho/can-mua"} className="back"><Ico e="←" /> Chợ</Link>
         <h1 className="mt-2 text-3xl font-extrabold text-brand">Đơn của tôi</h1>
       </div>
-      <Link href="/nha-minh" className="rounded-2xl border-2 border-stone-200 bg-white px-4 py-3 text-lg font-semibold" data-testid="family-card">🏠 Nhà mình: xem ruộng nhà ba mẹ, bán hàng quê ›</Link>
+      <Link href="/nha-minh" className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-lg font-semibold" data-testid="family-card"><Ico e="🏠" /> Con cháu ở xa: xem ruộng nhà ba mẹ, bán hàng quê ›</Link>
       {money}
       {offers.length === 0 && (
         <p className="rounded-2xl bg-stone-50 p-4 text-lg text-stone-700">
@@ -120,11 +121,11 @@ async function MyMarketContent() {
           g.list.length > 0 && (
             <section key={g.key} className="flex flex-col gap-3">
               <h2 className="text-xl font-bold">
-                {g.title} ({g.list.length})
+                <Txt t={g.title} /> ({g.list.length})
               </h2>
               {g.list.map((o) => {
                 const item = o.listing ?? o.request;
-                const title = item ? item.crop_label + (item.variety ? ` · ${item.variety}` : "") : null;
+                const title = item ? item.crop_label + (item.variety ? `, ${item.variety}` : "") : null;
                 return (
                   <div key={o.id} className="flex flex-col gap-1">
                     <OfferRow o={o} viewerId={userId} other={o.buyer_id === userId ? o.farmer : o.buyer} title={title} myStars={starsOf(o.id)} />

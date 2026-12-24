@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -48,16 +49,16 @@ async function DetailContent({ params, searchParams }: { params: Promise<{ cay: 
 
   return (
     <div className="flex flex-col gap-4">
-      {sp["da-bao"] && <p className="rounded-2xl bg-mint p-3 font-semibold text-brand-dark" role="status">✅ Cảm ơn bạn đã báo giá! Bà con quanh đây sẽ thấy.</p>}
+      {sp["da-bao"] && <p className="rounded-2xl bg-mint p-3 font-semibold text-brand-dark" role="status"><Ico e="✅" /> Cảm ơn bạn đã báo giá! Bà con quanh đây sẽ thấy.</p>}
       <div className="flex rounded-2xl bg-stone-100 p-1 font-semibold" role="group" aria-label="Phạm vi">
-        <Link href={priceHref(cay)} aria-current={!all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${!all ? "bg-white text-brand shadow-sm" : "text-stone-600"}`}>📍 Gần tôi</Link>
-        <Link href={`${priceHref(cay)}?xa=tat-ca`} aria-current={all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${all ? "bg-white text-brand shadow-sm" : "text-stone-600"}`}>🗺️ Cả nước</Link>
+        <Link href={priceHref(cay)} aria-current={!all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${!all ? "bg-white text-brand border border-stone-200" : "text-stone-600"}`}><Ico e="📍" /> Gần tôi</Link>
+        <Link href={`${priceHref(cay)}?xa=tat-ca`} aria-current={all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${all ? "bg-white text-brand border border-stone-200" : "text-stone-600"}`}><Ico e="🗺" /> Cả nước</Link>
       </div>
-      <section className="rounded-2xl bg-white p-4 shadow-sm" data-testid="price-summary">
+      <section className="rounded-2xl bg-white p-4 border border-stone-200" data-testid="price-summary">
         {r?.median != null ? (
           <>
             <p className="text-stone-600">Giá tham khảo {PRICE_DAYS} ngày qua</p>
-            <p className="text-4xl font-extrabold text-brand">{vnd(r.median)}<span className="text-lg font-semibold text-stone-600">/ký</span></p>
+            <p className="text-4xl font-extrabold text-brand">{vnd(r.median)}<span className="text-lg font-semibold text-stone-600"> một ký</span></p>
             {r.low != null && r.high != null && r.high > r.low && <p className="text-lg">Từ {vnd100(r.low)} đến {vnd100(r.high)}</p>}
             <p className="text-stone-600">{sourceNote(r)}</p>
             {t && <p className={`mt-1 font-bold ${t.dir === "up" ? "text-green-800" : t.dir === "down" ? "text-red-800" : "text-stone-700"}`}>{t.text} so với tuần trước ({vnd(r.prev_median!)})</p>}
@@ -66,7 +67,7 @@ async function DetailContent({ params, searchParams }: { params: Promise<{ cay: 
         ) : r?.ask_median != null ? (
           <>
             <p className="text-stone-600">Chưa ai báo giá mua. Giá chào bán trên chợ:</p>
-            <p className="text-4xl font-extrabold text-stone-800">{vnd(r.ask_median)}<span className="text-lg font-semibold text-stone-600">/ký</span></p>
+            <p className="text-4xl font-extrabold text-stone-800">{vnd(r.ask_median)}<span className="text-lg font-semibold text-stone-600"> một ký</span></p>
           </>
         ) : (
           <p className="text-lg">Chưa có giá {c.label.toLowerCase()} {all ? "" : "gần bạn "}trong {PRICE_DAYS} ngày qua.</p>
@@ -75,7 +76,7 @@ async function DetailContent({ params, searchParams }: { params: Promise<{ cay: 
 
       {canReport && (
         <div className="flex flex-col gap-2">
-          <Link href={`/gia/bao?cay=${encodeURIComponent(cay)}`} className="btn-primary text-center">{myToday ? "✏️ Sửa giá tôi báo hôm nay" : "📣 Báo giá hôm nay"}</Link>
+          <Link href={`/gia/bao?cay=${encodeURIComponent(cay)}`} className="btn-primary text-center">{myToday ? <><Ico e="✏" /> Sửa giá tôi báo hôm nay</> : <><Ico e="📣" /> Báo giá hôm nay</>}</Link>
           {myToday && (
             <form action={deleteMyReport} className="flex items-center justify-between gap-2 rounded-2xl bg-stone-50 px-4 py-2">
               <span>Hôm nay bạn báo {vnd(myToday.price_per_kg)}{myToday.variety ? ` (${myToday.variety})` : ""}</span>
@@ -86,17 +87,17 @@ async function DetailContent({ params, searchParams }: { params: Promise<{ cay: 
         </div>
       )}
 
-      <PriceDays days={d.days} title="📅 Giá từng ngày (30 ngày qua)" limit={10} />
+      <PriceDays days={d.days} title="Giá từng ngày (30 ngày qua)" limit={10} />
 
       {d.recent.length > 0 && (
         <section aria-labelledby="moi-bao" className="flex flex-col gap-2">
-          <h2 id="moi-bao" className="text-lg font-bold">🕑 Mới báo</h2>
+          <h2 id="moi-bao" className="text-lg font-bold"><Ico e="🕑" /> Mới báo</h2>
           <ul className="flex flex-col gap-2" data-testid="price-recent">
             {d.recent.map((x, i) => (
-              <li key={i} className="flex items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 shadow-sm">
+              <li key={i} className="flex items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 border border-stone-200">
                 <div className="min-w-0">
-                  <p className="font-semibold">{SRC_LABEL[x.src]}{x.variety ? ` · ${x.variety}` : ""}</p>
-                  <p className="text-sm text-stone-600">{x.commune ? `${x.commune} · ` : ""}{timeAgo(x.at)}</p>
+                  <p className="font-semibold">{SRC_LABEL[x.src]}{x.variety ? `, ${x.variety}` : ""}</p>
+                  <p className="text-sm text-stone-600">{x.commune ? `${x.commune}, ` : ""}{timeAgo(x.at)}</p>
                 </div>
                 <span className="shrink-0 text-xl font-bold">{vnd(x.price)}</span>
               </li>
@@ -105,17 +106,17 @@ async function DetailContent({ params, searchParams }: { params: Promise<{ cay: 
         </section>
       )}
 
-      <Link href={`/cho/loai/${encodeURIComponent(cay)}`} className="block py-2 text-center font-semibold text-brand underline">🧺 Xem {c.label.toLowerCase()} đang bán trên chợ</Link>
+      <Link href={`/cho/loai/${encodeURIComponent(cay)}`} className="block py-2 text-center font-semibold text-brand underline"><Ico e="🧺" /> Xem {c.label.toLowerCase()} đang bán trên chợ</Link>
 
       {admin.length > 0 && (
         <section className="flex flex-col gap-2 rounded-2xl border-2 border-dashed border-stone-300 p-3">
-          <h2 className="font-bold">🛡️ Quản trị: tin báo giá</h2>
+          <h2 className="font-bold"><Ico e="🛡" /> Quản trị: tin báo giá</h2>
           {admin.map((a) => {
             const au = a.author as unknown as { full_name: string | null; phone: string | null } | null;
             return (
               <form key={a.id} action={hideReport} className="flex items-center justify-between gap-2 text-sm">
                 <span className={a.status === "hidden" ? "line-through" : ""}>
-                  {vnd(a.price_per_kg)} · {au?.full_name ?? au?.phone ?? "?"} · {a.commune ?? ""} · {timeAgo(a.updated_at)}
+                  {vnd(a.price_per_kg)}, {au?.full_name ?? au?.phone ?? "?"}, {a.commune ?? ""}, {timeAgo(a.updated_at)}
                 </span>
                 <input type="hidden" name="id" value={a.id} />
                 <input type="hidden" name="hide" value={a.status === "hidden" ? "0" : "1"} />
@@ -133,7 +134,7 @@ export default function CropPricePage({ params, searchParams }: PageProps<"/gia/
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href="/gia" className="back text-green-800 underline">← Giá nông sản</Link>
+        <Link href="/gia" className="back"><Ico e="←" /> Giá nông sản</Link>
         <Suspense fallback={<h1 className="mt-2 text-3xl font-bold text-brand">Giá</h1>}>
           <Title params={params} />
         </Suspense>

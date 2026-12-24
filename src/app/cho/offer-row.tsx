@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { ContactButtons } from "@/components/contact-buttons";
 import { formatDateVN } from "@/lib/constants";
 import { formatPricePerKg, formatQty, OFFER_STATUS_LABEL, type Offer } from "@/lib/market";
@@ -62,28 +63,28 @@ export function OfferRow({
       </div>
       <p className="text-2xl font-extrabold text-brand">{formatPricePerKg(o.price_per_kg)}</p>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-stone-800">
-        <span>⚖️ {formatQty(o.quantity_kg)}</span>
-        <span>💵 ≈ {formatMoneyShort(total)}</span>
-        <span>📅 {formatDateVN(o.pickup_date)}</span>
+        <span><Ico e="⚖" /> {formatQty(o.quantity_kg)}</span>
+        <span><Ico e="💵" /> Khoảng {formatMoneyShort(total)}</span>
+        <span><Ico e="📅" /> {formatDateVN(o.pickup_date)}</span>
       </p>
-      {o.terms && <p className="rounded-2xl bg-stone-50 p-3 whitespace-pre-line">📝 {o.terms}</p>}
+      {o.terms && <p className="rounded-2xl bg-stone-50 p-3 whitespace-pre-line"><Ico e="📝" /> {o.terms}</p>}
 
       <div className="flex flex-wrap gap-2">
         {o.status === "pending" && incoming && (
           <>
-            <Act id={o.id} act="accept" label="🤝 Đồng ý" cls="btn-primary" />
+            <Act id={o.id} act="accept" label="Đồng ý" cls="btn-primary" />
             <Act id={o.id} act="decline" label="Không đồng ý" cls="btn-soft w-full" />
           </>
         )}
-        {o.status === "pending" && !incoming && <Act id={o.id} act="cancel" label="Rút đề nghị" cls="w-full py-2 text-stone-600 underline" />}
+        {o.status === "pending" && !incoming && <Act id={o.id} act="cancel" label="Thôi, không mua" cls="w-full py-2 text-stone-600 underline" />}
         {(o.status === "accepted" || (o.status === "pending" && incoming)) && other && (
           <div className="flex w-full gap-2">
-            <ContactButtons toId={other.id} phone={other.phone} zalo />
+            <ContactButtons toId={other.id} phone={other.phone} />
           </div>
         )}
         {o.status === "accepted" && (
           <>
-            <Act id={o.id} act="done" label="✅ Đã giao nhận xong" cls="btn-primary" />
+            <Act id={o.id} act="done" label="Đã giao nhận xong" cls="btn-primary" />
             <Act id={o.id} act="cancel" label="Huỷ đơn" cls="w-full py-2 text-stone-600 underline" />
           </>
         )}
@@ -102,7 +103,7 @@ export function OfferRow({
                 aria-label={`${n} sao`}
                 className={`h-12 flex-1 rounded-xl text-2xl ${myStars && n <= myStars ? "bg-amber-300" : "bg-white"}`}
               >
-                ⭐
+                <Ico e="⭐" />
               </button>
             ))}
           </div>

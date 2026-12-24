@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -58,7 +59,7 @@ async function ServiceTeamsContent({ searchParams }: { searchParams: Promise<{ m
   return (
     <div className="flex flex-col gap-5 pt-4">
       <div>
-        <Link href="/cua-toi" className="back text-green-800 underline">← Ruộng nhà mình</Link>
+        <Link href="/cua-toi" className="back"><Ico e="←" /> Ruộng của tôi</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">Đội máy gần bạn</h1>
       </div>
       <FilterChips basePath="/doi-dich-vu" param="may" active={machine} options={MACHINES} />
@@ -74,25 +75,25 @@ async function ServiceTeamsContent({ searchParams }: { searchParams: Promise<{ m
         const distance = formatDistance(km, sameCommune);
         const outOfRange = km != null && team.service_radius_km != null && km > team.service_radius_km;
         return (
-          <article key={team.id} className="rounded-2xl bg-white p-4 shadow-sm">
+          <article key={team.id} className="rounded-2xl bg-white p-4 border border-stone-200">
             <div className="flex items-start justify-between gap-2">
               <h3 className="text-xl font-bold">{team.full_name}</h3>
               <span className="shrink-0 font-semibold text-amber-700">
-                {team.rating_count > 0 ? `⭐ ${Number(team.rating_avg).toFixed(1)} (${team.rating_count})` : "Chưa có đánh giá"}
+                {team.rating_count > 0 ? <><Ico e="⭐" /> {Number(team.rating_avg).toFixed(1)} ({team.rating_count})</> : "Chưa có đánh giá"}
               </span>
             </div>
             <ul className="mt-2 space-y-1 text-stone-700">
               <li>
-                {team.machine_types.map(machineLabel).join(" · ")}
-                {team.machine_count ? ` · ${team.machine_count} máy` : ""}
+                {team.machine_types.map(machineLabel).join(", ")}
+                {team.machine_count ? `, ${team.machine_count} máy` : ""}
               </li>
               <li>
-                📍 {team.commune}
+                <Ico e="📍" /> {team.commune}
                 {team.district ? `, ${team.district}` : ""}
-                {distance && <b className="text-green-800"> · {distance}</b>}
+                {distance && <b className="text-green-800">, {distance}</b>}
               </li>
-              {team.service_radius_km != null && <li>🧭 Phục vụ trong {team.service_radius_km} km</li>}
-              {team.price_note && <li>💰 {team.price_note}</li>}
+              {team.service_radius_km != null && <li><Ico e="🧭" /> Phục vụ trong {team.service_radius_km} cây số</li>}
+              {team.price_note && <li><Ico e="💰" /> {team.price_note}</li>}
             </ul>
             {outOfRange && (
               <p className="mt-2 rounded-xl bg-amber-50 p-2 text-amber-800">

@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { pestPhotos } from "@/lib/pest-photos";
 
 /** Ảnh thật nhỏ của sâu bệnh cho các dòng danh sách; chưa có ảnh thì hiện biểu tượng. */
@@ -6,7 +7,7 @@ export function PestThumb({ k, icon }: { k: string; icon: string }) {
   if (!ph) {
     return (
       <span className="text-3xl" aria-hidden>
-        {icon}
+        <Ico e={icon} />
       </span>
     );
   }

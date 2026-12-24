@@ -1,0 +1,36 @@
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { AppNav } from "@/components/app-nav";
+import { Loading } from "@/components/loading";
+import { addDays, todayVN } from "@/lib/constants";
+import { getCurrentProfile } from "@/lib/supabase/server";
+import { OwnJobForm } from "./own-job-form";
+
+async function Own({ searchParams }: { searchParams: Promise<{ ngay?: string }> }) {
+  const { userId } = await getCurrentProfile();
+  if (!userId) redirect("/dang-nhap");
+  const { ngay } = await searchParams;
+  const today = todayVN();
+  const date = ngay && /^\d{4}-\d{2}-\d{2}$/.test(ngay) && ngay >= today ? ngay : todayVN(1);
+  return (
+    <div className="flex flex-col gap-4 pt-4">
+      <Link href="/lich-lam" className="back"><ArrowLeft aria-hidden className="h-6 w-6" /> Lịch làm</Link>
+      <h1 className="text-3xl font-extrabold text-brand">Ghi việc hẹn ngoài app</h1>
+      <p>Người quen gọi, hẹn ngoài chợ thì ghi vô đây cho khỏi quên. Chỉ mình bạn thấy.</p>
+      <OwnJobForm today={today} min={addDays(today, -60)} date={date} />
+    </div>
+  );
+}
+
+export default function OwnPage({ searchParams }: PageProps<"/lich-lam/ghi">) {
+  return (
+    <>
+      <Suspense fallback={<Loading />}>
+        <Own searchParams={searchParams as Promise<{ ngay?: string }>} />
+      </Suspense>
+      <AppNav />
+    </>
+  );
+}

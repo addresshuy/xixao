@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import Link from "next/link";
 import { TileSheet } from "@/components/tile-sheet";
 import { isLooking, type activeMood } from "@/lib/moods";
@@ -45,7 +46,7 @@ export function HomeHeader({
         {moodText && (
           // Trạng thái thành nhãn riêng, xuống dòng được, không bị cắt chữ
           <p className="mt-1 inline-flex max-w-full items-start gap-1 rounded-2xl bg-mint px-2 py-0.5 text-sm font-semibold text-brand-dark" data-testid="header-mood">
-            {mood?.icon && <span aria-hidden>{mood.icon}</span>}
+            {mood?.icon && <span aria-hidden><Ico e={mood.icon} /></span>}
             <span>{moodText}</span>
           </p>
         )}

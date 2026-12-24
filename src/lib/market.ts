@@ -11,6 +11,9 @@ export function marketCrop(value: string) {
   return MARKET_CROPS.find((c) => c.value === value) ?? null;
 }
 
+/** Tên nông sản để đọc lại: "Loại khác" thì lấy tên bà con gõ. */
+export const cropLabel = (value: string, other?: string | null) => (value === "khac" && other ? other : (marketCrop(value)?.label ?? other ?? "Nông sản"));
+
 export function cropIcon(value: string) {
   return findCrop(value)?.icon ?? "🧺";
 }
@@ -20,7 +23,7 @@ export function cropIcon(value: string) {
  * `cert`: cần giấy chứng nhận, người mua nên xin xem giấy khi tới lấy hàng.
  */
 export const QUALITY = [
-  { value: "cach_ly", icon: "⏳", label: "Đủ ngày cách ly thuốc", cert: false },
+  { value: "cach_ly", icon: "⏳", label: "Đã ngưng thuốc đủ ngày", cert: false },
   { value: "nhat_ky", icon: "📒", label: "Có ghi nhật ký phân thuốc", cert: false },
   { value: "loai_1", icon: "⭐", label: "Hàng loại 1 (đẹp, đều)", cert: false },
   { value: "say_kho", icon: "☀️", label: "Đã phơi / sấy khô", cert: false },
@@ -32,7 +35,7 @@ export const QUALITY = [
 
 export const qualityLabel = (v: string) => {
   const q = QUALITY.find((x) => x.value === v);
-  return q ? `${q.icon} ${q.label}` : v;
+  return q?.label ?? v;
 };
 
 /** Yêu cầu chất lượng mà tin bán chưa có (để hiện "Chưa có: VietGAP"). */
@@ -89,12 +92,12 @@ export const OFFER_STATUS_LABEL: Record<string, string> = {
 
 /** "12.500đ/kg" hoặc "Thương lượng". */
 export function formatPricePerKg(n: number | null | undefined) {
-  return n == null ? "Thương lượng" : `${n.toLocaleString("vi-VN")}đ/kg`;
+  return n == null ? "Thương lượng" : `${n.toLocaleString("vi-VN")}đ một ký`;
 }
 
 export function formatPriceRange(min: number | null, max: number | null) {
   if (min == null && max == null) return "Thương lượng";
-  if (min != null && max != null && min !== max) return `${min.toLocaleString("vi-VN")}–${max.toLocaleString("vi-VN")}đ/kg`;
+  if (min != null && max != null && min !== max) return `${min.toLocaleString("vi-VN")}đ đến ${max.toLocaleString("vi-VN")}đ một ký`;
   return formatPricePerKg(min ?? max);
 }
 

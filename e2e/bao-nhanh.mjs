@@ -27,6 +27,7 @@ clean();
 sql(`update profiles set lat=10.36, lng=105.96 where id='${B}'`);
 sql(`update profiles set lat=10.315, lng=105.915 where id='${E}'`); // ~2,3 km: số đo trong 3 km thì gộp
 sql(`update profiles set lat=10.30, lng=105.90, commune='Tân Phú' where id='${F}'`);
+sql(`update profiles set lat=10.31, lng=105.91, notify_new_jobs=true where id='${W}'`);
 
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 async function session(phone) {
@@ -47,7 +48,7 @@ async function session(phone) {
 const vis = (p, s, o) => p.locator(`${s}:visible`, o);
 const kind = (p, label) => vis(p, "[data-testid=alert-kinds] button", { hasText: label }).click();
 const body = (p, t) => vis(p, "textarea[name=body]").fill(t);
-const send = (p) => vis(p, "button", { hasText: "📣 Báo:" }).click();
+const send = (p) => vis(p, "button", { hasText: "Báo:" }).click();
 const alertId = (url) => url.match(/bao-nhanh\/([0-9a-f-]{36})/)?.[1];
 
 try {
@@ -57,7 +58,7 @@ try {
 
   // 1. Nước mặn 2,5‰
   await pf.goto(BASE + "/bao-nhanh/moi");
-  ok("6 loại tin", (await vis(pf, "[data-testid=alert-kinds] button").count()) === 6);
+  ok("7 loại tin (có nước lên, nước xuống)", (await vis(pf, "[data-testid=alert-kinds] button").count()) === 7);
   await kind(pf, "Mất trộm");
   ok("Mất trộm: nhắc không ghi tên người bị nghi", await vis(pf, "[data-testid=theft-note]").count() === 1);
   await kind(pf, "Nước mặn");
@@ -66,12 +67,12 @@ try {
   await send(pf);
   await pf.waitForURL(/bao-nhanh\/[0-9a-f-]{36}\?moi=1/);
   const A = alertId(pf.url());
-  ok("Đăng xong mở trang tin, ghi đã báo 5 km", (await vis(pf, "[role=status]").innerText()).includes("5 km"));
-  ok("Chờ xác nhận 1/3", (await vis(pf, "main").innerText()).includes("Chờ xác nhận · 1/3 nhà"));
+  ok("Đăng xong mở trang tin, ghi đã báo 5 km", (await vis(pf, "[role=status]").innerText()).includes("5 cây số"));
+  ok("Tin mới ghi mấy nhà báo", (await vis(pf, "main").innerText()).includes("Mới 1 nhà báo"));
   ok("Người báo không tự xác nhận", (await vis(pf, "[data-testid=vote-form]").count()) === 0);
   const notified = (dedupe) => sql(`select string_agg(user_id::text, ',' order by user_id) from notifications where dedupe='${dedupe}'`);
   let n = notified(`alert:${A}`);
-  ok("Báo hàng xóm trong 5 km", n.includes(W) && n.includes(E), n);
+  ok("Báo hàng xóm trong 5 cây số", n.includes(W) && n.includes(E), n);
   ok("Không báo người ở 9 km, không báo người đăng", !n.includes(B) && !n.includes(F), n);
 
   // 2. Nhà E đo 3,1‰ gần đó → gộp vào tin trên
@@ -87,11 +88,11 @@ try {
   // 3. Nhà W xác nhận → đủ 3 nhà
   const pw = await session("0987654321");
   await pw.goto(BASE + "/trang-chu");
-  ok("Trang chủ hiện tin báo nhanh quanh đây", (await vis(pw, "[data-testid=home-alerts]").innerText()).includes("test-bao Nước kênh"));
+  ok("Trang chủ hiện tin báo nhanh quanh đây", (await vis(pw, "[data-testid=info-row]").innerText()).includes("2,8 phần ngàn"));
   await pw.goto(`${BASE}/bao-nhanh/${A}`);
   await vis(pw, "input[name=measure]").fill("2");
   await vis(pw, "button", { hasText: "Chỗ tôi cũng vậy" }).click();
-  await vis(pw, "main", { hasText: "Đã xác nhận" }).waitFor();
+  await vis(pw, "main", { hasText: "3 nhà cùng báo" }).waitFor();
   ok("Đủ 3 nhà → Đã xác nhận", sql(`select status || yes_count from alerts where id='${A}'`) === "confirmed3");
   ok("Tin xác nhận được kéo dài 72 giờ", sql(`select expires_at > now() + interval '71 hours' from alerts where id='${A}'`) === "t");
   n = notified(`alert-ok:${A}`);
@@ -107,14 +108,14 @@ try {
   // 4. Người ở 9 km không xác nhận được
   const pb = await session("0900000002");
   await pb.goto(`${BASE}/bao-nhanh/${A}`);
-  ok("Ở xa không có nút xác nhận", (await vis(pb, "main").innerText()).includes("Chỉ bà con trong 5 km") && (await vis(pb, "[data-testid=vote-form]").count()) === 0);
+  ok("Ở xa không có nút xác nhận", (await vis(pb, "main").innerText()).includes("Chỉ bà con trong 5 cây số") && (await vis(pb, "[data-testid=vote-form]").count()) === 0);
   await pb.goto(BASE + "/bao-nhanh");
   ok("Tin đã xác nhận hiện cho người ở 9 km", (await vis(pb, "[data-testid=alert-list]").innerText()).includes("test-bao Nước kênh"));
 
   // 5. Bảng độ mặn
   await pf.goto(BASE + "/bao-nhanh/do-man");
   const board = await vis(pf, "[data-testid=salt-board]").innerText();
-  ok("Bảng độ mặn: trung bình 2,5 · 3,1 · 2 = 2,5‰", board.includes("2,5‰"), board);
+  ok("Bảng độ mặn: trung bình 2,5 · 3,1 · 2 = 2,5 phần ngàn", board.includes("2,5 phần ngàn"), board);
   ok("Trên 2‰: đừng lấy nước tưới lúa", board.includes("Đừng lấy nước tưới lúa"), board);
   ok("Đếm 3 lần đo", board.includes("3 lần đo"), board);
 

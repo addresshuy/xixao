@@ -21,6 +21,8 @@ const errs = [];
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 async function session(phone) {
   const c = await b.newContext({ ...devices["Pixel 7"] });
+  // Chrome không đầu treo hộp thoại "mở ứng dụng gọi": chặn việc mở trình gọi, nút Gọi vẫn chạy như thường
+  await c.addInitScript(() => addEventListener("click", (e) => e.target.closest?.("a[href^='tel:'], a[href*='zalo.me']") && e.preventDefault()));
   c.setDefaultTimeout(10000);
   await c.route(/api\.open-meteo\.com|tile\.openstreetmap/, (r) => r.abort());
   const p = await c.newPage();
@@ -80,7 +82,7 @@ try {
   await pf.waitForURL(/\/ap\/[0-9a-f-]{36}$/);
   const H = pf.url().split("/").pop();
   ok("tạo ấp, thêm chữ 'Ấp'", (await text(pf, "h1")) === "Ấp Phú Hoà", await text(pf, "h1"));
-  ok("trang ấp: 1 nhà", (await text(pf, "header")).includes("1 nhà · xã Long Hưng"));
+  ok("trang ấp: 1 nhà", (await text(pf, "header")).includes("1 nhà, xã Long Hưng"));
   ok("hồ sơ có ấp", sql(`select hamlet_id from profiles where id='${F}'`) === H);
 
   // 2. Chú Tư đăng việc đổi công (trả bằng công, không tiền)
@@ -90,6 +92,7 @@ try {
   ok("ẩn tiền công khi đổi công", !(await vis(pf, "#wage_amount").count()));
   await pf.locator("label:visible", { hasText: "Cấy" }).first().click();
   await vis(pf, "textarea[name=note]").fill("test-xom cấy ruộng sau nhà");
+  await pf.getByRole("button", { name: "Xem lại rồi đăng" }).click();
   await pf.getByRole("button", { name: "Đăng việc", exact: true }).click();
   await pf.waitForURL(/viec-cua-toi/);
   const J = sql(`select id from jobs where owner_id='${F}' and note like 'test-xom%' order by created_at desc limit 1`);
@@ -120,12 +123,12 @@ try {
 
   // 6. Cô Năm (nông dân) thấy tin đổi công ở "Trong ấp" và bấm nhận
   await pe.goto(BASE + "/trang-chu?xa=ap");
-  ok("tab Trong ấp", (await text(pe, "[aria-label='Phạm vi'] [aria-current=true]")).includes("Trong ấp"));
+  ok("tab Trong ấp", (await vis(pe, "[data-testid=filter-scope]").inputValue()) === "ap");
   const card = vis(pe, "[data-testid=home-feed] li", { hasText: "test-xom" }).first();
   ok("tin đổi công có nhãn", (await card.innerText()).includes("Đổi công"));
-  await card.getByRole("button", { name: /Nhận việc/ }).click();
-  await pe.waitForFunction(() => document.body.innerText.includes("Đã nhận"));
-  ok("nông dân nhận việc đổi công", sql(`select status from applications where job_id='${J}' and worker_id='${E}'`) === "pending");
+  await card.getByRole("link", { name: "Gọi", exact: true }).click();
+  await card.getByTestId("ask-booked").waitFor();
+  ok("nông dân gọi nhận việc đổi công", sql(`select status from applications where job_id='${J}' and worker_id='${E}'`) === "pending");
 
   // 7. Chú Tư chọn Cô Năm, việc xong → sổ tự ghi Chú Tư nợ Cô Năm 1 công
   asUser(F, `select decide_application('${J}','${E}','chosen')`);
@@ -186,7 +189,7 @@ try {
   await pf.getByRole("button", { name: "Lập nhóm" }).click();
   await pf.waitForURL(/\/van-cong\/nhom\/[0-9a-f-]{36}$/);
   await pf.getByRole("heading", { name: "Nhóm cấy đầu kênh" }).waitFor();
-  ok("nhóm 3 nhà", (await text(pf, "main")).includes("3 nhà · Ấp Phú Hoà"), (await text(pf, "main")).slice(0, 200));
+  ok("nhóm 3 nhà", (await text(pf, "main")).includes("3 nhà, Ấp Phú Hoà"), (await text(pf, "main")).slice(0, 200));
   ok("thành viên được báo", sql(`select count(*) from notifications where title like '%nhóm vần công%' and user_id in ('${E}','${W}')`) === "2");
   await vis(pf, "summary", { hasText: "Chọn ngày ruộng nhà mình" }).click();
   const tomorrow = sql("select to_char((now() at time zone 'Asia/Ho_Chi_Minh')::date + 1, 'YYYY-MM-DD')");
@@ -216,7 +219,7 @@ try {
   const box = await text(pe, "[data-testid=vouch-box]");
   ok("người cùng ấp thấy 'mà mình quen'", box.includes("Có Chú Tư mà mình quen") && box.includes("Hàng xóm, Từng làm chung"), box);
   await pe.goto(BASE + "/nguoi-lam");
-  ok("danh sách người làm hiện số nhà biết", (await text(pe, "[data-testid=vouch-line]")).includes("1 nhà quanh đây"));
+  ok("danh sách người làm hiện số nhà biết", (await vis(pe, "article", { hasText: "Anh Bảy" }).locator("[data-testid=vouch-line]").innerText()).includes("1 nhà quanh đây"));
   // Ở xa, khác ấp: không xác nhận được; tự xác nhận mình: không được
   sql(`update profiles set hamlet_id=null, lat=11.5, lng=106.9 where id='${E}'`);
   ok("ở xa khác ấp: không xác nhận được", asUser(E, `select vouch('${W}', array['hang_xom'])`) === "far");
@@ -240,7 +243,7 @@ try {
 
   // 14. Hồ sơ có lối tắt Ấp + Sổ vần công
   await pw.goto(BASE + "/ho-so");
-  ok("hồ sơ có Ấp của tôi, Sổ vần công", (await pw.getByRole("link", { name: /Ấp của tôi/ }).count()) > 0 && (await pw.getByRole("link", { name: /Sổ vần công/ }).count()) > 0);
+  ok("hồ sơ có Ấp của tôi, Sổ đổi công", (await pw.getByRole("link", { name: /Ấp của tôi/ }).count()) > 0 && (await pw.getByRole("link", { name: /Sổ đổi công/ }).count()) > 0);
 } catch (e) {
   ok("không lỗi kịch bản", false, e.message.split("\n")[0]);
 } finally {

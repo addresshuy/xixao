@@ -33,7 +33,7 @@ export function FontSizePicker() {
   const pick = applySize;
   return (
     <section className="card flex flex-col gap-3">
-      <h2 className="text-lg font-bold">🔠 Cỡ chữ</h2>
+      <h2 className="text-lg font-bold">Cỡ chữ</h2>
       <div role="radiogroup" aria-label="Cỡ chữ" className="grid grid-cols-3 gap-2">
         {SIZES.map((s) => (
           <button
@@ -42,13 +42,12 @@ export function FontSizePicker() {
             role="radio"
             aria-checked={size === s.value}
             onClick={() => pick(s.value)}
-            className={`min-h-13 rounded-full font-bold ${s.sample} ${size === s.value ? "bg-brand text-white" : "bg-mint text-brand-dark"}`}
+            className={`min-h-15 rounded-2xl border font-bold ${s.sample} ${size === s.value ? "border-brand bg-brand text-white" : "border-stone-300 bg-white"}`}
           >
             {s.label}
           </button>
         ))}
       </div>
-      <p className="text-stone-600">Chữ to hơn thì dễ đọc hơn, nhưng mỗi màn hình hiện được ít thông tin hơn.</p>
     </section>
   );
 }

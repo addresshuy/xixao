@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -26,25 +27,25 @@ async function BadgeContent() {
           {crops.length > 0 && <p className="text-stone-700">Rành: {crops.map((c) => `${c!.icon} ${c!.label}`).join(", ")}</p>}
           <form action={setNotifyQuestions} className="mt-1">
             <input type="hidden" name="on" value={profile.notify_questions ? "0" : "1"} />
-            <button className="btn-soft w-full">{profile.notify_questions ? "🔔 Đang nhận câu hỏi gần bạn · Tắt" : "🔕 Đã tắt câu hỏi gần bạn · Bật lại"}</button>
+            <button className="btn-soft w-full">{profile.notify_questions ? <><Ico e="🔔" /> Đang nhận câu hỏi gần bạn, bấm để tắt</> : <><Ico e="🔕" /> Đã tắt câu hỏi gần bạn, bấm để bật lại</>}</button>
           </form>
         </section>
       ) : (
-        <section className="flex flex-col gap-3 rounded-3xl bg-white p-5 shadow-sm">
+        <section className="flex flex-col gap-3 rounded-3xl bg-white p-5 border border-stone-200">
           <p className="text-lg">Bạn đã giúp <b>{solved}</b>/3 câu hỏi được giải quyết.</p>
           <div className="h-4 overflow-hidden rounded-full bg-stone-200" role="progressbar" aria-valuemin={0} aria-valuemax={3} aria-valuenow={Math.min(3, solved)}>
             <div className="h-full bg-amber-500" style={{ width: `${(Math.min(3, solved) / 3) * 100}%` }} />
           </div>
-          <Link href="/bang-tin?loai=hoi" className="btn-primary text-center">🙋 Xem bà con đang hỏi gì</Link>
+          <Link href="/bang-tin?loai=hoi" className="btn-primary text-center"><Ico e="🙋" /> Xem bà con đang hỏi gì</Link>
         </section>
       )}
-      <p className="text-stone-700">🙌 {helped} lượt bà con nói cách của bạn giúp được họ · ✅ {solved} câu trả lời được chọn</p>
+      <p className="text-stone-700"><Ico e="🙌" /> {helped} lượt bà con nói cách của bạn giúp được họ, <Ico e="✅" /> {solved} câu trả lời được chọn</p>
 
       <section className="flex flex-col gap-2">
         <h2 className="text-xl font-bold">Quyền lợi của Nông dân giỏi</h2>
         {EXPERT_PERKS.map((x) => (
-          <div key={x.title} className="flex gap-3 rounded-2xl bg-white p-4 shadow-sm">
-            <span className="text-3xl" aria-hidden>{x.icon}</span>
+          <div key={x.title} className="flex gap-3 rounded-2xl bg-white p-4 border border-stone-200">
+            <span className="text-3xl" aria-hidden><Ico e={x.icon} /></span>
             <span>
               <b className="block text-lg leading-tight">{x.title}</b>
               <span className="text-stone-700">{x.body}</span>
@@ -66,8 +67,8 @@ export default function BadgePage() {
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href="/ho-so" className="back text-brand underline">← Hồ sơ</Link>
-        <h1 className="mt-2 text-3xl font-bold text-brand">🌟 Nông dân giỏi</h1>
+        <Link href="/ho-so" className="back"><Ico e="←" /> Hồ sơ</Link>
+        <h1 className="mt-2 text-3xl font-bold text-brand"><Ico e="🌟" /> Nông dân giỏi</h1>
         <p className="text-stone-600">Người có kinh nghiệm, có thành quả, chịu chỉ cho bà con.</p>
       </div>
       <Suspense fallback={<Loading />}>

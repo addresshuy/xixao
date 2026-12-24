@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState, useState } from "react";
 import { joinTask, type TaskState } from "../actions";
 
@@ -25,7 +26,7 @@ export function JoinForm({ task, pump, area, joined, gave }: { task: string; pum
             </label>
           )}
           <button disabled={pending} className="min-h-14 rounded-full bg-brand text-xl font-bold text-white disabled:opacity-50">
-            🙋 {pump ? "Nhà tôi bơm chung" : "Tôi tham gia"}
+            <Ico e="🙋" /> {pump ? "Nhà tôi bơm chung" : "Tôi tham gia"}
           </button>
         </form>
       )}
@@ -38,7 +39,7 @@ export function JoinForm({ task, pump, area, joined, gave }: { task: string; pum
         </form>
       ) : (
         <button type="button" onClick={() => setGive(true)} className="min-h-12 rounded-full border-2 border-brand font-bold text-brand">
-          💚 {gave ? "Sửa phần nhà tôi góp" : "Nhà tôi góp"}
+          <Ico e="💚" /> {gave ? "Sửa phần nhà tôi góp" : "Nhà tôi góp"}
         </button>
       )}
       {state?.error && <p className="font-semibold text-red-700" role="alert">{state.error}</p>}

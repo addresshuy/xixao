@@ -37,13 +37,14 @@ const dm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 /** Sổ thu chi tháng `month` (YYYY-MM): tổng, các lô / việc theo trạng thái, khoản chung. */
 export async function loadLedger(supabase: SupabaseClient, userId: string, role: string, month = todayVN().slice(0, 7)): Promise<LedgerData> {
   const today = todayVN();
+  const nextMonth = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7), 1)).toISOString().slice(0, 10);
   const inMonth = (d: string) => d.startsWith(month);
   const { data: monthRows } = await supabase
     .from("money_entries")
     .select(ENTRY_COLUMNS)
     .eq("owner_id", userId)
     .gte("spent_on", `${month}-01`)
-    .lte("spent_on", `${month}-31`)
+    .lt("spent_on", nextMonth)
     .order("spent_on", { ascending: false })
     .order("created_at", { ascending: false });
   const monthEntries = (monthRows ?? []) as LedgerEntry[];
@@ -75,8 +76,8 @@ export async function loadLedger(supabase: SupabaseClient, userId: string, role:
       const total = Math.round(o.price_per_kg * Number(o.quantity_kg));
       return {
         id: o.id,
-        title: `${it?.crop_label ?? "Nông sản"}${it?.variety ? ` · ${it.variety}` : ""}`,
-        sub: `${o.farmer?.full_name ?? "Nông dân"} · ${formatQty(o.quantity_kg)} · ${o.price_per_kg.toLocaleString("vi-VN")}đ/ký · ${o.status === "pending" ? "hẹn" : "lấy"} ${dm(o.pickup_date)}`,
+        title: `${it?.crop_label ?? "Nông sản"}${it?.variety ? `, ${it.variety}` : ""}`,
+        sub: `${o.farmer?.full_name ?? "Nông dân"}, ${formatQty(o.quantity_kg)}, ${o.price_per_kg.toLocaleString("vi-VN")}đ một ký, ${o.status === "pending" ? "hẹn" : "lấy"} ${dm(o.pickup_date)}`,
         base: { dir: "chi", label: o.status === "pending" ? "Giá đang hỏi mua" : "Tiền mua lô hàng", amount: total },
         counted: o.status !== "pending",
         open: o.status !== "pending",
@@ -108,14 +109,17 @@ export async function loadLedger(supabase: SupabaseClient, userId: string, role:
       },
     ];
   } else {
-    const { data } = await supabase
+    const [{ data }, { data: ownRows }] = await Promise.all([supabase
       .from("applications")
-      .select("status, job:jobs(id, job_type, work_date, status, wage_amount, wage_unit, commune, owner:profiles!jobs_owner_id_fkey(full_name))")
+      .select("status, worker_booked_at, job:jobs(id, job_type, work_date, status, wage_amount, wage_unit, commune, owner:profiles!jobs_owner_id_fkey(full_name))")
       .eq("worker_id", userId)
       .in("status", ["pending", "later", "chosen"])
-      .limit(200);
+      .limit(200),
+      supabase.from("own_jobs").select("id, work_date, title, who, place, amount").eq("owner_id", userId).gte("work_date", `${month}-01`).order("work_date", { ascending: false }).limit(200),
+    ]);
     type Row = {
       status: string;
+      worker_booked_at: string | null;
       job: { id: string; job_type: string; work_date: string; status: string; wage_amount: number | null; wage_unit: string | null; commune: string | null; owner: { full_name: string | null } | null } | null;
     };
     const rows = ((data ?? []) as unknown as Row[]).filter((r) => r.job).sort((a, b) => b.job!.work_date.localeCompare(a.job!.work_date));
@@ -126,7 +130,7 @@ export async function loadLedger(supabase: SupabaseClient, userId: string, role:
       return {
         id: j.id,
         title: skillLabel(j.job_type),
-        sub: `${j.owner?.full_name ?? "Chủ ruộng"} · ngày ${dm(j.work_date)}${j.commune ? ` · ${j.commune}` : ""}`,
+        sub: `${j.owner?.full_name ?? "Chủ ruộng"}, ngày ${dm(j.work_date)}${j.commune ? `, ${j.commune}` : ""}`,
         base: {
           dir: "thu",
           label: "Tiền công",
@@ -138,15 +142,30 @@ export async function loadLedger(supabase: SupabaseClient, userId: string, role:
         entries: [],
       };
     };
-    const chosen = rows.filter((r) => r.status === "chosen");
+    // Đã hẹn: bên thuê ghi, hoặc mình tự ghi trong Lịch làm
+    const sure = (r: Row) => r.status === "chosen" || !!r.worker_booked_at;
+    const chosen = rows.filter(sure);
+    // Việc hẹn ngoài app tự ghi trong Lịch làm
+    const own = ((ownRows ?? []) as { id: string; work_date: string; title: string; who: string | null; place: string | null; amount: number | null }[]).map((o) => ({
+      date: o.work_date,
+      item: (counted: boolean): LedgerItem => ({
+        id: o.id,
+        title: o.title,
+        sub: [o.who, `ngày ${dm(o.work_date)}`, o.place].filter(Boolean).join(", "),
+        base: { dir: "thu", label: "Tiền công", amount: o.amount == null ? null : Number(o.amount), note: o.amount == null ? "Chưa ghi tiền công" : undefined },
+        counted,
+        open: counted,
+        entries: [],
+      }),
+    }));
     groups = [
-      { key: "done", title: "✅ Đã làm", empty: "Tháng này chưa có việc nào đã làm.", items: chosen.filter((r) => r.job!.work_date <= today && inMonth(r.job!.work_date)).map((r) => item(r, true)) },
-      { key: "next", title: "📅 Sắp làm", empty: "Chưa có việc nào sắp làm.", items: chosen.filter((r) => r.job!.work_date > today).map((r) => item(r, false)) },
+      { key: "done", title: "✅ Đã làm", empty: "Tháng này chưa có việc nào đã làm.", items: chosen.filter((r) => r.job!.work_date <= today && inMonth(r.job!.work_date)).map((r) => item(r, true)).concat(own.filter((o) => o.date <= today && inMonth(o.date)).map((o) => o.item(true))) },
+      { key: "next", title: "📅 Đã hẹn làm", empty: "Chưa hẹn việc nào.", items: chosen.filter((r) => r.job!.work_date > today).map((r) => item(r, false)).concat(own.filter((o) => o.date > today).map((o) => o.item(false))) },
       {
         key: "wait",
-        title: "⏳ Đang chờ chủ ruộng chọn",
-        empty: "Không có việc nào đang chờ.",
-        items: rows.filter((r) => r.status !== "chosen" && r.job!.status === "open" && r.job!.work_date >= today).map((r) => item(r, false)),
+        title: "📞 Đã gọi, chưa chốt",
+        empty: "Không có việc nào chưa chốt.",
+        items: rows.filter((r) => !sure(r) && r.job!.status === "open" && r.job!.work_date >= today).map((r) => item(r, false)),
       },
     ];
   }

@@ -1,3 +1,4 @@
+import { Ico, Txt } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -42,7 +43,7 @@ async function AskContent() {
           <h2 className="text-xl font-bold">Đã nhờ</h2>
           {sent.map((r) => (
             <p key={r.id} className="rounded-2xl border border-stone-200 bg-white p-3">
-              <b>{STATUS[r.status]}</b> · {r.to?.full_name ?? "Bà con"} · {HELP_KINDS.find((k) => k.value === r.kind)?.label} · {timeAgo(r.created_at)}
+              <b><Txt t={STATUS[r.status]} /></b>, {r.to?.full_name ?? "Bà con"}, {HELP_KINDS.find((k) => k.value === r.kind)?.label}, {timeAgo(r.created_at)}
               <br />
               <span className="text-stone-700">“{r.body}”</span>
             </p>
@@ -56,8 +57,8 @@ async function AskContent() {
 export default function AskPage() {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/dang" className="back text-brand underline">← Đăng tin</Link>
-      <h1 className="text-3xl font-extrabold text-brand">🙏 Nhờ đăng giùm</h1>
+      <Link href="/dang" className="back"><Ico e="←" /> Đăng tin</Link>
+      <h1 className="text-3xl font-extrabold text-brand"><Ico e="🙏" /> Nhờ đăng giùm</h1>
       <p className="text-stone-700">Không rành gõ chữ? Nói một câu, người trong ấp đăng giùm cho.</p>
       <Suspense fallback={<Loading />}>
         <AskContent />

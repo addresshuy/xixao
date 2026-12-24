@@ -1,7 +1,11 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { Ico } from "@/components/ico";
+import { startTransition, useActionState, useState } from "react";
 import { DateQuick } from "@/components/date-quick";
+import { Review, type ReviewRow } from "@/components/review";
+import { formatDateFull } from "@/lib/constants";
+import { lunarShort } from "@/lib/lunar";
 import { TRIP_TIMES } from "@/lib/haul";
 import { postTrip, type HaulState } from "../actions";
 
@@ -20,16 +24,39 @@ const k = (n: number) => `${Math.round(n / 1000).toLocaleString("vi-VN")} ngàn`
 /** Đăng chuyến cần xe chở: hàng gì, bao nhiêu, lấy ở đâu, giao tới đâu, ngày nào. Giá tự thỏa. */
 export function TripForm({ p, today }: { p: TripPrefill; today: string }) {
   const [state, action, pending] = useActionState<HaulState, FormData>(postTrip, null);
+  const [rows, setRows] = useState<ReviewRow[] | null>(null);
+  const readBack = (fd: FormData): ReviewRow[] => {
+    const get = (key: string) => String(fd.get(key) ?? "").trim();
+    const date = get("trip_date");
+    const qty = get("quantity");
+    const price = get("price");
+    return [
+      { label: "Chở hàng gì", value: get("goods"), big: true },
+      { label: "Khoảng", value: qty && (/^[\d.,]+$/.test(qty) ? `${qty} ký` : qty) },
+      { label: "Lấy hàng ở", value: get("from_place") },
+      { label: "Giao tới", value: get("to_place") },
+      { label: "Ngày chở", value: date && `${get("trip_time")}, ${formatDateFull(date).toLowerCase()} (${lunarShort(date)})` },
+      { label: "Cần thêm", value: [fd.get("need_helper") && "Phụ bốc xếp", fd.get("need_cover") && "Có bạt che nắng mưa"].filter(Boolean).join("\n") },
+      { label: "Giá muốn trả", value: price ? (/^[\d.,]+$/.test(price) ? `${price} ngàn` : price) : "Thoả thuận" },
+      { label: "Ghi thêm", value: get("note") },
+    ];
+  };
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
+        if (!rows) return setRows(readBack(fd));
         startTransition(() => action(fd));
       }}
-      className="flex flex-col gap-4"
       aria-label="Tìm xe chở hàng"
     >
+      {rows && (
+        <Review rows={rows} submit="Đăng tìm xe" pending={pending} error={state?.error} onEdit={() => setRows(null)}>
+          <p className="text-stone-600">Người có xe quanh đây sẽ được báo ngay.</p>
+        </Review>
+      )}
+      <div hidden={!!rows} className="flex flex-col gap-5 [&[hidden]]:hidden">
       <input type="hidden" name="listing" value={p.listing ?? ""} />
       <label className="flex flex-col gap-1">
         <span className="label">Hàng gì</span>
@@ -40,11 +67,11 @@ export function TripForm({ p, today }: { p: TripPrefill; today: string }) {
         <input name="quantity" className="input" defaultValue={p.quantity} placeholder="VD: 1,2 tấn hoặc 600" />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="label">📍 Lấy hàng ở đâu</span>
+        <span className="label"><Ico e="📍" /> Lấy hàng ở đâu</span>
         <input name="from_place" className="input" defaultValue={p.from} placeholder="VD: Ruộng nhà tôi, ấp Phú Hòa" maxLength={120} required />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="label">🏠 Giao tới đâu</span>
+        <span className="label"><Ico e="🏠" /> Giao tới đâu</span>
         <input name="to_place" className="input" defaultValue={p.to} placeholder="VD: Vựa Năm Tèo, chợ xã" maxLength={120} required />
       </label>
       <div>
@@ -73,7 +100,7 @@ export function TripForm({ p, today }: { p: TripPrefill; today: string }) {
       </fieldset>
       {p.hint && p.hint.n > 0 && p.hint.min != null && p.hint.max != null && (
         <p className="rounded-2xl bg-amber-50 p-3 text-lg" data-testid="haul-hint">
-          💡 Chuyến quanh đây đã chở giá <b>{p.hint.min === p.hint.max ? k(p.hint.min) : `${k(p.hint.min)} – ${k(p.hint.max)}`}</b> / chuyến ({p.hint.n} chuyến, 3 tháng qua).
+          <Ico e="💡" /> Chuyến quanh đây đã chở giá <b>{p.hint.min === p.hint.max ? k(p.hint.min) : `${k(p.hint.min)} tới ${k(p.hint.max)}`}</b> một chuyến ({p.hint.n} chuyến, 3 tháng qua).
         </p>
       )}
       <label className="flex flex-col gap-1">
@@ -85,11 +112,8 @@ export function TripForm({ p, today }: { p: TripPrefill; today: string }) {
         <span className="label">Ghi thêm</span>
         <textarea name="note" className="input min-h-20" maxLength={500} placeholder="VD: Đường đất, xe nhỏ mới vô tới bờ ruộng" />
       </label>
-      {state?.error && <p className="font-semibold text-red-700" role="alert">{state.error}</p>}
-      <button disabled={pending} className="min-h-14 rounded-full bg-brand text-xl font-bold text-white disabled:opacity-50">
-        {pending ? "Đang đăng…" : "🚚 Đăng tìm xe"}
-      </button>
-      <p className="-mt-2 text-center text-stone-600">Người có xe quanh đây sẽ được báo ngay.</p>
+      <button disabled={pending} className="btn-primary">Xem lại rồi đăng</button>
+      </div>
     </form>
   );
 }

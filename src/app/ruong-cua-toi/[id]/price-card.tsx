@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState, useState } from "react";
 import { updatePrice, type PriceFormState } from "../actions";
 import { formatKg, formatMoneyShort, formatVND, parsePriceInput } from "@/lib/money";
@@ -37,18 +38,18 @@ export function PriceCard(p: Props) {
     <section className="rounded-2xl bg-amber-50 p-4">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-amber-900">💰 Tiền dự kiến</p>
+          <p className="text-amber-900"><Ico e="💰" /> Tiền dự kiến</p>
           <p className="text-3xl font-bold text-amber-800" aria-live="polite">{total != null ? formatMoneyShort(total) : "Chưa có giá"}</p>
           {!editing && typeof priceVal === "number" && kgVal != null && (
             <p className="text-stone-700">
-              {k(priceVal)} ngàn/ký × {formatKg(kgVal)}
-              {p.priceDateLabel ? ` · giá ${p.priceDateLabel}` : ""}
+              {k(priceVal)} ngàn một ký × {formatKg(kgVal)}
+              {p.priceDateLabel ? `, giá ${p.priceDateLabel}` : ""}
             </p>
           )}
         </div>
         {!editing && (
-          <button type="button" onClick={() => setEditing(true)} className="shrink-0 rounded-xl bg-white px-4 py-3 font-semibold shadow-sm">
-            ✏️ Sửa
+          <button type="button" onClick={() => setEditing(true)} className="shrink-0 rounded-xl bg-white px-4 py-3 font-semibold border border-stone-200">
+            <Ico e="✏" /> Sửa
           </button>
         )}
       </div>
@@ -64,7 +65,7 @@ export function PriceCard(p: Props) {
           <input type="hidden" name="id" value={p.id} />
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
-              <span className="text-sm font-semibold">Giá {p.cropLabel.toLowerCase()} (ngàn/ký)</span>
+              <span className="text-sm font-semibold">Giá {p.cropLabel.toLowerCase()} (ngàn một ký)</span>
               <input name="price" inputMode="decimal" className="input mt-1 text-center text-2xl font-bold" placeholder="10" value={price} onChange={(e) => setPrice(e.target.value)} />
             </label>
             <label className="block">
@@ -74,7 +75,7 @@ export function PriceCard(p: Props) {
           </div>
           {p.refPrice && (
             <p className="rounded-xl bg-white px-3 py-2 text-stone-700" data-testid="price-ref">
-              💹 Giá quanh đây: <b>{formatVND(p.refPrice.price)}/ký</b> ({p.refPrice.note}){" "}
+              <Ico e="💹" /> Giá quanh đây: <b>{formatVND(p.refPrice.price)} một ký</b> ({p.refPrice.note}){" "}
               <button type="button" className="font-semibold text-brand underline" onClick={() => setPrice(k(p.refPrice!.price))}>
                 Dùng giá này
               </button>
@@ -88,10 +89,10 @@ export function PriceCard(p: Props) {
           </button>
         </form>
       )}
-      {state?.ok && !editing && <p className="mt-1 font-semibold text-green-800">✅ Đã lưu giá</p>}
+      {state?.ok && !editing && <p className="mt-1 font-semibold text-green-800"><Ico e="✅" /> Đã lưu giá</p>}
       {!editing && p.refPrice && (
         <a href={`/gia/${p.cropKey}`} className="mt-2 block text-stone-700 underline" data-testid="price-ref">
-          💹 Giá quanh đây {formatVND(p.refPrice.price)}/ký ({p.refPrice.note})
+          <Ico e="💹" /> Giá quanh đây {formatVND(p.refPrice.price)} một ký ({p.refPrice.note})
         </a>
       )}
     </section>

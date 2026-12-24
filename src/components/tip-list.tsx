@@ -1,9 +1,10 @@
+import { Ico } from "@/components/ico";
 import Link from "next/link";
 import { cropLabelOf } from "@/lib/feed";
 import { createClient } from "@/lib/supabase/server";
 
 /** Danh sách "Kinh nghiệm bà con" (câu hỏi đã giải quyết, lưu vào sổ tay). Lọc theo cây / sâu bệnh nếu có. */
-export async function TipList({ crop, pest, limit = 6, title = "🌟 Kinh nghiệm bà con" }: { crop?: string; pest?: string; limit?: number; title?: string }) {
+export async function TipList({ crop, pest, limit = 6, title = "Kinh nghiệm bà con" }: { crop?: string; pest?: string; limit?: number; title?: string }) {
   const supabase = await createClient();
   let q = supabase
     .from("community_tips")
@@ -29,14 +30,14 @@ export async function TipList({ crop, pest, limit = 6, title = "🌟 Kinh nghi�
       <h2 className="text-xl font-bold">{title}</h2>
       <p className="text-stone-600">Cách làm bà con đã thử và giải quyết được, lưu từ Bảng tin xóm.</p>
       {rows.map((t) => (
-        <Link key={t.id} href={`/so-tay/kinh-nghiem/${t.id}`} className="flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm">
-          <span className="text-3xl" aria-hidden>🌟</span>
+        <Link key={t.id} href={`/so-tay/kinh-nghiem/${t.id}`} className="flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 py-3 border border-stone-200">
+          <span className="text-3xl" aria-hidden><Ico e="🌟" /></span>
           <span className="min-w-0 flex-1">
             <b className="block text-lg leading-tight">{t.title}</b>
             <span className="text-stone-600">
-              {[!crop ? cropLabelOf(t) : null, t.answer_by?.full_name ? `${t.answer_by.full_name}${t.answer_by.expert ? " 🌟" : ""}` : null, t.helped_count ? `${t.helped_count} người thấy hữu ích` : null]
+              {[!crop ? cropLabelOf(t) : null, t.answer_by?.full_name ? `${t.answer_by.full_name}${t.answer_by.expert ? " (Nông dân giỏi)" : ""}` : null, t.helped_count ? `${t.helped_count} người thấy hữu ích` : null]
                 .filter(Boolean)
-                .join(" · ")}
+                .join(", ")}
             </span>
           </span>
         </Link>

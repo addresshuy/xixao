@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import type { LatLng } from "./map-picker";
@@ -19,7 +20,7 @@ export function LocationPicker({
   defaultLat,
   defaultLng,
   hint,
-  title = "📍 Vị trí",
+  title = "Vị trí",
 }: {
   defaultLat: number | null;
   defaultLng: number | null;
@@ -49,10 +50,10 @@ export function LocationPicker({
   }
 
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm">
+    <div className="rounded-2xl bg-white p-4 border border-stone-200">
       <input type="hidden" name="lat" value={pos?.lat ?? ""} />
       <input type="hidden" name="lng" value={pos?.lng ?? ""} />
-      <p className="font-semibold">{pos ? "📍 Đã có vị trí" : title}</p>
+      <p className="font-semibold">{pos ? <><Ico e="📍" /> Đã có vị trí</> : title}</p>
       <p className="text-stone-600">{hint}</p>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
@@ -62,14 +63,14 @@ export function LocationPicker({
           disabled={status === "loading"}
           className="rounded-xl bg-stone-100 px-3 py-3 font-semibold active:bg-stone-200"
         >
-          {status === "loading" ? "Đang lấy..." : pos ? "Cập nhật vị trí" : "Lấy vị trí hiện tại"}
+          {status === "loading" ? "Đang lấy..." : pos ? "Lấy lại chỗ tôi đang đứng" : "Lấy chỗ tôi đang đứng"}
         </button>
         <button
           type="button"
           onClick={() => setShowMap((v) => !v)}
           className="rounded-xl bg-stone-100 px-3 py-3 font-semibold active:bg-stone-200"
         >
-          {showMap ? "Ẩn bản đồ" : "🗺️ Chọn trên bản đồ"}
+          {showMap ? "Ẩn bản đồ" : <><Ico e="🗺" /> Chọn trên bản đồ</>}
         </button>
       </div>
 
@@ -77,7 +78,7 @@ export function LocationPicker({
         <div className="mt-3">
           <MapPicker value={pos} onChange={setPos} />
           <p className="mt-2 text-stone-600">
-            {pos ? "Kéo ghim 📍 hoặc chạm chỗ khác để chỉnh." : "Chạm lên bản đồ để đặt ghim 📍."}
+            {pos ? <>Kéo ghim <Ico e="📍" /> hoặc chạm chỗ khác để chỉnh.</> : <>Chạm lên bản đồ để đặt ghim <Ico e="📍" />.</>}
           </p>
         </div>
       )}

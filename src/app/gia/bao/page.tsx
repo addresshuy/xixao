@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -55,8 +56,8 @@ export default function ReportPage({ searchParams }: PageProps<"/gia/bao">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href="/gia" className="back text-green-800 underline">← Giá nông sản</Link>
-        <h1 className="mt-2 text-3xl font-bold text-brand">📣 Báo giá hôm nay</h1>
+        <Link href="/gia" className="back"><Ico e="←" /> Giá nông sản</Link>
+        <h1 className="mt-2 text-3xl font-bold text-brand"><Ico e="📣" /> Báo giá hôm nay</h1>
         <p className="text-stone-600">Thương lái mua ở chỗ bạn giá bao nhiêu? Báo để bà con khỏi bị ép giá.</p>
       </div>
       <Suspense fallback={<Loading />}>

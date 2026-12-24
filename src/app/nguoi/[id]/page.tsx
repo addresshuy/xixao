@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -51,7 +52,7 @@ async function PersonContent({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/nguoi-lam" className="back text-brand underline">← Người làm gần tôi</Link>
+      <Link href="/nguoi-lam" className="back"><Ico e="←" /> Người làm gần tôi</Link>
       <div className="flex items-center gap-4">
         <span className="flex h-19 w-19 shrink-0 items-center justify-center rounded-full border-3 border-brand bg-mint text-3xl font-extrabold text-brand-dark" aria-hidden>
           {initial(p.full_name)}
@@ -59,15 +60,15 @@ async function PersonContent({ params }: { params: Promise<{ id: string }> }) {
         <div className="min-w-0">
           <h1 className="text-2xl leading-tight font-extrabold">{p.full_name}</h1>
           <p className="text-stone-600">
-            {[role ? `${role.icon} ${role.title.split(" / ")[0]}` : null, hamlet?.name ?? p.commune, distance].filter(Boolean).join(" · ")}
+            {[role ? `${role.icon} ${role.title.split(" / ")[0]}` : null, hamlet?.name ?? p.commune, distance].filter(Boolean).join(", ")}
           </p>
-          <p className="text-stone-600">{days < 30 ? `Mới vào app ${days || 1} ngày` : "Đã dùng app hơn 1 tháng"}{p.rating_count ? "" : " · chưa có sao"}</p>
+          <p className="text-stone-600">{days < 30 ? `Mới vào app ${days || 1} ngày` : "Đã dùng app hơn 1 tháng"}{p.rating_count ? "" : ", chưa có sao"}</p>
         </div>
       </div>
 
       {Number(creditRes.data) > 0 && (
         <p className="rounded-2xl bg-amber-50 px-4 py-3 text-lg" data-testid="community-credit">
-          🤝 Đã góp sức <b>{Number(creditRes.data)} việc chung</b> của ấp
+          <Ico e="🤝" /> Đã góp sức <b>{Number(creditRes.data)} việc chung</b> của ấp
         </p>
       )}
 
@@ -99,7 +100,7 @@ async function PersonContent({ params }: { params: Promise<{ id: string }> }) {
         )}
         {myVouch ? (
           <div className="flex flex-col gap-2 rounded-2xl bg-white p-3">
-            <p className="font-bold text-brand-dark">✅ Bạn đã xác nhận biết nhà này{myVouch.relations.length ? `: ${myVouch.relations.map(relationLabel).join(", ")}` : ""}.</p>
+            <p className="font-bold text-brand-dark"><Ico e="✅" /> Bạn đã xác nhận biết nhà này{myVouch.relations.length ? `: ${myVouch.relations.map(relationLabel).join(", ")}` : ""}.</p>
             <form action={unvouch}>
               <input type="hidden" name="to" value={p.id} />
               <button className="min-h-11 text-stone-600 underline">Rút lại</button>
@@ -108,13 +109,13 @@ async function PersonContent({ params }: { params: Promise<{ id: string }> }) {
         ) : eligible ? (
           <VouchForm to={p.id} name={p.full_name} left={left} current={null} />
         ) : (
-          <p className="text-stone-700">Chỉ bà con cùng ấp hoặc ở gần trong 5 km mới xác nhận được.</p>
+          <p className="text-stone-700">Chỉ bà con cùng ấp hoặc ở gần trong 5 cây số mới xác nhận được.</p>
         )}
       </section>
 
       <WorkerCard worker={p} distance={distance} link={false} />
 
-      <section className="rounded-2xl border-2 border-stone-200 p-3">
+      <section className="rounded-2xl border border-stone-200 p-3">
         <p className="text-sm text-stone-600">Hai lớp tin cậy, khác nhau</p>
         <p><b>Biết nhà</b>: người thật, đàng hoàng, do hàng xóm nói.</p>
         <p><b>Sao</b>: làm có tốt không, do người đã thuê chấm.</p>

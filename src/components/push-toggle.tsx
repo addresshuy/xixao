@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { useEffect, useState } from "react";
 import { removeSubscription, saveSubscription } from "@/app/thong-bao/actions";
 
@@ -72,19 +73,19 @@ export function PushToggle({ compact = false }: { compact?: boolean }) {
   if (state === "ios-install")
     return (
       <p className={`${box} bg-sky-50 text-sky-900`}>
-        📲 iPhone: bấm nút <b>Chia sẻ</b> rồi <b>Thêm vào MH chính</b>, mở Xì Xào từ màn hình chính để bật thông báo.
+        <Ico e="📲" /> iPhone: bấm nút <b>Chia sẻ</b> rồi <b>Thêm vào MH chính</b>, mở Xì Xào từ màn hình chính để bật thông báo.
       </p>
     );
   if (state === "denied")
     return (
       <p className={`${box} bg-stone-100 text-stone-700`}>
-        🔕 Điện thoại đang chặn thông báo của Xì Xào. Vào Cài đặt trình duyệt → Thông báo để mở lại.
+        <Ico e="🔕" /> Điện thoại đang chặn thông báo của Xì Xào. Vào Cài đặt trình duyệt → Thông báo để mở lại.
       </p>
     );
   if (state === "on")
     return (
       <div className={`${box} flex items-center justify-between gap-2 bg-green-50 text-green-900`}>
-        <span className="font-semibold">🔔 Đã bật thông báo trên điện thoại này</span>
+        <span className="font-semibold"><Ico e="🔔" /> Đã bật thông báo trên điện thoại này</span>
         <button onClick={turnOff} disabled={busy} className="shrink-0 py-2 text-stone-600 underline">
           Tắt
         </button>
@@ -94,19 +95,19 @@ export function PushToggle({ compact = false }: { compact?: boolean }) {
     return (
       <div className="flex items-center gap-3 rounded-2xl bg-amber-50 py-2 pr-2 pl-4 text-amber-950">
         <span className="flex-1 leading-snug font-semibold">
-          {state === "error" ? "Chưa bật được thông báo. Thử lại?" : "🔔 Bật thông báo để biết ngay khi có tin mới"}
+          {state === "error" ? "Chưa bật được thông báo. Thử lại?" : <><Ico e="🔔" /> Bật thông báo để biết ngay khi có tin mới</>}
         </span>
-        <button onClick={turnOn} disabled={busy} aria-label="🔔 Bật thông báo" className="min-h-11 shrink-0 rounded-full bg-brand px-5 font-bold text-white disabled:opacity-50">
+        <button onClick={turnOn} disabled={busy} aria-label="Bật thông báo" className="min-h-11 shrink-0 rounded-full bg-brand px-5 font-bold text-white disabled:opacity-50">
           {busy ? "..." : "Bật"}
         </button>
       </div>
     );
   return (
     <div className={`${box} flex flex-col gap-2 bg-amber-50 text-amber-950`}>
-      <p className="font-semibold">🔔 Bật thông báo để biết ngay khi có việc mới gần nhà, khi được chọn, khi có người nhận việc.</p>
+      <p className="font-semibold"><Ico e="🔔" /> Bật thông báo để biết ngay khi có việc mới gần nhà, khi có người hẹn bạn làm, khi có người nhận việc.</p>
       {state === "error" && <p className="text-red-700">Chưa bật được. Bạn thử lại nhé.</p>}
       <button onClick={turnOn} disabled={busy} className="btn-primary">
-        {busy ? "Đang bật..." : "🔔 Bật thông báo"}
+        {busy ? "Đang bật..." : <><Ico e="🔔" /> Bật thông báo</>}
       </button>
     </div>
   );

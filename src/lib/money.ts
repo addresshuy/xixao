@@ -16,7 +16,7 @@ export function formatMoneyShort(n: number) {
 
 export function formatKg(kg: number) {
   if (kg >= 1000) return `${(Math.round(kg / 100) / 10).toString().replace(".", ",")} tấn`;
-  return `${Math.round(kg).toLocaleString("vi-VN")} kg`;
+  return `${Math.round(kg).toLocaleString("vi-VN")} ký`;
 }
 
 export const CONG_PER_UNIT = { cong: 1, ha: 10, m2: 0.001 } as const;

@@ -47,7 +47,7 @@ export const DRUGS: Drug[] = [
   { key: "validamycin", active: "Validamycin", form: "Validamycin 5% (SL)", brand: "Validacin 5L", pack: "chai 100 ml", unit: "chai", refPrice: 15000, perCong: 2, phi: 7, tox: 1, gentle: true, note: "Rẻ, an toàn. Phun ướt phần gốc." },
   { key: "copper", active: "Thuốc gốc đồng (Copper)", form: "Copper hydroxide 77% (WP)", brand: "Kocide 53.8WG", pack: "gói 100 g", unit: "gói", refPrice: 35000, perCong: 1, phi: 7, tox: 1, note: "Trừ vi khuẩn, nấm. Không pha chung với thuốc khác." },
   { key: "niclosamide", active: "Niclosamide", form: "Niclosamide 70% (WP)", brand: "Bayluscide 70WP", pack: "gói 70 g", unit: "gói", refPrice: 40000, perCong: 1, phi: 7, tox: 2, note: "Rải lúc ruộng ít nước. Rất độc với cá: không xả nước ra kênh 3 ngày." },
-  { key: "metaldehyde", active: "Metaldehyde", form: "Metaldehyde 6% (bả viên)", brand: "Pazol 6GR", pack: "gói 1 kg", unit: "gói", refPrice: 45000, perCong: 0.7, phi: 7, tox: 2, note: "Bả viên rải đều mặt ruộng chiều tối." },
+  { key: "metaldehyde", active: "Metaldehyde", form: "Metaldehyde 6% (bả viên)", brand: "Pazol 6GR", pack: "gói 1 ký", unit: "gói", refPrice: 45000, perCong: 0.7, phi: 7, tox: 2, note: "Bả viên rải đều mặt ruộng chiều tối." },
   { key: "abamectin", active: "Abamectin", form: "Abamectin 3,6% (EC)", brand: "Reasgant 3.6EC", pack: "chai 100 ml", unit: "chai", refPrice: 25000, perCong: 0.5, phi: 7, tox: 2, note: "Trị bọ trĩ, nhện, sâu nhỏ." },
   { key: "spinetoram", active: "Spinetoram", form: "Spinetoram 60 g/l (SC)", brand: "Radiant 60SC", pack: "chai 100 ml", unit: "chai", refPrice: 60000, perCong: 0.5, phi: 3, tox: 1, gentle: true, note: "Cách ly ngắn, hợp rau và trái gần thu." },
   { key: "azoxystrobin", active: "Azoxystrobin", form: "Azoxystrobin 25% (SC)", brand: "Amistar 250SC", pack: "chai 100 ml", unit: "chai", refPrice: 70000, perCong: 0.5, phi: 7, tox: 1, note: "Phòng trị nấm phổ rộng, phun trước mưa." },
@@ -72,14 +72,14 @@ export const BANNED = ["Fipronil", "Chlorpyrifos ethyl", "Carbofuran", "Paraquat
 
 export type Fert = { key: string; name: string; pack: string; unit: string; refPrice: number; kg: number };
 export const FERTS: Fert[] = [
-  { key: "ure", name: "Urê (đạm)", pack: "bao 50 kg", unit: "bao", refPrice: 675000, kg: 50 },
-  { key: "dap", name: "DAP", pack: "bao 50 kg", unit: "bao", refPrice: 1150000, kg: 50 },
-  { key: "npk-16-16-8", name: "NPK 16-16-8", pack: "bao 50 kg", unit: "bao", refPrice: 850000, kg: 50 },
-  { key: "npk-20-20-15", name: "NPK 20-20-15", pack: "bao 50 kg", unit: "bao", refPrice: 950000, kg: 50 },
-  { key: "kali", name: "Kali (KCl)", pack: "bao 50 kg", unit: "bao", refPrice: 550000, kg: 50 },
-  { key: "lan", name: "Lân super", pack: "bao 50 kg", unit: "bao", refPrice: 230000, kg: 50 },
-  { key: "huu-co", name: "Phân hữu cơ vi sinh", pack: "bao 50 kg", unit: "bao", refPrice: 180000, kg: 50 },
-  { key: "voi", name: "Vôi bột", pack: "bao 50 kg", unit: "bao", refPrice: 80000, kg: 50 },
+  { key: "ure", name: "Urê (đạm)", pack: "bao 50 ký", unit: "bao", refPrice: 675000, kg: 50 },
+  { key: "dap", name: "DAP", pack: "bao 50 ký", unit: "bao", refPrice: 1150000, kg: 50 },
+  { key: "npk-16-16-8", name: "NPK 16-16-8", pack: "bao 50 ký", unit: "bao", refPrice: 850000, kg: 50 },
+  { key: "npk-20-20-15", name: "NPK 20-20-15", pack: "bao 50 ký", unit: "bao", refPrice: 950000, kg: 50 },
+  { key: "kali", name: "Kali (KCl)", pack: "bao 50 ký", unit: "bao", refPrice: 550000, kg: 50 },
+  { key: "lan", name: "Lân super", pack: "bao 50 ký", unit: "bao", refPrice: 230000, kg: 50 },
+  { key: "huu-co", name: "Phân hữu cơ vi sinh", pack: "bao 50 ký", unit: "bao", refPrice: 180000, kg: 50 },
+  { key: "voi", name: "Vôi bột", pack: "bao 50 ký", unit: "bao", refPrice: 80000, kg: 50 },
 ];
 export const findFert = (k: string) => FERTS.find((f) => f.key === k);
 
@@ -133,7 +133,7 @@ export const numVN = (n: number) => String(Math.round(n * 10) / 10).replace(".",
 /** Món có thể báo giá: thuốc (theo hoạt chất) và phân. */
 export type InputItem = { key: string; kind: "thuoc" | "phan"; label: string; sub: string; unit: string; refPrice: number };
 export const INPUT_ITEMS: InputItem[] = [
-  ...DRUGS.map((d) => ({ key: d.key, kind: "thuoc" as const, label: d.brand, sub: `${d.form} · ${d.pack}`, unit: d.unit, refPrice: d.refPrice })),
+  ...DRUGS.map((d) => ({ key: d.key, kind: "thuoc" as const, label: d.brand, sub: `${d.form}, ${d.pack}`, unit: d.unit, refPrice: d.refPrice })),
   ...FERTS.map((f) => ({ key: f.key, kind: "phan" as const, label: f.name, sub: f.pack, unit: f.unit, refPrice: f.refPrice })),
 ];
 export const findInput = (k: string) => INPUT_ITEMS.find((i) => i.key === k);

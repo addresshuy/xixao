@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -55,7 +56,7 @@ async function HomeFarm({ params }: { params: Promise<{ id: string }> }) {
       <div className="flex items-start justify-between gap-2">
         <div>
           <h1 className="text-2xl font-extrabold text-brand">Ruộng nhà {name}</h1>
-          <p className="text-stone-600">{[parent.commune, parent.district].filter(Boolean).join(", ")} · {plots.length} thửa đang trồng</p>
+          <p className="text-stone-600">{[parent.commune, parent.district].filter(Boolean).join(", ")}, {plots.length} thửa đang trồng</p>
         </div>
         <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${link.can_edit ? "bg-mint text-brand-dark" : "bg-sky-100 text-sky-900"}`}>{link.can_edit ? "Được sửa" : "Chỉ xem"}</span>
       </div>
@@ -64,7 +65,7 @@ async function HomeFarm({ params }: { params: Promise<{ id: string }> }) {
         <div className="rounded-2xl bg-mint p-3" data-testid="family-money">
           <p className="text-sm text-brand-dark">{priced.length ? "Lời dự kiến mùa này" : "Đã chi mùa này"}</p>
           <p className="text-xl font-extrabold">{priced.length ? formatMoneyShort(revenue - spent) : formatMoneyShort(spentAll)}</p>
-          {priced.length > 0 && <p className="text-sm text-stone-600">Thu {formatMoneyShort(revenue)} · chi {formatMoneyShort(spent)}</p>}
+          {priced.length > 0 && <p className="text-sm text-stone-600">Thu {formatMoneyShort(revenue)}, chi {formatMoneyShort(spent)}</p>}
         </div>
       </div>
 
@@ -77,9 +78,9 @@ async function HomeFarm({ params }: { params: Promise<{ id: string }> }) {
           const ref = refOf(board, x.crop);
           const tasks = planOf(x).filter((t) => !t.done && daysBetween(today, t.date) <= 14).slice(0, 3);
           return (
-            <li key={x.id} className="flex flex-col gap-2 rounded-3xl border-2 border-stone-200 bg-white p-4" data-testid="family-plot">
+            <li key={x.id} className="flex flex-col gap-2 rounded-3xl border border-stone-200 bg-white p-4" data-testid="family-plot">
               <p className="flex items-baseline justify-between gap-2">
-                <b className="text-xl">{crop.icon} {x.name}</b>
+                <b className="text-xl"><Ico e={crop.icon} /> {x.name}</b>
                 <span className="text-stone-600">{crop.label}</span>
               </p>
               <span className="h-2 overflow-hidden rounded-full bg-stone-200" aria-label={`Đã đi ${plotProgress(x)}% mùa vụ`}>
@@ -93,7 +94,7 @@ async function HomeFarm({ params }: { params: Promise<{ id: string }> }) {
                   <b>Gần nhà:</b> {pests[0].count} người báo {pests[0].pest.name.split(" (")[0]}
                 </p>
               )}
-              {ref && <p className="text-stone-600">Giá {crop.label.toLowerCase()} quanh đây: <b>{vnd(ref.price)}/ký</b></p>}
+              {ref && <p className="text-stone-600">Giá {crop.label.toLowerCase()} quanh đây: <b>{vnd(ref.price)} một ký</b></p>}
               {tasks.length > 0 && (
                 <ul className="flex flex-col gap-1">
                   {tasks.map((t) => (
@@ -106,7 +107,7 @@ async function HomeFarm({ params }: { params: Promise<{ id: string }> }) {
                           <button aria-label={`Đã làm: ${t.title}`} className="h-9 w-9 rounded-lg border-2 border-brand bg-white" />
                         </form>
                       ) : (
-                        <span aria-hidden>📋</span>
+                        <span aria-hidden><Ico e="📋" /></span>
                       )}
                       <span className="flex-1">{t.title}</span>
                       <span className="text-sm text-stone-600">{relativeDay(t.date)}</span>
@@ -120,24 +121,24 @@ async function HomeFarm({ params }: { params: Promise<{ id: string }> }) {
       </ul>
 
       <div className="flex gap-2">
-        {phone && <a href={phone} className="flex min-h-13 flex-1 items-center justify-center rounded-full bg-brand text-lg font-bold text-white">📞 Gọi {name}</a>}
+        {phone && <a href={phone} className="flex min-h-13 flex-1 items-center justify-center rounded-full bg-brand text-lg font-bold text-white"><Ico e="📞" /> Gọi {name}</a>}
       </div>
       <ContributeForm parent={id} />
       {link.can_edit && plots.length > 0 && <CostForm plots={plots.map((x) => ({ id: x.id, name: x.name }))} />}
 
       {near.length > 0 && (
         <section className="flex flex-col gap-2 rounded-3xl bg-stone-50 p-4" data-testid="jobs-home">
-          <h2 className="text-lg font-bold">👷 Việc đang cần người gần quê</h2>
+          <h2 className="text-lg font-bold"><Ico e="👷" /> Việc đang cần người gần quê</h2>
           {near.map((j) => (
             <Link key={j.id} href={`/viec/${j.id}`} className="flex justify-between rounded-xl bg-white p-2">
-              <span>{SKILLS.find((s) => s.value === j.job_type)?.label ?? "Việc"} · {j.commune}</span>
+              <span>{SKILLS.find((s) => s.value === j.job_type)?.label ?? "Việc"}, {j.commune}</span>
               <b>{(() => { const w = formatWage(j.wage_amount, j.wage_unit); return w ? `${w.amount} ${w.unit}` : "Thoả thuận"; })()}</b>
             </Link>
           ))}
         </section>
       )}
       <Link href="/nha-minh/dat-hang" className="flex min-h-14 items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 text-lg font-semibold">
-        🧺 Bán hàng quê cho bạn bè <span aria-hidden>›</span>
+        <Ico e="🧺" /> Bán hàng quê cho bạn bè <span aria-hidden>›</span>
       </Link>
       <p className="text-center text-sm text-stone-500">App không giữ tiền: góp tiền, bán hàng đều chuyển khoản giữa người với người.</p>
     </div>
@@ -147,7 +148,7 @@ async function HomeFarm({ params }: { params: Promise<{ id: string }> }) {
 export default function HomeFarmPage({ params }: PageProps<"/nha-minh/[id]">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/nha-minh" className="back text-brand underline">← Nhà mình</Link>
+      <Link href="/nha-minh" className="back"><Ico e="←" /> Con cháu ở xa</Link>
       <Suspense fallback={<Loading />}>
         <HomeFarm params={params} />
       </Suspense>

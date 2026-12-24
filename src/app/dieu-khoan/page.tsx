@@ -1,14 +1,15 @@
+import { Ico } from "@/components/ico";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalList, LegalSection } from "@/components/legal";
 import { CONTACT_TEXT, OPERATOR_TEXT, TERMS_VERSION } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Điều khoản sử dụng · Xì Xào" };
+export const metadata: Metadata = { title: "Điều khoản sử dụng, Xì Xào" };
 
 export default function TermsPage() {
   return (
     <article className="flex flex-col gap-4 pb-8 leading-relaxed">
-      <Link href="/" className="back text-brand underline">← Xì Xào</Link>
+      <Link href="/" className="back"><Ico e="←" /> Xì Xào</Link>
       <h1 className="text-3xl font-extrabold text-brand">Điều khoản sử dụng</h1>
       <p className="text-stone-600">Phiên bản {TERMS_VERSION}.</p>
       <p>
@@ -64,7 +65,7 @@ export default function TermsPage() {
           items={[
             "Hai bên thống nhất trước việc làm, ngày giờ, tiền công, cơm nước, ngày trả tiền.",
             "Người thuê lo chỗ làm an toàn, nói rõ việc nguy hiểm như phun thuốc, leo cao, chạy máy, và trả đủ tiền công đúng hẹn.",
-            "Người làm đã nhận việc mà không đi được thì rút sớm. Không tới mà không báo có thể bị ghi vào tỉ lệ đi đúng hẹn.",
+            "Người làm đã hẹn mà không đi được thì vào Lịch làm, bấm “Không đi được nữa” sớm. Không tới mà không báo có thể bị ghi vào tỉ lệ đi đúng hẹn.",
           ]}
         />
       </LegalSection>
@@ -113,7 +114,7 @@ export default function TermsPage() {
       <LegalSection title="11. Tranh chấp, báo cáo và xử lý vi phạm">
         <LegalList
           items={[
-            "Thấy tin sai hoặc lừa đảo, bấm Báo cáo hoặc liên hệ theo mục 14. Bị lừa tiền hoặc bị doạ thì báo công an ngay.",
+            "Thấy tin sai hoặc lừa đảo, bấm “Báo tin xấu” hoặc liên hệ theo mục 14. Bị lừa tiền hoặc bị doạ thì báo công an ngay.",
             "Hai bên tranh chấp thì thương lượng trước. Xì Xào có thể cung cấp thông tin trong app theo quy định của pháp luật, nhưng không phân xử thay toà án.",
             "Xì Xào có thể ẩn tin, gỡ huy hiệu hoặc khoá tài khoản vi phạm. Bạn hỏi lý do thì được trả lời.",
             "Bạn thấy bị xử lý oan thì gửi khiếu nại theo mục 14. Xì Xào trả lời trong 7 ngày làm việc.",

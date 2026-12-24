@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -82,7 +83,7 @@ async function CropContent({ params, searchParams }: { params: Promise<{ cay: st
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href={`/cho?km=${kmParam}`} className="back text-brand underline">← {buyer ? "Tìm hàng" : "Chợ"}</Link>
+        <Link href={`/cho?km=${kmParam}`} className="back"><Ico e="←" /> {buyer ? "Tìm hàng" : "Chợ"}</Link>
         <div className="mt-2 flex items-center gap-3">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-mint">
             <CropThumb k={key} icon={info.icon} size="h-12 w-12" text="text-3xl" />
@@ -100,18 +101,18 @@ async function CropContent({ params, searchParams }: { params: Promise<{ cay: st
             aria-current={km === k ? "true" : undefined}
             className={`chip ${km === k ? "bg-brand! text-white!" : ""}`}
           >
-            <span className="whitespace-nowrap">{k == null ? "🗺️ Mọi nơi" : `📍 ${k} km`}</span>
+            <span className="whitespace-nowrap">{k == null ? <><Ico e="🗺" /> Mọi nơi</> : <><Ico e="📍" /> {k} cây số</>}</span>
           </Link>
         ))}
       </nav>
 
-      <section className="rounded-2xl bg-white p-4 shadow-sm" data-testid="crop-price">
+      <section className="rounded-2xl bg-white p-4 border border-stone-200" data-testid="crop-price">
         {price != null ? (
           <>
-            <p className="text-stone-600">{row?.median != null ? "Giá trung bình 7 ngày" : "Giá chào bán 7 ngày"} {km == null ? "cả nước" : `quanh ${km} km`}</p>
+            <p className="text-stone-600">{row?.median != null ? "Giá trung bình 7 ngày" : "Giá chào bán 7 ngày"} {km == null ? "cả nước" : `quanh ${km} cây số`}</p>
             <p className="text-4xl font-extrabold text-brand">
               {vnd(price)}
-              <span className="text-lg font-semibold text-stone-600">/ký</span>
+              <span className="text-lg font-semibold text-stone-600"> một ký</span>
             </p>
             {t && (
               <p className={`font-bold ${t.dir === "up" ? "text-green-800" : t.dir === "down" ? "text-red-800" : "text-stone-700"}`}>
@@ -128,14 +129,14 @@ async function CropContent({ params, searchParams }: { params: Promise<{ cay: st
         <Link href={priceHref(key)} className="mt-2 inline-flex min-h-11 items-center font-semibold text-brand underline">Xem bảng giá 30 ngày ›</Link>
       </section>
 
-      <PriceDays days={days} title="📅 Giá các ngày gần đây" />
+      <PriceDays days={days} title="Giá các ngày gần đây" />
 
       <div className="grid grid-cols-2 gap-2">
         {followable && (
           <form action={toggleFollow} className="contents">
             <input type="hidden" name="crop" value={key} />
             <button className="btn-soft" aria-pressed={followed}>
-              {followed ? "⭐ Đã theo dõi" : "☆ Theo dõi"}
+              {followed ? <><Ico e="⭐" /> Đã theo dõi</> : "☆ Theo dõi"}
             </button>
           </form>
         )}
@@ -146,8 +147,8 @@ async function CropContent({ params, searchParams }: { params: Promise<{ cay: st
         )}
         {p.role === "farmer" && (
           <>
-            <Link href="/cho/ban" className="btn-primary text-center">🧺 Đăng bán</Link>
-            <Link href={`/gia/bao?cay=${encodeURIComponent(key)}`} className="btn-soft text-center">📣 Báo giá</Link>
+            <Link href="/cho/ban" className="btn-primary text-center"><Ico e="🧺" /> Đăng bán</Link>
+            <Link href={`/gia/bao?cay=${encodeURIComponent(key)}`} className="btn-soft text-center"><Ico e="📣" /> Báo giá</Link>
           </>
         )}
       </div>
@@ -213,19 +214,19 @@ async function CropContent({ params, searchParams }: { params: Promise<{ cay: st
                     <div className="flex justify-between gap-2">
                       <p className="text-lg font-bold">
                         {h.owner_name ?? "Chủ vườn"}
-                        {h.expert ? " 🌟" : ""}
+                        {h.expert ? <> <Ico e="🌟" /></> : ""}
                       </p>
                       <p className="shrink-0 text-stone-600">{h.km != null ? formatDistance(h.km, false) : h.commune}</p>
                     </div>
                     <p className="text-lg">
-                      🧺 Dự kiến thu <b>{formatDateVN(h.harvest_date).toLowerCase()}</b>
+                      <Ico e="🧺" /> Dự kiến thu <b>{formatDateVN(h.harvest_date).toLowerCase()}</b>
                       {left > 0 ? ` (còn ${left} ngày)` : left === 0 ? " (hôm nay)" : ""}
                     </p>
                     <p className="flex flex-wrap gap-x-4 text-stone-800">
-                      {h.expected_kg != null && <span>⚖️ Ước {formatQty(h.expected_kg)}</span>}
-                      {area && <span>🌾 {area}</span>}
-                      {h.variety && <span>🌱 {h.variety}</span>}
-                      {h.commune && h.km != null && <span>📍 {h.commune}</span>}
+                      {h.expected_kg != null && <span><Ico e="⚖" /> Ước {formatQty(h.expected_kg)}</span>}
+                      {area && <span><Ico e="🌾" /> {area}</span>}
+                      {h.variety && <span><Ico e="🌱" /> {h.variety}</span>}
+                      {h.commune && h.km != null && <span><Ico e="📍" /> {h.commune}</span>}
                     </p>
                     <div className="flex flex-wrap items-start gap-2">
                       <AskHarvestButton plotId={h.id} />

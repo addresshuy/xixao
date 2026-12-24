@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -62,10 +63,10 @@ async function RequestDetail({ params, searchParams }: { params: Promise<{ id: s
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href={mine ? "/cho/cua-toi" : "/cho/can-mua"} className="text-brand underline">
-        ← {mine ? "Đơn của tôi" : "Chợ"}
+      <Link href={mine ? "/cho/cua-toi" : "/cho/can-mua"} className="back">
+        <Ico e="←" /> {mine ? "Đơn của tôi" : "Chợ"}
       </Link>
-      {moi && mine && <p className="rounded-2xl bg-mint p-4 text-lg font-semibold text-brand-dark">✅ Đã đăng. Chủ ruộng đang trồng loại này gần bạn sẽ được báo.</p>}
+      {moi && mine && <p className="rounded-2xl bg-mint p-4 text-lg font-semibold text-brand-dark"><Ico e="✅" /> Đã đăng. Chủ ruộng đang trồng loại này gần bạn sẽ được báo.</p>}
 
       <RequestCard
         r={r}
@@ -76,25 +77,25 @@ async function RequestDetail({ params, searchParams }: { params: Promise<{ id: s
         missing={missing}
       >
         <div className="flex w-full flex-col gap-2 text-stone-800">
-          {r.need_to && <p>⏰ Mua tới {formatDateVN(r.need_to)}</p>}
-          <p>📍 Thu mua quanh {r.commune}, trong {r.radius_km} km</p>
+          {r.need_to && <p><Ico e="⏰" /> Mua tới {formatDateVN(r.need_to)}</p>}
+          <p><Ico e="📍" /> Thu mua quanh {r.commune}, trong {r.radius_km} cây số</p>
           {r.note && <p className="rounded-2xl bg-stone-50 p-3 whitespace-pre-line">{r.note}</p>}
           {missing.length > 0 && (
             <p className="rounded-2xl bg-amber-50 p-3 text-amber-950">
-              ⚠️ Tin bán gần nhất của bạn chưa có: {missing.map(qualityLabel).join(", ")}. Bạn vẫn gửi được, nhưng nói rõ với thương lái nhé.
+              <Ico e="⚠" /> Tin bán gần nhất của bạn chưa có: {missing.map(qualityLabel).join(", ")}. Bạn vẫn gửi được, nhưng nói rõ với thương lái nhé.
             </p>
           )}
         </div>
-        {!mine && b && <ContactButtons toId={r.buyer_id} phone={b.phone} zalo />}
-        {mine && r.status === "open" && <StatusButton id={r.id} kind="request" to="closed" label="✅ Đã đủ hàng" />}
-        {mine && (r.status === "closed" || r.status === "expired") && <StatusButton id={r.id} kind="request" to="open" label="🔁 Cần mua tiếp" />}
+        {!mine && b && <ContactButtons toId={r.buyer_id} phone={b.phone} />}
+        {mine && r.status === "open" && <StatusButton id={r.id} kind="request" to="closed" label="Đã đủ hàng" />}
+        {mine && (r.status === "closed" || r.status === "expired") && <StatusButton id={r.id} kind="request" to="open" label="Cần mua tiếp" />}
       </RequestCard>
 
       {!mine && b && (
         <section className="card flex flex-col gap-1 text-stone-800">
-          <h2 className="text-lg font-bold">🛻 Về người mua</h2>
+          <h2 className="text-lg font-bold"><Ico e="🛻" /> Về người mua</h2>
           <p>
-            <b>{b.full_name}</b> {b.commune ? `· ${b.commune}` : ""}
+            <b>{b.full_name}</b>{b.commune ? `, ${b.commune}` : ""}
           </p>
           {b.vehicles.length > 0 && <p>Xe: {b.vehicles.map((v) => VEHICLES.find((x) => x.value === v)?.label ?? v).join(", ")}</p>}
           {b.pay_terms.length > 0 && <p>Trả tiền: {b.pay_terms.map((v) => PAY_TERMS.find((x) => x.value === v)?.label ?? v).join(", ")}</p>}
@@ -104,7 +105,7 @@ async function RequestDetail({ params, searchParams }: { params: Promise<{ id: s
 
       {mine ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-bold">🧺 Chủ ruộng báo có hàng {waiting > 0 && <span className="text-amber-700">({waiting} chờ bạn trả lời)</span>}</h2>
+          <h2 className="text-xl font-bold"><Ico e="🧺" /> Chủ ruộng báo có hàng {waiting > 0 && <span className="text-amber-700">({waiting} chờ bạn trả lời)</span>}</h2>
           {offers.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Chưa có ai báo có hàng. Khi có, app báo bạn ngay.</p>}
           {offers.map((o) => (
             <OfferRow key={o.id} o={o} viewerId={userId} other={o.farmer} myStars={starsOf(o.id)} />

@@ -30,6 +30,7 @@ const clean = () =>
        delete from notifications where kind='help';
        update profiles set help_limit=5, is_helper=false where id in ('${W}','${F}','${E}');`);
 clean();
+sql(`update profiles set is_admin=true where id='${F}'`); // market.mjs tắt quyền này khi xong
 const hamletW = sql(`select coalesce(hamlet_id::text,'') from profiles where id='${W}'`);
 const hamletE = sql(`select coalesce(hamlet_id::text,'') from profiles where id='${E}'`);
 sql(`update profiles set hamlet_id='${hamletW}' where id='${E}'`); // cùng ấp
@@ -85,6 +86,7 @@ try {
   await vis(pw, "input[name=for_contact][value=person]").check();
   await vis(pw, "#wage_amount").fill("300");
   await vis(pw, "textarea[name=note]").fill("test-giup cắt 2 công lúa sau nhà");
+  await vis(pw, "button", { hasText: "Xem lại rồi đăng" }).click();
   await vis(pw, "button", { hasText: "Đăng việc" }).click();
   await pw.waitForURL(/viec-cua-toi\?moi=1/);
   ok("Người làm đăng giùm xong vào được Việc của tôi", pw.url().includes("viec-cua-toi"));
@@ -146,7 +148,7 @@ try {
   await vis(pw, "[data-testid=help-requests]").waitFor({ state: "detached" });
   ok("Báo lại người nhờ đã đăng", sql(`select count(*) from notifications where user_id='${E}' and kind='help' and title like '✅%'`) === "1");
   await pe.reload();
-  ok("Người nhờ thấy ✅ Đã đăng", (await vis(pe, "[data-testid=my-requests]").innerText()).includes("✅ Đã đăng"));
+  ok("Người nhờ thấy Đã đăng", (await vis(pe, "[data-testid=my-requests]").innerText()).includes("Đã đăng"));
   await pw.goto(BASE + "/dang-giup/nho");
   ok("Không tự nhờ chính mình", (await vis(pw, "[data-testid=no-helpers]").count()) === 1);
 

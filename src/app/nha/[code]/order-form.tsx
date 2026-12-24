@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState, useState, type ReactNode } from "react";
 import { placeOrder, type OrderState } from "./actions";
 
@@ -16,7 +17,7 @@ export function OrderForm({ code, items, open }: { code: string; items: OrderIte
   if (state?.ok) {
     return (
       <div className="rounded-3xl bg-mint p-5 text-lg" role="status" data-testid="order-ok">
-        <p className="text-xl font-extrabold text-brand-dark">✅ Đã đặt xong, cảm ơn {state.ok}!</p>
+        <p className="text-xl font-extrabold text-brand-dark"><Ico e="✅" /> Đã đặt xong, cảm ơn {state.ok}!</p>
         <p>Người bán sẽ gọi hoặc nhắn bạn để chuyển khoản và hẹn ngày nhận hàng.</p>
       </div>
     );
@@ -35,11 +36,11 @@ export function OrderForm({ code, items, open }: { code: string; items: OrderIte
       {items.map((it) => {
         const n = qty[it.id] ?? 0;
         return (
-          <div key={it.id} className="flex flex-col gap-2 rounded-3xl border-2 border-stone-200 bg-white p-4" data-testid="shop-item">
+          <div key={it.id} className="flex flex-col gap-2 rounded-3xl border border-stone-200 bg-white p-4" data-testid="shop-item">
             <input type="hidden" name={`qty_${it.id}`} value={n} />
             <div className="flex items-start justify-between gap-2">
               <p>
-                <b className="text-xl">{it.icon} {it.name}</b>
+                <b className="text-xl"><Ico e={it.icon} /> {it.name}</b>
                 {it.seller && <span className="block text-stone-600">của {it.seller}</span>}
               </p>
               <b className="shrink-0 text-lg text-brand">{dong(it.price)}/{it.unit}</b>
@@ -61,8 +62,8 @@ export function OrderForm({ code, items, open }: { code: string; items: OrderIte
             <span>Tổng</span>
             <b data-testid="order-total">{dong(total)}</b>
           </p>
-          <input name="name" aria-label="Tên của bạn" placeholder="Tên của bạn" className="min-h-12 rounded-xl border-2 border-stone-300 px-3 text-lg" maxLength={60} required />
-          <input name="phone" aria-label="Số điện thoại" placeholder="Số điện thoại" inputMode="tel" className="min-h-12 rounded-xl border-2 border-stone-300 px-3 text-lg" required />
+          <input name="name" aria-label="Tên của bạn" placeholder="Tên của bạn" className="min-h-12 rounded-xl border border-stone-300 px-3 text-lg" maxLength={60} required />
+          <input name="phone" aria-label="Số điện thoại" placeholder="Số điện thoại" inputMode="tel" className="min-h-12 rounded-xl border border-stone-300 px-3 text-lg" required />
           {state?.error && <p className="font-semibold text-red-700" role="alert">{state.error}</p>}
           <button disabled={pending || total === 0} className="min-h-14 rounded-full bg-brand text-xl font-bold text-white disabled:opacity-50">
             {pending ? "Đang gửi…" : "Đặt hàng"}

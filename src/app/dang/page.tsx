@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -9,7 +10,7 @@ import { getCurrentProfile } from "@/lib/supabase/server";
 type Choice = { href: string; icon: string; title: string; sub: string };
 
 const HELP: Choice = { href: "/dang-giup", icon: "🤝", title: "Đăng giúp bà con", sub: "Đăng giùm cô chú không rành điện thoại, hoặc nhờ người đăng giùm" };
-const ALERT: Choice = { href: "/bao-nhanh/moi", icon: "🚨", title: "Báo nhanh cho bà con", sub: "Nước mặn, sâu rầy, mưa giông, trộm, giá rớt" };
+const ALERT: Choice = { href: "/bao-nhanh/moi", icon: "🚨", title: "Báo nhanh cho bà con", sub: "Nước mặn, nước lên xuống, sâu rầy, trộm" };
 
 const TRUCK: Choice = { href: "/xe-cho/dang", icon: "🚚", title: "Tìm xe chở hàng", sub: "Bán xong cần chở hàng tới vựa, chợ, thương lái" };
 const HAUL: Choice = { href: "/xe-cho", icon: "🚚", title: "Chuyến hàng cần xe", sub: "Có xe? Nhận chở hàng thuê quanh đây" };
@@ -49,8 +50,8 @@ async function PostChooser() {
     <ul className="flex flex-col gap-3" data-testid="post-choices">
       {list.map((c) => (
         <li key={c.href}>
-          <Link href={c.href} className="flex min-h-20 items-center gap-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-            <span className="text-4xl" aria-hidden>{c.icon}</span>
+          <Link href={c.href} className="flex min-h-20 items-center gap-4 rounded-3xl border border-stone-200 bg-white p-4">
+            <span className="text-3xl text-brand" aria-hidden><Ico e={c.icon} /></span>
             <span className="min-w-0">
               <span className="block text-xl font-bold">{c.title}</span>
               <span className="block text-stone-600">{c.sub}</span>

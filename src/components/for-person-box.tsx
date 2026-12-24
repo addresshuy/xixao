@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import Link from "next/link";
 import type { ForPerson } from "@/lib/help";
 
@@ -7,7 +8,7 @@ export function ForPersonBox({ person, back }: { person: ForPerson; back: string
     <fieldset className="rounded-2xl border-2 border-amber-400 bg-amber-50 p-4" data-testid="for-person">
       <input type="hidden" name="for_person" value={person.id} />
       <legend className="sr-only">Đăng giúp</legend>
-      <p className="text-lg font-bold">🤝 Đang đăng cho: {person.name}</p>
+      <p className="text-lg font-bold"><Ico e="🤝" /> Đang đăng cho: {person.name}</p>
       <p className="text-stone-700">Tin hiện “bạn đăng giúp {person.name}”. Bạn vẫn là người chọn người làm, trả lời người mua.</p>
       <p className="mt-2 font-semibold">Người xem tin gọi ai?</p>
       <div className="mt-1 flex flex-col gap-2">

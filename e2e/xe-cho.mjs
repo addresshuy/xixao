@@ -17,6 +17,8 @@ const as = (uid, q) => sql(`set role authenticated; select set_config('request.j
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 async function session(phone) {
   const c = await b.newContext({ ...devices["Pixel 7"] });
+  // Chrome không đầu treo hộp thoại "mở ứng dụng gọi": chặn việc mở trình gọi, nút Gọi vẫn chạy như thường
+  await c.addInitScript(() => addEventListener("click", (e) => e.target.closest?.("a[href^='tel:'], a[href*='zalo.me']") && e.preventDefault()));
   c.setDefaultTimeout(10000);
   await c.route(/api\.open-meteo\.com|tile\.openstreetmap/, (r) => r.abort());
   const p = await c.newPage();
@@ -119,6 +121,7 @@ try {
   ok("Chưa có chuyến xong thì không hiện giá tham khảo", (await vis(pf, "[data-testid=haul-hint]").count()) === 0);
   await vis(pf, "input[name=need_helper]").check();
   await vis(pf, "input[name=price]").fill("500");
+  await vis(pf, "button", { hasText: "Xem lại rồi đăng" }).click();
   await vis(pf, "button", { hasText: "Đăng tìm xe" }).click();
   await pf.waitForURL(/xe-cho\/[0-9a-f-]{36}\?moi=1/);
   const TR = pf.url().split("/").pop().split("?")[0];
@@ -143,6 +146,7 @@ try {
   ok("Không tự nhận chuyến của mình", as(F, `update profiles set haul_on=true where id='${F}'; select bid_haul_trip('${TR}', 400000, null);`) === "own");
   sql(`update profiles set haul_on=false where id='${F}'`);
   ok("Người ở xa vẫn gửi được nếu thấy chuyến", as(H2, `select bid_haul_trip('${TR}', 450000, 'Xe tải lớn');`) === "ok");
+  sql(`update profiles set is_admin=false where id='${N}'`); // quản trị thì xem được, bài này thử người thường
   ok("Thương lái khác không xem được lời nhận", as(N, `select count(*) from haul_bids where trip_id='${TR}';`) === "0");
   ok("Người nhận chỉ thấy lời của mình", as(H2, `select count(*) from haul_bids where trip_id='${TR}';`) === "1");
   await ph.goto(BASE + "/xe-cho");
@@ -155,7 +159,9 @@ try {
   ok("2 xe muốn chở", (await cards.count()) === 2);
   ok("Xe có phù hiệu hiện trước", (await cards.first().textContent()).includes("Anh Tư Ba Gác"));
   ok("Hiện giá đề nghị + lời nhắn", (await cards.first().textContent()).includes("550 ngàn") && (await cards.first().textContent()).includes("6 giờ"));
-  await cards.first().getByRole("button", { name: "Chọn xe này" }).click();
+  ok("Mỗi xe chỉ có nút Gọi và Zalo", (await cards.first().getByRole("link", { name: "Gọi", exact: true }).count()) === 1 && (await cards.first().getByRole("link", { name: "Zalo" }).count()) === 1 && (await cards.first().getByRole("button", { name: /Chọn xe/ }).count()) === 0);
+  await vis(pf, "button", { hasText: "Tôi đã có xe" }).click();
+  await pf.getByRole("dialog").getByRole("button", { name: /Anh Tư Ba Gác/ }).click();
   await vis(pf, "[data-testid=trip-status]", { hasText: "Đã có xe" }).waitFor();
   ok("Chuyến đã có xe", sql(`select status || '|' || driver_id || '|' || agreed_price from haul_trips where id='${TR}'`) === `booked|${H}|550000`);
   ok("Xe khác bị từ chối", sql(`select status from haul_bids where trip_id='${TR}' and driver_id='${H2}'`) === "declined");
@@ -163,7 +169,7 @@ try {
   ok("Xe khác được báo đã có xe", sql(`select count(*) from notifications where user_id='${H2}' and dedupe='hx:${TR}'`) === "1");
   ok("Đã chọn thì không nhận thêm", as(H2, `select bid_haul_trip('${TR}', 400000, null);`) === "not_open");
   await ph.goto(BASE + `/xe-cho/${TR}`);
-  ok("Tài xế thấy được chọn", await seen(vis(ph, "[data-testid=trip-driver]", { hasText: "đã chọn xe bạn" })));
+  ok("Tài xế thấy được chọn", await seen(vis(ph, "[data-testid=trip-driver]", { hasText: "hẹn xe bạn chở" })));
 
   // 7. Chở xong + chấm sao hai bên
   await pf.goto(BASE + `/xe-cho/${TR}`);
@@ -204,6 +210,17 @@ try {
   ok("Ngày quá xa không đăng được", JSON.parse(as(F, `select post_haul_trip(null, 'Bắp', null, 'A nhà', 'B chợ', (now() at time zone 'Asia/Ho_Chi_Minh')::date + 90, null, false, false, null, null);`)).error === "bad_date");
   ok("Người khác không chọn xe giùm", as(N, `select choose_haul_bid((select id from haul_bids where trip_id='${T2}'));`) === "not_yours");
   ok("Không tự sửa chuyến trực tiếp", as(F, `update haul_trips set status='done' where id='${T2}' returning 1;`) !== "1");
+
+  // Đã có xe ngoài app: đóng tin, báo xe đã nhận lời
+  const T3 = JSON.parse(as(F, `select post_haul_trip(null, 'Bắp 20 bao', 400, 'Nhà tôi', 'Chợ xã', (now() at time zone 'Asia/Ho_Chi_Minh')::date + 1, null, false, false, null, null);`)).id;
+  as(H, `select bid_haul_trip('${T3}', null, null);`);
+  ok("Người khác không đóng chuyến giùm", as(N, `select close_haul_trip('${T3}');`) === "not_yours");
+  await pf.goto(BASE + `/xe-cho/${T3}`);
+  await vis(pf, "button", { hasText: "Tôi đã có xe" }).click();
+  await pf.getByRole("dialog").getByRole("button", { name: /Xe khác/ }).click();
+  await vis(pf, "[data-testid=trip-status]", { hasText: "Đã có xe" }).waitFor();
+  ok("Có xe ngoài app thì đóng chuyến", sql(`select status || coalesce(driver_id::text, '-') from haul_trips where id='${T3}'`) === "done-");
+  ok("Xe đã nhận lời được từ chối", sql(`select status from haul_bids where trip_id='${T3}' and driver_id='${H}'`) === "declined");
 
   // 11. Nút ＋ Đăng
   await pf.goto(BASE + "/dang");

@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico, Txt } from "@/components/ico";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -96,7 +97,7 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
             <article key={p.id} className="w-[86%] shrink-0 snap-start overflow-hidden rounded-3xl bg-gradient-to-b from-amber-50 to-mint shadow-sm" aria-label={`${p.name}, ${p.cropLabel}`} data-plot={p.id}>
               <div className="flex items-start justify-between gap-2 px-4 pt-3">
                 <h2 className="min-w-0 text-xl leading-tight font-extrabold text-stone-900">
-                  <span aria-hidden>{p.icon}</span> {p.name}
+                  <span aria-hidden><Ico e={p.icon} /></span> {p.name}
                 </h2>
                 {p.area && <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 font-semibold text-stone-700">{p.area}</span>}
               </div>
@@ -108,27 +109,27 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
                   ) : p.art ? (
                     <div className="h-full [&>svg]:block [&>svg]:h-full [&>svg]:w-auto" dangerouslySetInnerHTML={{ __html: p.art }} />
                   ) : (
-                    <span className="text-[7rem] leading-none drop-shadow-sm" aria-hidden>{p.icon}</span>
+                    <span className="text-[7rem] leading-none drop-shadow-sm" aria-hidden><Ico e={p.icon} /></span>
                   )}
                 </div>
-                <span className={`absolute top-1 left-3 rounded-full px-3 py-1 text-base font-bold shadow ${badge.tone}`}>{badge.text}</span>
+                <span className={`absolute top-1 left-3 rounded-full px-3 py-1 text-base font-bold shadow ${badge.tone}`}><Txt t={badge.text} /></span>
                 {k === 0 && <span className="absolute top-1 right-3 rounded-full bg-stone-900/70 px-3 py-1 text-sm font-semibold text-white">👆 Chạm xem</span>}
               </button>
               <div className="px-4 pb-4">
                 <ol className="flex justify-between gap-1" aria-label={`Giai đoạn: ${stages[p.stage]?.label}`}>
                   {stages.map((s, i) => (
                     <li key={s.label} className={`flex flex-1 flex-col items-center rounded-xl py-1 text-center text-sm font-semibold leading-tight ${i === p.stage ? "bg-brand text-white" : i < p.stage ? "bg-white/80 text-brand-dark" : "bg-white/40 text-stone-500"}`}>
-                      <span className="text-xl leading-none" aria-hidden>{s.icon}</span>
+                      <span className="text-xl leading-none" aria-hidden><Ico e={s.icon} /></span>
                       {s.label}
                     </li>
                   ))}
                 </ol>
                 {p.next[0] ? (
                   <p className="mt-2 rounded-2xl bg-white/90 px-3 py-2 text-lg leading-snug">
-                    Việc tới: <b>{p.next[0].title}</b> · <span className={p.next[0].late ? "font-semibold text-red-700" : "text-stone-600"}>{p.next[0].when}</span>
+                    Việc tới: <b>{p.next[0].title}</b>, <span className={p.next[0].late ? "font-semibold text-red-700" : "text-stone-600"}>{p.next[0].when}</span>
                   </p>
                 ) : (
-                  <p className="mt-2 rounded-2xl bg-white/90 px-3 py-2 text-lg">🎉 Hết việc, chờ thu hoạch</p>
+                  <p className="mt-2 rounded-2xl bg-white/90 px-3 py-2 text-lg"><Ico e="🎉" /> Hết việc, chờ thu hoạch</p>
                 )}
               </div>
             </article>
@@ -157,8 +158,8 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
                     ? { dangerouslySetInnerHTML: { __html: open.art } }
                     : { children: open.icon })} />
               <div className="min-w-0 flex-1">
-                <h3 className="text-2xl leading-tight font-extrabold">{open.cropLabel}{open.variety ? ` · ${open.variety}` : ""}</h3>
-                <p className="text-stone-600">{open.name}{open.area ? ` · ${open.area}` : ""}</p>
+                <h3 className="text-2xl leading-tight font-extrabold">{open.cropLabel}{open.variety ? `, ${open.variety}` : ""}</h3>
+                <p className="text-stone-600">{open.name}{open.area ? `, ${open.area}` : ""}</p>
               </div>
               <button type="button" onClick={() => setOpen(null)} aria-label="Đóng" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-stone-100 text-2xl">✕</button>
             </div>
@@ -169,9 +170,9 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
               <div className="h-full rounded-full bg-green-600" style={{ width: `${open.progress}%` }} />
             </div>
             <p className="mt-1 text-stone-600">
-              Đã qua {open.progress}% mùa vụ · thu hoạch {open.harvestDate}
+              Đã qua {open.progress}% mùa vụ, thu hoạch {open.harvestDate}
             </p>
-            {open.value && <p className="mt-2 text-lg font-semibold text-amber-800">💰 Dự kiến {open.value}</p>}
+            {open.value && <p className="mt-2 text-lg font-semibold text-amber-800"><Ico e="💰" /> Dự kiến {open.value}</p>}
             {open.next.length > 0 && (
               <>
                 <p className="mt-4 font-bold">Việc sắp tới</p>
@@ -187,7 +188,7 @@ export function PlotCarousel({ plots, stages }: { plots: CarouselPlot[]; stages:
             )}
             <div className="mt-5 flex flex-col gap-2">
               <Link href={`/ruong-cua-toi/${open.id}`} className="btn-primary text-center">Mở thửa này</Link>
-              {open.hireHref && <Link href={open.hireHref} className="btn-soft text-center">👥 Thuê người làm việc tới</Link>}
+              {open.hireHref && <Link href={open.hireHref} className="btn-soft text-center"><Ico e="👥" /> Thuê người làm việc tới</Link>}
             </div>
           </div>
         </div>

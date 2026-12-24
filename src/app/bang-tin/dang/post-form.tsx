@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState, useState } from "react";
 import { PhotoPicker, usePhotos } from "@/components/photo-picker";
 import { CROPS, OTHER_CROP } from "@/lib/crops";
@@ -42,10 +43,10 @@ export function PostForm({ kind: kind0, crop: crop0, pest: pest0 }: { kind: stri
           {POST_KINDS.map((k) => (
             <label
               key={k.value}
-              className="flex cursor-pointer flex-col gap-0.5 rounded-2xl border-2 border-stone-200 bg-white p-3 has-[:checked]:border-brand has-[:checked]:bg-mint"
+              className="flex cursor-pointer flex-col gap-0.5 rounded-2xl border border-stone-200 bg-white p-3 has-[:checked]:border-brand has-[:checked]:bg-mint"
             >
               <input type="radio" name="kind" value={k.value} className="sr-only" required checked={kind === k.value} onChange={() => setKind(k.value)} />
-              <span className="text-lg font-bold"><span aria-hidden>{k.icon}</span> {k.label}</span>
+              <span className="text-lg font-bold"><span aria-hidden><Ico e={k.icon} /></span> {k.label}</span>
               <span className="text-sm leading-tight text-stone-600">{k.hint}</span>
             </label>
           ))}
@@ -68,7 +69,7 @@ export function PostForm({ kind: kind0, crop: crop0, pest: pest0 }: { kind: stri
                   setPest("");
                 }}
               />
-              <span className="chip-icon" aria-hidden>{c.icon}</span>
+              <span className="chip-icon" aria-hidden><Ico e={c.icon} /></span>
               <span className="whitespace-nowrap">{c.label}</span>
             </label>
           ))}

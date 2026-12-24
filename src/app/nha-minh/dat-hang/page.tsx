@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -26,8 +27,8 @@ async function OpenShop({ searchParams }: { searchParams: Promise<{ nha?: string
   if (!homes.length) {
     return (
       <div className="flex flex-col gap-3 rounded-3xl bg-stone-50 p-4 text-lg">
-        <p>Bạn chưa vào Nhà mình nào. Nhờ ba mẹ mở <b>Nhà mình</b> và gửi link mời để bán hàng quê cho bạn bè.</p>
-        <Link href="/nha-minh" className="text-brand underline">Tới Nhà mình</Link>
+        <p>Bạn chưa được mời xem ruộng nhà nào. Nhờ ba mẹ mở <b>Con cháu ở xa</b> và gửi link mời để bán hàng quê cho bạn bè.</p>
+        <Link href="/nha-minh" className="text-brand underline">Tới mục Con cháu ở xa</Link>
       </div>
     );
   }
@@ -38,7 +39,7 @@ async function OpenShop({ searchParams }: { searchParams: Promise<{ nha?: string
     const c = cropOf(p);
     const v = readVariety(p.variety)?.name;
     const ref = refOf(board, p.crop);
-    return { id: p.id, name: p.name, icon: c.icon, label: v ? `${c.label} ${v}` : c.label, hint: ref ? `${vnd(ref.price)}/ký` : null };
+    return { id: p.id, name: p.name, icon: c.icon, label: v ? `${c.label} ${v}` : c.label, hint: ref ? `${vnd(ref.price)} một ký` : null };
   });
   return (
     <div className="flex flex-col gap-4">
@@ -46,7 +47,7 @@ async function OpenShop({ searchParams }: { searchParams: Promise<{ nha?: string
         <nav className="flex flex-wrap gap-2" aria-label="Chọn nhà">
           {homes.map((h) => (
             <Link key={h.id} href={`/nha-minh/dat-hang?nha=${h.id}`} className={`chip ${h.id === home.id ? "bg-brand! text-white!" : ""}`}>
-              🏠 {h.name}
+              <Ico e="🏠" /> {h.name}
             </Link>
           ))}
         </nav>
@@ -59,9 +60,9 @@ async function OpenShop({ searchParams }: { searchParams: Promise<{ nha?: string
 export default function OpenShopPage({ searchParams }: PageProps<"/nha-minh/dat-hang">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/nha-minh" className="back text-brand underline">← Nhà mình</Link>
+      <Link href="/nha-minh" className="back"><Ico e="←" /> Con cháu ở xa</Link>
       <div>
-        <h1 className="text-2xl font-extrabold text-brand">🧺 Đặt hàng nhà mình</h1>
+        <h1 className="text-2xl font-extrabold text-brand"><Ico e="🧺" /> Đặt hàng nhà mình</h1>
         <p className="text-stone-600">Mở một trang để bạn bè, đồng nghiệp đặt hàng quê. Không cần cài app, chuyển khoản trực tiếp cho bạn.</p>
       </div>
       <Suspense fallback={<Loading />}>

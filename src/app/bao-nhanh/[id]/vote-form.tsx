@@ -14,7 +14,7 @@ export function VoteForm({ id, salt, mine }: { id: string; salt: boolean; mine: 
           <span className="font-semibold">Chỗ bạn đo được bao nhiêu? (nếu có máy)</span>
           <span className="flex items-center gap-2">
             <input name="measure" inputMode="decimal" aria-label="Độ mặn chỗ tôi" className="input max-w-32 text-center text-xl font-bold" placeholder="2,5" />
-            <b className="text-xl">‰</b>
+            <b className="text-xl">phần ngàn</b>
           </span>
         </label>
       )}

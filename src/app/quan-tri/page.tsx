@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { HELP_LIMIT, LEADER_LIMIT } from "@/lib/help";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
@@ -91,7 +92,7 @@ function Act({ kind, id, label, tone = "bg-stone-100 text-stone-800" }: { kind: 
 
 function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
   return (
-    <div className="rounded-2xl bg-white p-3 shadow-sm">
+    <div className="rounded-2xl bg-white p-3 border border-stone-200">
       <p className="text-sm text-stone-600">{label}</p>
       <p className="text-2xl font-bold">{value}</p>
       {sub && <p className="text-sm text-stone-600">{sub}</p>}
@@ -145,13 +146,13 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
   return (
     <div className="flex flex-col gap-6 pt-4">
       <div>
-        <Link href="/trang-chu" className="back text-green-800 underline">← Trang chủ</Link>
+        <Link href="/trang-chu" className="back"><Ico e="←" /> Trang chủ</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">Quản trị</h1>
       </div>
 
       <section className="flex flex-col gap-3" aria-label="Số liệu pilot">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xl font-bold">📊 Số liệu {days} ngày</h2>
+          <h2 className="text-xl font-bold"><Ico e="📊" /> Số liệu {days} ngày</h2>
           <div className="flex gap-1">
             {[7, 30, 90].map((d) => (
               <Link key={d} href={`/quan-tri?ngay=${d}`} className={`rounded-full px-3 py-1 font-semibold ${d === days ? "bg-green-700 text-white" : "bg-white"}`}>
@@ -163,7 +164,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
         {s && (
           <>
             <div className="rounded-2xl bg-green-700 p-4 text-white">
-              <p>⭐ Chỉ số chính: tin tìm được người</p>
+              <p><Ico e="⭐" /> Chỉ số chính: tin tìm được người</p>
               <p className="text-4xl font-bold">{pct(s.jobs_filled, s.jobs)}</p>
               <p>
                 {s.jobs_filled}/{s.jobs} tin
@@ -179,7 +180,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
               <Stat label="Đánh giá" value={s.avg_stars != null ? `⭐ ${String(s.avg_stars).replace(".", ",")}` : "—"} sub={`${s.ratings} lượt`} />
             </div>
             {s.by_commune.length > 0 && (
-              <table className="w-full rounded-2xl bg-white text-left shadow-sm">
+              <table className="w-full rounded-2xl bg-white text-left border border-stone-200">
                 <thead>
                   <tr className="text-sm text-stone-600">
                     <th className="p-2">Xã</th>
@@ -204,7 +205,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
 
       {m && (
         <section className="flex flex-col gap-3" aria-label="Số liệu chợ">
-          <h2 className="text-xl font-bold">🧺 Chợ nông sản {days} ngày</h2>
+          <h2 className="text-xl font-bold"><Ico e="🧺" /> Chợ nông sản {days} ngày</h2>
           <div className="grid grid-cols-2 gap-2">
             <Stat label="Tin bán" value={m.listings} sub={`đã bán ${m.listings_sold}`} />
             <Stat label="Tin cần mua" value={m.requests} />
@@ -216,7 +217,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
 
       {f && (
         <section className="flex flex-col gap-3" aria-label="Số liệu bảng tin">
-          <h2 className="text-xl font-bold">🏡 Bảng tin xóm {days} ngày</h2>
+          <h2 className="text-xl font-bold"><Ico e="🏡" /> Bảng tin xóm {days} ngày</h2>
           <div className="grid grid-cols-2 gap-2">
             <Stat label="Bài đăng" value={f.posts} sub={`${f.comments} bình luận`} />
             <Stat label="Câu hỏi được giải quyết" value={pct(f.solved, f.questions)} sub={`${f.solved}/${f.questions} câu hỏi`} />
@@ -227,17 +228,17 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
       )}
 
       <section className="flex flex-col gap-2" aria-label="Nông dân giỏi">
-        <h2 className="text-xl font-bold">🌟 Nông dân giỏi</h2>
+        <h2 className="text-xl font-bold"><Ico e="🌟" /> Nông dân giỏi</h2>
         <p className="text-stone-600">Tự có khi 3 câu trả lời được chọn. Trao tay khi có thành quả thật (năng suất, hàng đạt chuẩn); gỡ khi chỉ sai gây hại.</p>
         {candidates.length === 0 && <p className="rounded-2xl bg-white p-4 text-stone-600">Chưa có ai trả lời được câu hỏi nào.</p>}
         {candidates.map((c) => (
-          <div key={c.id} className="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-sm">
+          <div key={c.id} className="flex flex-col gap-2 rounded-2xl bg-white p-3 border border-stone-200">
             <p>
-              <b>{c.full_name ?? "?"}</b> {c.expert && "🌟"} <span className="text-stone-600">· {c.commune}</span>
+              <b>{c.full_name ?? "?"}</b> {c.expert && <Ico e="🌟" />} <span className="text-stone-600">· {c.commune}</span>
               <span className="block text-sm text-stone-600">
-                ✅ {c.solved_count} câu giải quyết · 🙌 {c.helped_count} lượt giúp
-                {c.rating_count ? ` · ⭐ ${String(c.rating_avg).replace(".", ",")} (${c.rating_count})` : ""}
-                {c.expert_note ? ` · 🏆 ${c.expert_note}` : ""}
+                <Ico e="✅" /> {c.solved_count} câu giải quyết · <Ico e="🙌" /> {c.helped_count} lượt giúp
+                {c.rating_count ? <> · <Ico e="⭐" /> {String(c.rating_avg).replace(".", ",")} ({c.rating_count})</> : ""}
+                {c.expert_note ? <> · <Ico e="🏆" /> {c.expert_note}</> : ""}
               </span>
             </p>
             <form action={adminAction} className="flex gap-2">
@@ -245,7 +246,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
               <input type="hidden" name="id" value={c.id} />
               {!c.expert && <input name="note" className="input min-w-0 flex-1" placeholder="Thành quả, vd: Lúa 1,1 tấn/công" maxLength={120} aria-label="Thành quả" />}
               <button className={`rounded-xl px-3 py-3 font-semibold ${c.expert ? "bg-stone-100 text-stone-800" : "bg-amber-100 text-amber-900"}`}>
-                {c.expert ? "Gỡ huy hiệu" : "🌟 Trao"}
+                {c.expert ? "Gỡ huy hiệu" : <><Ico e="🌟" /> Trao</>}
               </button>
             </form>
           </div>
@@ -253,7 +254,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
       </section>
 
       <section className="flex flex-col gap-2" aria-label="Tổ trưởng đăng giúp">
-        <h2 className="text-xl font-bold">🤝 Tổ trưởng đăng giúp ({leaders?.length ?? 0})</h2>
+        <h2 className="text-xl font-bold"><Ico e="🤝" /> Tổ trưởng đăng giúp ({leaders?.length ?? 0})</h2>
         <p className="text-stone-600">Mỗi người đăng giùm tối đa {HELP_LIMIT} cô chú. Tổ trưởng được {LEADER_LIMIT}.</p>
         {(leaders ?? []).map((l) => (
           <div key={l.id} className="flex items-center gap-2 rounded-xl bg-stone-50 p-3">
@@ -273,8 +274,8 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
       </section>
 
       <section className="flex flex-col gap-3" aria-label="Báo cáo chờ xử lý">
-        <h2 className="text-xl font-bold">🚩 Báo cáo chờ xử lý ({reports.length})</h2>
-        {groups.size === 0 && <p className="rounded-2xl bg-white p-4 text-stone-600">Không có báo cáo nào. 🎉</p>}
+        <h2 className="text-xl font-bold"><Ico e="🚩" /> Báo cáo chờ xử lý ({reports.length})</h2>
+        {groups.size === 0 && <p className="rounded-2xl bg-white p-4 text-stone-600">Không có báo cáo nào. <Ico e="🎉" /></p>}
         {[...groups.entries()].map(([key, rs]) => {
           const r0 = rs[0];
           const job = r0.job;
@@ -293,7 +294,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
                 : null;
           const person = feed ? feed.person : job ? { id: job.owner_id, name: job.owner?.full_name } : itemOwner ?? { id: r0.target?.id, name: r0.target?.full_name };
           return (
-            <article key={key} className="rounded-2xl bg-white p-4 shadow-sm ring-2 ring-red-200">
+            <article key={key} className="rounded-2xl bg-white p-4 border border-stone-200 ring-2 ring-red-200">
               {feed ? (
                 <>
                   <p className="text-sm text-stone-600">{feed.label} · {rs.length} báo cáo</p>
@@ -324,7 +325,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
                 <>
                   <p className="text-sm text-stone-600">Tài khoản · {rs.length} báo cáo</p>
                   <h3 className="text-lg font-bold">
-                    {r0.target?.full_name ?? "?"} {r0.target?.role === "worker" ? "🧑‍🌾" : r0.target?.role === "service" ? "🚜" : r0.target?.role === "buyer" ? "🛻" : "🌾"}
+                    {r0.target?.full_name ?? "?"} {r0.target?.role === "worker" ? <Ico e="🧑‍🌾" /> : r0.target?.role === "service" ? <Ico e="🚜" /> : r0.target?.role === "buyer" ? <Ico e="🛻" /> : <Ico e="🌾" />}
                   </h3>
                   {r0.target?.phone && <p className="text-stone-600">SĐT {localPhone(r0.target.phone)}</p>}
                 </>
@@ -355,9 +356,9 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
       </section>
 
       <section className="flex flex-col gap-2" aria-label="Tài khoản đang khoá">
-        <h2 className="text-xl font-bold">🔒 Đang khoá ({banned?.length ?? 0})</h2>
+        <h2 className="text-xl font-bold"><Ico e="🔒" /> Đang khoá ({banned?.length ?? 0})</h2>
         {(banned ?? []).map((b) => (
-          <div key={b.id} className="flex items-center justify-between gap-2 rounded-2xl bg-white p-3 shadow-sm">
+          <div key={b.id} className="flex items-center justify-between gap-2 rounded-2xl bg-white p-3 border border-stone-200">
             <span>
               <b>{b.full_name ?? "?"}</b>
               {b.phone && <span className="block text-sm text-stone-600">{localPhone(b.phone)}</span>}
@@ -370,10 +371,10 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ ngay?: s
       </section>
 
       <section className="flex flex-col gap-2" aria-label="Lỗi app">
-        <h2 className="text-xl font-bold">🐞 Lỗi app 7 ngày qua ({errors?.length === 20 ? "20+" : (errors?.length ?? 0)})</h2>
+        <h2 className="text-xl font-bold"><Ico e="🐞" /> Lỗi app 7 ngày qua ({errors?.length === 20 ? "20+" : (errors?.length ?? 0)})</h2>
         {!errors?.length && <p className="text-stone-600">Không có lỗi nào được ghi lại.</p>}
         {(errors ?? []).map((e) => (
-          <details key={e.id} className="rounded-2xl bg-white p-3 shadow-sm">
+          <details key={e.id} className="rounded-2xl bg-white p-3 border border-stone-200">
             <summary className="cursor-pointer">
               <b>{e.path}</b> · {new Date(e.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
             </summary>

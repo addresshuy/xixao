@@ -1,8 +1,7 @@
 import { contactPhone } from "@/lib/help";
-import { ApplyButton } from "@/components/apply-button";
-import { canApply, mineHrefFor } from "@/lib/xom";
-import { ContactButtons } from "@/components/contact-buttons";
+import { JobContact } from "@/components/job-contact";
 import { FilterChips } from "@/components/filter-chips";
+import { loadMyCalls, loadSpots } from "@/lib/lich";
 import { JOB_COLUMNS, JobCard, type Job } from "@/components/job-card";
 import { formatRating } from "@/lib/specialties";
 import { SKILLS, todayVN } from "@/lib/constants";
@@ -46,16 +45,9 @@ export async function JobFeed({
   const jobs = (data ?? []) as unknown as FeedJob[];
   const ranked = rankByProximity(viewer, jobs);
 
-  // Việc mình đã nhận: để hiện trạng thái trên tin, và nhắc trùng lịch với việc đã được chọn
-  const { data: apps } = await supabase
-    .from("applications")
-    .select("job_id, status, job:jobs(work_date, owner:profiles!jobs_owner_id_fkey(full_name))")
-    .eq("worker_id", viewer.id)
-    .in("status", ["pending", "chosen"]);
-  const mine = (apps ?? []) as unknown as { job_id: string; status: string; job: { work_date: string; owner: { full_name: string | null } | null } | null }[];
-  const statusOf = (jobId: string) => mine.find((a) => a.job_id === jobId)?.status ?? null;
-  const clashOn = (jobId: string, date: string) =>
-    mine.find((a) => a.status === "chosen" && a.job_id !== jobId && a.job?.work_date === date)?.job?.owner?.full_name ?? null;
+  // Việc mình đã gọi: hiện "Đã hẹn làm" / "Đã gọi, chưa chốt" trên tin, nhắc trùng ngày
+  const calls = await loadMyCalls(supabase, viewer.id);
+  const spots = await loadSpots(supabase, ranked.map((r) => r.item.id));
 
   return (
     <section className="flex flex-col gap-4">
@@ -74,9 +66,9 @@ export async function JobFeed({
           ownerName={job.owner?.full_name}
           ownerRating={formatRating(job.owner?.rating_avg, job.owner?.rating_count)}
           ownerMood={activeMood(job.owner)}
+          spotsLeft={spots.get(job.id)}
         >
-          <ContactButtons toId={job.owner_id} phone={contactPhone(job.for_phone, job.owner?.phone)} jobId={job.id} />
-          {canApply(viewer.role, job.pay_kind) && <ApplyButton jobId={job.id} status={statusOf(job.id)} clash={clashOn(job.id, job.work_date)} mineHref={mineHrefFor(viewer.role)} />}
+          <JobContact jobId={job.id} toId={job.owner_id} phone={contactPhone(job.for_phone, job.owner?.phone)} ownerName={job.for_name ?? job.owner?.full_name} mine={calls.of(job.id)} clash={calls.clash(job)} />
         </JobCard>
       ))}
     </section>

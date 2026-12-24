@@ -1,10 +1,10 @@
+import { Ico } from "@/components/ico";
 import Link from "next/link";
 import { TileSheet } from "@/components/tile-sheet";
 import { Ledger } from "@/components/ledger/ledger";
 import { WorkerCard, type Worker } from "@/components/worker-card";
 import type { activeMood } from "@/lib/moods";
 import { formatRating } from "@/lib/specialties";
-import { todayVN } from "@/lib/constants";
 import type { createClient } from "@/lib/supabase/server";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -19,30 +19,18 @@ export async function WorkerOverview({ supabase, me, mood, role = "worker" }: { 
     .limit(20);
   const list = (ratings ?? []) as unknown as { stars: number; comment: string | null; created_at: string; who: { full_name: string | null } | null }[];
   const rating = formatRating(me.rating_avg, me.rating_count);
-  const { data: appRows } = await supabase
-    .from("applications")
-    .select("status, job:jobs(status, work_date)")
-    .eq("worker_id", me.id)
-    .in("status", ["pending", "chosen"]);
-  const today = todayVN();
-  const apps = ((appRows ?? []) as unknown as { status: string; job: { status: string; work_date: string } | null }[]).filter(
-    (a) => a.job && a.job.status !== "done" && a.job.work_date >= today,
-  );
-  const chosenN = apps.filter((a) => a.status === "chosen").length;
-  const waitN = apps.filter((a) => a.status === "pending" && a.job!.status === "open").length;
-
   return (
     <>
       <nav aria-label="Thu chi, đánh giá, kinh nghiệm" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
         <Ledger supabase={supabase} userId={me.id} role={role} />
-        <TileSheet variant="chip" icon="⭐" label="Đánh giá" value={rating ? rating.replace("⭐ ", "") : undefined} title="Chủ ruộng chấm sao bạn">
+        <TileSheet variant="chip" icon="⭐" label="Đánh giá" value={rating ? rating : undefined} title="Chủ ruộng chấm sao bạn">
           {list.length === 0 ? (
             <p className="rounded-2xl bg-white p-4">Làm xong việc, chủ ruộng sẽ chấm sao cho bạn ở đây. Làm kỹ, đúng giờ là được nhiều sao.</p>
           ) : (
             <ul className="flex flex-col gap-2">
               {list.map((r, i) => (
                 <li key={i} className="rounded-2xl bg-white p-3">
-                  <p className="text-xl" aria-label={`${r.stars} sao`}>{"⭐".repeat(r.stars)}</p>
+                  <p className="text-xl" aria-label={`${r.stars} sao`}>{Array.from({ length: r.stars }, (_, k) => <Ico key={k} e="⭐" />)}</p>
                   <p className="text-stone-600">{r.who?.full_name ?? "Chủ ruộng"}</p>
                   {r.comment && <p>“{r.comment}”</p>}
                 </li>
@@ -51,31 +39,21 @@ export async function WorkerOverview({ supabase, me, mood, role = "worker" }: { 
           )}
         </TileSheet>
         <Link href="/ho-so" className="chip">
-          <span className="chip-icon" aria-hidden>🧰</span>
+          <span className="chip-icon" aria-hidden><Ico e="🧰" /></span>
           <span className="whitespace-nowrap">
             {me.experience_years != null ? <b className="font-extrabold">{me.experience_years} năm</b> : "Thêm"} <span className="font-medium text-stone-600">kinh nghiệm</span>
           </span>
         </Link>
       </nav>
 
-      {chosenN > 0 ? (
-        <Link href="/viec-toi-nhan" className="btn-primary">
-          🎉 Bạn được chọn cho {chosenN} việc · xem ngay
-        </Link>
-      ) : waitN > 0 ? (
-        <Link href="/viec-toi-nhan" className="btn-soft">
-          ⏳ {waitN} việc đang chờ chủ ruộng chọn
-        </Link>
-      ) : null}
-
       {!mood && (
         <p className="rounded-2xl bg-mint p-4 text-brand-dark">
-          👆 Chạm <b>ảnh của bạn</b> ở góc trên để báo đang rảnh. Người đang rảnh được xếp lên đầu khi chủ ruộng tìm người.
+          Chạm <b>ảnh của bạn</b> ở góc trên để báo đang rảnh. Người đang rảnh được xếp lên đầu khi chủ ruộng tìm người.
         </p>
       )}
 
       <details className="rounded-2xl bg-stone-50 p-3">
-        <summary className="cursor-pointer font-semibold text-brand">👀 Chủ ruộng thấy bạn như vầy</summary>
+        <summary className="cursor-pointer font-semibold text-brand"><Ico e="👀" /> Chủ ruộng thấy bạn như vầy</summary>
         <div className="mt-3">
           <WorkerCard worker={me} contact={false} link={false} />
           {me.specialties.length === 0 && (

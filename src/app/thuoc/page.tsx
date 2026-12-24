@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -40,10 +41,10 @@ async function Content({ searchParams }: { searchParams: Promise<{ cay?: string 
 
   return (
     <>
-      <ThuocTop tab="sau" crop={crop.value} title="💊 Thuốc & phân" />
+      <ThuocTop tab="sau" crop={crop.value} title="Thuốc & phân" />
       {nearby.length > 0 ? (
         <Link href={`/thuoc/${crop.value}/${nearby[0].pest.key}`} className="flex gap-3 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-950" data-testid="thuoc-alert">
-          <span className="text-2xl" aria-hidden>⚠️</span>
+          <span className="text-2xl" aria-hidden><Ico e="⚠" /></span>
           <span>
             <b className="block text-lg">{nearby[0].pest.name} đang có quanh đây</b>
             <span>{nearby[0].count} người báo trong {OUTBREAK_DAYS} ngày qua.{plot ? ` ${plot.name} đang ngày ${day}, nên thăm đồng sáng sớm.` : " Nên thăm đồng sáng sớm."}</span>
@@ -51,13 +52,13 @@ async function Content({ searchParams }: { searchParams: Promise<{ cay?: string 
         </Link>
       ) : plot ? (
         <p className="rounded-2xl bg-mint p-4 text-brand-dark">
-          🌱 <b>{plot.name}</b> đang ngày {day}. Sâu bệnh hay gặp lúc này có dấu <b>Đúng lúc</b>.
+          <Ico e="🌱" /> <b>{plot.name}</b> đang ngày {day}. Sâu bệnh hay gặp lúc này có dấu <b>Đúng lúc</b>.
         </p>
       ) : null}
-      <p className="text-stone-600">Sâu bệnh hay gặp trên {crop.label.toLowerCase()} · chạm để xem thuốc, giá</p>
+      <p className="text-stone-600">Sâu bệnh hay gặp trên {crop.label.toLowerCase()}, chạm để xem thuốc, giá</p>
       <div className="flex flex-col gap-2">
         {list.map(({ p, n, low, high }) => (
-          <Link key={p.key} href={`/thuoc/${crop.value}/${p.key}`} className="flex min-h-20 items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm" data-testid={`thuoc-pest-${p.key}`}>
+          <Link key={p.key} href={`/thuoc/${crop.value}/${p.key}`} className="flex min-h-20 items-center gap-3 rounded-2xl bg-white px-4 py-3 border border-stone-200" data-testid={`thuoc-pest-${p.key}`}>
             <PestThumb k={p.key} icon={p.icon} />
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-1.5">
@@ -66,7 +67,7 @@ async function Content({ searchParams }: { searchParams: Promise<{ cay?: string 
                 {!hot.has(p.key) && now.has(p.key) && <span className="rounded-md bg-amber-200 px-1.5 text-sm font-bold text-amber-950">Đúng lúc</span>}
               </span>
               <span className="block text-stone-600">
-                {KIND_LABEL[p.kind]} · {n ? `${n} hoạt chất` : "chủ yếu phòng, ít dùng thuốc"}
+                {KIND_LABEL[p.kind]}, {n ? `${n} loại thuốc trị được` : "chủ yếu phòng, ít dùng thuốc"}
               </span>
               {low != null && high != null && (
                 <span className="block font-bold">

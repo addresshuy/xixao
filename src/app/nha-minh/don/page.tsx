@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -40,12 +41,12 @@ async function Orders({ searchParams }: { searchParams: Promise<{ id?: string; m
 
   return (
     <div className="flex flex-col gap-4">
-      {sp.moi && <p className="rounded-2xl bg-mint p-3 font-semibold text-brand-dark" role="status">✅ Đã mở trang đặt hàng. Gửi link cho bạn bè, đồng nghiệp nhé.</p>}
+      {sp.moi && <p className="rounded-2xl bg-mint p-3 font-semibold text-brand-dark" role="status"><Ico e="✅" /> Đã mở trang đặt hàng. Gửi link cho bạn bè, đồng nghiệp nhé.</p>}
       <div>
         <h1 className="text-2xl font-extrabold text-brand">{shop.title}</h1>
         <p className="text-stone-600">
-          {SHOP_STATUS[shop.status]} · gửi xe {formatDateVN(shop.ship_date)}
-          {shop.pickup ? ` · nhận ở ${shop.pickup}` : ""}
+          {SHOP_STATUS[shop.status]}, gửi xe {formatDateVN(shop.ship_date)}
+          {shop.pickup ? `, nhận ở ${shop.pickup}` : ""}
         </p>
       </div>
       {shop.status === "open" && owner && (
@@ -65,7 +66,7 @@ async function Orders({ searchParams }: { searchParams: Promise<{ id?: string; m
           </p>
         ))}
         <p className="border-t border-amber-200 pt-2 text-lg">
-          {orders.length} đơn · <b>{dong(total)}</b> · đã chuyển <b className="text-brand">{dong(paid)}</b>
+          {orders.length} đơn, <b>{dong(total)}</b>, đã chuyển <b className="text-brand">{dong(paid)}</b>
         </p>
       </section>
 
@@ -73,7 +74,7 @@ async function Orders({ searchParams }: { searchParams: Promise<{ id?: string; m
         <h2 className="text-lg font-bold">Người đặt</h2>
         {orders.length === 0 && <p className="text-stone-600">Chưa có ai đặt.</p>}
         {orders.map((o) => (
-          <div key={o.id} className="flex flex-col gap-1 rounded-2xl border-2 border-stone-200 bg-white p-3" data-testid="shop-order">
+          <div key={o.id} className="flex flex-col gap-1 rounded-2xl border border-stone-200 bg-white p-3" data-testid="shop-order">
             <p className="flex justify-between gap-2">
               <b className="text-lg">{o.buyer_name}</b>
               <a href={`tel:${o.buyer_phone}`} className="text-brand underline">{o.buyer_phone}</a>
@@ -116,7 +117,7 @@ async function Orders({ searchParams }: { searchParams: Promise<{ id?: string; m
           <form action={setShopStatus}>
             <input type="hidden" name="id" value={shop.id} />
             <input type="hidden" name="status" value="sent" />
-            <button className="min-h-13 rounded-full bg-brand px-5 text-lg font-bold text-white">🚌 Đã gửi xe</button>
+            <button className="min-h-13 rounded-full bg-brand px-5 text-lg font-bold text-white"><Ico e="🚌" /> Đã gửi xe</button>
           </form>
         )}
       </div>
@@ -128,7 +129,7 @@ async function Orders({ searchParams }: { searchParams: Promise<{ id?: string; m
 export default function OrdersPage({ searchParams }: PageProps<"/nha-minh/don">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/nha-minh" className="back text-brand underline">← Nhà mình</Link>
+      <Link href="/nha-minh" className="back"><Ico e="←" /> Con cháu ở xa</Link>
       <Suspense fallback={<Loading />}>
         <Orders searchParams={searchParams as Promise<{ id?: string; moi?: string }>} />
       </Suspense>

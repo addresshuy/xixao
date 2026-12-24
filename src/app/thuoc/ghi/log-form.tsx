@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { useActionState, useMemo, useState } from "react";
 import { formatVND } from "@/lib/money";
 import { logInput, type FormState } from "../actions";
@@ -45,12 +46,12 @@ export function LogForm({ plots, items, today, init }: { plots: LogPlot[]; items
   return (
     <form action={action} className="flex flex-col gap-4" data-testid="log-form">
       <input type="hidden" name="kind" value={kind} />
-      <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm">
+      <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 border border-stone-200">
         <label>
           <span className="label">Thửa</span>
           <select name="plot" value={plot.id} onChange={(e) => { setPlotId(e.target.value); setPest(""); }} className="input">
             {plots.map((p) => (
-              <option key={p.id} value={p.id}>{p.name} · {p.cropLabel}</option>
+              <option key={p.id} value={p.id}>{p.name}, {p.cropLabel}</option>
             ))}
           </select>
         </label>
@@ -61,9 +62,9 @@ export function LogForm({ plots, items, today, init }: { plots: LogPlot[]; items
               type="button"
               aria-pressed={kind === k}
               onClick={() => { setKind(k); setItem(""); setQty(""); setCostEdited(null); }}
-              className="min-h-12 rounded-full border-2 border-stone-300 bg-white text-lg font-semibold aria-pressed:border-brand aria-pressed:bg-mint aria-pressed:text-brand-dark"
+              className="min-h-12 rounded-full border border-stone-300 bg-white text-lg font-semibold aria-pressed:border-brand aria-pressed:bg-mint aria-pressed:text-brand-dark"
             >
-              {k === "thuoc" ? "💧 Phun thuốc" : "🧪 Bón phân"}
+              {k === "thuoc" ? <><Ico e="💧" /> Phun thuốc</> : <><Ico e="🧪" /> Bón phân</>}
             </button>
           ))}
         </div>
@@ -105,13 +106,13 @@ export function LogForm({ plots, items, today, init }: { plots: LogPlot[]; items
           <p className="text-lg font-bold">Cách ly {cur!.phi} ngày: thu hoạch được từ {dm(safe)}</p>
           <p>
             {safe <= plot.harvest
-              ? `Dự kiến thu ngày ${plot.harvestLabel}, đã qua đủ ngày cách ly.`
-              : `Dự kiến thu ngày ${plot.harvestLabel}, CHƯA đủ ngày cách ly. Nên lùi ngày thu hoặc chọn thuốc cách ly ngắn hơn.`}
+              ? `Dự kiến thu ngày ${plot.harvestLabel}, đã ngưng thuốc đủ ngày.`
+              : `Dự kiến thu ngày ${plot.harvestLabel}, CHƯA ngưng thuốc đủ ngày. Nên lùi ngày thu hoặc chọn thuốc cách ly ngắn hơn.`}
           </p>
         </section>
       )}
 
-      <label className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm">
+      <label className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 border border-stone-200">
         <span>
           <b className="block text-lg">Cho người mua thấy</b>
           <span className="text-stone-600">Hiện trên tin bán ở Chợ: thuốc, phân đã dùng và ngày. Không hiện tiền.</span>
@@ -121,7 +122,7 @@ export function LogForm({ plots, items, today, init }: { plots: LogPlot[]; items
 
       {state?.error && <p className="rounded-xl bg-red-50 p-3 font-semibold text-red-800" role="alert">{state.error}</p>}
       <button disabled={pending} className="btn-primary">
-        {pending ? "Đang lưu…" : autoCost || costEdited ? `Lưu · cộng ${costEdited ? "tiền" : formatVND(autoCost)} vào Chi` : "Lưu vào nhật ký"}
+        {pending ? "Đang lưu…" : autoCost || costEdited ? `Lưu, cộng ${costEdited ? "tiền" : formatVND(autoCost)} vào Chi` : "Lưu vào nhật ký"}
       </button>
     </form>
   );

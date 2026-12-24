@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { useEffect, useState } from "react";
 import { shrinkImage } from "@/lib/shrink-image";
 
@@ -45,7 +46,7 @@ export function PhotoPicker({ state, label = "Thêm ảnh", small = false }: { s
         ))}
         {photos.length < max && (
           <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-400 bg-white text-center">
-            <span className={small ? "text-2xl" : "text-4xl"} aria-hidden>📷</span>
+            <span className={small ? "text-2xl" : "text-4xl"} aria-hidden><Ico e="📷" /></span>
             <span className="text-sm font-semibold">{label}</span>
             <input name="photo_pick" type="file" accept="image/*" multiple={max > 1} className="sr-only" onChange={pick} />
           </label>

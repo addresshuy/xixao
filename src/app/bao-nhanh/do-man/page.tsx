@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -31,7 +32,7 @@ async function Board() {
             <span className={`h-12 w-2 rounded-full ${t.bar}`} aria-hidden />
             <div className="flex-1">
               <p className="text-lg font-bold">{r.place}</p>
-              <p className="text-sm">{t.label} · {r.n_now} lần đo · {timeAgo(r.last_at)}</p>
+              <p className="text-sm">{t.label}, {r.n_now} lần đo, {timeAgo(r.last_at)}</p>
             </div>
             <div className="text-right">
               <p className="text-2xl font-extrabold">{fmtMeasure(Number(r.now_avg))}</p>
@@ -49,9 +50,9 @@ async function Board() {
 export default function SalinityPage() {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/bao-nhanh" className="back text-brand underline">← Báo nhanh quanh xóm</Link>
-      <h1 className="text-2xl font-extrabold">🌊 Độ mặn hôm nay quanh đây</h1>
-      <p className="text-stone-700">Số bà con tự đo trong 24 giờ qua, trong khoảng 20 km. Trên 2‰ thì đừng lấy nước tưới lúa.</p>
+      <Link href="/bao-nhanh" className="back"><Ico e="←" /> Báo nhanh quanh xóm</Link>
+      <h1 className="text-2xl font-extrabold"><Ico e="🌊" /> Độ mặn hôm nay quanh đây</h1>
+      <p className="text-stone-700">Số bà con tự đo trong 24 giờ qua, trong khoảng 20 cây số. Trên 2 phần ngàn thì đừng lấy nước tưới lúa.</p>
       <Suspense fallback={<Loading />}>
         <Board />
       </Suspense>

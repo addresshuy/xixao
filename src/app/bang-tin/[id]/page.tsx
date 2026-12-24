@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -91,7 +92,7 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
     <div className="flex flex-col gap-4">
       {moi && (
         <div className="flex flex-col gap-2 rounded-2xl bg-green-50 p-4">
-          <p className="text-lg font-semibold text-green-900">✅ Đã đăng lên bảng tin xóm.</p>
+          <p className="text-lg font-semibold text-green-900"><Ico e="✅" /> Đã đăng lên bảng tin xóm.</p>
           <p className="text-green-900">Gửi cho người quen qua Zalo để được trả lời nhanh hơn.</p>
           <ShareButton title="Xì Xào" text={shareText} path={`/bang-tin/${p.id}`} />
         </div>
@@ -102,15 +103,15 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-lg leading-tight"><Name a={p.author} /></p>
-            <p className="text-stone-600">{[p.author?.commune ?? p.commune, timeAgo(p.created_at)].filter(Boolean).join(" · ")}</p>
+            <p className="text-stone-600">{[p.author?.commune ?? p.commune, timeAgo(p.created_at)].filter(Boolean).join(", ")}</p>
           </div>
-          <span className="tag shrink-0">{k.icon} {k.label}</span>
+          <span className="tag shrink-0"><Ico e={k.icon} /> {k.label}</span>
         </div>
         {(crop || pest || p.status !== "open") && (
           <div className="flex flex-wrap gap-2">
             {crop && <span className="tag">{crop}</span>}
-            {pest && <Link href={`/so-tay/${pest.crop}/${pest.key}`} className="tag underline">{pest.icon} {pest.name}</Link>}
-            {p.status === "solved" && <span className="tag bg-green-100! text-green-900!">✅ Đã giải quyết</span>}
+            {pest && <Link href={`/so-tay/${pest.crop}/${pest.key}`} className="tag underline"><Ico e={pest.icon} /> {pest.name}</Link>}
+            {p.status === "solved" && <span className="tag bg-green-100! text-green-900!"><Ico e="✅" /> Đã giải quyết</span>}
             {p.status === "hidden" && <span className="tag bg-red-100! text-red-900!">Đã bị ẩn</span>}
           </div>
         )}
@@ -126,7 +127,7 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
             <input type="hidden" name="post_id" value={p.id} />
             <input type="hidden" name="on" value={liked ? "0" : "1"} />
             <button aria-pressed={!!liked} className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-3 font-bold ${liked ? "bg-brand text-white" : "bg-mint text-brand"}`}>
-              👍 Hay · {p.like_count}
+              <Ico e="👍" /> Hay ({p.like_count})
             </button>
           </form>
           <ShareButton title="Xì Xào" text={shareText} path={`/bang-tin/${p.id}`} />
@@ -136,7 +137,7 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
           {mine && (
             <form action={deletePost}>
               <input type="hidden" name="id" value={p.id} />
-              <button className="min-h-11 text-stone-600 underline">🗑️ Xoá bài</button>
+              <button className="min-h-11 text-stone-600 underline"><Ico e="🗑" /> Xoá bài</button>
             </form>
           )}
         </div>
@@ -144,7 +145,7 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
 
       {tip && (
         <Link href={`/so-tay/kinh-nghiem/${tip.id}`} className="flex items-center gap-3 rounded-2xl bg-amber-50 p-4">
-          <span className="text-3xl" aria-hidden>📖</span>
+          <span className="text-3xl" aria-hidden><Ico e="📖" /></span>
           <span>
             <b className="block text-lg leading-tight text-amber-950">Đã lưu vào Sổ tay nhà nông</b>
             <span className="text-amber-900">{tip.title}</span>
@@ -154,14 +155,14 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
 
       {related.length > 0 && (
         <section className="rounded-2xl bg-amber-50 p-4">
-          <h2 className="text-lg font-bold text-amber-950">📖 Sổ tay có bài giống câu hỏi này</h2>
+          <h2 className="text-lg font-bold text-amber-950"><Ico e="📖" /> Sổ tay có bài giống câu hỏi này</h2>
           <ul className="mt-2 flex flex-col gap-2">
             {related.map((s) => {
               const t = suggestionTitle(s);
               return (
                 <li key={suggestionHref(s)}>
                   <Link href={suggestionHref(s)} className="flex min-h-12 items-center gap-3 rounded-xl bg-white px-3 py-2">
-                    <span className="text-2xl" aria-hidden>{t.icon}</span>
+                    <span className="text-2xl" aria-hidden><Ico e={t.icon} /></span>
                     <span className="min-w-0">
                       <b className="block leading-tight">{t.title}</b>
                       <span className="text-sm text-stone-600">{t.sub}</span>
@@ -176,16 +177,16 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
 
       {sameTopic.length > 0 && (
         <section className="rounded-2xl bg-sky-50 p-4" aria-label="Bài đăng cùng chủ đề">
-          <h2 className="text-lg font-bold text-sky-950">🔗 Bài đăng cùng chủ đề với bạn</h2>
+          <h2 className="text-lg font-bold text-sky-950"><Ico e="🔗" /> Bài đăng cùng chủ đề với bạn</h2>
           <ul className="mt-2 flex flex-col gap-2">
             {sameTopic.map((o) => (
               <li key={o.id}>
                 <Link href={`/bang-tin/${o.id}`} className="flex min-h-12 items-center gap-3 rounded-xl bg-white px-3 py-2">
-                  <span className="text-2xl" aria-hidden>{o.status === "solved" ? "✅" : postKind(o.kind).icon}</span>
+                  <span className="text-2xl" aria-hidden>{o.status === "solved" ? <Ico e="✅" /> : postKind(o.kind).icon}</span>
                   <span className="min-w-0">
                     <b className="line-clamp-2 block leading-tight">{o.body}</b>
                     <span className="text-sm text-stone-600">
-                      {[o.status === "solved" ? "Đã giải quyết" : null, `${o.comment_count} ${o.kind === "hoi" ? "trả lời" : "bình luận"}`, timeAgo(o.created_at)].filter(Boolean).join(" · ")}
+                      {[o.status === "solved" ? "Đã giải quyết" : null, `${o.comment_count} ${o.kind === "hoi" ? "trả lời" : "bình luận"}`, timeAgo(o.created_at)].filter(Boolean).join(", ")}
                     </span>
                   </span>
                 </Link>
@@ -196,18 +197,18 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
       )}
 
       <section className="flex flex-col gap-3" aria-label={isQuestion ? "Trả lời" : "Bình luận"}>
-        <h2 className="text-xl font-bold">💬 {comments.length} {isQuestion ? "trả lời" : "bình luận"}</h2>
+        <h2 className="text-xl font-bold"><Ico e="💬" /> {comments.length} {isQuestion ? "trả lời" : "bình luận"}</h2>
         {mine && isQuestion && p.status === "open" && comments.some((c) => c.author_id !== userId) && (
           <p className="rounded-xl bg-stone-50 p-3 text-stone-700">Làm theo thấy hết bệnh thì bấm <b>“Cách này đã giải quyết được”</b> dưới câu trả lời đó. Cách làm sẽ được lưu vào sổ tay cho bà con sau này.</p>
         )}
         {comments.map((c) => (
-          <div key={c.id} className={`flex flex-col gap-2 rounded-2xl p-4 shadow-sm ${c.is_solution ? "border-2 border-green-600 bg-green-50" : "bg-white"}`}>
-            {c.is_solution && <p className="font-bold text-green-800">✅ Cách đã giải quyết được</p>}
+          <div key={c.id} className={`flex flex-col gap-2 rounded-2xl p-4 ${c.is_solution ? "border-2 border-green-600 bg-green-50" : "bg-white"}`}>
+            {c.is_solution && <p className="font-bold text-green-800"><Ico e="✅" /> Cách đã giải quyết được</p>}
             <div className="flex items-baseline justify-between gap-2">
               <Name a={c.author} />
               <span className="shrink-0 text-sm text-stone-500">{timeAgo(c.created_at)}</span>
             </div>
-            {c.author?.expert && c.author.expert_note && <p className="text-sm text-amber-900">🏆 {c.author.expert_note}</p>}
+            {c.author?.expert && c.author.expert_note && <p className="text-sm text-amber-900"><Ico e="🏆" /> {c.author.expert_note}</p>}
             <p className="text-lg whitespace-pre-line">{c.body}</p>
             {c.photo && (
               <a href={postPhotoUrl(c.photo)} target="_blank" rel="noreferrer">
@@ -223,7 +224,7 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
               {c.author_id === userId && !c.is_solution && (
                 <form action={deleteComment}>
                   <input type="hidden" name="id" value={c.id} />
-                  <button className="min-h-11 px-1 text-stone-600 underline">🗑️ Xoá</button>
+                  <button className="min-h-11 px-1 text-stone-600 underline"><Ico e="🗑" /> Xoá</button>
                 </form>
               )}
               {c.author_id !== userId && <ReportButton commentId={c.id} what="bình luận" />}
@@ -239,7 +240,7 @@ async function PostContent({ params, searchParams }: { params: Promise<{ id: str
 export default function PostPage({ params, searchParams }: PageProps<"/bang-tin/[id]">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/bang-tin" className="back text-brand underline">← Bảng tin xóm</Link>
+      <Link href="/bang-tin" className="back"><Ico e="←" /> Bảng tin xóm</Link>
       <Suspense fallback={<Loading />}>
         <PostContent params={params} searchParams={searchParams as Promise<{ moi?: string }>} />
       </Suspense>

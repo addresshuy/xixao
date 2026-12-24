@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState } from "react";
 import { addHelped, type HelpState } from "./actions";
 
@@ -22,7 +23,7 @@ export function AddHelpedForm({ defaultCommune, full }: { defaultCommune: string
       className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-4"
       aria-label="Thêm người nhờ đăng giùm"
     >
-      <p className="text-lg font-bold">➕ Thêm cô chú nhờ đăng giùm</p>
+      <p className="text-lg font-bold"><Ico e="➕" /> Thêm cô chú nhờ đăng giùm</p>
       <label className="label" htmlFor="hp_name">Tên gọi</label>
       <input id="hp_name" name="full_name" required maxLength={60} className="input" placeholder="VD: Cô Sáu Lành" />
       <label className="label" htmlFor="hp_rel">Là gì của bạn? (không bắt buộc)</label>

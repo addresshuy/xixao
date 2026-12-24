@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -65,9 +66,9 @@ async function NewTrip({ searchParams }: { searchParams: Promise<{ tin?: string 
 export default function NewTripPage({ searchParams }: PageProps<"/xe-cho/dang">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <Link href="/xe-cho" className="back text-brand underline">← Xe chở hàng</Link>
+      <Link href="/xe-cho" className="back"><Ico e="←" /> Xe chở hàng</Link>
       <div>
-        <h1 className="text-2xl font-extrabold text-brand">🚚 Tìm xe chở hàng</h1>
+        <h1 className="text-2xl font-extrabold text-brand"><Ico e="🚚" /> Tìm xe chở hàng</h1>
         <p className="text-stone-600">Người có xe quanh đây thấy chuyến, gọi hoặc bấm nhận. Bạn chọn xe ưng ý.</p>
       </div>
       <Suspense fallback={<Loading />}>

@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { moodsFor, type activeMood } from "@/lib/moods";
 import { setMood } from "./actions";
 
@@ -14,11 +15,11 @@ export function MoodCard({ mood, role = "farmer" }: { mood: ReturnType<typeof ac
   const worker = role === "worker";
   const list = moodsFor(role);
   return (
-    <section className="rounded-2xl bg-white p-4 shadow-sm">
+    <section className="rounded-2xl bg-white p-4 border border-stone-200">
       {mood ? (
         <div className={`flex items-center gap-3 rounded-2xl p-3 ${TONE_STYLE[mood.tone]}`}>
           <span className="text-4xl" aria-hidden>
-            {mood.icon}
+            <Ico e={mood.icon} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-sm">{worker ? "Trạng thái tìm việc" : "Trạng thái của bạn hôm nay"}</p>
@@ -43,7 +44,7 @@ export function MoodCard({ mood, role = "farmer" }: { mood: ReturnType<typeof ac
                 }`}
               >
                 <span className="text-2xl" aria-hidden>
-                  {m.icon}
+                  <Ico e={m.icon} />
                 </span>
                 {m.label}
               </button>

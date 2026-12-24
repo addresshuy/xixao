@@ -1,3 +1,4 @@
+import { Ico, Txt } from "@/components/ico";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -33,14 +34,14 @@ async function NotificationsContent() {
   return (
     <div className="flex flex-col gap-5 pt-4">
       <div>
-        <Link href="/trang-chu" className="back text-green-800 underline">← Trang chủ</Link>
+        <Link href="/trang-chu" className="back"><Ico e="←" /> Tin xóm</Link>
         <h1 className="mt-2 text-3xl font-bold text-green-800">Thông báo</h1>
       </div>
 
       <PushToggle />
 
       {profile.role === "worker" && (
-        <form action={saveNotifySettings} className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm">
+        <form action={saveNotifySettings} className="flex flex-col gap-3 rounded-2xl bg-white p-4 border border-stone-200">
           <label className="flex items-center gap-3 text-lg font-semibold">
             <input type="checkbox" name="notify_new_jobs" defaultChecked={profile.notify_new_jobs} className="h-6 w-6 accent-green-700" />
             Báo khi có việc mới đúng việc tôi làm
@@ -50,7 +51,7 @@ async function NotificationsContent() {
             <select name="notify_radius_km" defaultValue={String(profile.notify_radius_km)} className="input w-28">
               {[3, 5, 10, 15, 20, 30].map((k) => (
                 <option key={k} value={k}>
-                  {k} km
+                  {k} cây số
                 </option>
               ))}
             </select>
@@ -76,10 +77,10 @@ async function NotificationsContent() {
             <li key={n.id}>
               <a
                 href={`/thong-bao/${n.id}`}
-                className={`block rounded-2xl p-4 shadow-sm ${n.read_at ? "bg-white text-stone-700" : "bg-green-50 ring-2 ring-green-600"}`}
+                className={`block rounded-2xl p-4 border border-stone-200 ${n.read_at ? "bg-white text-stone-700" : "bg-green-50 ring-2 ring-green-600"}`}
               >
-                <p className={`text-lg leading-snug ${n.read_at ? "" : "font-bold"}`}>{n.title}</p>
-                {n.body && <p className="text-stone-600">{n.body}</p>}
+                <p className={`text-lg leading-snug ${n.read_at ? "" : "font-bold"}`}><Txt t={n.title} /></p>
+                {n.body && <p className="text-stone-600"><Txt t={n.body} /></p>}
                 <p className="mt-1 text-sm text-stone-500">{ago(n.created_at)}</p>
               </a>
             </li>

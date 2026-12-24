@@ -1,9 +1,11 @@
+import { Ico } from "@/components/ico";
 import { aiEnabled } from "@/lib/ai";
 import { AppNav } from "@/components/app-nav";
 import { Suspense } from "react";
 import { Loading } from "@/components/loading";
 import Link from "next/link";
 import { ExpertBadge } from "@/components/expert-badge";
+import { ChevronRight } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { ROLES } from "@/lib/constants";
@@ -13,46 +15,45 @@ import { PushToggle } from "@/components/push-toggle";
 import { signOut } from "../trang-chu/actions";
 import { DeleteAccount } from "./delete-account";
 
+type LinkItem = { href: string; icon: string; label: string; sub?: string; hot?: boolean };
+
 async function ProfilePageContent() {
-  const { userId, profile } = await getCurrentProfile();
+  const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
   if (!profile?.role) redirect("/chon-vai-tro");
 
   const role = ROLES.find((r) => r.value === profile.role)!;
-  // Mục chưa có trên menu dưới cùng thì để ở đây
-  const links =
-    profile.role === "farmer"
-      ? [
-          { href: "/thong-bao", label: "🔔 Thông báo" },
-          { href: "/ap", label: "🏡 Ấp của tôi" },
-          { href: "/van-cong", label: "🤝 Sổ vần công" },
-          { href: "/bang-tin", label: "📰 Bảng tin xóm" },
-          { href: "/ho-so/huy-hieu", label: "🌟 Huy hiệu Nông dân giỏi" },
-          { href: "/viec-cua-toi", label: "📋 Việc tôi đã đăng" },
-          { href: "/so-tay", label: aiEnabled() ? "📖 Sổ tay nhà nông, hỏi AI" : "📖 Sổ tay nhà nông" },
-          { href: "/doi-dich-vu", label: "🚜 Tìm đội máy gần tôi" },
-          { href: "/cho/can-mua", label: "🧺 Chợ nông sản" },
-          { href: "/cho/cua-toi", label: "📦 Đơn mua bán của tôi" },
-          { href: "/xe-cho", label: "🚚 Xe chở hàng" },
-        ]
-      : profile.role === "buyer"
-        ? [
-            { href: "/cho/cua-toi", label: "📦 Đơn mua bán của tôi" },
-            { href: "/thu-chi", label: "💰 Sổ thu chi" },
-            { href: "/ap", label: "🏡 Ấp của tôi" },
-            { href: "/bang-tin", label: "📰 Bảng tin xóm" },
-            { href: "/xe-cho", label: "🚚 Xe chở hàng" },
-          ]
-        : [
-            { href: "/thu-chi", label: "💰 Sổ thu chi" },
-            { href: "/ap", label: "🏡 Ấp của tôi" },
-            { href: "/van-cong", label: "🤝 Sổ vần công" },
-            // Huy hiệu dành cho người làm ruộng giỏi: đội máy không cần thấy
-            ...(profile.role === "worker" || profile.expert ? [{ href: "/ho-so/huy-hieu", label: "🌟 Huy hiệu Nông dân giỏi" }] : []),
-            { href: "/so-tay", label: aiEnabled() ? "📖 Sổ tay nhà nông, hỏi AI" : "📖 Sổ tay nhà nông" },
-            { href: "/cho", label: "🧺 Chợ nông sản" },
-            { href: "/xe-cho", label: profile.haul_on ? "🚚 Chuyến hàng cần xe" : "🚚 Có xe? Nhận chở hàng thuê" },
-          ];
+  // Mục chưa có trên menu dưới cùng thì để ở đây, chia nhóm: của mình, trong xóm, học hỏi và sửa hồ sơ
+  const farmer = profile.role === "farmer";
+  const buyer = profile.role === "buyer";
+  const working = profile.role === "worker" || profile.role === "service";
+  const { count: unread } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null);
+  const has = (on: boolean, l: LinkItem) => (on ? [l] : []);
+  const groups: LinkItem[][] = [
+    [
+      { href: "/thong-bao", icon: "🔔", label: "Thông báo", sub: unread ? `${unread} tin chưa đọc` : undefined, hot: true },
+      ...has(farmer, { href: "/viec-cua-toi", icon: "📋", label: "Việc tôi đã đăng", sub: "Ai đã gọi, đã hẹn ai" }),
+      ...has(working, { href: "/lich-lam", icon: "📅", label: "Lịch làm của tôi" }),
+      ...has(!working, { href: "/cho/cua-toi", icon: "🧺", label: "Mua bán của tôi" }),
+      { href: "/thu-chi", icon: "💰", label: "Sổ thu chi" },
+    ],
+    [
+      { href: "/ap", icon: "🏡", label: "Ấp của tôi" },
+      ...has(!buyer, { href: "/van-cong", icon: "🤝", label: "Sổ đổi công", sub: "Ai nợ công ai" }),
+      ...has(!buyer, { href: "/nha-minh", icon: "👥", label: "Con cháu ở xa", sub: farmer ? "Cho xem ruộng, góp tiền" : "Xem ruộng ba mẹ ở quê" }),
+      ...has(farmer, { href: "/doi-dich-vu", icon: "🚜", label: "Tìm máy cày, máy gặt" }),
+      { href: "/xe-cho", icon: "🚚", label: farmer || buyer ? "Xe chở hàng" : profile.haul_on ? "Chuyến hàng cần xe" : "Có xe? Nhận chở hàng thuê" },
+      ...has(working, { href: "/cho", icon: "🧺", label: "Chợ nông sản" }),
+    ],
+    [
+      { href: "/so-tay", icon: "📖", label: aiEnabled() ? "Sổ tay nhà nông, hỏi máy" : "Sổ tay nhà nông", sub: "Cách trồng, sâu bệnh, thuốc" },
+      { href: "/bang-tin", icon: "📰", label: "Bà con hỏi đáp" },
+      // Huy hiệu dành cho người làm ruộng giỏi: đội máy, thương lái không cần thấy
+      ...has(farmer || profile.role === "worker" || !!profile.expert, { href: "/ho-so/huy-hieu", icon: "🌟", label: "Huy hiệu Nông dân giỏi" }),
+      { href: "#sua", icon: "👤", label: "Sửa tên, chỗ ở" },
+      ...has(!!profile.is_admin, { href: "/quan-tri", icon: "🛡", label: "Trang quản trị" }),
+    ],
+  ];
   const done = !!profile.full_name;
 
   return (
@@ -65,29 +66,35 @@ async function ProfilePageContent() {
               <ExpertBadge />
             </Link>
           )}
-          {role.icon} {role.title} ·{" "}
+          <Ico e={role.icon} /> {role.title}.{" "}
           <Link href="/chon-vai-tro" className="text-brand underline">
-            đổi
+            Đổi
           </Link>
         </p>
       </div>
+      <FontSizePicker />
       {done && (
-        <nav aria-label="Lối tắt" className="flex flex-col gap-2">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="flex min-h-13 items-center justify-between rounded-2xl bg-mint px-5 text-lg font-semibold text-brand-dark">
-              {l.label} <span aria-hidden>›</span>
-            </Link>
+        <nav aria-label="Lối tắt" className="flex flex-col gap-4">
+          {groups.map((g) => (
+            <ul key={g[0].href} className="card py-1!">
+              {g.map((l) => (
+                <li key={l.href} className="border-b border-stone-200 last:border-0">
+                  <Link href={l.href} className="flex min-h-16 items-center gap-3 py-2">
+                    <span className="text-2xl text-brand" aria-hidden><Ico e={l.icon} /></span>
+                    <span className="min-w-0 flex-1">
+                      <b className="block text-lg leading-tight">{l.label}</b>
+                      {l.sub && <span className={l.hot ? "text-red-700" : "text-stone-600"}>{l.sub}</span>}
+                    </span>
+                    <ChevronRight aria-hidden className="h-6 w-6 shrink-0 text-stone-500" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           ))}
-          {profile.is_admin && (
-            <Link href="/quan-tri" className="flex min-h-13 items-center justify-between rounded-2xl bg-stone-100 px-5 text-lg font-semibold">
-              🛡️ Trang quản trị <span aria-hidden>›</span>
-            </Link>
-          )}
         </nav>
       )}
-      <FontSizePicker />
       {done && <PushToggle />}
-      <h2 className="text-xl font-bold">Thông tin của bạn</h2>
+      <h2 id="sua" className="scroll-mt-4 text-xl font-bold">Sửa tên, chỗ ở</h2>
       <ProfileForm profile={profile} />
       {done && (
         <form action={signOut}>
@@ -96,7 +103,7 @@ async function ProfilePageContent() {
       )}
       <DeleteAccount />
       <p className="text-center text-sm text-stone-600">
-        <Link href="/dieu-khoan" className="underline">Điều khoản</Link> · <Link href="/chinh-sach" className="underline">Quyền riêng tư</Link>
+        <Link href="/dieu-khoan" className="underline">Điều khoản</Link>, <Link href="/chinh-sach" className="underline">Quyền riêng tư</Link>
       </p>
     </div>
   );

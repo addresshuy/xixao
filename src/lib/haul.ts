@@ -3,7 +3,7 @@
 export const HAUL_VEHICLES = [
   { value: "xe_tai", icon: "🚚", label: "Xe tải nhỏ" },
   { value: "xe_tai_lon", icon: "🚛", label: "Xe tải lớn" },
-  { value: "xe_ba_gac", icon: "🛻", label: "Ba gác máy" },
+  { value: "xe_ba_gac", icon: "🚚", label: "Ba gác máy" },
   { value: "ghe", icon: "🛶", label: "Ghe, xuồng" },
   { value: "xe_may", icon: "🛵", label: "Xe máy" },
 ] as const;
@@ -105,5 +105,5 @@ export function vehicleLine(h: Pick<Hauler, "haul_vehicle" | "haul_capacity_kg" 
     h.haul_cover ? "có bạt che" : null,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 }

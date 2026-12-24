@@ -1,3 +1,4 @@
+import { Ico, Txt } from "@/components/ico";
 import { CropThumb } from "@/components/crop-thumb";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -23,8 +24,8 @@ async function BoardContent({ searchParams }: { searchParams: Promise<Search> })
   const canReport = profile!.role === "farmer" || profile!.role === "buyer";
   const missing = PRICE_CROPS.filter((c) => !rows.some((r) => r.crop === c.value));
   const scope = (on: boolean, to: string, text: string) => (
-    <Link href={to} scroll={false} aria-current={on ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${on ? "bg-white text-brand shadow-sm" : "text-stone-600"}`}>
-      {text}
+    <Link href={to} scroll={false} aria-current={on ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${on ? "bg-white text-brand border border-stone-200" : "text-stone-600"}`}>
+      <Txt t={text} />
     </Link>
   );
 
@@ -32,11 +33,11 @@ async function BoardContent({ searchParams }: { searchParams: Promise<Search> })
     <div className="flex flex-col gap-4">
       {canReport && (
         <Link href="/gia/bao" className="flex min-h-16 items-center justify-center gap-2 rounded-2xl bg-brand px-3 text-lg font-bold text-white">
-          📣 Báo giá hôm nay ở chỗ tôi
+          <Ico e="📣" /> Báo giá hôm nay ở chỗ tôi
         </Link>
       )}
       <div className="flex rounded-2xl bg-stone-100 p-1 font-semibold" role="group" aria-label="Phạm vi">
-        {scope(!all, "/gia", `📍 Gần tôi (${PRICE_KM} km)`)}
+        {scope(!all, "/gia", `📍 Gần tôi (${PRICE_KM} cây số)`)}
         {scope(all, "/gia?xa=tat-ca", "🗺️ Cả nước")}
       </div>
       {rows.length === 0 && (
@@ -52,29 +53,29 @@ async function BoardContent({ searchParams }: { searchParams: Promise<Search> })
           const t = trend(r.median, r.prev_median);
           return (
             <li key={r.crop}>
-              <Link href={`${priceHref(r.crop)}${all ? "?xa=tat-ca" : ""}`} className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+              <Link href={`${priceHref(r.crop)}${all ? "?xa=tat-ca" : ""}`} className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4">
                 <CropThumb k={c.value} icon={c.icon} size="h-14 w-14" text="text-4xl" />
                 <div className="min-w-0 flex-1">
                   <p className="text-lg font-bold">{c.label}</p>
                   {r.median != null ? (
                     <>
                       <p className="text-2xl font-extrabold text-brand">
-                        {vnd(r.median)}<span className="text-base font-semibold text-stone-600">/ký</span>
+                        {vnd(r.median)}<span className="text-base font-semibold text-stone-600"> một ký</span>
                       </p>
                       {r.low != null && r.high != null && r.high > r.low && (
                         <p className="text-stone-700">Từ {vnd100(r.low)} đến {vnd100(r.high)}</p>
                       )}
                       <p className="text-sm text-stone-600">
                         {sourceNote(r)}
-                        {r.last_at ? ` · ${timeAgo(r.last_at).toLowerCase()}` : ""}
+                        {r.last_at ? `, ${timeAgo(r.last_at).toLowerCase()}` : ""}
                       </p>
                     </>
                   ) : (
                     <>
                       <p className="text-2xl font-extrabold text-stone-800">
-                        {vnd(r.ask_median!)}<span className="text-base font-semibold text-stone-600">/ký</span>
+                        {vnd(r.ask_median!)}<span className="text-base font-semibold text-stone-600"> một ký</span>
                       </p>
-                      <p className="text-sm text-stone-600">Chỉ có giá chào bán · {r.ask_n} tin</p>
+                      <p className="text-sm text-stone-600">Chỉ có giá chào bán, {r.ask_n} tin</p>
                     </>
                   )}
                 </div>
@@ -102,7 +103,7 @@ export default function PricePage({ searchParams }: PageProps<"/gia">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <h1 className="text-3xl font-bold text-brand">💹 Giá nông sản</h1>
+        <h1 className="text-3xl font-bold text-brand"><Ico e="💹" /> Giá nông sản</h1>
         <p className="text-stone-600">Giá thương lái mua tại ruộng, vườn quanh bạn.</p>
       </div>
       <Suspense fallback={<Loading />}>

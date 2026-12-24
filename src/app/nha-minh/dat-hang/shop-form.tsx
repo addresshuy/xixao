@@ -1,11 +1,12 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState } from "react";
 import { openShop, type FamilyState } from "../actions";
 
 export type ShopPlot = { id: string; name: string; label: string; icon: string; hint: string | null };
 
-const box = "min-h-12 w-full rounded-xl border-2 border-stone-300 bg-white px-3 text-lg";
+const box = "min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3 text-lg";
 
 /** Mở một đợt đặt hàng: chọn món từ ruộng nhà + vài món khác của bà con. */
 export function ShopForm({ parent, plots, minDate, defaultDate }: { parent: string | null; plots: ShopPlot[]; minDate: string; defaultDate: string }) {
@@ -39,14 +40,14 @@ export function ShopForm({ parent, plots, minDate, defaultDate }: { parent: stri
 
       {plots.length > 0 && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-lg font-bold">🌾 Từ ruộng nhà</legend>
+          <legend className="mb-1 text-lg font-bold"><Ico e="🌾" /> Từ ruộng nhà</legend>
           <p className="text-sm text-stone-600">Người đặt sẽ thấy hành trình của thửa: ngày gieo, việc đã làm, ngày thu.</p>
           {plots.map((p, i) => (
-            <div key={p.id} className="flex flex-col gap-2 rounded-2xl border-2 border-stone-200 p-3" data-testid="shop-plot">
+            <div key={p.id} className="flex flex-col gap-2 rounded-2xl border border-stone-200 p-3" data-testid="shop-plot">
               <input type="hidden" name={`plotkey_${i}`} value={p.id} />
               <label className="flex items-center gap-2 text-lg font-semibold">
                 <input type="checkbox" name={`on_${i}`} value="1" defaultChecked={plots.length === 1} className="h-6 w-6 accent-brand" />
-                {p.icon} {p.name}
+                <Ico e={p.icon} /> {p.name}
               </label>
               <div className="grid grid-cols-[1fr_5rem_6rem] gap-2">
                 <input name={`name_${i}`} aria-label={`Tên món ${p.name}`} defaultValue={p.label} className={box} maxLength={60} />
@@ -60,7 +61,7 @@ export function ShopForm({ parent, plots, minDate, defaultDate }: { parent: stri
       )}
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-lg font-bold">🧺 Món khác (của bà con trong xóm)</legend>
+        <legend className="mb-1 text-lg font-bold"><Ico e="🧺" /> Món khác (của bà con trong xóm)</legend>
         {extra.map((i, n) => (
           <div key={i} className="grid grid-cols-[1fr_5rem_6rem] gap-2 rounded-2xl bg-stone-50 p-2">
             <input name={`name_${i}`} aria-label={`Món khác ${n + 1}`} placeholder="VD: Trứng vịt" className={box} maxLength={60} />

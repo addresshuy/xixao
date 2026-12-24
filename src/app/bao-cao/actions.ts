@@ -25,11 +25,11 @@ export async function submitReport(_prev: ReportState, formData: FormData): Prom
   if (!jobId && !profileId && !listingId && !requestId && !postId && commentId == null && !tipId) return null;
   if (!REPORT_REASONS.some((r) => r.value === code)) return { msg: "Bạn chọn 1 lý do giúp mình nhé.", ok: false };
   if (code === "khac" && !note) return { msg: "Bạn ghi thêm vài chữ lý do nhé.", ok: false };
-  if (profileId === userId) return { msg: "Bạn không tự báo cáo mình được.", ok: false };
+  if (profileId === userId) return { msg: "Bạn không tự báo mình được.", ok: false };
   const { error } = await supabase
     .from("reports")
     .insert({ reporter_id: userId, job_id: jobId, profile_id: profileId, listing_id: listingId, request_id: requestId, post_id: postId, comment_id: commentId, tip_id: tipId, reason_code: code, reason: note });
-  if (error?.code === "23505") return { msg: "Bạn đã báo cáo rồi. Ban quản trị đang xem.", ok: true };
+  if (error?.code === "23505") return { msg: "Bạn đã báo rồi. Ban quản trị đang xem.", ok: true };
   if (error) return { msg: "Chưa gửi được. Bạn thử lại nhé.", ok: false };
-  return { msg: "Đã gửi báo cáo. Cảm ơn bạn, ban quản trị sẽ xem trong ngày.", ok: true };
+  return { msg: "Đã gửi rồi. Cảm ơn bạn, ban quản trị sẽ xem trong ngày.", ok: true };
 }

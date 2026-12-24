@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { AppNav } from "@/components/app-nav";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,7 +13,7 @@ export function generateStaticParams() {
 }
 
 const TONE: Record<NonNullable<WikiSection["tone"]> | "none", string> = {
-  none: "bg-white shadow-sm",
+  none: "bg-white border border-stone-200",
   green: "bg-green-50",
   amber: "bg-amber-50",
   red: "bg-red-50 text-red-950",
@@ -32,10 +33,10 @@ export default async function ArticlePage({ params }: PageProps<"/so-tay/bai/[sl
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <Link href={back.href} className="back text-green-800 underline">← {back.label}</Link>
-        <h1 className="mt-2 text-3xl font-bold text-green-800">{a.icon} {a.title}</h1>
+        <Link href={back.href} className="back"><Ico e="←" /> {back.label}</Link>
+        <h1 className="mt-2 text-3xl font-bold text-green-800"><Ico e={a.icon} /> {a.title}</h1>
         <p className="text-stone-600">
-          {crop ? `${crop.icon} ${crop.label} · ` : ""}{TOPIC_LABEL[a.topic].label}
+          {crop ? `${crop.icon} ${crop.label}, ` : ""}{TOPIC_LABEL[a.topic].label}
         </p>
         <p className="mt-2 text-lg">{a.summary}</p>
       </div>
@@ -47,7 +48,7 @@ export default async function ArticlePage({ params }: PageProps<"/so-tay/bai/[sl
       )}
       {a.sections.map((s) => (
         <section key={s.title} className={`rounded-2xl p-4 ${TONE[s.tone ?? "none"]}`}>
-          <h2 className="text-xl font-bold">{s.icon} {s.title}</h2>
+          <h2 className="text-xl font-bold"><Ico e={s.icon} /> {s.title}</h2>
           <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-6 text-lg">
             {s.items.map((i) => <li key={i}>{i}</li>)}
           </ul>
@@ -55,7 +56,7 @@ export default async function ArticlePage({ params }: PageProps<"/so-tay/bai/[sl
       ))}
       {crop && (
         <Link href={`/so-tay/${crop.value}#sau-benh`} className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-lime-50 px-3 text-lg font-bold text-green-900">
-          🐛 Sâu bệnh {crop.label.toLowerCase()}
+          <Ico e="🐛" /> Sâu bệnh {crop.label.toLowerCase()}
         </Link>
       )}
       {related.length > 0 && (
@@ -65,7 +66,7 @@ export default async function ArticlePage({ params }: PageProps<"/so-tay/bai/[sl
         </section>
       )}
       {aiEnabled() && (
-        <Link href={crop ? `/hoi-ai?cay=${crop.value}` : "/hoi-ai"} className="btn-primary text-center">📷 Còn thắc mắc? Hỏi AI</Link>
+        <Link href={crop ? `/hoi-ai?cay=${crop.value}` : "/hoi-ai"} className="btn-primary text-center"><Ico e="📷" /> Còn thắc mắc? Hỏi AI</Link>
       )}
       <p className="text-sm text-stone-600">Số liệu tham khảo, tính trên 1 công (1.000 m²), tuỳ giống, đất và vùng. Hỏi thêm cán bộ khuyến nông xã.</p>
       <AppNav />

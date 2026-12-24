@@ -57,7 +57,7 @@ export const JOB_STATUS_LABEL: Record<string, string> = {
 
 export function skillLabel(value: string) {
   const s = SKILLS.find((x) => x.value === value);
-  return s ? `${s.icon} ${s.label}` : value;
+  return s?.label ?? value;
 }
 
 /** Ngày hôm nay theo giờ Việt Nam, dạng YYYY-MM-DD. */
@@ -66,11 +66,34 @@ export function todayVN(offsetDays = 0) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(d);
 }
 
+/** Cộng (trừ) ngày trên chuỗi YYYY-MM-DD. */
+export function addDays(iso: string, n: number) {
+  const d = new Date(iso + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** "Thứ Sáu", "Chủ nhật" */
+export function weekdayVN(iso: string) {
+  return ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"][new Date(iso + "T00:00:00Z").getUTCDay()];
+}
+
+/** "23/12" */
+export const dayMonth = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
+/** "Hôm nay", "Ngày mai", "Thứ Sáu 25/12"; ngày cách hơn nửa năm thì ghi thêm năm. */
 export function formatDateVN(iso: string) {
-  const [y, m, d] = iso.split("-");
-  if (iso === todayVN()) return "Hôm nay";
+  const today = todayVN();
+  if (iso === today) return "Hôm nay";
   if (iso === todayVN(1)) return "Ngày mai";
-  return `${d}/${m}/${y}`;
+  if (Math.abs(Date.parse(iso) - Date.parse(today)) > 180 * 86_400_000) return `${dayMonth(iso)}/${iso.slice(0, 4)}`;
+  return `${weekdayVN(iso)} ${dayMonth(iso)}`;
+}
+
+/** "Ngày mai, thứ Tư 23/12", "Thứ Sáu 25/12" */
+export function formatDateFull(iso: string) {
+  const s = formatDateVN(iso);
+  return /\d/.test(s) ? s : `${s}, ${weekdayVN(iso).toLowerCase()} ${dayMonth(iso)}`;
 }
 
 /** "84912345678" hoặc "+84912345678" → "0912345678" */

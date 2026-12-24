@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import { Loading } from "@/components/loading";
 import { redirect } from "next/navigation";
@@ -23,7 +24,7 @@ async function ChooseRolePageContent() {
               profile?.role === r.value ? "border-green-700" : "border-stone-200"
             }`}
           >
-            <span className="text-5xl">{r.icon}</span>
+            <span className="text-5xl"><Ico e={r.icon} /></span>
             <span>
               <span className="block text-xl font-bold">{r.title}</span>
               <span className="block text-stone-600">{r.desc}</span>

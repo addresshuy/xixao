@@ -43,5 +43,5 @@ export function addChore(text: string, chore: string): string {
 /** Tên việc để làm tiêu đề tin: tên các việc trong kế hoạch, không có thì tên loại việc. */
 export function jobTitle(job: { note?: string | null }, fallback: string): string {
   const { tasks } = splitJobNote(job.note);
-  return tasks.length ? tasks.join(" · ") : fallback;
+  return tasks.length ? tasks.join(", ") : fallback;
 }

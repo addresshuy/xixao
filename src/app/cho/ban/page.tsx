@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -34,7 +35,6 @@ async function NewListingContent({ searchParams }: { searchParams: Promise<{ thu
     commune: helped?.commune ?? profile.commune ?? "",
     lat: helped?.lat ?? profile.lat,
     lng: helped?.lng ?? profile.lng,
-    quality: [],
   };
   if (!helped && thua && /^[0-9a-f-]{36}$/.test(thua)) {
     const { data: plot } = await supabase
@@ -57,27 +57,18 @@ async function NewListingContent({ searchParams }: { searchParams: Promise<{ thu
       if (plot.lat != null && plot.lng != null) Object.assign(p, { lat: plot.lat, lng: plot.lng });
     }
   }
-  // Nhớ chất lượng đã chọn ở tin trước
-  const { data: last } = await supabase
-    .from("produce_listings")
-    .select("quality")
-    .eq("owner_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (last) p.quality = last.quality as string[];
   // Giá tham khảo quanh đây cho từng loại
   const board = await loadBoard(supabase, profile);
   const refs: Record<string, string> = {};
   for (const r of board) {
     const ref = refOf(board, r.crop);
-    if (ref) refs[r.crop] = `${vnd(ref.price)}/ký (${ref.note})`;
+    if (ref) refs[r.crop] = `${vnd(ref.price)} một ký (${ref.note})`;
   }
 
   return (
     <div className="flex flex-col gap-6 pt-4">
       <div>
-        <Link href="/cho" className="back text-brand underline">← Chợ</Link>
+        <Link href="/cho" className="back"><Ico e="←" /> Chợ</Link>
         <h1 className="mt-2 text-3xl font-extrabold text-brand">Đăng bán nông sản</h1>
         {p.plotName && <p className="mt-1 text-stone-600">Từ thửa: <b>{p.plotName}</b></p>}
       </div>

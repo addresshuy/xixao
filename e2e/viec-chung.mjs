@@ -106,7 +106,7 @@ try {
   await pe.goto(BASE + `/viec-chung/${T}`);
   const fin = vis(pe, "[data-testid=task-finish]");
   await fin.locator(`input[name=came][value='${F}']`).uncheck();
-  await fin.getByRole("button", { name: "✅ Báo đã xong" }).click();
+  await fin.getByRole("button", { name: "Báo đã xong" }).click();
   await vis(pe, "[data-testid=task-status]", { hasText: "Đã xong" }).waitFor();
   ok("Người tới được ghi công", sql(`select credited from community_task_members where task_id='${T}' and user_id='${W}' and role='join'`) === "t");
   ok("Người không tới không ghi công", sql(`select credited from community_task_members where task_id='${T}' and user_id='${F}'`) === "f");

@@ -1,9 +1,10 @@
+import { Ico } from "@/components/ico";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalList, LegalSection } from "@/components/legal";
 import { CONTACT_TEXT, OPERATOR_TEXT, TERMS_VERSION } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Chính sách quyền riêng tư · Xì Xào" };
+export const metadata: Metadata = { title: "Chính sách quyền riêng tư, Xì Xào" };
 
 const LOGGED_IN = "Bà con đã đăng nhập";
 
@@ -15,7 +16,8 @@ const DATA = [
   ["Vị trí trong hồ sơ", "Xếp tin gần bạn lên trước, xem thời tiết.", "Màn hình app chỉ hiện khoảng cách. Đọc thêm mục 3"],
   ["Tin việc, tin bán, tin cần mua, chuyến xe, kèm vị trí của tin", "Để hai bên tìm thấy nhau và chỉ đường tới chỗ làm, chỗ lấy hàng.", LOGGED_IN],
   ["Nhận việc, trả giá, nhận chở", "Để hai bên chốt với nhau. Giá đã chốt được gộp lại, không kèm tên, để tính giá chung trên chợ.", "Hai bên liên quan"],
-  ["Lượt bấm Gọi, Zalo", "Biết ai đã liên hệ để được chấm sao, chống lừa đảo.", "Hai bên liên quan"],
+  ["Lượt bấm Gọi, Zalo", "Biết ai đã liên hệ để được chấm sao, chống lừa đảo. Khi bạn bấm Gọi hay Zalo trên một tin việc, bên thuê nhận được tên và số điện thoại của bạn để gọi lại.", "Hai bên liên quan"],
+  ["Lịch làm, việc bạn tự ghi hẹn ngoài app", "Nhắc bạn tối hôm trước, tính tiền công đã nhận.", "Chỉ bạn. Việc trên app thì bên thuê thấy bạn đã gọi, đã hẹn"],
   ["Thửa ruộng, lịch mùa vụ", "Nhắc việc, tính ngày thu.", "Bạn và người nhà bạn đã mời"],
   ["Thu chi", "Tính lời lỗ.", "Bạn. Riêng chi phí từng thửa thì người nhà bạn đã mời cũng xem được"],
   ["Nhật ký phân, thuốc", "Tính ngày cách ly, cho người mua biết hàng được chăm thế nào.", "Bạn. Khi ghi, ô cho người mua xem đang chọn sẵn; để nguyên thì lần ghi đó hiện trên tin bán của thửa, không muốn thì bỏ dấu"],
@@ -47,7 +49,7 @@ const DEADLINES = [
 export default function PrivacyPage() {
   return (
     <article className="flex flex-col gap-4 pb-8 leading-relaxed">
-      <Link href="/" className="back text-brand underline">← Xì Xào</Link>
+      <Link href="/" className="back"><Ico e="←" /> Xì Xào</Link>
       <h1 className="text-3xl font-extrabold text-brand">Chính sách quyền riêng tư</h1>
       <p className="text-stone-600">
         Phiên bản {TERMS_VERSION}. Viết dựa theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP.

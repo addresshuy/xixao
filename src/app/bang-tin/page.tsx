@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -57,7 +58,7 @@ async function FeedContent({ searchParams }: { searchParams: Promise<Search> }) 
 
   const chip = (to: string, on: boolean, icon: string, text: string) => (
     <Link key={to + text} href={to} scroll={false} aria-current={on ? "true" : undefined} className={`chip ${on ? "bg-brand! text-white!" : ""}`}>
-      <span className="chip-icon" aria-hidden>{icon}</span>
+      <span className="chip-icon" aria-hidden><Ico e={icon} /></span>
       <span className="whitespace-nowrap">{text}</span>
     </Link>
   );
@@ -66,10 +67,10 @@ async function FeedContent({ searchParams }: { searchParams: Promise<Search> }) 
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3">
         <Link href="/bang-tin/dang?loai=hoi" className="flex min-h-16 items-center justify-center gap-2 rounded-2xl bg-brand px-3 text-lg font-bold text-white">
-          🙋 Hỏi bà con
+          <Ico e="🙋" /> Hỏi bà con
         </Link>
         <Link href="/bang-tin/dang" className="flex min-h-16 items-center justify-center gap-2 rounded-2xl bg-mint px-3 text-lg font-bold text-brand">
-          ✏️ Viết bài
+          <Ico e="✏" /> Viết bài
         </Link>
       </div>
       <nav className="relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" aria-label="Lọc loại bài">
@@ -77,11 +78,11 @@ async function FeedContent({ searchParams }: { searchParams: Promise<Search> }) 
         {POST_KINDS.map((k) => chip(href(k.value, all), loai === k.value, k.icon, k.label))}
       </nav>
       <div className="flex rounded-2xl bg-stone-100 p-1 font-semibold" role="group" aria-label="Phạm vi">
-        <Link href={href(loai, false)} aria-current={!all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${!all ? "bg-white text-brand shadow-sm" : "text-stone-600"}`}>
-          📍 Gần tôi
+        <Link href={href(loai, false)} aria-current={!all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${!all ? "bg-white text-brand border border-stone-200" : "text-stone-600"}`}>
+          <Ico e="📍" /> Gần tôi
         </Link>
-        <Link href={href(loai, true)} aria-current={all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${all ? "bg-white text-brand shadow-sm" : "text-stone-600"}`}>
-          🗺️ Mọi nơi
+        <Link href={href(loai, true)} aria-current={all ? "true" : undefined} className={`flex-1 rounded-xl py-2 text-center ${all ? "bg-white text-brand border border-stone-200" : "text-stone-600"}`}>
+          <Ico e="🗺" /> Mọi nơi
         </Link>
       </div>
       {error && <p className="text-red-700">Chưa tải được bảng tin. Bạn kéo xuống để thử lại.</p>}
@@ -109,7 +110,7 @@ export default function FeedPage({ searchParams }: PageProps<"/bang-tin">) {
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div>
-        <h1 className="text-3xl font-bold text-brand">🏡 Bảng tin xóm</h1>
+        <h1 className="text-3xl font-bold text-brand"><Ico e="🏡" /> Bảng tin xóm</h1>
         <p className="text-stone-600">Hỏi bà con, chia sẻ kinh nghiệm, khoe mùa, rao vặt.</p>
       </div>
       <Suspense fallback={<Loading />}>

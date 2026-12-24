@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import Link from "next/link";
 import { useState } from "react";
 import { STAGES, type Stage } from "@/lib/crops";
@@ -50,23 +51,23 @@ export function TaskList({ plotId, rows, editable }: { plotId: string; rows: Tas
         Đã xong {done.length}/{rows.length} việc. Chạm ô vuông khi làm xong.
       </p>
       <h3 className="font-bold">Chưa làm ({todo.length})</h3>
-      {todo.length === 0 && <p className="rounded-2xl bg-white p-4 text-center">🎉 Đã làm hết việc trong kế hoạch.</p>}
+      {todo.length === 0 && <p className="rounded-2xl bg-white p-4 text-center"><Ico e="🎉" /> Đã làm hết việc trong kế hoạch.</p>}
       <ul className="flex flex-col gap-2">
         {todo.map((t) => (
-          <li key={t.key} className={`flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ${t.late ? "border-l-8 border-red-500" : t.soon ? "border-l-8 border-amber-400" : ""}`}>
+          <li key={t.key} className={`flex items-center gap-3 rounded-2xl bg-white p-3 ${t.late ? "border-l-8 border-red-500" : t.soon ? "border-l-8 border-amber-400" : ""}`}>
             {editable && <CheckButton plotId={plotId} t={t} />}
             <div className="min-w-0 flex-1">
               <p className="text-lg font-semibold leading-tight">
-                {t.isHarvest ? "🧺 " : ""}
+                {t.isHarvest ? <><Ico e="🧺" /> </> : ""}
                 {t.title}
               </p>
               <p className="text-stone-600">
-                {t.dateLabel} · <span className={t.late ? "font-semibold text-red-700" : t.soon ? "font-semibold text-amber-700" : ""}>{t.relLabel}</span>
+                {t.dateLabel}, <span className={t.late ? "font-semibold text-red-700" : t.soon ? "font-semibold text-amber-700" : ""}>{t.relLabel}</span>
               </p>
             </div>
             {editable && (
               <Link href={hireHref(plotId, [t.key])} aria-label={`Thuê người: ${t.title}`} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-2xl">
-                👥
+                <Ico e="👥" />
               </Link>
             )}
           </li>
@@ -74,7 +75,7 @@ export function TaskList({ plotId, rows, editable }: { plotId: string; rows: Tas
       </ul>
       {done.length > 0 && (
         <>
-          <h3 className="font-bold">✅ Đã xong ({done.length})</h3>
+          <h3 className="font-bold"><Ico e="✅" /> Đã xong ({done.length})</h3>
           <ul className="flex flex-col gap-2">
             {done.map((t) => (
               <li key={t.key} className="flex items-center gap-3 rounded-2xl bg-white/60 p-3">
@@ -112,7 +113,7 @@ export function HirePicker({ plotId, rows, preselect, inline = false }: { plotId
                 type="button"
                 onClick={() => toggle(t.key)}
                 aria-pressed={on}
-                className={`flex w-full items-center gap-3 rounded-2xl border-[3px] bg-white p-3 text-left ${on ? "border-amber-500 bg-amber-50" : "border-transparent shadow-sm"}`}
+                className={`flex w-full items-center gap-3 rounded-2xl border-[3px] bg-white p-3 text-left ${on ? "border-amber-500 bg-amber-50" : "border-transparent"}`}
               >
                 <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[3px] text-xl font-bold ${on ? "border-amber-500 bg-amber-400 text-white" : "border-stone-300 text-transparent"}`} aria-hidden>
                   ✓
@@ -120,7 +121,7 @@ export function HirePicker({ plotId, rows, preselect, inline = false }: { plotId
                 <span className="min-w-0 flex-1">
                   <b className="block text-lg leading-tight">{t.title}</b>
                   <span className="text-stone-600">
-                    {t.dateLabel} · {t.relLabel}
+                    {t.dateLabel}, {t.relLabel}
                   </span>
                 </span>
               </button>
@@ -173,7 +174,7 @@ export function StageProgress({
   const left = list.filter((r) => !r.done);
   const stagePests = [...(pests[s.value] ?? [])].sort((a, b) => Number(b.hot) - Number(a.hot));
   return (
-    <section id="tien-do" className="scroll-mt-4 rounded-3xl bg-white p-4 shadow-sm" aria-label="Tiến độ theo giai đoạn">
+    <section id="tien-do" className="scroll-mt-4 rounded-3xl bg-white p-4 border border-stone-200" aria-label="Tiến độ theo giai đoạn">
       <p className="font-semibold text-stone-600">Tiến độ mùa vụ</p>
       <ol className="mt-2 flex">
         {stages.map((st, i) => {
@@ -211,13 +212,13 @@ export function StageProgress({
       </ol>
       <div className="mt-3 rounded-2xl border-2 border-green-100 p-3">
         <p className="text-lg font-bold">
-          {s.icon} {s.label}{" "}
+          <Ico e={s.icon} /> {s.label}{" "}
           {sel === curIdx && <span className="rounded-lg bg-amber-100 px-2 text-sm text-amber-900">Đang ở đây</span>}
         </p>
         <p className="text-stone-600">{left.length ? `${left.length} việc chưa làm` : "Đã xong giai đoạn này"}</p>
         {stagePests.length > 0 && (
           <div className="mt-2 rounded-xl bg-lime-50 p-2" data-testid="stage-pests">
-            <p className="text-sm font-semibold text-stone-700">🐛 {s.label} hay gặp{cropLabel ? ` ở ${cropLabel}` : ""}:</p>
+            <p className="text-sm font-semibold text-stone-700"><Ico e="🐛" /> {s.label} hay gặp{cropLabel ? ` ở ${cropLabel}` : ""}:</p>
             <ul className="mt-1 flex flex-wrap gap-1.5">
               {stagePests.slice(0, 4).map((p) => (
                 <li key={p.key}>
@@ -225,20 +226,20 @@ export function StageProgress({
                     href={p.href}
                     className={`inline-flex min-h-10 items-center gap-1 rounded-full px-3 font-semibold ${p.hot ? "bg-red-100 text-red-800 ring-2 ring-red-300" : "bg-white text-stone-800 ring-1 ring-black/10"}`}
                   >
-                    {p.hot ? "🚨" : p.icon} {p.name}
+                    {p.hot ? <Ico e="🚨" /> : p.icon} {p.name}
                   </Link>
                 </li>
               ))}
               {stagePests.length > 4 && <li className="self-center text-sm text-stone-600">+{stagePests.length - 4} loại khác</li>}
             </ul>
-            {stagePests.some((p) => p.hot) && <p className="mt-1 text-sm text-red-800">🚨 Bà con gần bạn đang báo bị, thăm đồng xem nhé.</p>}
+            {stagePests.some((p) => p.hot) && <p className="mt-1 text-sm text-red-800"><Ico e="🚨" /> Bà con gần bạn đang báo bị, thăm đồng xem nhé.</p>}
           </div>
         )}
         {hiring ? (
           <div className="mt-2">
             <HirePicker plotId={plotId} rows={list} preselect={left.map((r) => r.key)} inline />
             <button type="button" className="mt-2 w-full py-2 text-green-800 underline" onClick={() => setHiring(false)}>
-              ← Quay lại việc của giai đoạn
+              <Ico e="←" /> Quay lại việc của giai đoạn
             </button>
           </div>
         ) : (
@@ -246,14 +247,14 @@ export function StageProgress({
             <ul className="mt-1 flex flex-col">
               {list.map((t) => (
                 <li key={t.key} className="flex items-center gap-3 border-t border-stone-100 py-2">
-                  {editable ? <CheckButton plotId={plotId} t={t} /> : <span className="w-12 text-center text-xl">{t.done ? "✅" : "⬜"}</span>}
+                  {editable ? <CheckButton plotId={plotId} t={t} /> : <span className="w-12 text-center text-xl">{t.done ? <Ico e="✅" /> : "⬜"}</span>}
                   <div className="min-w-0 flex-1">
                     <p className={`font-semibold leading-tight ${t.done ? "text-stone-500 line-through" : ""}`}>{t.title}</p>
                     <p className="text-sm text-stone-600">
                       {t.dateLabel}
                       {!t.done && (
                         <>
-                          {" · "}
+                          {", "}
                           <span className={t.late ? "font-semibold text-red-700" : t.soon ? "font-semibold text-amber-700" : ""}>{t.relLabel}</span>
                         </>
                       )}
@@ -264,7 +265,7 @@ export function StageProgress({
             </ul>
             {editable && left.length > 0 && (
               <button type="button" className="mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-amber-100 text-lg font-bold text-amber-900" onClick={() => setHiring(true)}>
-                👥 Thuê người cho {s.label.toLowerCase()}
+                <Ico e="👥" /> Thuê người cho {s.label.toLowerCase()}
               </button>
             )}
           </>

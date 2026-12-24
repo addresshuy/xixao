@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState, useState } from "react";
 import { PhotoPicker, usePhotos } from "@/components/photo-picker";
 import { ALERT_KINDS, ALERT_NEAR_KM } from "@/lib/alerts";
@@ -11,6 +12,7 @@ import { postAlert, type AlertState } from "../actions";
 
 const HINT: Record<string, string> = {
   man: "VD: Nước kênh lên mặn, đừng lấy nước vô ruộng chiều nay",
+  nuoc: "VD: Nước kênh Ba Lăng lên ngang bờ (không bắt buộc)",
   sau: "VD: Rầy nâu lên dày ở ruộng lúa 45 ngày",
   thoi_tiet: "VD: Mưa đá ở ấp Tân Phú, gió tốc mái nhà",
   trom: "VD: Mất 2 con bò đêm qua gần cầu Ba Lăng",
@@ -18,10 +20,11 @@ const HINT: Record<string, string> = {
   vat_nuoi: "VD: Heo nhà ai cũng bỏ ăn, sốt cao",
 };
 
-/** Báo nhanh: chọn 1 trong 6 ô, chụp 1 ảnh, nói 1 câu. Vị trí lấy từ hồ sơ. */
+/** Báo nhanh: chọn 1 ô, chụp 1 ảnh, nói 1 câu. Vị trí lấy từ hồ sơ. */
 export function AlertForm({ preset, defaultCrop }: { preset: string | null; defaultCrop: string | null }) {
   const [kind, setKind] = useState<string | null>(preset);
   const [crop, setCrop] = useState(defaultCrop ?? "");
+  const [trend, setTrend] = useState("");
   const photo = usePhotos(1);
   const [state, action, pending] = useActionState<AlertState, FormData>(postAlert, null);
   const k = ALERT_KINDS.find((x) => x.value === kind);
@@ -48,9 +51,9 @@ export function AlertForm({ preset, defaultCrop }: { preset: string | null; defa
               type="button"
               aria-pressed={kind === x.value}
               onClick={() => setKind(x.value)}
-              className="flex min-h-20 flex-col items-start justify-center gap-1 rounded-2xl border-2 border-stone-200 bg-white p-3 text-left aria-pressed:border-red-700 aria-pressed:bg-red-50"
+              className="flex min-h-20 flex-col items-start justify-center gap-1 rounded-2xl border border-stone-200 bg-white p-3 text-left aria-pressed:border-red-700 aria-pressed:bg-red-50"
             >
-              <span className="text-3xl" aria-hidden>{x.icon}</span>
+              <span className="text-3xl" aria-hidden><Ico e={x.icon} /></span>
               <span className="font-bold leading-tight">{x.label}</span>
             </button>
           ))}
@@ -64,10 +67,26 @@ export function AlertForm({ preset, defaultCrop }: { preset: string | null; defa
               <label className="font-bold" htmlFor="measure">Có máy đo? Ghi độ mặn (không bắt buộc)</label>
               <div className="mt-1 flex items-center gap-2">
                 <input id="measure" name="measure" inputMode="decimal" className="input w-32 text-center text-2xl font-bold" placeholder="2,5" />
-                <span className="text-xl font-bold">‰</span>
+                <span className="text-xl font-bold">phần ngàn</span>
               </div>
               <p className="mt-1 text-sm text-sky-900">Nhiều nhà đo thì app vẽ bảng độ mặn theo ấp.</p>
             </div>
+          )}
+          {kind === "nuoc" && (
+            <fieldset>
+              <legend className="label">Nước đang lên hay xuống?</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { v: "len", t: "Nước lên", i: "⬆️" },
+                  { v: "xuong", t: "Nước xuống", i: "⬇️" },
+                ].map((x) => (
+                  <button key={x.v} type="button" aria-pressed={trend === x.v} onClick={() => setTrend(x.v)} className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border text-lg font-bold ${trend === x.v ? "border-brand bg-brand text-white" : "border-stone-300 bg-white"}`}>
+                    <span className="text-3xl" aria-hidden><Ico e={x.i} /></span> {x.t}
+                  </button>
+                ))}
+              </div>
+              <input type="hidden" name="trend" value={trend} />
+            </fieldset>
           )}
           {kind === "sau" && (
             <div className="flex flex-col gap-2 rounded-2xl bg-red-50 p-3">
@@ -75,7 +94,7 @@ export function AlertForm({ preset, defaultCrop }: { preset: string | null; defa
               <select id="crop" name="crop" className="input" value={crop} onChange={(e) => setCrop(e.target.value)}>
                 <option value="">Chọn cây</option>
                 {CROPS.map((c) => (
-                  <option key={c.value} value={c.value}>{c.icon} {c.label}</option>
+                  <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
               </select>
               {pests.length > 0 && (
@@ -84,10 +103,10 @@ export function AlertForm({ preset, defaultCrop }: { preset: string | null; defa
                   <select id="pest_key" name="pest_key" className="input" defaultValue="">
                     <option value="">Chưa biết</option>
                     {pests.map((p) => (
-                      <option key={p.key} value={p.key}>{p.icon} {p.name}</option>
+                      <option key={p.key} value={p.key}>{p.name}</option>
                     ))}
                   </select>
-                  <p className="text-sm text-red-900">Chọn đúng sâu bệnh thì ruộng cùng cây của bà con gần đây sẽ hiện “🚨 Gần bạn”.</p>
+                  <p className="text-sm text-red-900">Chọn đúng sâu bệnh thì ruộng cùng cây của bà con gần đây sẽ hiện “<Ico e="🚨" /> Gần bạn”.</p>
                 </>
               )}
             </div>
@@ -98,13 +117,13 @@ export function AlertForm({ preset, defaultCrop }: { preset: string | null; defa
               <select id="crop" name="crop" className="input" value={crop} onChange={(e) => setCrop(e.target.value)}>
                 <option value="">Chọn nông sản</option>
                 {PRICE_CATALOG.map((c) => (
-                  <option key={c.value} value={c.value}>{c.icon} {c.label}</option>
+                  <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
               </select>
               <label className="font-bold" htmlFor="price">Thương lái trả bao nhiêu?</label>
               <div className="flex items-center gap-2">
                 <input id="price" name="price" inputMode="decimal" className="input text-2xl font-bold" placeholder="4" />
-                <span className="shrink-0 text-lg font-semibold">ngàn/ký</span>
+                <span className="shrink-0 text-lg font-semibold">ngàn một ký</span>
               </div>
               <p className="text-sm text-orange-900">Giá này cũng vào bảng Giá tham khảo cho bà con.</p>
             </div>
@@ -115,16 +134,16 @@ export function AlertForm({ preset, defaultCrop }: { preset: string | null; defa
             </p>
           )}
           <div>
-            <span className="label">Nói hoặc gõ một câu (bấm 🎤 để nói)</span>
+            <span className="label">Nói hoặc gõ một câu (bấm <Ico e="🎤" /> để nói)</span>
             <VoiceTextarea name="body" placeholder={HINT[kind]} />
           </div>
           <PhotoPicker state={photo} label="Chụp 1 ảnh" small />
-          <p className="text-stone-600">📍 Vị trí lấy từ hồ sơ, người khác chỉ thấy tên xã. Bà con trong {ALERT_NEAR_KM} km sẽ thấy tin này trước.</p>
+          <p className="text-stone-600"><Ico e="📍" /> Vị trí lấy từ hồ sơ, người khác chỉ thấy tên xã. Bà con trong {ALERT_NEAR_KM} cây số sẽ thấy tin này trước.</p>
         </>
       )}
       {state?.error && <p className="font-semibold text-red-700" role="alert">{state.error}</p>}
-      <button className="min-h-14 rounded-2xl bg-red-700 text-lg font-bold text-white disabled:opacity-50" disabled={pending || !kind}>
-        {pending ? "Đang gửi..." : k ? `📣 Báo: ${k.label.toLowerCase()}` : "Chọn chuyện gì ở trên"}
+      <button className="min-h-14 rounded-2xl bg-red-700 text-lg font-bold text-white disabled:opacity-50" disabled={pending || !kind || (kind === "nuoc" && !trend)}>
+        {pending ? "Đang gửi..." : k ? <><Ico e="📣" /> Báo: {k.label.toLowerCase()}</> : "Chọn chuyện gì ở trên"}
       </button>
     </form>
   );

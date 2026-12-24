@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import Link from "next/link";
 import { useEffect } from "react";
 import { logAppError } from "@/lib/log-error";
@@ -13,7 +14,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
       <span className="text-6xl" aria-hidden>
-        {offline ? "📶" : "🌧️"}
+        {offline ? <Ico e="📶" /> : <Ico e="🌧" />}
       </span>
       <h1 className="text-2xl font-extrabold text-brand">{offline ? "Mất mạng rồi" : "Có trục trặc nhỏ"}</h1>
       <p className="text-lg text-stone-700">

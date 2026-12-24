@@ -53,14 +53,14 @@ try {
   await p.waitForURL(/\/gia\/bao/);
   await vis(p, "[data-testid=crop-lua]").click();
   await vis(p, "#price").fill("abc");
-  await p.getByRole("button", { name: "📣 Báo giá" }).click();
+  await p.getByRole("button", { name: "Báo giá" }).click();
   await vis(p, "form [role=alert]").waitFor();
   const alertText = await vis(p, "form [role=alert]").innerText();
   const kept = await p.locator("[data-testid=crop-lua][aria-pressed=true]:visible").count();
   ok("Giá sai báo lỗi, giữ loại đã chọn", alertText.includes("Giá chưa đúng") && kept >= 1, `${alertText} | checked=${kept}`);
   await vis(p, "#price").fill("7,2");
   await vis(p, "#variety").fill("OM 18");
-  await p.getByRole("button", { name: "📣 Báo giá" }).click();
+  await p.getByRole("button", { name: "Báo giá" }).click();
   await p.waitForURL(/\/gia\/lua\?da-bao=1/);
   ok("Báo xong mở trang giá lúa", (await text(p, "[data-testid=price-summary]")).includes("7.200đ"), await text(p, "[data-testid=price-summary]"));
   ok("Lưu đúng giá, giống, xã từ hồ sơ", sql(`select price_per_kg||'|'||variety||'|'||commune from price_reports where author_id='${F}'`) === "7200|OM 18|Tân Phú");
@@ -68,7 +68,7 @@ try {
   await p.goto(BASE + "/gia/bao?cay=lua");
   ok("Điền sẵn giống lần trước", (await vis(p, "#variety").inputValue()) === "OM 18");
   await vis(p, "#price").fill("7,3");
-  await p.getByRole("button", { name: "📣 Báo giá" }).click();
+  await p.getByRole("button", { name: "Báo giá" }).click();
   await p.waitForURL(/da-bao=1/);
   ok("Báo lại cùng ngày thì sửa giá cũ", sql(`select count(*)||'|'||max(price_per_kg) from price_reports where author_id='${F}'`) === "1|7300");
 
@@ -107,7 +107,7 @@ try {
   const P = sql(`insert into plots (owner_id, name, crop, start_date, harvest_date) values ('${F}','test-gia lúa','lua',current_date-60,current_date+30) returning id`);
   await p.goto(`${BASE}/ruong-cua-toi/${P}?mo=thu`);
   const pulse = vis(p, "[data-testid=market-pulse]").first();
-  ok("Thửa: thẻ giá quanh đây", (await pulse.innerText()).includes("7.500đ/ký"), await pulse.innerText());
+  ok("Thửa: thẻ giá quanh đây", (await pulse.innerText()).includes("7.500đ một ký"), await pulse.innerText());
   ok("Thửa: còn ngày thu hoạch", (await pulse.innerText()).includes("Còn 30 ngày nữa thu hoạch"));
   ok("Thửa: ô thu chi mở sẵn", await vis(p, "[data-testid=plot-money]").first().isVisible());
   const hint = vis(p, "[data-testid=price-ref]").first();
@@ -118,7 +118,7 @@ try {
   // 7. Gợi ý giá khi đăng bán
   await p.goto(BASE + "/cho/ban");
   await p.locator("label:has(input[name=crop][value=lua]):visible").click();
-  ok("Đăng bán: gợi ý giá theo loại", (await text(p, "[data-testid=price-ref]")).includes("7.500đ/ký"));
+  ok("Đăng bán: gợi ý giá theo loại", (await text(p, "[data-testid=price-ref]")).includes("7.500đ một ký"));
 
   // 8. Xoá giá của mình
   await p.goto(BASE + "/gia/lua");
@@ -140,10 +140,10 @@ try {
   await vis(p, "#crop_search").fill("dừa xiêm");
   ok("Tên gọi khác ra Dừa, không cho thêm trùng", (await other.getByRole("button", { name: /Dừa/ }).count()) >= 1 && (await other.getByRole("button", { name: /Thêm/ }).count()) === 0);
   await vis(p, "#crop_search").fill("Sa pô");
-  await other.getByRole("button", { name: "＋ Thêm “Sa pô”" }).click();
+  await other.getByRole("button", { name: "Thêm “Sa pô”" }).click();
   ok("Loại mới hiện thành ô đã chọn", (await grid.getByRole("button", { name: /Sa pô/ }).getAttribute("aria-pressed")) === "true");
   await vis(p, "#price").fill("12");
-  await p.getByRole("button", { name: "📣 Báo giá" }).click();
+  await p.getByRole("button", { name: "Báo giá" }).click();
   await p.waitForURL(/da-bao=1/);
   ok("Lưu loại mới", sql(`select crop||'|'||price_per_kg from price_reports where author_id='${F}' and crop like 'x:%'`) === "x:Sa pô|12000");
   ok("Trang giá loại mới", (await text(p, "[data-testid=price-summary]")).includes("12.000đ"), await text(p, "[data-testid=price-summary]"));
@@ -153,7 +153,7 @@ try {
   ok("Gõ lại tên đã có: chọn trong danh sách, không thêm trùng", (await other.getByRole("button", { name: /Sa pô/ }).count()) === 1 && (await other.getByRole("button", { name: /Thêm/ }).count()) === 0);
   await other.getByRole("button", { name: /Sa pô/ }).click();
   await vis(p, "#price").fill("13");
-  await p.getByRole("button", { name: "📣 Báo giá" }).click();
+  await p.getByRole("button", { name: "Báo giá" }).click();
   await p.waitForURL(/da-bao=1/);
   ok("Báo lại loại tự thêm thì sửa giá cũ", sql(`select count(*)||'|'||max(price_per_kg) from price_reports where author_id='${F}' and crop like 'x:%'`) === "1|13000");
   await p.goto(BASE + "/gia");

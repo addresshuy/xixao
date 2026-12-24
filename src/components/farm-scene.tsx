@@ -54,7 +54,7 @@ export function FarmScene({ plots, mood }: { plots: Plot[]; mood?: ReturnType<ty
           role="img"
           aria-label={`Trạng thái: ${mood.label}`}
         >
-          <div className="relative rounded-2xl border-2 border-stone-200 bg-white px-2 py-1 text-2xl leading-none shadow-md">
+          <div className="relative rounded-2xl border border-stone-200 bg-white px-2 py-1 text-2xl leading-none shadow-md">
             {mood.icon}
             <span className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-stone-200 bg-white" />
           </div>

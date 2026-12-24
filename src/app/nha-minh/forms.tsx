@@ -1,5 +1,6 @@
 "use client";
 
+import { Ico } from "@/components/ico";
 import { startTransition, useActionState } from "react";
 import { COST_KINDS } from "@/lib/costs";
 import { addCost, contribute, type FamilyState } from "./actions";
@@ -24,7 +25,7 @@ export function ContributeForm({ parent }: { parent: string }) {
       className="flex flex-col gap-3 rounded-3xl border-2 border-brand p-4"
       aria-label="Góp tiền cho nhà"
     >
-      <p className="text-lg font-bold">💚 Góp tiền cho nhà</p>
+      <p className="text-lg font-bold"><Ico e="💚" /> Góp tiền cho nhà</p>
       <input type="hidden" name="parent" value={parent} />
       <label className="flex items-center gap-2">
         <span className="flex-1">Số tiền</span>
@@ -51,7 +52,7 @@ export function CostForm({ plots }: { plots: { id: string; name: string }[] }) {
       className="flex flex-col gap-2 rounded-3xl bg-stone-50 p-4"
       aria-label="Ghi chi giùm"
     >
-      <p className="text-lg font-bold">🧾 Ghi khoản chi giùm ba mẹ</p>
+      <p className="text-lg font-bold"><Ico e="🧾" /> Ghi khoản chi giùm ba mẹ</p>
       <select name="plot" className="input" aria-label="Thửa">
         {plots.map((p) => (
           <option key={p.id} value={p.id}>{p.name}</option>

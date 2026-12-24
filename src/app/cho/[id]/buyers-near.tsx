@@ -1,3 +1,4 @@
+import { Ico } from "@/components/ico";
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ContactButtons } from "@/components/contact-buttons";
@@ -60,7 +61,7 @@ export async function BuyersNear({ supabase, l, tab, offered }: { supabase: Supa
 
   return (
     <section className="flex flex-col gap-3 scroll-mt-20" id="thuong-lai" data-testid="buyers-near">
-      <h2 className="text-xl font-bold">🛻 Thương lái quanh đây mua {l.crop_label.toLowerCase()}</h2>
+      <h2 className="text-xl font-bold"><Ico e="🛻" /> Thương lái quanh đây mua {l.crop_label.toLowerCase()}</h2>
       <p className="text-stone-700">Bác muốn bán sao? Giá cả hai bên tự thương lượng.</p>
       <div className="flex gap-2">
         <Link href={`?xe=co#thuong-lai`} scroll={false} aria-current={tab === "co" ? "page" : undefined} className={tabCls} data-testid="tab-truck">
@@ -74,7 +75,7 @@ export async function BuyersNear({ supabase, l, tab, offered }: { supabase: Supa
       </div>
       {tab === "khong" && (
         <Link href={`/xe-cho/dang?tin=${l.id}`} className="flex flex-col gap-1 rounded-2xl bg-amber-50 p-4" data-testid="find-truck">
-          <span className="text-lg font-bold">🚚 Tìm xe chở hàng</span>
+          <span className="text-lg font-bold"><Ico e="🚚" /> Tìm xe chở hàng</span>
           <span className="text-stone-700">Người có xe quanh đây nhận chở, bác chọn xe và tự thỏa giá cước.</span>
         </Link>
       )}
@@ -96,12 +97,12 @@ export async function BuyersNear({ supabase, l, tab, offered }: { supabase: Supa
               </div>
               <p className="text-stone-700">
                 {hasTruck(b) ? trucks(b) : "Chưa có xe, bác chở tới"}
-                {dist ? ` · cách ${dist}` : b.commune ? ` · ${b.commune}` : ""}
-                {formatRating(b.rating_avg, b.rating_count) ? ` · ${formatRating(b.rating_avg, b.rating_count)}` : ""}
+                {dist ? `, cách ${dist}` : b.commune ? `, ${b.commune}` : ""}
+                {formatRating(b.rating_avg, b.rating_count) ? `, ${formatRating(b.rating_avg, b.rating_count)}` : ""}
               </p>
-              {pay && <p className="text-sm text-stone-600">💵 {pay}</p>}
+              {pay && <p className="text-sm text-stone-600"><Ico e="💵" /> {pay}</p>}
               <div className="flex gap-2">
-                <ContactButtons toId={b.id} phone={b.phone} zalo />
+                <ContactButtons toId={b.id} phone={b.phone} />
               </div>
             </li>
           );
@@ -119,7 +120,7 @@ export async function NeedTruckBanner({ supabase, listingId, buyerIds }: { supab
   if (!no.length) return null;
   return (
     <Link href={`/xe-cho/dang?tin=${listingId}`} className="flex flex-col gap-1 rounded-2xl bg-amber-50 p-4" data-testid="deal-need-truck">
-      <span className="text-lg font-bold">🚚 {no[0].full_name ?? "Thương lái"} chưa có xe. Tìm xe chở hàng tới?</span>
+      <span className="text-lg font-bold"><Ico e="🚚" /> {no[0].full_name ?? "Thương lái"} chưa có xe. Tìm xe chở hàng tới?</span>
       <span className="text-stone-700">App điền sẵn hàng, số ký, ngày lấy. Bác chọn xe và tự thỏa giá cước.</span>
     </Link>
   );
