@@ -52,9 +52,9 @@ export function MarketPulse({
           <span><Ico e="🧺" /> Bà con đang chào bán</span>
           <b>{sellers} tin ›</b>
         </Link>
-        <Link href={`/cho/can-mua?loai=${crop}`} className="flex min-h-11 items-center justify-between rounded-xl bg-white px-3">
+        <Link href={`/cho/thu-mua?loai=${crop}`} className="flex min-h-11 items-center justify-between rounded-xl bg-white px-3">
           <span className="min-w-0">
-            <Ico e="🚚" /> Thương lái cần mua
+            <Ico e="🚚" /> Chợ, bách hoá cần mua
             {buyerTop ? <span className="block text-sm text-stone-600">trả tới {vnd(buyerTop)} một ký</span> : null}
           </span>
           <b className="shrink-0">{buyers} người ›</b>
@@ -63,7 +63,7 @@ export function MarketPulse({
       {soon && daysLeft != null && (
         <p className="mt-2 font-semibold text-green-800" data-testid="market-cheer">
           {daysLeft > 0 ? <><Ico e="🧺" /> Còn {daysLeft} ngày nữa thu hoạch</> : <><Ico e="🧺" /> Tới ngày thu hoạch rồi</>}
-          {good ? ", giá đang tốt. Đăng bán trước để thương lái biết và giữ hàng." : ". Đăng bán trước để thương lái biết và giữ hàng."}
+          {good ? ", giá đang tốt. Đăng bán trước để người mua biết và giữ hàng." : ". Đăng bán trước để người mua biết và giữ hàng."}
         </p>
       )}
       <div className="mt-3 grid grid-cols-2 gap-2">

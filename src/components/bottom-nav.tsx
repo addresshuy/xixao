@@ -22,7 +22,7 @@ export function BottomNav({ role, unread = 0, waiting = 0, deals = 0 }: { role: 
     role === "buyer"
       ? [
           home,
-          { href: "/cho", label: "Chợ", icon: ShoppingBasket, except: ["/cho/cua-toi", "/cho/can-mua/moi", "/cho/don", "/cho/chot"] },
+          { href: "/thu-mua", label: "Quầy", icon: Store, match: ["/cho"], except: ["/cho/cua-toi", "/cho/can-mua/moi", "/cho/don", "/cho/chot"] },
           post,
           { href: "/cho/cua-toi", label: "Đơn mua", icon: Package, badge: deals, match: ["/cua-toi", "/thu-chi", "/cho/don", "/cho/chot", "/giao-hang"] },
           me,

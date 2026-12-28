@@ -8,7 +8,7 @@ import type { BoardRow } from "@/lib/prices";
 export type ListingRow = Listing & {
   owner: { full_name: string | null; rating_avg: number | null; rating_count: number | null; expert: boolean; phone: string | null } | null;
 };
-export type RequestRow = BuyRequest & { buyer: { full_name: string | null; rating_avg: number | null; rating_count: number | null } | null };
+export type RequestRow = BuyRequest & { buyer: { buy_kind: string | null; district: string | null; full_name: string | null; rating_avg: number | null; rating_count: number | null } | null };
 
 /** Trong bán kính: có km thì so km; thiếu vị trí thì cùng xã / cùng huyện. km = null là mọi nơi. */
 export function within<T extends Place>(viewer: Place, items: T[], km: number | null) {
@@ -34,7 +34,7 @@ export async function openListings(supabase: SupabaseClient, userId: string, f?:
 export async function openRequests(supabase: SupabaseClient, userId: string, f?: { crop: string; label: string | null }) {
   let q = supabase
     .from("buy_requests")
-    .select(`${REQUEST_COLUMNS}, buyer:profiles!buy_requests_buyer_id_fkey(full_name, rating_avg, rating_count)`)
+    .select(`${REQUEST_COLUMNS}, buyer:profiles!buy_requests_buyer_id_fkey(buy_kind, district, full_name, rating_avg, rating_count)`)
     .eq("status", "open")
     .neq("buyer_id", userId)
     .order("created_at", { ascending: false })

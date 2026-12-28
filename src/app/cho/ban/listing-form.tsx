@@ -16,6 +16,9 @@ import { formatDateFull } from "@/lib/constants";
 import { lunarShort } from "@/lib/lunar";
 import { cropLabel, formatPricePerKg, QUALITY } from "@/lib/market";
 import { parsePriceInput } from "@/lib/money";
+import { usePhotos } from "@/components/photo-picker";
+import { SeedFields } from "@/components/seed-fields";
+import { hasSeed, seedTimes, type Seed } from "@/lib/seed";
 import { CropPicker, PriceInput, QtyInput, QualityPicker } from "../form-parts";
 
 export type ListingPrefill = {
@@ -24,6 +27,7 @@ export type ListingPrefill = {
   crop: string | null;
   cropOther: string | null;
   variety: string | null;
+  seed: Seed;
   qtyKg: number | null;
   price: number | null;
   readyFrom: string;
@@ -37,6 +41,7 @@ export function ListingForm({ p, today, refs, forPerson = null }: { p: ListingPr
   const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([]);
   const [photoMsg, setPhotoMsg] = useState<string | null>(null);
   useEffect(() => () => photos.forEach((x) => URL.revokeObjectURL(x.url)), [photos]);
+  const seedPhotos = usePhotos(3);
   const [rows, setRows] = useState<ReviewRow[] | null>(null);
   const readBack = (fd: FormData): ReviewRow[] => {
     const get = (k: string) => String(fd.get(k) ?? "").trim();
@@ -46,6 +51,9 @@ export function ListingForm({ p, today, refs, forPerson = null }: { p: ListingPr
     return [
       { label: "Đăng giúp", value: forPerson?.name },
       { label: "Bán", value: [cropLabel(get("crop"), get("crop_other")), get("variety")].filter(Boolean).join(", "), big: true },
+      { label: "Giống lấy ở", value: get("seed_from") },
+      { label: "Trồng vụ thứ mấy", value: seedTimes(Number(get("seed_times")))?.label },
+      { label: "Lượng giống", value: get("seed_kg") && `${get("seed_kg")} ký` },
       { label: "Có", value: `${get("quantity")} ${get("qty_unit") === "tan" ? "tấn" : "ký"}` },
       { label: "Giá", value: typeof price === "number" ? formatPricePerKg(price) : "Thương lượng", big: true },
       { label: "Có hàng từ", value: get("ready_from") && day(get("ready_from")) },
@@ -83,6 +91,7 @@ export function ListingForm({ p, today, refs, forPerson = null }: { p: ListingPr
         if (!rows) return setRows(readBack(fd));
         fd.delete("photo_pick");
         photos.forEach((x, i) => fd.append("photos", x.blob, `anh-${i + 1}.jpg`));
+        seedPhotos.photos.forEach((x, i) => fd.append("seed_photos", x.blob, `giong-${i + 1}.jpg`));
         startTransition(() => action(fd));
       }}
     >
@@ -99,6 +108,12 @@ export function ListingForm({ p, today, refs, forPerson = null }: { p: ListingPr
         <label className="label" htmlFor="variety">Giống / loại (không bắt buộc)</label>
         <input id="variety" name="variety" className="input" placeholder="Ví dụ: OM18, ST25, Mít Thái" defaultValue={p.variety ?? ""} maxLength={60} />
       </div>
+
+      <details className="card" open={hasSeed(p.seed)} data-testid="seed-box">
+        <summary className="flex min-h-12 cursor-pointer items-center text-lg font-semibold text-brand">Giống lấy ở đâu, trồng mấy vụ rồi?</summary>
+        <p className="pb-3 text-stone-600">Không bắt buộc. Chợ, siêu thị hay hỏi phần này trước khi trả giá.</p>
+        <SeedFields seed={p.seed} photos={seedPhotos} />
+      </details>
 
       <QtyInput
         label="Có bao nhiêu?"
@@ -120,7 +135,7 @@ export function ListingForm({ p, today, refs, forPerson = null }: { p: ListingPr
       <QualityPicker
         name="quality"
         legend="Hàng của bạn có gì?"
-        hint="Chỉ chọn điều đúng với hàng này. Thương lái sẽ kiểm tra khi tới cân."
+        hint="Chỉ chọn điều đúng với hàng này. Người mua sẽ kiểm tra khi tới cân."
       />
 
       <fieldset>
@@ -158,7 +173,7 @@ export function ListingForm({ p, today, refs, forPerson = null }: { p: ListingPr
         <label className="label" htmlFor="commune">Hàng ở xã</label>
         <input id="commune" name="commune" className="input" defaultValue={p.commune} required />
       </div>
-      <LocationPicker defaultLat={p.lat} defaultLng={p.lng} title="Chỗ lấy hàng" hint="Để thương lái gần bạn thấy tin trước." />
+      <LocationPicker defaultLat={p.lat} defaultLng={p.lng} title="Chỗ lấy hàng" hint="Để chợ, bách hoá gần bạn thấy tin trước." />
 
       <div>
         <span className="label">Ghi chú (bấm <Ico e="🎤" /> để nói)</span>

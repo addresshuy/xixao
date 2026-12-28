@@ -180,7 +180,7 @@ export const ARTICLES: Article[] = [
         icon: "💰",
         title: "Bán lúa",
         items: [
-          "Hỏi giá vài thương lái, hỏi hàng xóm trước khi chốt",
+          "Hỏi giá vài người mua, hỏi hàng xóm trước khi chốt",
           "Bán lúa tươi tại ruộng thì đỡ công phơi, nhưng giá thấp hơn lúa khô",
           "Ghi lại số ký và tiền bán vào mục Thu của thửa ruộng để biết lời lỗ",
         ],

@@ -26,9 +26,14 @@ export async function loadIncoming(supabase: SupabaseClient, userId: string) {
   const deals = (rows ?? []) as unknown as Deal[];
   const running = (trips ?? []) as unknown as Delivery[];
   const live = new Set(running.map((d) => d.id));
+  // Cân tại ruộng xong thì đơn đã xong, nhưng hàng vẫn còn trên đường về
+  const { data: weighed } = running.length
+    ? await supabase.from("produce_offers").select(DEAL_COLUMNS).eq("buyer_id", userId).eq("status", "done").in("delivery_id", [...live])
+    : { data: [] };
+  const carried = [...deals, ...((weighed ?? []) as unknown as Deal[])];
   return {
     deals,
-    trips: running.map((d) => ({ d, deals: deals.filter((x) => x.delivery_id === d.id) })),
+    trips: running.map((d) => ({ d, deals: carried.filter((x) => x.delivery_id === d.id) })),
     todo: deals.filter(needsDriver).sort(byDate),
     byFarmer: deals.filter((d) => !d.weigh_state && !d.delivery_id && dealTruck(d) === "farmer").sort(byDate),
     arrived: deals.filter((d) => d.delivery_id && !live.has(d.delivery_id) && (!d.weigh_state || d.weigh_state === "dang")).sort(byDate),

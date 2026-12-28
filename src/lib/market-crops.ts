@@ -64,7 +64,7 @@ export type Harvest = {
 };
 
 export const HARVEST_ERRORS: Record<string, string> = {
-  not_buyer: "Chỉ tài khoản thương lái mới hỏi giữ hàng được.",
+  not_buyer: "Chỉ tài khoản Chợ, bách hoá mới hỏi giữ hàng được.",
   banned: "Tài khoản đang bị khoá.",
   not_open: "Vườn này không còn cho xem ngày thu nữa.",
   already: "Bạn đã hỏi vườn này rồi, chủ vườn sẽ gọi lại.",

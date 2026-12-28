@@ -4,7 +4,7 @@ export const ROLES: { value: Role; icon: string; title: string; desc: string }[]
   { value: "farmer", icon: "🌾", title: "Nông dân", desc: "Tôi có ruộng, có vườn: bán nông sản, thuê người làm" },
   { value: "worker", icon: "🧑‍🌾", title: "Người làm thuê", desc: "Tôi tìm việc gần nhà, rảnh thì đi làm thêm, vần công" },
   { value: "service", icon: "🚜", title: "Đội dịch vụ", desc: "Tôi có máy gặt, drone, máy cày" },
-  { value: "buyer", icon: "🛻", title: "Thương lái", desc: "Chợ đầu mối, siêu thị, bách hoá, vựa: mua thẳng của nông dân" },
+  { value: "buyer", icon: "🛻", title: "Chợ, bách hoá", desc: "Siêu thị, bách hoá, chợ đầu mối: mua thẳng của nông dân" },
   { value: "hauler", icon: "🚚", title: "Người có xe", desc: "Tôi chở hàng thuê: xe tải, ba gác, ghe" },
   { value: "dealer", icon: "🏪", title: "Đại lý vật tư", desc: "Tôi bán phân bón, thuốc, nông cụ, đồ bảo hộ" },
 ];

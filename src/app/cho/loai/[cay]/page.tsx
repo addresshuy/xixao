@@ -15,6 +15,7 @@ import { formatQty } from "@/lib/market";
 import { buyerKm, cropFilter, marketCropHref, marketCropInfo, marketKey, MARKET_KM, readKm, type Harvest } from "@/lib/market-crops";
 import { AREA_UNITS } from "@/lib/plots";
 import { cropFromParam, priceHref, trend, vnd, vnd100, type PriceDetail } from "@/lib/prices";
+import { placeName } from "@/lib/retail";
 import { formatRating } from "@/lib/specialties";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { toggleFollow } from "../../actions";
@@ -201,7 +202,7 @@ async function CropContent({ params, searchParams }: { params: Promise<{ cay: st
 
       {tab === "sap-thu" && (
         <>
-          <p className="text-stone-600">Vườn có ngày thu dự kiến trong 60 ngày tới. Chủ vườn đã đồng ý cho thương lái xem.</p>
+          <p className="text-stone-600">Vườn có ngày thu dự kiến trong 60 ngày tới. Chủ vườn đã đồng ý cho chợ, bách hoá xem.</p>
           {harvests.length === 0 && (
             <p className="rounded-2xl bg-stone-50 p-4 text-lg text-stone-700">Chưa có vườn {info.label.toLowerCase()} nào sắp thu {km == null ? "" : "quanh đây"}.</p>
           )}
@@ -244,7 +245,7 @@ async function CropContent({ params, searchParams }: { params: Promise<{ cay: st
       {tab === "mua" && (
         <>
           {buyers.length === 0 && (
-            <p className="rounded-2xl bg-stone-50 p-4 text-lg text-stone-700">Chưa có thương lái nào cần mua {info.label.toLowerCase()} {km == null ? "" : "quanh đây"}.</p>
+            <p className="rounded-2xl bg-stone-50 p-4 text-lg text-stone-700">Chưa có chợ, bách hoá nào cần mua {info.label.toLowerCase()} {km == null ? "" : "quanh đây"}.</p>
           )}
           <ul className="flex flex-col gap-4">
             {buyers.map(({ item: r, km: d, sameCommune }) => (
@@ -252,7 +253,7 @@ async function CropContent({ params, searchParams }: { params: Promise<{ cay: st
                 <RequestCard
                   r={r}
                   distance={formatDistance(d, sameCommune)}
-                  buyerName={r.buyer?.full_name}
+                  buyerName={r.buyer ? placeName(r.buyer) : null}
                   buyerRating={formatRating(r.buyer?.rating_avg, r.buyer?.rating_count)}
                 />
               </li>

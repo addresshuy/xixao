@@ -58,7 +58,7 @@ export default function ReportPage({ searchParams }: PageProps<"/gia/bao">) {
       <div>
         <Link href="/gia" className="back"><Ico e="←" /> Giá nông sản</Link>
         <h1 className="mt-2 text-3xl font-bold text-brand"><Ico e="📣" /> Báo giá hôm nay</h1>
-        <p className="text-stone-600">Thương lái mua ở chỗ bạn giá bao nhiêu? Báo để bà con khỏi bị ép giá.</p>
+        <p className="text-stone-600">Người ta mua ở chỗ bạn giá bao nhiêu? Báo để bà con khỏi bị ép giá.</p>
       </div>
       <Suspense fallback={<Loading />}>
         <ReportContent searchParams={searchParams as Promise<{ cay?: string }>} />

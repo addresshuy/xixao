@@ -13,7 +13,6 @@ import { activeMood } from "@/lib/moods";
 import { countUnread, getCurrentProfile } from "@/lib/supabase/server";
 import { DealTodo, PendingCalls } from "@/components/pending-calls";
 import { TripSuggestions } from "../lich-cho/trip-suggestions";
-import { BuyerHome } from "./buyer-home";
 import { FeedFilters } from "./feed-filters";
 import { HomeHeader } from "./home-header";
 import { MyHauls } from "@/components/my-hauls";
@@ -71,9 +70,11 @@ async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) 
       <PushToggle compact />
 
       {profile!.role === "buyer" && !loai && (
-        <Suspense fallback={<div className="h-80" aria-hidden />}>
-          <BuyerHome supabase={supabase} me={{ ...profile!, id: userId }} />
-        </Suspense>
+        <Link href="/thu-mua" className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4" data-testid="to-stall">
+          <span className="text-3xl text-brand"><Ico e="🏪" /></span>
+          <span className="min-w-0 flex-1"><b className="block text-lg leading-tight">Quầy thu mua của tôi</b>Bảng giá, hàng bà con chào, hàng sắp về</span>
+          <span className="text-2xl text-stone-400" aria-hidden>›</span>
+        </Link>
       )}
       {profile!.role === "hauler" && !loai && (
         <Suspense fallback={<div className="h-60" aria-hidden />}>

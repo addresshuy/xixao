@@ -84,7 +84,7 @@ export function TripForm({ p, today }: { p: TripPrefill; today: string }) {
       </label>
       <label className="flex flex-col gap-1">
         <span className="label"><Ico e="🏠" /> Giao tới đâu</span>
-        <input name="to_place" className="input" defaultValue={p.to} placeholder="VD: Vựa Năm Tèo, chợ xã" maxLength={120} required />
+        <input name="to_place" className="input" defaultValue={p.to} placeholder="VD: Bách hoá Cô Ba, chợ xã" maxLength={120} required />
       </label>
       <div>
         <label className="label" htmlFor="trip_date">Ngày chở</label>

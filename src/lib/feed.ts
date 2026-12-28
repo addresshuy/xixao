@@ -188,7 +188,7 @@ export const EXPERT_PERKS = [
   { icon: "🌟", title: "Huy hiệu cạnh tên", body: "Hiện ở bảng tin, bình luận, chợ và danh sách người làm. Bà con biết bạn là người có kinh nghiệm thật." },
   { icon: "📖", title: "Ghi tên trong Sổ tay", body: "Câu trả lời giải quyết được vấn đề được lưu vào Sổ tay nhà nông, ghi tên bạn, ai đọc cũng thấy." },
   { icon: "🙋", title: "Được hỏi trước", body: "Bà con gần bạn hỏi về loại cây bạn rành thì bạn nhận thông báo trước, trả lời của bạn hiện lên đầu." },
-  { icon: "🧺", title: "Ưu tiên ở chợ", body: "Tin bán nông sản của bạn có huy hiệu và hiện lên trước ở gần đó, thương lái tin tưởng hơn." },
+  { icon: "🧺", title: "Ưu tiên ở chợ", body: "Tin bán nông sản của bạn có huy hiệu và hiện lên trước ở gần đó, người mua tin tưởng hơn." },
   { icon: "👷", title: "Ưu tiên khi tìm việc", body: "Nếu bạn nhận làm thuê, tên bạn hiện lên trước trong danh sách người làm." },
   { icon: "🎁", title: "Sắp có", body: "Mời làm người hướng dẫn có thù lao, ưu đãi vật tư từ đại lý đối tác, gặp mặt chia sẻ kinh nghiệm cuối vụ." },
 ] as const;

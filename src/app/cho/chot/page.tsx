@@ -68,7 +68,7 @@ async function Record({ searchParams }: { searchParams: Promise<Search> }) {
   // Tin bán: chủ tin là bên bán. Tin cần mua: chủ tin là bên mua.
   const buying = sp.tin ? row.owner !== userId : row.owner === userId;
   const buyer = buying ? profile : other;
-  const name = other.full_name ?? (buying ? "chủ ruộng" : "thương lái");
+  const name = other.full_name ?? (buying ? "chủ ruộng" : "người mua");
   return (
     <Frame back={back} backText="Quay lại" title="Ghi giá đã chốt" lead={`${buying ? "Mua" : "Bán"} ${lowerFirst(row.label)} ${buying ? "của" : "cho"} ${name}. App điền sẵn theo tin ${sp.tin ? "bán" : "cần mua"}, khác thì sửa.`}>
       <DealForm mode="moi" ids={sp.tin ? { listing_id: id, other_id: other.id } : { request_id: id, other_id: other.id }} buying={buying} otherName={name} today={today} min={today} price={row.price} qtyKg={row.qty} date={row.from > today ? row.from : addDays(today, 1)} truck={row.truck ?? (buyerHasTruck(buyer) ? "buyer" : "farmer")} />

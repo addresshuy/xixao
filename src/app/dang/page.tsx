@@ -12,7 +12,7 @@ type Choice = { href: string; icon: string; title: string; sub: string };
 const HELP: Choice = { href: "/dang-giup", icon: "🤝", title: "Đăng giúp bà con", sub: "Đăng giùm cô chú không rành điện thoại, hoặc nhờ người đăng giùm" };
 const ALERT: Choice = { href: "/bao-nhanh/moi", icon: "🚨", title: "Báo nhanh cho bà con", sub: "Nước mặn, nước lên xuống, sâu rầy, trộm" };
 
-const TRUCK: Choice = { href: "/xe-cho/dang", icon: "🚚", title: "Tìm xe chở hàng", sub: "Bán xong cần chở hàng tới vựa, chợ, thương lái" };
+const TRUCK: Choice = { href: "/xe-cho/dang", icon: "🚚", title: "Tìm xe chở hàng", sub: "Bán xong cần chở hàng tới chợ, siêu thị, bách hoá" };
 const HAUL: Choice = { href: "/xe-cho", icon: "🚚", title: "Chuyến hàng cần xe", sub: "Có xe? Nhận chở hàng thuê quanh đây" };
 
 const COMMON: Choice = { href: "/viec-chung/moi", icon: "🤝", title: "Việc chung của xóm", sub: "Nạo vét kênh, đắp bờ, bơm nước, đám tiệc, đám tang cần phụ" };
@@ -20,10 +20,11 @@ const COMMON: Choice = { href: "/viec-chung/moi", icon: "🤝", title: "Việc c
 const BY_ROLE: Record<string, Choice[]> = {
   farmer: [
     { href: "/dang-viec", icon: "👷", title: "Tìm người làm", sub: "Cấy, gặt, phun thuốc, hái trái..." },
-    { href: "/cho/ban", icon: "🧺", title: "Bán nông sản", sub: "Đăng hàng để thương lái hỏi mua" },
+    { href: "/cho/thu-mua", icon: "🏪", title: "Chào hàng cho nơi thu mua", sub: "Chọn chợ, siêu thị, bách hoá đang mua rồi gửi hàng" },
+    { href: "/cho/ban", icon: "🧺", title: "Bán nông sản", sub: "Đăng hàng để chợ, bách hoá hỏi mua" },
     { href: "/bang-tin/dang?loai=hoi", icon: "🙋", title: "Hỏi bà con", sub: "Cây bị bệnh, hỏi cách làm" },
     { href: "/bang-tin/dang", icon: "✏️", title: "Viết bài", sub: "Kinh nghiệm, khoe mùa, rao vặt" },
-    { href: "/gia/bao", icon: "📣", title: "Báo giá hôm nay", sub: "Thương lái mua ở chỗ bạn giá bao nhiêu" },
+    { href: "/gia/bao", icon: "📣", title: "Báo giá hôm nay", sub: "Người ta mua ở chỗ bạn giá bao nhiêu" },
   ],
   worker: [
     { href: "/bang-tin/dang?loai=hoi", icon: "🙋", title: "Hỏi bà con", sub: "Hỏi việc, hỏi cách làm" },
@@ -41,7 +42,7 @@ const BY_ROLE: Record<string, Choice[]> = {
     { href: "/bang-tin/dang?loai=hoi", icon: "🙋", title: "Hỏi bà con", sub: "Hỏi đường, hỏi vùng nào có hàng" },
   ],
   buyer: [
-    { href: "/cho/can-mua/moi", icon: "🛻", title: "Đăng cần mua", sub: "Loại hàng, số lượng, giá, chất lượng" },
+    { href: "/cho/can-mua/moi", icon: "🛻", title: "Thêm loại cần mua", sub: "Lên bảng giá thu mua: giá, số lượng, yêu cầu" },
     { href: "/gia/bao", icon: "📣", title: "Báo giá hôm nay", sub: "Giá bạn đang mua tại ruộng" },
     { href: "/bang-tin/dang?loai=hoi", icon: "🙋", title: "Hỏi bà con", sub: "Hỏi vùng nào có hàng" },
     { href: "/bang-tin/dang", icon: "✏️", title: "Viết bài", sub: "Rao vặt, chia sẻ" },

@@ -170,7 +170,7 @@ export function ReportForm({
         )}
       </fieldset>
       <div>
-        <label className="label" htmlFor="price">Giá thương lái mua hôm nay</label>
+        <label className="label" htmlFor="price">Giá mua hôm nay</label>
         <div className="flex items-center gap-2">
           <input id="price" name="price" inputMode="decimal" required className="input text-2xl font-bold" placeholder="7,2" />
           <span className="shrink-0 text-lg font-semibold">ngàn một ký</span>

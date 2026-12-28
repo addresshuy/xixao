@@ -23,7 +23,7 @@ export function MarketContact({ toId, phone, name, listing = null, request = nul
 }) {
   const [call, setCall] = useState<number | null>(null);
   const [said, setSaid] = useState<"chua" | "khong" | null>(null);
-  const who = name ?? (buying ? "chủ ruộng" : "thương lái");
+  const who = name ?? (buying ? "chủ ruộng" : "người mua");
   return (
     <div className="flex w-full flex-col gap-2" data-testid="market-contact">
       <ContactButtons

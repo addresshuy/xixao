@@ -66,9 +66,8 @@ const offer = (c, w = `listing_id='${L}'`) => sql(`select ${c} from produce_offe
 
 try {
   // 1. Thương lái khai có xe
-  await pt.goto(BASE + "/trang-chu");
+  await pt.goto(BASE + "/thu-mua");
   ok("Chưa khai xe thì hỏi", await seen(vis(pt, "[data-testid=ask-truck]")));
-  ok("Tin xóm: giá mua đứng trước hàng đang bán", await pt.evaluate(() => { const a = document.querySelector("[data-testid=buyer-prices]"), c = document.querySelector("[data-testid=buyer-goods]"); return !!a && !!c && !!(a.compareDocumentPosition(c) & 4); }));
   await shot(pt, "01-tin-xom-thuong-lai");
   await vis(pt, "[data-testid=ask-truck]").click();
   await pt.waitForURL(/xe-thu-mua/);
@@ -108,7 +107,7 @@ try {
   ok("Đơn lưu đúng", offer("price_per_kg||'|'||quantity_kg||'|'||truck||'|'||status") === "8500|2000.0|buyer|accepted", offer("price_per_kg||'|'||quantity_kg||'|'||truck||'|'||status"));
   ok("Chờ chủ ruộng xác nhận", offer("confirm_by") === F);
   await pt.goto(BASE + "/trang-chu");
-  await vis(pt, "[data-testid=buyer-goods]").waitFor();
+  await vis(pt, "[data-testid=to-stall]").waitFor();
   ok("Ghi rồi thì thôi hỏi", (await vis(pt, "[data-testid=pending-calls]").count()) === 0);
   await pf.goto(BASE + "/trang-chu");
   ok("Tin xóm chủ ruộng nhắc đơn chờ", await seen(vis(pf, "[data-testid=deal-todo]", { hasText: "đang chờ bạn xác nhận" })));

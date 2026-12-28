@@ -1,5 +1,5 @@
-// Thương lái là nơi bán lẻ (chợ đầu mối, siêu thị, bách hoá): ba vai trò lớn, nơi nhận hàng, cần mua mỗi ngày còn thiếu bao nhiêu,
-// xếp người đi lấy hàng (người của mình, tự chở, thuê xe trên app), người chở bấm từng chỗ, chủ ruộng biết ai tới, quyền (RLS).
+// Vai trò Chợ, bách hoá (chợ đầu mối, siêu thị, bách hoá, vựa lớn): ba vai trò lớn, nơi nhận hàng, cần mua mỗi ngày còn thiếu bao nhiêu,
+// xếp người đi lấy hàng (người của mình, tự chở, thuê xe trên app), người chở bấm từng chỗ, chủ ruộng biết ai tới, giống và lịch sử trồng trên tin bán, quyền (RLS).
 import { chromium, devices } from "playwright";
 import { execSync } from "node:child_process";
 
@@ -48,7 +48,7 @@ const pw = await session("0987654321");
 const id = (phone) => sql(`select id from profiles where phone='${phone}'`);
 const F = id("84900000001"), T = id("84900000002"), W = id("84987654321");
 const ALL = `'${F}','${T}','${W}'`;
-const cols = "role, full_name, commune, district, lat, lng, vehicles, buy_crops, buy_radius_km, buy_truck, buy_truck_kg, buy_kind, receive_place, receive_hours, haul_on, haul_vehicle, haul_radius_km";
+const cols = "role, full_name, commune, district, lat, lng, vehicles, buy_crops, buy_radius_km, buy_truck, buy_truck_kg, buy_kind, buy_market, receive_place, receive_hours, haul_on, haul_vehicle, haul_radius_km";
 const saved = sql(`select json_agg(row_to_json(p)) from (select id, ${cols} from profiles where id in (${ALL})) p`);
 const clean = () =>
   sql(`delete from produce_offers where buyer_id='${T}';
@@ -56,6 +56,7 @@ const clean = () =>
        delete from haul_trips where owner_id='${T}';
        delete from buy_requests where buyer_id='${T}';
        delete from produce_listings where owner_id='${F}' and note='test ban le';
+       delete from plots where owner_id='${F}' and name='test-giong';
        delete from notifications where user_id in (${ALL}) and kind in ('giao','deal','haul_trip','haul_bid','haul_cancel');`);
 clean();
 sql(`update profiles set role='farmer', full_name='Chú Bảy Lợi', commune='Phú Hòa', district='Thoại Sơn', lat=10.30, lng=105.30, haul_on=false where id='${F}';
@@ -75,10 +76,10 @@ try {
   const titles = await vis(pt, "button[name=role]").evaluateAll((l) => l.map((x) => x.value));
   ok("Ba vai trò lớn đứng trước", titles.slice(0, 3).join() === "worker,farmer,buyer" && titles.length === 6, titles.join());
   await shot(pt, "01-chon-vai-tro");
-  await btn(pt, /^Thương lái/).click();
+  await btn(pt, /^Chợ, bách hoá/).click();
   await pt.waitForURL(/ho-so|trang-chu/);
   await until(() => sql(`select role from profiles where id='${T}'`) === "buyer");
-  await pt.goto(BASE + "/trang-chu");
+  await pt.goto(BASE + "/thu-mua");
   ok("Chưa ghi nơi mua thì hỏi", await seen(vis(pt, "[data-testid=ask-kind]")));
   await vis(pt, "[data-testid=ask-kind]").click();
   await pt.waitForURL(/noi-nhan/);
@@ -95,11 +96,11 @@ try {
   await pt.goto(BASE + "/cho/can-mua/moi?loai=khoai_lang");
   ok("Siêu thị: chọn sẵn lấy mỗi ngày", await seen(pt.getByText("Cần bao nhiêu mỗi ngày?").filter({ visible: true })));
   await vis(pt, "input[name=quantity]").fill("300");
-  ok("Điền sẵn chỗ nhận", (await vis(pt, "input[name=receive_place]").inputValue()).startsWith("Kho rau"));
+  await vis(pt, "input[name=price_min]").fill("12");
   await shot(pt, "03-can-mua-moi-ngay");
   await btn(pt, /Xem lại rồi đăng/).click();
   await shot(pt, "04-xem-lai-tin");
-  await btn(pt, "Đăng tin cần mua").click();
+  await btn(pt, "Lên bảng giá").click();
   await pt.waitForURL(/can-mua\/[0-9a-f-]{36}/);
   ok("Tin lưu đúng", sql(`select frequency||'|'||quantity_kg::int||'|'||truck||'|'||receive_hours from buy_requests where buyer_id='${T}'`) === "hang_ngay|300|buyer|2 giờ tới 5 giờ sáng", sql(`select frequency, quantity_kg, truck, receive_hours from buy_requests where buyer_id='${T}'`));
   await pf.goto(pt.url().split("?")[0]);
@@ -110,14 +111,13 @@ try {
   const L = sql(`insert into produce_listings (owner_id, crop, crop_label, variety, quantity_kg, price_per_kg, ready_from, commune, district, lat, lng, note)
                  values ('${F}', 'khoai_lang', 'Khoai lang', 'Tím Nhật', 900, 12000, '${today}', 'Phú Hòa', 'Thoại Sơn', 10.301, 105.301, 'test ban le') returning id`).split("\n")[0];
   const A = deal(200, tomorrow, { listing: L }), B = deal(50, tomorrow, { off: true });
-  await pt.goto(BASE + "/trang-chu");
-  ok("Tin xóm: ngày mai còn thiếu 50 ký", await seen(vis(pt, "[data-testid=buyer-need]", { hasText: "Ngày mai còn thiếu 50 ký" })), await vis(pt, "[data-testid=buyer-needs]").innerText().catch(() => "không thấy"));
-  ok("Báo 2 đơn chưa có người đi lấy", await seen(vis(pt, "[data-testid=home-need-driver]", { hasText: "2 đơn" })));
-  ok("Siêu thị: hàng về, còn thiếu đứng trước giá", await pt.evaluate(() => { const g = (t) => document.querySelector(`[data-testid=${t}]`); return !!(g("buyer-incoming").compareDocumentPosition(g("buyer-needs")) & 4) && !!(g("buyer-needs").compareDocumentPosition(g("buyer-prices")) & 4); }));
-  await shot(pt, "06-tin-xom-sieu-thi");
+  await pt.goto(BASE + "/thu-mua");
+  ok("Quầy: ngày mai còn thiếu 50 ký", await seen(vis(pt, "[data-testid=my-need]", { hasText: "Ngày mai còn thiếu 50 ký" })), await vis(pt, "[data-testid=my-item]").innerText().catch(() => "không thấy"));
+  ok("Báo 2 đơn chưa có người đi lấy", await seen(vis(pt, "a[href='/giao-hang']", { hasText: "2 chưa ai lấy" })));
+  await shot(pt, "06-quay-thu-mua");
 
   // 4. Xếp một người đi lấy cả hai chỗ
-  await vis(pt, "[data-testid=home-need-driver]").click();
+  await vis(pt, "a[href='/giao-hang']", { hasText: "Hàng về" }).click();
   await pt.waitForURL(/giao-hang$/);
   await vis(pt, "[data-testid=need-driver]").waitFor();
   ok("Hai đơn cùng ngày được đánh dấu sẵn", (await vis(pt, "input[name=don]:checked").count()) === 2);
@@ -169,6 +169,10 @@ try {
   sql(`update deliveries set arrived_at=now()-interval '8 days' where id='${D}'`);
   ok("Quá 7 ngày người chở thôi thấy số chủ ruộng", as(W, `select delivery_stops('${D}')::text`) === "[]");
 
+  sql(`update deliveries set state='dang', arrived_at=null where id='${D}'; update produce_offers set status='done', done_at=now() where id='${A}'`);
+  await pt.goto(BASE + "/giao-hang");
+  ok("Cân tại ruộng xong, hàng đang về vẫn hiện", await seen(vis(pt, "[data-testid=delivery-card]", { hasText: "200 ký" })));
+
   // 7. Thuê xe trên app: tin công khai không lộ tên chủ ruộng
   const C = deal(100, tomorrow, { listing: L });
   await pt.goto(`${BASE}/giao-hang/xep?don=${C}`);
@@ -203,7 +207,7 @@ try {
   // 8. Người chở từ chối; đổi qua chủ ruộng chở thì chuyến tự bỏ
   as(T, `select plan_delivery(array['${B}']::uuid[],'Anh Nam','0987654321','${tomorrow}','Sáng sớm','Kho')`);
   await pw.goto(BASE + "/giao-hang");
-  await vis(pw, "[data-testid=my-hauls] a").first().click();
+  await vis(pw, `[data-testid=my-hauls] a[href='/giao-hang/${offer(B, "delivery_id")}']`).click();
   await btn(pw, /không chở được/).click();
   ok("Người chở từ chối, đơn chờ xếp lại", (await until(() => offer(B, "coalesce(delivery_id::text,'-')") === "-")) && notes(T, "không chở được") === 1);
   as(T, `select plan_delivery(array['${B}']::uuid[],'Anh Nam','0987654321','${tomorrow}',null,null)`);
@@ -219,11 +223,51 @@ try {
   await pt.goto(BASE + "/giao-hang");
   ok("Đơn nằm ở Chủ ruộng chở tới", await seen(vis(pt, "[data-testid=by-farmer]", { hasText: "Cô Năm" })));
 
-  // 9. Thương lái mua gom vẫn thấy giá trước
-  sql(`update profiles set buy_kind='thuong_lai' where id='${T}'`);
-  await pt.goto(BASE + "/trang-chu");
-  await vis(pt, "[data-testid=buyer-goods]").waitFor();
-  ok("Vựa mua gom: giá đứng trước", await pt.evaluate(() => { const g = (t) => document.querySelector(`[data-testid=${t}]`); return !!(g("buyer-prices").compareDocumentPosition(g("buyer-goods")) & 4); }));
+  // 9. Giống và lịch sử trồng: chủ ruộng ghi, người mua coi
+  const P = sql(`insert into plots (owner_id, name, crop, start_date, harvest_date, lat, lng) values ('${F}', 'test-giong', 'khoai_lang', '${plus(-60)}', '${plus(5)}', 10.301, 105.301) returning id`).split("\n")[0];
+  sql(`update produce_listings set plot_id='${P}' where id='${L}';
+       insert into plot_inputs (plot_id, owner_id, kind, item, item_label, qty, unit, phi_days, used_on) values ('${P}','${F}','phan','npk','Phân NPK 16-16-8',50,'kg',0,'${plus(-40)}'), ('${P}','${F}','thuoc','abc','Thuốc trừ sâu A',2,'chai',7,'${plus(-20)}')`);
+  await pt.goto(`${BASE}/cho/${L}`);
+  ok("Chưa ghi giống thì nói rõ để hỏi", await seen(vis(pt, "[data-testid=seed-part]", { hasText: "Lấy ở đâu" })) && (await vis(pt, "[data-testid=seed-part]").innerText()).includes("Chưa ghi"));
+  const pic = `${SHOT}ban-le-02-noi-nhan-hang.png`;
+  await pf.goto(`${BASE}/cho/${L}`);
+  await vis(pf, "[data-testid=edit-seed] summary").click();
+  await vis(pf, "input[name=seed_from]").fill("Trại giống huyện Bình Tân");
+  await vis(pf, "label", { hasText: "Giống mới lấy về" }).click();
+  await vis(pf, "input[name=seed_kg]").fill("300");
+  await pf.locator("[data-testid=seed-form] input[type=file]").setInputFiles(pic);
+  await vis(pf, "[data-testid=seed-form] img").first().waitFor();
+  await btn(pf, "Lưu phần giống").click();
+  ok("Lưu giống vào tin và thửa", await until(() => sql(`select l.seed_from||'|'||l.seed_times||'|'||l.seed_kg||'|'||cardinality(l.seed_photos)||'|'||(p.seed_from=l.seed_from) from produce_listings l join plots p on p.id=l.plot_id where l.id='${L}'`) === "Trại giống huyện Bình Tân|1|300.0|1|true"));
+  await pf.goto(`${BASE}/ruong-cua-toi/${P}?mo=hinh`);
+  await vis(pf, "[data-testid=growth-photos] form").waitFor();
+  await pf.waitForLoadState("networkidle");
+  await vis(pf, "input[name=note]").fill("lá xanh, gốc to");
+  await pf.locator("[data-testid=growth-photos]:visible input[type=file]").first().setInputFiles(pic);
+  await vis(pf, "[data-testid=growth-photos] form img").first().waitFor();
+  await shot(pf, "15-hinh-ruong");
+  await btn(pf, "Lưu hình").click();
+  ok("Lưu hình ruộng", await until(() => sql(`select count(*) from plot_photos where plot_id='${P}' and public`) === "1"));
+  await pt.goto(`${BASE}/cho/${L}`);
+  ok("Người mua thấy giống", await seen(vis(pt, "[data-testid=seed-part]", { hasText: "Giống mới, vụ đầu" })));
+  ok("Người mua thấy bón, phun, hình ruộng", (await seen(vis(pt, "[data-testid=diary-photo]", { hasText: "60 ngày tuổi, lá xanh, gốc to" }))) && (await vis(pt, "[data-testid=diary-count]").innerText()).replace(/\s+/g, " ").includes("1 lần bón phân"));
+  await shot(pt, "16-giong-lich-su-trong");
+  ok("Người khác không đọc, không sửa thẳng hình ruộng", as(T, `select count(*) from plot_photos`) === "0" && /row-level security/.test(as(T, `insert into plot_photos (plot_id, owner_id, path, taken_on) values ('${P}','${T}','${T}/a.jpg','${today}')`)));
+  sql(`update plot_photos set public=false where plot_id='${P}'`);
+  ok("Hình đang ẩn thì người mua không thấy", as(T, `select jsonb_array_length(listing_inputs('${L}')->'photos')`) === "0");
+
+  // 10. Thương lái lớn: phải ghi bán cho chợ đầu mối nào; chủ ruộng thấy
+  await pt.goto(BASE + "/ho-so/noi-nhan");
+  await btn(pt, /Vựa lớn/).click();
+  await btn(pt, "Lưu lại").click();
+  ok("Chưa ghi chợ thì chưa lưu", sql(`select buy_kind from profiles where id='${T}'`) === "sieu_thi");
+  await vis(pt, "input[name=buy_market]").fill("Chợ đầu mối Bình Minh");
+  await shot(pt, "17-vua-lon");
+  await btn(pt, "Lưu lại").click();
+  ok("Lưu vựa lớn", await until(() => sql(`select buy_kind||'|'||buy_market from profiles where id='${T}'`) === "thuong_lai|Chợ đầu mối Bình Minh"));
+  await pf.goto(`${BASE}/cho/${L}`);
+  ok("Chủ ruộng thấy bán cho chợ nào", await seen(vis(pf, "[data-testid=buyer-row]", { hasText: "Bán cho Chợ đầu mối Bình Minh" })));
+  await shot(pf, "18-ai-mua");
 } catch (e) {
   R.push("ERROR " + e.message.slice(0, 400));
   for (const [n, p] of [["t", pt], ["f", pf], ["w", pw]]) await p.screenshot({ path: `${SHOT}ban-le-loi-${n}.png` }).catch(() => {});

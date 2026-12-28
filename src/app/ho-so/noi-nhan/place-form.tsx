@@ -7,7 +7,7 @@ import { BUY_KINDS, buyKind } from "@/lib/retail";
 import { useFormAction } from "@/lib/use-form-action";
 import { saveBuyPlace, type PlaceState } from "./actions";
 
-export function PlaceForm({ kind, place, hours }: { kind: string | null; place: string; hours: string }) {
+export function PlaceForm({ kind, place, hours, market }: { kind: string | null; place: string; hours: string; market: string }) {
   const [k, setK] = useState(kind);
   const [state, action, pending] = useFormAction<PlaceState>(saveBuyPlace, null);
   return (
@@ -36,6 +36,13 @@ export function PlaceForm({ kind, place, hours }: { kind: string | null; place: 
         ))}
         <input type="hidden" name="buy_kind" value={k ?? ""} />
       </div>
+      {k === "thuong_lai" && (
+        <label className="rounded-2xl border border-amber-300 bg-amber-50 p-4">
+          <span className="label text-lg!">Bạn bán hàng cho chợ đầu mối nào?</span>
+          <input name="buy_market" className="input" defaultValue={market} placeholder="Ví dụ: Chợ đầu mối Bình Minh" maxLength={120} required />
+          <span className="mt-2 block">Mục này chỉ dành cho người mua nhiều, giao hàng cho chợ đầu mối. Nông dân thấy bạn bán cho chợ nào.</span>
+        </label>
+      )}
       {k && (
         <>
           <label>

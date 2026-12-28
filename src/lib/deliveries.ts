@@ -71,7 +71,7 @@ export async function loadStops(supabase: SupabaseClient, ids: string[]) {
 /** Lời nhắn gửi người chở qua Zalo: lấy ở đâu, gọi ai, giao về đâu. Không ghi giá mua. */
 export function deliveryText(d: Delivery, stops: Stop[], when: string) {
   return [
-    `Đi lấy hàng cho ${d.buyer?.full_name ?? "thương lái"}, ${when}`,
+    `Đi lấy hàng cho ${d.buyer?.full_name ?? "người mua"}, ${when}`,
     ...stops.map((s, i) => `${i + 1}. ${s.label} ${formatQty(s.kg)}, ${[s.name, s.phone, s.place].filter(Boolean).join(", ")}`),
     d.to_place ? `Chở về: ${d.to_place}` : null,
   ]

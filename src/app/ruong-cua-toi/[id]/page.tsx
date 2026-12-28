@@ -26,6 +26,8 @@ import { CostCard } from "./cost-card";
 import { PriceCard } from "./price-card";
 import { CheckButton, HirePicker, StageProgress, type StagePest, type TaskRow } from "./task-list";
 import { MarketPulse } from "./market-pulse";
+import { SeedForm } from "@/components/seed-form";
+import { GrowthPhotos, type PlotPhoto } from "./growth-photos";
 import { VarietyCard } from "./variety-card";
 import { InputLogCard } from "./input-log";
 import { INPUT_LOG_COLUMNS, safeFrom, type InputLog } from "@/lib/thuoc";
@@ -45,6 +47,8 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
   const costs = (costRows ?? []) as Cost[];
   const { data: inputRows } = await supabase.from("plot_inputs").select(INPUT_LOG_COLUMNS).eq("plot_id", plot.id).order("used_on", { ascending: false }).order("created_at", { ascending: false });
   const inputs = (inputRows ?? []) as InputLog[];
+  const { data: photoRows } = await supabase.from("plot_photos").select("id, path, note, taken_on, public").eq("plot_id", plot.id).order("taken_on", { ascending: false }).order("created_at", { ascending: false });
+  const growth = (photoRows ?? []) as PlotPhoto[];
   const safe = safeFrom(inputs);
   const crop = cropOf(plot);
   const custom = isCustom(crop);
@@ -153,6 +157,8 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
           {(
             <TileSheet variant="chip" icon="🌱" label={variety ? "Giống" : "Ghi giống"} value={variety?.name} sub="" title="Giống đang trồng" defaultOpen={mo === "giong"}>
               <VarietyCard plotId={plot.id} cropLabel={crop.label} traitHints={crop.traitHints} dishHints={crop.dishHints} variety={variety} />
+              <h3 className="mt-2 text-xl font-bold">Giống lấy ở đâu, trồng mấy vụ rồi?</h3>
+              <SeedForm plotId={plot.id} seed={plot} />
             </TileSheet>
           )}
         </div>
@@ -173,14 +179,14 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
           <input type="hidden" name="id" value={plot.id} />
           <input type="hidden" name="on" value={plot.share_harvest ? "0" : "1"} />
           <p>
-            <b className="text-lg">{plot.share_harvest ? <><Ico e="🛻" /> Thương lái đang thấy ngày thu</> : <><Ico e="🛻" /> Cho thương lái thấy ngày thu?</>}</b>
+            <b className="text-lg">{plot.share_harvest ? <><Ico e="🛻" /> Chợ, bách hoá đang thấy ngày thu</> : <><Ico e="🛻" /> Cho chợ, bách hoá thấy ngày thu?</>}</b>
             <span className="mt-1 block text-stone-600">
               {plot.share_harvest
                 ? "Họ thấy tên bạn, xã, ngày thu dự kiến và sản lượng ước để gọi hỏi giữ hàng. Không thấy vị trí ruộng."
-                : "Thương lái quanh đây thấy ngày thu dự kiến, sản lượng ước và gọi hỏi giữ hàng trước."}
+                : "Chợ, bách hoá quanh đây thấy ngày thu dự kiến, sản lượng ước và gọi hỏi giữ hàng trước."}
             </span>
           </p>
-          <button className={plot.share_harvest ? "btn-soft w-full" : "btn-primary w-full"}>{plot.share_harvest ? "Tắt, không cho xem nữa" : "Bật cho thương lái xem"}</button>
+          <button className={plot.share_harvest ? "btn-soft w-full" : "btn-primary w-full"}>{plot.share_harvest ? "Tắt, không cho xem nữa" : "Bật cho chợ, bách hoá xem"}</button>
         </form>
       )}
 
@@ -320,6 +326,9 @@ async function PlotDetail({ params, searchParams }: { params: Promise<{ id: stri
             <InputLogCard plotId={plot.id} crop={plot.crop} logs={inputs} harvest={plot.harvest_date} justSaved={!!daGhi} />
           </TileSheet>
         )}
+        <TileSheet icon="📷" label="Hình ruộng" value={growth.length ? `${growth.length} hình` : "Chụp"} tone="bg-lime-50" title="Hình ruộng theo ngày" defaultOpen={mo === "hinh"}>
+          <GrowthPhotos plotId={plot.id} today={today} list={growth} />
+        </TileSheet>
         {growing && (
           <TileSheet icon="👥" label="Thuê người" value={todo.length ? "Chọn việc" : "—"} tone="bg-amber-50" title="Thuê người làm" defaultOpen={mo === "thue"}>
             <HirePicker plotId={plot.id} rows={rows} preselect={next ? [next.key] : []} />

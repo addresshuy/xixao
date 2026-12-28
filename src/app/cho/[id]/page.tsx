@@ -60,7 +60,7 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
       <Link href={mine ? "/cho/cua-toi" : "/cho"} className="back">
         <Ico e="←" /> {mine ? "Đơn bán" : "Chợ"}
       </Link>
-      {moi && mine && <p className="rounded-2xl bg-mint p-4 text-lg font-semibold text-brand-dark"><Ico e="✅" /> Đã đăng bán. Thương lái gần bạn sẽ được báo.</p>}
+      {moi && mine && <p className="rounded-2xl bg-mint p-4 text-lg font-semibold text-brand-dark"><Ico e="✅" /> Đã đăng bán. Chợ, bách hoá gần bạn sẽ được báo.</p>}
 
       {l.photos.length > 0 && (
         <div className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
@@ -96,11 +96,11 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
         {mine && (l.status === "sold" || l.status === "expired") && <StatusButton id={l.id} kind="listing" to="open" label="Mở bán lại" />}
       </ListingCard>
 
-      <FarmDiary diary={diary} crop={l.crop} readyFrom={l.ready_from > today ? l.ready_from : today} mine={mine} plotId={l.plot_id} />
+      <FarmDiary listingId={l.id} seed={l} variety={l.variety} diary={diary} crop={l.crop} readyFrom={l.ready_from > today ? l.ready_from : today} mine={mine} plotId={l.plot_id} />
 
       {mine ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-bold"><Ico e="💰" /> Thương lái hỏi mua {waiting > 0 && <span className="text-amber-700">({waiting} chờ bạn trả lời)</span>}</h2>
+          <h2 className="text-xl font-bold"><Ico e="💰" /> Ai hỏi mua {waiting > 0 && <span className="text-amber-700">({waiting} chờ bạn trả lời)</span>}</h2>
           {offers.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Chưa có ai hỏi mua. Có người gọi hay nhắn giá, app báo bạn ngay.</p>}
           {offers.map((o) => (
             <OfferRow key={o.id} o={o} viewerId={userId} other={o.buyer} />
@@ -121,7 +121,6 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
               <summary className="flex min-h-12 cursor-pointer items-center text-lg font-semibold text-brand">Không gọi được? Nhắn giá</summary>
               <div className="pt-3">
               <OfferForm
-              mode="buy"
               targetId={l.id}
               defaultPrice={myPending?.price_per_kg ?? l.price_per_kg}
               defaultQtyKg={Number(myPending?.quantity_kg ?? l.quantity_kg)}
@@ -133,7 +132,7 @@ async function ListingDetail({ params, searchParams }: { params: Promise<{ id: s
             </details>
           )}
           {l.status === "open" && profile?.role !== "buyer" && (
-            <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Muốn mua để bán lại? Đổi sang “Thương lái” trong mục Tôi thì chốt giá, cân hàng được trên app.</p>
+            <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Mua hàng cho chợ, siêu thị, bách hoá? Đổi sang “Chợ, bách hoá” trong mục Tôi thì chốt giá, cân hàng được trên app.</p>
           )}
           <ReportButton listingId={l.id} profileId={l.owner_id} what="tin này" market />
         </>

@@ -181,7 +181,7 @@ export function safeFrom(logs: Pick<InputLog, "kind" | "used_on" | "phi_days">[]
 export const INPUT_ERRORS: Record<string, string> = {
   not_logged_in: "Bạn cần đăng nhập lại.",
   banned: "Tài khoản đang bị khoá.",
-  not_allowed: "Chỉ nông dân, thương lái báo giá được.",
+  not_allowed: "Chỉ nông dân, chợ, bách hoá báo giá được.",
   bad_item: "Chọn loại thuốc hoặc phân trước nhé.",
   bad_price: "Giá chưa đúng. Gõ số tiền 1 gói, chai hoặc bao.",
   too_many: "Hôm nay bạn đã báo nhiều rồi, mai báo tiếp nhé.",

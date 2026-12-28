@@ -55,7 +55,7 @@ async function session(phone) {
 }
 async function setRole(p, roleText, name, commune) {
   await p.goto(BASE + "/chon-vai-tro");
-  await p.getByText(roleText).click();
+  await p.getByRole("button", { name: new RegExp(`^${roleText}`) }).click();
   await p.waitForURL("**/ho-so");
   await p.locator("#full_name:visible").fill(name);
   await p.locator("#commune:visible").fill(commune);
@@ -71,19 +71,22 @@ process.on("uncaughtException", async (e) => {
 // Dọn dữ liệu chợ của lần chạy trước
 sql("delete from produce_offers; delete from produce_listings; delete from buy_requests; delete from reports where listing_id is not null or request_id is not null");
 sql("delete from notifications where kind in ('new_listing','new_request','offer_new','offer_accepted','offer_declined','offer_cancelled','offer_done')");
-sql("update profiles set buy_crops='{}', vehicles='{}', pay_terms='{}', buy_truck=null, buy_truck_kg=null where phone='84900000002'");
+sql("update profiles set buy_crops='{}', vehicles='{}', pay_terms='{}', buy_truck=null, buy_truck_kg=null, buy_kind=null, buy_market=null, receive_place=null where phone='84900000002'");
 const photosBefore = Number(sql("select count(*) from storage.objects where bucket_id='produce'"));
 
 // 1. Thương lái tạo hồ sơ
 const B = await session("0900000002"); cur = B;
-await setRole(B, "Thương lái", "Vựa lúa Ba Tâm", "Tân Phú");
-ok("Nhãn tên cho thương lái", await seen(B.getByText("Tên vựa / cơ sở hoặc người liên hệ")));
+await setRole(B, "Chợ, bách hoá", "Vựa lúa Ba Tâm", "Tân Phú");
+ok("Nhãn tên cho thương lái", await seen(B.getByText("Tên chợ, siêu thị, bách hoá hoặc người liên hệ")));
 await B.locator("label:visible", { hasText: "Lúa" }).first().click();
 await B.locator("label:visible", { hasText: "Tiền mặt khi cân" }).click();
 await B.locator("#buy_radius_km:visible").fill("40");
 await B.locator("#license_no:visible").fill("1801234567");
 await B.screenshot({ path: SHOT + "49-ho-so-thuong-lai.png", fullPage: true });
 await B.getByRole("button", { name: "Lưu hồ sơ" }).click();
+await B.waitForURL("**/ho-so/noi-nhan");
+await B.getByRole("button", { name: /^Bách hoá/ }).click();
+await B.getByRole("button", { name: "Lưu lại" }).click();
 await B.waitForURL("**/ho-so/xe-thu-mua");
 await B.getByRole("button", { name: /^Có xe/ }).click();
 await B.locator("label:visible", { hasText: "Xe tải" }).click();
@@ -115,14 +118,14 @@ ok("Điền sẵn giống", (await F.locator("#variety:visible").inputValue()) =
 ok("Điền sẵn sản lượng (tấn)", (await F.locator("#quantity:visible").inputValue()) === "2,1" && (await F.locator("input[name=qty_unit]").inputValue()) === "tan");
 ok("Điền sẵn giá", (await F.locator("#price:visible").inputValue()) === "7,2");
 await F.locator("label:visible", { hasText: "VietGAP" }).click();
-await F.locator("input[name=photo_pick]").setInputFiles({ name: "lua.png", mimeType: "image/png", buffer: png() });
+await F.locator("input[name=photo_pick]").last().setInputFiles({ name: "lua.png", mimeType: "image/png", buffer: png() });
 ok("Xem trước ảnh", await seen(F.locator("img[alt='Ảnh 1']")));
 await F.locator("textarea[name=note]").fill("test-market lúa khô, xe tải vô tới ruộng");
 await F.screenshot({ path: SHOT + "50-dang-ban.png", fullPage: true });
 await F.getByRole("button", { name: "Xem lại rồi đăng" }).click();
 await F.getByRole("button", { name: "Đăng bán" }).click();
 await F.waitForURL(/\/cho\/[0-9a-f-]{36}\?moi=1/);
-ok("Đăng xong thấy tin", await seen(F.getByText("Đã đăng bán. Thương lái gần bạn sẽ được báo.")));
+ok("Đăng xong thấy tin", await seen(F.getByText("Đã đăng bán. Chợ, bách hoá gần bạn sẽ được báo.")));
 const LID = sql(`select id from produce_listings where owner_id='${fid}' order by created_at desc limit 1`);
 ok("Tin trong DB", sql(`select crop||'|'||crop_label||'|'||variety||'|'||quantity_kg||'|'||price_per_kg||'|'||array_to_string(quality,',')||'|'||cardinality(photos)||'|'||(plot_id='${PLOT}') from produce_listings where id='${LID}'`) === "lua|Lúa|OM18|2100.0|7200|vietgap|1|true");
 ok("Ảnh đã lên storage", Number(sql("select count(*) from storage.objects where bucket_id='produce'")) === photosBefore + 1 && sql(`select photos[1] like '${fid}/%' from produce_listings where id='${LID}'`) === "t");
@@ -175,6 +178,8 @@ await B.getByRole("button", { name: "Giao xong, không cân trên app" }).click(
 await B.locator("[data-testid=deal-rate]:visible").waitFor();
 ok("Đã giao xong", sql(`select status from produce_offers where id='${OID}'`) === "done");
 await B.getByRole("button", { name: "5 sao" }).click();
+await B.locator("[data-testid=deal-rate] label:visible", { hasText: "Đủ số ký" }).click();
+await B.getByRole("button", { name: "Gửi đánh giá" }).click();
 await B.waitForTimeout(1200);
 ok("Chấm sao chủ ruộng", sql(`select rating_avg||'|'||rating_count from profiles where id='${fid}'`).startsWith("5.0|"));
 ok("Không chấm được người chưa mua bán", asUser(bid, `insert into ratings (offer_id, from_id, to_id, stars) values ('${OID}', '${bid}', '${bid}', 5)`).includes("violates"));
@@ -182,10 +187,11 @@ await B.screenshot({ path: SHOT + "54-don-cua-toi.png", fullPage: true });
 
 // 6. Thương lái đăng tin cần mua (bao tiêu cả vụ, có yêu cầu chất lượng)
 await B.locator("nav[aria-label='Menu chính'] a[href='/dang']:visible").click();
-await B.locator("a:visible", { hasText: "Đăng cần mua" }).click();
+await B.locator("a:visible", { hasText: "Thêm loại cần mua" }).click();
 await B.waitForURL("**/cho/can-mua/moi");
 await B.locator("label:visible", { hasText: "Lúa" }).first().click();
 await B.locator("#quantity:visible").fill("5");
+await B.locator("[role=radio]:visible", { hasText: "tấn" }).first().click();
 await B.locator("#price_min:visible").fill("7");
 await B.locator("#price_max:visible").fill("7,5");
 await B.locator("label:visible", { hasText: "Bao tiêu cả vụ" }).click();
@@ -194,46 +200,50 @@ await B.locator("label:visible", { hasText: "Đã ngưng thuốc đủ ngày" })
 await B.locator("#quality_note:visible").fill("Độ ẩm dưới 17%, hạt chắc");
 await B.screenshot({ path: SHOT + "55-dang-can-mua.png", fullPage: true });
 await B.getByRole("button", { name: "Xem lại rồi đăng" }).click();
-await B.getByRole("button", { name: "Đăng tin cần mua" }).click();
+await B.getByRole("button", { name: "Lên bảng giá" }).click();
 await B.waitForURL(/\/cho\/can-mua\/[0-9a-f-]{36}\?moi=1/);
 const RID = sql(`select id from buy_requests where buyer_id='${bid}' order by created_at desc limit 1`);
 ok("Tin cần mua trong DB", sql(`select quantity_kg||'|'||price_min||'|'||price_max||'|'||frequency||'|'||array_to_string(quality_req,',') from buy_requests where id='${RID}'`) === "5000.0|7000|7500|ca_vu|cach_ly,vietgap");
 ok("Báo chủ ruộng đang trồng lúa gần đó", sql(`select count(*) from notifications where user_id='${fid}' and kind='new_request' and url='/cho/can-mua/${RID}'`) === "1");
 
-// 7. Chủ ruộng thấy tin cần mua, báo có hàng
+// 7. Chủ ruộng thấy nơi thu mua, chào hàng từ thửa của mình
 cur = F;
 await F.goto(BASE + "/cho/can-mua");
-ok("Đánh dấu loại đang trồng", await seen(F.getByText("Bạn đang trồng loại này")));
-ok("Cảnh báo yêu cầu chất lượng chưa có", await seen(F.locator("article").filter({ hasText: "Cần mua Lúa" }).getByText("Đã ngưng thuốc đủ ngày")));
-ok("Bảng giá có giá đã chốt", await seen(F.getByText("giá đã chốt, 1 đơn")));
-await F.screenshot({ path: SHOT + "56-can-mua.png", fullPage: true });
-await F.locator("article").filter({ hasText: "Cần mua Lúa" }).locator("a").first().click();
+await F.waitForURL("**/cho/thu-mua");
+ok("Đánh dấu loại đang trồng", await seen(F.locator("[data-testid=crop-pick]:visible", { hasText: "Bạn trồng" })));
+const place = F.locator("[data-testid=place-card]:visible", { hasText: "7.500đ" });
+ok("Nơi thu mua có nhãn và giá", await seen(place.filter({ hasText: "Bách hoá" })));
+await F.screenshot({ path: SHOT + "56-noi-thu-mua.png", fullPage: true });
+await place.first().click();
+await F.waitForURL(`**/cho/thu-mua/${bid}`);
+await F.getByRole("link", { name: /Chào hàng của tôi/ }).click();
 await F.waitForURL(`**/cho/can-mua/${RID}`);
-ok("Thông tin người mua", await seen(F.getByText(/Xe tải/)));
-await F.locator("[data-testid=offer-box] summary:visible").click();
 await F.locator("#quantity:visible").fill("3");
+await F.locator("[data-testid=send-offer] [role=radio]:visible", { hasText: "tấn" }).click();
 await F.locator("#terms:visible").fill("Có giấy VietGAP, cân tại ruộng");
-await F.getByRole("button", { name: "Báo có hàng" }).click();
-ok("Báo có hàng xong", await seen(F.getByText("Đã báo có hàng.")));
+await F.getByRole("button", { name: "Gửi lời chào hàng" }).click();
+await F.waitForURL(/cho\/chao\/[0-9a-f-]{36}/);
 const O2 = sql(`select id from produce_offers where request_id='${RID}'`);
-ok("Đề nghị bán trong DB", sql(`select status||'|'||price_per_kg||'|'||quantity_kg||'|'||(from_id='${fid}') from produce_offers where id='${O2}'`) === "pending|7500|3000.0|true");
-// Gửi lại thì sửa đề nghị cũ, không tạo mới
-await F.reload();
-await F.locator("#price:visible").or(F.locator("[data-testid=offer-box] summary:visible")).first().waitFor();
-if (!(await F.locator("#price:visible").count())) await F.locator("[data-testid=offer-box] summary:visible").click();
+ok("Lời chào trong DB, gắn thửa", sql(`select status||'|'||price_per_kg||'|'||quantity_kg||'|'||(from_id='${fid}')||'|'||(plot_id='${PLOT}') from produce_offers where id='${O2}'`) === "pending|7500|3000.0|true|true");
+// Sửa thì đổi lời chào cũ, không tạo mới
+await F.getByRole("link", { name: "Sửa giá, số ký, hình" }).click();
 await F.locator("#price:visible").fill("7,4");
-await F.getByRole("button", { name: "Sửa đề nghị" }).click();
-await seen(F.getByText("Đã báo có hàng."));
-ok("Sửa đề nghị đang chờ", sql(`select count(*)||'|'||max(price_per_kg) from produce_offers where request_id='${RID}'`) === "1|7400");
+await F.getByRole("button", { name: "Lưu lời chào" }).click();
+await F.waitForURL(/cho\/chao\//);
+ok("Sửa lời chào đang chờ, số ký giữ nguyên", sql(`select count(*)||'|'||max(price_per_kg)||'|'||max(quantity_kg) from produce_offers where request_id='${RID}'`) === "1|7400|3000.0");
 
-// 8. Thương lái từ chối
+// 8. Bên mua coi hàng, không nhận, ghi lý do
 cur = B;
 await B.goto(BASE + `/cho/can-mua/${RID}`);
-ok("Thương lái thấy báo có hàng", await seen(B.getByText("(1 chờ bạn trả lời)")));
-await B.getByRole("button", { name: "Không đồng ý" }).click();
-await B.waitForTimeout(1200);
-ok("Từ chối", sql(`select status from produce_offers where id='${O2}'`) === "declined");
-ok("Báo chủ ruộng", sql(`select count(*) from notifications where user_id='${fid}' and kind='offer_declined'`) === "1");
+ok("Bên mua thấy lời chào, tổng sản lượng", await seen(B.getByText("(1 chờ, tổng 3 tấn)", { exact: false }).filter({ visible: true })));
+await B.goto(BASE + `/cho/chao/${O2}`);
+await B.locator("[data-testid=check-panel] button:visible", { hasText: "Không nhận" }).first().click();
+await B.locator("[data-testid=check-item]:visible", { hasText: "VietGAP" }).click();
+await B.locator("[data-testid=check-panel] textarea[name=note]:visible").fill("Lúa còn ướt");
+await B.getByRole("button", { name: "Báo không nhận" }).click();
+await seen(B.locator("[data-testid=declined]:visible"));
+ok("Không nhận, có lý do", sql(`select status||'|'||check_state||'|'||array_to_string(check_miss,',')||'|'||check_note from produce_offers where id='${O2}'`) === "declined|khong|vietgap|Lúa còn ướt");
+ok("Báo chủ ruộng kèm lý do", sql(`select count(*) from notifications where user_id='${fid}' and kind='offer_declined' and body like '%Lúa còn ướt%'`) === "1");
 
 // 9. Quyền theo vai trò
 ok("Thương lái không đăng bán được", asUser(bid, `insert into produce_listings (owner_id, crop, crop_label, quantity_kg, ready_from, commune) values ('${bid}', 'lua', 'Lúa', 10, current_date, 'X')`).includes("row-level security"));
@@ -278,7 +288,7 @@ if (wrole !== "worker") { await setRole(W, "Người làm thuê", "Anh Bảy", "
 sql(`update produce_listings set status='open' where id='${LID}'`);
 await W.goto(BASE + `/cho/${LID}`);
 ok("Người làm xem được tin bán", await seen(W.getByText("Lúa, OM18")));
-ok("Người làm không có ô gửi giá", (await W.locator("#pickup_date").count()) === 0 && (await seen(W.getByText(/Đổi sang “Thương lái”/))));
+ok("Người làm không có ô gửi giá", (await W.locator("#pickup_date").count()) === 0 && (await seen(W.getByText(/Đổi sang “Chợ, bách hoá”/))));
 
 ok("Không có lỗi JS trên trang", errs.length === 0, errs.slice(0, 3).join(" | "));
 await b.close();

@@ -125,7 +125,7 @@ async function queueWeigh(admin: SupabaseClient) {
     const seller = d.farmer?.full_name ?? d.off_name ?? "chủ ruộng";
     const noDriver = !d.delivery_id && (d.truck ?? (buyerHasTruck(d.buyer) ? "buyer" : "farmer")) === "buyer";
     rows.push({ ...base, user_id: d.buyer_id, title: noDriver ? `🚚 Mai lấy hàng của ${seller}, chưa có người đi lấy` : `⚖ Mai cân hàng của ${seller}` });
-    if (d.farmer_id) rows.push({ ...base, user_id: d.farmer_id, title: `⚖ Mai ${d.buyer?.full_name ?? "thương lái"} tới cân hàng` });
+    if (d.farmer_id) rows.push({ ...base, user_id: d.farmer_id, title: `⚖ Mai ${d.buyer?.full_name ?? "người mua"} tới cân hàng` });
   }
   return push(admin, rows);
 }
@@ -147,7 +147,7 @@ async function queuePickups(admin: SupabaseClient) {
     ((data ?? []) as unknown as P[]).map((d) => ({
       user_id: d.driver_id,
       kind: "giao",
-      title: `🚚 Mai bạn đi lấy hàng cho ${d.buyer?.full_name ?? "thương lái"}`,
+      title: `🚚 Mai bạn đi lấy hàng cho ${d.buyer?.full_name ?? "người mua"}`,
       body: `${[d.ship_time, d.to_place ? `chở về ${d.to_place}` : null].filter(Boolean).join(", ")}. ${weekdayVN(day)} ${dayMonth(day)} (${lunarShort(day)}).`,
       url: `/giao-hang/${d.id}`,
       dedupe: `giao:${d.id}:${day}`,

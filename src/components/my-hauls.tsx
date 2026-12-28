@@ -25,7 +25,7 @@ export async function MyHauls({ title = "Hàng bạn được giao chở", empty
             <span className="min-w-0 flex-1">
               <b className="block text-lg leading-tight">{formatDateVN(d.ship_date)}{d.ship_time ? `, ${d.ship_time.toLowerCase()}` : ""}</b>
               <span className="block">{s.length} chỗ lấy, {formatQty(stopsKg(s))}. {st.label}</span>
-              <span className="block text-stone-600">Cho {d.buyer?.full_name ?? "thương lái"}{d.to_place ? `, về ${d.to_place}` : ""}</span>
+              <span className="block text-stone-600">Cho {d.buyer?.full_name ?? "người mua"}{d.to_place ? `, về ${d.to_place}` : ""}</span>
             </span>
             <ChevronRight aria-hidden className="h-6 w-6 shrink-0 text-stone-500" />
           </Link>

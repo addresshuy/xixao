@@ -4,9 +4,10 @@
 -- 1. Hồ sơ nơi thu mua (tự khai)
 alter table public.profiles
   add column buy_kind text check (buy_kind is null or buy_kind in ('thuong_lai', 'cho_dau_moi', 'sieu_thi', 'bach_hoa')),
+  add column buy_market text check (buy_market is null or char_length(buy_market) <= 120), -- thương lái lớn: bán cho chợ đầu mối nào
   add column receive_place text check (receive_place is null or char_length(receive_place) <= 120),
   add column receive_hours text check (receive_hours is null or char_length(receive_hours) <= 60);
-grant update (buy_kind, receive_place, receive_hours) on public.profiles to authenticated;
+grant update (buy_kind, buy_market, receive_place, receive_hours) on public.profiles to authenticated;
 
 -- 2. Tin cần mua: lấy hàng mỗi ngày, ai lo xe, nhận ở đâu, giờ nào
 alter table public.buy_requests
@@ -113,7 +114,7 @@ begin
   if p_trip is null and p_phone is not null then
     select id into drv from public.profiles where regexp_replace(phone, '^\+?84', '0') = p_phone and id <> me and not is_banned limit 1;
   end if;
-  select coalesce(full_name, 'Thương lái') into nm from public.profiles where id = me;
+  select coalesce(full_name, 'Người mua') into nm from public.profiles where id = me;
   insert into public.deliveries (buyer_id, kind, driver_name, driver_phone, driver_id, trip_id, ship_date, ship_time, to_place)
   values (me, case when p_trip is null then 'nha' else 'thue' end, case when p_trip is null then left(trim(p_name), 60) end, case when p_trip is null then p_phone end, drv, p_trip,
           p_date, left(nullif(trim(coalesce(p_time, '')), ''), 40), left(nullif(trim(coalesce(p_to, '')), ''), 120))
@@ -214,7 +215,7 @@ begin
   if new.status = 'booked' then
     update public.deliveries set ship_date = new.trip_date, ship_time = coalesce(new.trip_time, ship_time) where id = d.id;
     select coalesce(full_name, 'Người có xe'), regexp_replace(phone, '^\+?84', '0') into dn, dp from public.profiles where id = new.driver_id;
-    select coalesce(full_name, 'Thương lái') into nm from public.profiles where id = d.buyer_id;
+    select coalesce(full_name, 'Người mua') into nm from public.profiles where id = d.buyer_id;
     for o in select * from public.produce_offers where delivery_id = d.id and farmer_id is not null loop
       perform public.deal_push(o.farmer_id, '🚚 ' || nm || ' cho xe tới lấy hàng',
         dn || coalesce(', ' || dp, '') || ' · ' || to_char(new.trip_date, 'DD/MM') || coalesce(' · ' || new.trip_time, '') || ' · ' || public.deal_label(o), o.id);

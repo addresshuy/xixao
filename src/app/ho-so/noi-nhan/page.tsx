@@ -13,9 +13,9 @@ async function Place() {
   if (profile?.role !== "buyer") redirect("/ho-so");
   return (
     <div className="flex flex-col gap-5 pt-4">
-      <Link href="/ho-so" className="back"><ArrowLeft aria-hidden className="h-6 w-6" /> Tôi</Link>
+      <Link href="/thu-mua" className="back"><ArrowLeft aria-hidden className="h-6 w-6" /> Quầy thu mua</Link>
       <h1 className="text-3xl leading-tight font-extrabold text-brand">Bạn mua hàng cho nơi nào?</h1>
-      <PlaceForm kind={profile.buy_kind} place={profile.receive_place ?? ""} hours={profile.receive_hours ?? ""} />
+      <PlaceForm kind={profile.buy_kind} place={profile.receive_place ?? ""} hours={profile.receive_hours ?? ""} market={profile.buy_market ?? ""} />
     </div>
   );
 }

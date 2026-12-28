@@ -43,7 +43,7 @@ async function BoardContent({ searchParams }: { searchParams: Promise<Search> })
       {rows.length === 0 && (
         <div className="rounded-2xl bg-stone-50 p-4 text-lg text-stone-700">
           <p>Chưa có ai báo giá {all ? "" : "gần bạn "}trong {PRICE_DAYS} ngày qua.</p>
-          {canReport && <p className="mt-1">Bạn báo giá thương lái mua ở chỗ mình để bà con cùng xem nhé.</p>}
+          {canReport && <p className="mt-1">Bạn báo giá mua ở chỗ mình để bà con cùng xem nhé.</p>}
           {!all && <Link href="/gia?xa=tat-ca" className="mt-2 inline-block font-semibold text-brand underline">Xem giá cả nước</Link>}
         </div>
       )}
@@ -93,7 +93,7 @@ async function BoardContent({ searchParams }: { searchParams: Promise<Search> })
         <p className="text-stone-600">Chưa có giá: {missing.map((c) => `${c.icon} ${c.label}`).join(", ")}.</p>
       )}
       <p className="rounded-2xl bg-amber-50 p-3 text-stone-700">
-        ℹ️ Giá do bà con, thương lái báo và giá chốt trên chợ Xì Xào trong {PRICE_DAYS} ngày qua, chỉ để tham khảo. Giá thật còn tuỳ giống, chất lượng và thương lượng.
+        ℹ️ Giá do bà con, người mua báo và giá chốt trên chợ Xì Xào trong {PRICE_DAYS} ngày qua, chỉ để tham khảo. Giá thật còn tuỳ giống, chất lượng và thương lượng.
       </p>
     </div>
   );
@@ -104,7 +104,7 @@ export default function PricePage({ searchParams }: PageProps<"/gia">) {
     <div className="flex flex-col gap-4 pt-4">
       <div>
         <h1 className="text-3xl font-bold text-brand"><Ico e="💹" /> Giá nông sản</h1>
-        <p className="text-stone-600">Giá thương lái mua tại ruộng, vườn quanh bạn.</p>
+        <p className="text-stone-600">Giá mua tại ruộng, vườn quanh bạn.</p>
       </div>
       <Suspense fallback={<Loading />}>
         <BoardContent searchParams={searchParams as Promise<Search>} />

@@ -1,20 +1,33 @@
-/** Thương lái là nơi bán lẻ: chợ đầu mối, siêu thị, bách hoá. Cần hàng đều, đủ số, về đúng chỗ đúng giờ (migration 0035). */
+/** Vai trò "Chợ, bách hoá": chợ đầu mối, siêu thị, bách hoá, và thương lái lớn bán cho chợ đầu mối. Cần hàng đều, đủ số, về đúng chỗ đúng giờ (migration 0035). */
 import { addDays, dayMonth } from "./constants";
 import { dealItem, dealKg, type Deal } from "./deal";
 import { formatQty, type BuyRequest } from "./market";
 import { marketKey } from "./market-crops";
 
 export const BUY_KINDS = [
-  { value: "cho_dau_moi", icon: "🏪", label: "Chợ đầu mối", sub: "Sạp, vựa trong chợ", place: "Ví dụ: Sạp B12, chợ đầu mối Bình Điền" },
+  { value: "cho_dau_moi", icon: "🏪", label: "Chợ đầu mối", sub: "Sạp, kho trong chợ", place: "Ví dụ: Sạp B12, chợ đầu mối Bình Minh" },
   { value: "sieu_thi", icon: "🧺", label: "Siêu thị", sub: "Nhận hàng ở kho", place: "Ví dụ: Kho rau siêu thị An Phú, cổng số 2" },
-  { value: "bach_hoa", icon: "🏠", label: "Bách hoá, cửa hàng", sub: "Bán lẻ mỗi ngày", place: "Ví dụ: Bách hoá Cô Ba, 12 Lê Lợi" },
-  { value: "thuong_lai", icon: "🚚", label: "Thương lái, vựa", sub: "Mua gom rồi bán lại", place: "Ví dụ: Vựa Ba Tâm, xã Phú Hòa" },
+  { value: "bach_hoa", icon: "🏠", label: "Bách hoá", sub: "Cửa hàng bán mỗi ngày", place: "Ví dụ: Bách hoá Cô Ba, 12 Lê Lợi" },
+  { value: "thuong_lai", icon: "🚚", label: "Vựa lớn", sub: "Thương lái bán cho chợ đầu mối", place: "Ví dụ: Kho Ba Tâm, xã Phú Hòa" },
 ] as const;
 export type BuyKind = (typeof BUY_KINDS)[number]["value"];
 
 export const buyKind = (v: string | null | undefined) => BUY_KINDS.find((k) => k.value === v) ?? null;
-/** Bán lẻ tại chỗ: lo đủ hàng trước, coi giá sau. */
+/** Chợ, siêu thị, bách hoá mua trực tiếp của nông dân; khác với thương lái lớn bán lại cho chợ đầu mối. */
 export const isRetail = (v: string | null | undefined) => !!v && v !== "thuong_lai" && !!buyKind(v);
+
+const OWN_WORD: Record<string, string[]> = { cho_dau_moi: ["chợ"], sieu_thi: ["siêu thị"], bach_hoa: ["bách hoá", "bách hóa", "cửa hàng", "tạp hoá", "tạp hóa"], thuong_lai: ["vựa"] };
+/** Tên cho bà con dễ nhận: loại, tên riêng, huyện. "Bách hoá Cô Ba, Cái Bè"; tên đã có chữ "Siêu thị" thì khỏi lặp. */
+export function placeName(p: { buy_kind: string | null | undefined; full_name: string | null | undefined; district?: string | null }) {
+  const k = buyKind(p.buy_kind);
+  const name = p.full_name?.trim() || "Người mua";
+  const full = !k || OWN_WORD[k.value].some((w) => name.toLowerCase().startsWith(w)) ? name : `${k.label} ${name}`;
+  const district = p.district?.replace(/^(huyện|thị xã|thành phố|quận)\s+/i, "").trim();
+  return district && !full.toLowerCase().includes(district.toLowerCase()) ? `${full}, ${district}` : full;
+}
+
+/** "Mua trực tiếp", hoặc thương lái lớn thì nói bán cho chợ nào. */
+export const buysHow = (v: string | null | undefined, market?: string | null) => (!buyKind(v) ? null : isRetail(v) ? "Mua trực tiếp" : `Bán cho ${market ?? "chợ đầu mối"}`);
 
 const PER: Record<string, string> = { hang_ngay: "mỗi ngày", hang_tuan: "mỗi tuần", hang_thang: "mỗi tháng", ca_vu: "cả vụ" };
 /** "300 ký mỗi ngày"; mua một lần thì chỉ "300 ký". */

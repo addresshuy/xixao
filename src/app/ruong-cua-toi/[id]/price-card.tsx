@@ -131,7 +131,7 @@ export function PriceCard(p: Props) {
               </button>
             </p>
           )}
-          {p.estimatedKg != null && <p className="text-sm text-stone-600">Ước theo diện tích khoảng {formatKg(p.estimatedKg)}. Giá do bạn tự nhập theo giá thương lái hôm nay.</p>}
+          {p.estimatedKg != null && <p className="text-sm text-stone-600">Ước theo diện tích khoảng {formatKg(p.estimatedKg)}. Giá do bạn tự nhập theo giá mua hôm nay.</p>}
           {state?.error && <p className="font-semibold text-red-700">{state.error}</p>}
           <button className="btn-primary" disabled={pending}>
             {pending ? "Đang lưu..." : "Lưu giá"}
