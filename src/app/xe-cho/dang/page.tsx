@@ -6,19 +6,22 @@ import { AppNav } from "@/components/app-nav";
 import { Loading } from "@/components/loading";
 import { nextStepFor, todayVN } from "@/lib/constants";
 import { formatLoad } from "@/lib/haul";
+import { packKg, qtyText } from "@/lib/supply-groups";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { TripForm, type TripPrefill } from "./trip-form";
 
-/** Tìm xe chở hàng. Bấm từ tin bán (?tin=id) thì điền sẵn hàng, số ký, chỗ lấy, ngày; có đơn đã chốt thì điền chỗ giao. */
-async function NewTrip({ searchParams }: { searchParams: Promise<{ tin?: string }> }) {
+/** Tìm xe chở hàng. Bấm từ tin bán (?tin=id) thì điền sẵn hàng, số ký, chỗ lấy, ngày; có đơn đã chốt thì điền chỗ giao.
+ * Đại lý bấm từ đơn bán (?don=id) thì điền hàng, số ký, chỗ giao, ngày giao. */
+async function NewTrip({ searchParams }: { searchParams: Promise<{ tin?: string; don?: string }> }) {
   const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
   const next = nextStepFor(profile);
   if (next !== "/trang-chu") redirect(next);
-  const { tin } = await searchParams;
+  const { tin, don } = await searchParams;
   const today = todayVN();
   const p: TripPrefill = {
     listing: null,
+    sale: null,
     goods: "",
     quantity: "",
     from: profile!.commune ? `Nhà tôi, ${profile!.commune}` : "",
@@ -56,6 +59,25 @@ async function NewTrip({ searchParams }: { searchParams: Promise<{ tin?: string 
       if (l.lat != null && l.lng != null) at = { lat: l.lat, lng: l.lng };
     }
   }
+  if (don && /^[0-9a-f-]{36}$/.test(don)) {
+    const [{ data: d }, { data: shop }] = await Promise.all([
+      supabase.from("shop_sales").select("id, ship_to, ship_on, ship_fee, items:shop_sale_items(name, pack, qty)").eq("id", don).eq("owner_id", userId).is("cancelled_at", null).maybeSingle(),
+      supabase.from("shops").select("address").eq("owner_id", userId).maybeSingle(),
+    ]);
+    if (d) {
+      const items = d.items as { name: string; pack: string | null; qty: number }[];
+      const kg = items.reduce((t, i) => t + Number(i.qty) * (packKg(i.pack) ?? NaN), 0);
+      Object.assign(p, {
+        sale: d.id,
+        goods: items.map((i) => `${qtyText(Number(i.qty), i.pack)} ${i.name}`).join(", ").slice(0, 80),
+        quantity: Number.isFinite(kg) ? (formatLoad(kg) ?? "") : "",
+        from: [profile!.full_name, shop?.address ?? profile!.commune].filter(Boolean).join(", "),
+        to: d.ship_to ?? "",
+        date: d.ship_on && d.ship_on >= today ? d.ship_on : today,
+        price: d.ship_fee ? `${Number(d.ship_fee) / 1000} ngàn`.replace(".", ",") : "",
+      });
+    }
+  }
   if (at.lat != null && at.lng != null) {
     const { data } = await supabase.rpc("haul_price_hint", { p_lat: at.lat, p_lng: at.lng });
     p.hint = data as TripPrefill["hint"];
@@ -72,7 +94,7 @@ export default function NewTripPage({ searchParams }: PageProps<"/xe-cho/dang">)
         <p className="text-stone-600">Người có xe quanh đây thấy chuyến, gọi hoặc bấm nhận. Bạn chọn xe ưng ý.</p>
       </div>
       <Suspense fallback={<Loading />}>
-        <NewTrip searchParams={searchParams as Promise<{ tin?: string }>} />
+        <NewTrip searchParams={searchParams as Promise<{ tin?: string; don?: string }>} />
       </Suspense>
       <AppNav />
     </div>

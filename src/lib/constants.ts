@@ -1,4 +1,4 @@
-export type Role = "farmer" | "worker" | "service" | "buyer" | "hauler";
+export type Role = "farmer" | "worker" | "service" | "buyer" | "hauler" | "dealer";
 
 export const ROLES: { value: Role; icon: string; title: string; desc: string }[] = [
   { value: "farmer", icon: "🌾", title: "Chủ ruộng / chủ vườn", desc: "Tôi cần thuê người làm hoặc đội máy" },
@@ -6,6 +6,7 @@ export const ROLES: { value: Role; icon: string; title: string; desc: string }[]
   { value: "service", icon: "🚜", title: "Đội dịch vụ", desc: "Tôi có máy gặt, drone, máy cày" },
   { value: "buyer", icon: "🛻", title: "Thương lái / nhà thu mua", desc: "Tôi cần mua nông sản tận ruộng, tận vườn" },
   { value: "hauler", icon: "🚚", title: "Người có xe", desc: "Tôi chở hàng thuê: xe tải, ba gác, ghe" },
+  { value: "dealer", icon: "🏪", title: "Đại lý vật tư", desc: "Tôi bán phân bón, thuốc, nông cụ, đồ bảo hộ" },
 ];
 
 export const SKILLS = [

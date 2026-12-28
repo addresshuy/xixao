@@ -25,6 +25,7 @@ async function MineContent({ searchParams }: { searchParams: Promise<{ loai?: st
   if (next !== "/trang-chu") redirect(next);
   if (profile!.role === "buyer") redirect("/cho/cua-toi");
   if (profile!.role === "hauler") redirect("/xe-cho");
+  if (profile!.role === "dealer") redirect("/cua-hang");
 
   const { loai } = await searchParams;
   const mood = activeMood(profile);

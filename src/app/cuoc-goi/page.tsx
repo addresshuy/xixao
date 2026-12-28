@@ -52,7 +52,7 @@ async function Log({ searchParams }: { searchParams: Promise<{ xem?: string; luc
   // Gọi cùng người, cùng tin nhiều lần trong một ngày thì gộp một dòng, giữ lần mới nhất
   const seen = new Map<string, { c: CallRow; n: number }>();
   for (const c of (data ?? []) as unknown as CallRow[]) {
-    const k = [vnDay(c.created_at), c.from_id, c.to_id, c.listing_id, c.request_id, c.trip_id, c.job_id].join("|");
+    const k = [vnDay(c.created_at), c.from_id, c.to_id, c.listing_id, c.request_id, c.trip_id, c.job_id, c.product_id].join("|");
     const s = seen.get(k);
     if (s) s.n++;
     else seen.set(k, { c, n: 1 });
@@ -77,6 +77,7 @@ async function Log({ searchParams }: { searchParams: Promise<{ xem?: string; luc
     const it = c.listing ?? c.request;
     if (it) return `hỏi ${lowerFirst([it.crop_label, it.variety].filter(Boolean).join(" "))}`;
     if (c.trip) return out ? `nhận chở ${lowerFirst(c.trip.goods)}` : `hỏi chở ${lowerFirst(c.trip.goods)}`;
+    if (c.product) return `hỏi ${c.product.name}`;
     if (c.job) return `việc ${skillLabel(c.job.job_type).toLowerCase()}`;
     return null;
   };
@@ -108,7 +109,7 @@ async function Log({ searchParams }: { searchParams: Promise<{ xem?: string; luc
                     {canDeal && <Link href={`/cho/chot?${c.listing_id ? `tin=${c.listing_id}` : `can=${c.request_id}`}&voi=${otherId}`} className="block py-2 font-semibold text-brand underline">Chốt rồi, ghi giá</Link>}
                     {out && c.trip_id && c.trip?.status === "open" && !tag?.done && <Link href={`/xe-cho/${c.trip_id}/ghi`} className="block py-2 font-semibold text-brand underline">Nhận chở rồi, ghi giá</Link>}
                   </div>
-                  {p?.phone && <CallAgain toId={otherId} phone={p.phone} name={name} listing={c.listing_id} request={c.request_id} trip={out ? c.trip_id : null} job={c.job_id} />}
+                  {p?.phone && <CallAgain toId={otherId} phone={p.phone} name={name} listing={c.listing_id} request={c.request_id} trip={out ? c.trip_id : null} job={c.job_id} shop={out && p.role === "dealer" ? { product: c.product_id } : null} />}
                 </li>
               );
             })}

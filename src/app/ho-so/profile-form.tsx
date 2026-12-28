@@ -72,7 +72,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     >
       <div>
         <label className="label" htmlFor="full_name">
-          {role === "service" ? "Tên đội / người liên hệ" : role === "buyer" ? "Tên vựa / cơ sở hoặc người liên hệ" : "Họ tên"}
+          {role === "service" ? "Tên đội / người liên hệ" : role === "buyer" ? "Tên vựa / cơ sở hoặc người liên hệ" : role === "dealer" ? "Tên đại lý / cửa hàng" : "Họ tên"}
         </label>
         <input id="full_name" name="full_name" className="input" defaultValue={profile.full_name ?? ""} required />
       </div>
@@ -96,6 +96,8 @@ export function ProfileForm({ profile }: { profile: Profile }) {
             ? "Để tìm người làm và đội máy gần ruộng của bạn."
             : role === "buyer"
               ? "Vị trí vựa / kho, để xếp hàng gần bạn lên trước."
+              : role === "dealer"
+              ? "Vị trí cửa hàng, để bà con gần đó thấy bạn trước."
               : "Để xếp các việc gần bạn lên trước."
         }
       />
@@ -227,7 +229,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         </>
       )}
 
-      {role !== "farmer" && role !== "buyer" && role !== "hauler" && (
+      {role !== "farmer" && role !== "buyer" && role !== "hauler" && role !== "dealer" && (
         <div>
           <label className="label" htmlFor="price_note">Giá tham khảo</label>
           <input

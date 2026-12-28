@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, CircleUserRound, Newspaper, Package, Plus, Search, ShoppingBasket, Sprout, Truck, type LucideIcon } from "lucide-react";
+import { CalendarDays, CircleUserRound, Newspaper, Package, Plus, Search, ShoppingBasket, Sprout, Store, Truck, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -34,6 +34,14 @@ export function BottomNav({ role, unread = 0, waiting = 0, deals = 0 }: { role: 
           post,
           { href: "/cho", label: "Chợ", icon: ShoppingBasket, badge: deals, except: ["/cho/ban"] },
           me,
+        ]
+      : role === "dealer"
+      ? [
+          home,
+          { href: "/cua-hang", label: "Cửa hàng", icon: Store, except: ["/cua-hang/them", "/cua-hang/bang-hang"] },
+          { ...post, match: [...post.match!, "/cua-hang/them", "/cua-hang/bang-hang"] },
+          { href: "/khach-hoi", label: "Khách hỏi", icon: Users },
+          { ...me, match: [...me.match!, "/cho"] },
         ]
       : role === "hauler"
       ? [

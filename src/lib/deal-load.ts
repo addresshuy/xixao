@@ -36,17 +36,19 @@ export type CallRow = {
   listing_id: string | null;
   request_id: string | null;
   trip_id: string | null;
+  product_id: string | null;
   from: { full_name: string | null; phone: string | null; role: string | null } | null;
   to: { full_name: string | null; phone: string | null; role: string | null } | null;
   listing: { crop: string; crop_label: string; variety: string | null; quantity_kg: number; price_per_kg: number | null } | null;
   request: { crop: string; crop_label: string; variety: string | null; quantity_kg: number } | null;
   trip: { goods: string; quantity_kg: number | null; trip_date: string; status: string } | null;
   job: { job_type: string } | null;
+  product: { name: string } | null;
 };
-export const CALL_COLUMNS = `id, from_id, to_id, channel, created_at, outcome, job_id, listing_id, request_id, trip_id,
+export const CALL_COLUMNS = `id, from_id, to_id, channel, created_at, outcome, job_id, listing_id, request_id, trip_id, product_id,
  from:profiles!contacts_from_id_fkey(full_name, phone, role), to:profiles!contacts_to_id_fkey(full_name, phone, role),
  listing:produce_listings(crop, crop_label, variety, quantity_kg, price_per_kg), request:buy_requests(crop, crop_label, variety, quantity_kg),
- trip:haul_trips(goods, quantity_kg, trip_date, status), job:jobs(job_type)`;
+ trip:haul_trips(goods, quantity_kg, trip_date, status), job:jobs(job_type), product:supply_products(name)`;
 
 /** Đã gọi mà chưa trả lời "Chốt giá được chưa?" / "Nhận chở chưa?", trong 14 ngày. Mỗi tin chỉ hỏi lượt gọi mới nhất. */
 export async function loadUnanswered(supabase: SupabaseClient, userId: string, limit = 20): Promise<CallRow[]> {
