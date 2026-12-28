@@ -39,6 +39,8 @@ const DATA = [
   ["Tên, số điện thoại, chỗ giao hàng của khách và người chở do đại lý tự ghi", "Để đại lý gọi giao hàng, nhớ ai còn thiếu tiền.", "Chỉ đại lý đó. Đăng tìm xe thì người có xe thấy món hàng, chỗ lấy, chỗ giao, không thấy tên và số của khách"],
   ["Bạn đã mua ở đại lý nào, ưng hay chưa, có hóa đơn không", "Đếm số người mua, số người khen.", "Bà con chỉ thấy số người, không thấy tên bạn"],
   ["Loại cây, ngày trồng của các thửa quanh đại lý", "Cho đại lý biết tuần tới quanh đây chừng bao nhiêu thửa cần phân.", "Đại lý chỉ thấy số thửa theo loại cây, từ 3 thửa trở lên, không thấy tên hay chỗ ở"],
+  ["Nơi thu mua: chợ đầu mối, siêu thị, bách hoá hay vựa, chỗ nhận hàng, giờ nhận", "Cho chủ ruộng biết bán cho ai, chở tới đâu.", LOGGED_IN],
+  ["Chuyến đi lấy hàng: tên, số điện thoại người chở, ngày lấy, chỗ nhận", "Để chủ ruộng biết ai tới lấy. Người chở nhận tên, số điện thoại, vị trí ruộng của chủ ruộng để tới lấy, không thấy giá mua.", "Nơi mua, chủ ruộng có hàng trong chuyến, người chở. Xong chuyến 7 ngày thì người chở thôi thấy"],
   ["Thông tin máy để gửi thông báo, nhật ký lỗi", "Gửi thông báo khi bạn bật, sửa lỗi app.", "Người vận hành"],
 ];
 

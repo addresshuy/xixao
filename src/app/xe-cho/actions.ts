@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { DELIVERY_ERRORS } from "@/lib/deliveries";
 import { HAUL_ERRORS, HAUL_VEHICLES } from "@/lib/haul";
 import { parseQtyInput } from "@/lib/market";
 import { hasSlot, readSlot, slotLabel } from "@/lib/gio";
@@ -64,6 +65,17 @@ export async function postTrip(_prev: HaulState, formData: FormData): Promise<Ha
   // Đại lý đăng từ đơn bán: nối chuyến vào đơn để màn Giao hàng hiện người chở
   const sale = String(formData.get("sale") ?? "");
   if (isUuid(sale)) await supabase.rpc("link_sale_trip", { p_sale: sale, p_trip: res.id });
+  // Nơi mua thuê xe đi lấy hàng: nối các đơn vào chuyến. Đơn vừa đổi thì bỏ tin vừa đăng, không để tin treo.
+  const pickups = String(formData.get("giao") ?? "").split(",").filter(isUuid);
+  if (pickups.length) {
+    const replace = String(formData.get("thay") ?? "");
+    const { data: plan } = await supabase.rpc("plan_delivery", { p_offers: pickups, p_name: null, p_phone: null, p_date: date, p_time: text(formData.get("trip_time"), 40), p_to: to, p_trip: res.id, p_replace: isUuid(replace) ? replace : null });
+    const linked = plan as { id?: string; error?: string } | null;
+    if (!linked?.id) {
+      await supabase.rpc("cancel_haul_trip", { p_trip: res.id });
+      return { error: DELIVERY_ERRORS[linked?.error ?? ""] ?? "Chưa đăng được, bạn thử lại nhé." };
+    }
+  }
   pushAfter();
   refresh();
   redirect(`/xe-cho/${res.id}?moi=1`);

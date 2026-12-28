@@ -76,7 +76,7 @@ const photosBefore = Number(sql("select count(*) from storage.objects where buck
 
 // 1. Thương lái tạo hồ sơ
 const B = await session("0900000002"); cur = B;
-await setRole(B, "Thương lái / nhà thu mua", "Vựa lúa Ba Tâm", "Tân Phú");
+await setRole(B, "Thương lái", "Vựa lúa Ba Tâm", "Tân Phú");
 ok("Nhãn tên cho thương lái", await seen(B.getByText("Tên vựa / cơ sở hoặc người liên hệ")));
 await B.locator("label:visible", { hasText: "Lúa" }).first().click();
 await B.locator("label:visible", { hasText: "Tiền mặt khi cân" }).click();
@@ -97,7 +97,7 @@ sql(`update profiles set lat=10.035, lng=105.785, district='Phong Điền' where
 // 2. Chủ ruộng đăng bán từ thửa
 const F = await session("0912345678"); cur = F;
 if (F.url().includes("chon-vai-tro") || F.url().includes("ho-so")) {
-  await setRole(F, "Chủ ruộng / chủ vườn", "Chú Tư", "Tân Phú");
+  await setRole(F, "Nông dân", "Chú Tư", "Tân Phú");
   await F.getByRole("button", { name: "Lưu hồ sơ" }).click();
   await F.waitForURL("**/trang-chu");
 }
@@ -274,7 +274,7 @@ ok("Đề nghị quá 7 ngày hết hạn", sql(`select status from produce_offe
 // 12. Người làm vào chợ: xem được, không gửi giá
 const W = await session("0987654321"); cur = W;
 const wrole = sql("select role from profiles where phone='84987654321'");
-if (wrole !== "worker") { await setRole(W, "Người lao động", "Anh Bảy", "Tân Phú"); await W.getByText("Hái rau").click(); await W.getByRole("button", { name: "Lưu hồ sơ" }).click(); await W.waitForURL("**/trang-chu"); }
+if (wrole !== "worker") { await setRole(W, "Người làm thuê", "Anh Bảy", "Tân Phú"); await W.getByText("Hái rau").click(); await W.getByRole("button", { name: "Lưu hồ sơ" }).click(); await W.waitForURL("**/trang-chu"); }
 sql(`update produce_listings set status='open' where id='${LID}'`);
 await W.goto(BASE + `/cho/${LID}`);
 ok("Người làm xem được tin bán", await seen(W.getByText("Lúa, OM18")));

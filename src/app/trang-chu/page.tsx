@@ -16,6 +16,7 @@ import { TripSuggestions } from "../lich-cho/trip-suggestions";
 import { BuyerHome } from "./buyer-home";
 import { FeedFilters } from "./feed-filters";
 import { HomeHeader } from "./home-header";
+import { MyHauls } from "@/components/my-hauls";
 import { InfoRow } from "./info-row";
 import { hamletMemberIds, loadHamlet } from "@/lib/xom";
 import { FEED_KINDS, NewsFeed } from "./news-feed";
@@ -65,6 +66,7 @@ async function HomeContent({ searchParams }: { searchParams: Promise<Search> }) 
       <Suspense fallback={null}>
         <PendingCalls supabase={supabase} userId={userId} role={profile!.role} />
         <DealTodo supabase={supabase} userId={userId} />
+        <MyHauls />
       </Suspense>
       <PushToggle compact />
 

@@ -24,7 +24,7 @@ export function BottomNav({ role, unread = 0, waiting = 0, deals = 0 }: { role: 
           home,
           { href: "/cho", label: "Chợ", icon: ShoppingBasket, except: ["/cho/cua-toi", "/cho/can-mua/moi", "/cho/don", "/cho/chot"] },
           post,
-          { href: "/cho/cua-toi", label: "Đơn mua", icon: Package, badge: deals, match: ["/cua-toi", "/thu-chi", "/cho/don", "/cho/chot"] },
+          { href: "/cho/cua-toi", label: "Đơn mua", icon: Package, badge: deals, match: ["/cua-toi", "/thu-chi", "/cho/don", "/cho/chot", "/giao-hang"] },
           me,
         ]
       : role === "farmer"
@@ -48,14 +48,14 @@ export function BottomNav({ role, unread = 0, waiting = 0, deals = 0 }: { role: 
           home,
           { href: "/xe-cho", label: "Chuyến", icon: Truck, match: ["/cua-toi"], except: ["/xe-cho/xe-cua-toi", "/xe-cho/dang"] },
           post,
-          { href: "/lich-cho", label: "Lịch chở", icon: CalendarDays, badge: deals, except: ["/lich-cho/thu-chi"] },
+          { href: "/lich-cho", label: "Lịch chở", icon: CalendarDays, badge: deals, match: ["/giao-hang"], except: ["/lich-cho/thu-chi"] },
           { ...me, match: [...me.match!, "/lich-cho/thu-chi", "/thu-chi", "/xe-cho/xe-cua-toi"] },
         ]
       : [
           home,
           { href: "/cua-toi", label: "Việc", icon: Search, match: ["/thu-chi"] },
           post,
-          { href: "/lich-lam", label: "Lịch làm", icon: CalendarDays, badge: waiting },
+          { href: "/lich-lam", label: "Lịch làm", icon: CalendarDays, badge: waiting, match: ["/giao-hang"] },
           me,
         ];
   const isOn = (it: Item) =>

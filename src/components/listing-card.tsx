@@ -3,6 +3,7 @@ import { CropThumb } from "@/components/crop-thumb";
 import Link from "next/link";
 import { postedByLine } from "@/lib/help";
 import { formatDateVN } from "@/lib/constants";
+import { needQty } from "@/lib/retail";
 import {
   cropIcon,
   formatPricePerKg,
@@ -126,9 +127,10 @@ export function RequestCard({
       <Head icon="🛻" title={title} sub={sub} badge={r.status !== "open" ? REQUEST_STATUS_LABEL[r.status] : null} main={!link} />
       <p className="text-3xl leading-tight font-extrabold text-brand-dark">{formatPriceRange(r.price_min, r.price_max)}</p>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-stone-800">
-        <span><Ico e="⚖" /> {formatQty(r.quantity_kg)}</span>
+        <span><Ico e="⚖" /> {needQty(r)}</span>
         <span><Ico e="🔁" /> {frequencyLabel(r.frequency)}</span>
         <span><Ico e="📅" /> Từ {formatDateVN(r.need_from).toLowerCase()}</span>
+        {r.truck && <span><Ico e="🚚" /> {r.truck === "buyer" ? "Tới ruộng lấy" : "Chủ ruộng chở tới"}</span>}
         {distance && <span><Ico e="📍" /> {distance}</span>}
       </p>
       {r.quality_req.length > 0 && (

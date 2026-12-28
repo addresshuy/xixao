@@ -56,13 +56,13 @@ async function Record({ searchParams }: { searchParams: Promise<Search> }) {
   const { data: other } = await supabase.from("profiles").select("id, full_name, vehicles, haul_on, buy_truck").eq("id", sp.voi!).maybeSingle();
   if (!other) redirect("/cho/cua-toi");
   const back = sp.tin ? `/cho/${id}` : `/cho/can-mua/${id}`;
-  let row: { owner: string; label: string; price: number | null; qty: number; from: string } | null = null;
+  let row: { truck?: "buyer" | "farmer" | null; owner: string; label: string; price: number | null; qty: number; from: string } | null = null;
   if (sp.tin) {
     const { data: l } = await supabase.from("produce_listings").select("owner_id, crop_label, variety, price_per_kg, quantity_kg, ready_from").eq("id", id).maybeSingle();
     if (l) row = { owner: l.owner_id, label: [l.crop_label, l.variety].filter(Boolean).join(" "), price: l.price_per_kg, qty: Number(l.quantity_kg), from: l.ready_from };
   } else {
-    const { data: r } = await supabase.from("buy_requests").select("buyer_id, crop_label, variety, price_max, price_min, quantity_kg, need_from").eq("id", id).maybeSingle();
-    if (r) row = { owner: r.buyer_id, label: [r.crop_label, r.variety].filter(Boolean).join(" "), price: r.price_max ?? r.price_min, qty: Number(r.quantity_kg), from: r.need_from };
+    const { data: r } = await supabase.from("buy_requests").select("buyer_id, crop_label, variety, price_max, price_min, quantity_kg, need_from, truck").eq("id", id).maybeSingle();
+    if (r) row = { truck: r.truck, owner: r.buyer_id, label: [r.crop_label, r.variety].filter(Boolean).join(" "), price: r.price_max ?? r.price_min, qty: Number(r.quantity_kg), from: r.need_from };
   }
   if (!row || (row.owner !== userId && row.owner !== sp.voi)) redirect("/cho/cua-toi");
   // Tin bán: chủ tin là bên bán. Tin cần mua: chủ tin là bên mua.
@@ -71,7 +71,7 @@ async function Record({ searchParams }: { searchParams: Promise<Search> }) {
   const name = other.full_name ?? (buying ? "chủ ruộng" : "thương lái");
   return (
     <Frame back={back} backText="Quay lại" title="Ghi giá đã chốt" lead={`${buying ? "Mua" : "Bán"} ${lowerFirst(row.label)} ${buying ? "của" : "cho"} ${name}. App điền sẵn theo tin ${sp.tin ? "bán" : "cần mua"}, khác thì sửa.`}>
-      <DealForm mode="moi" ids={sp.tin ? { listing_id: id, other_id: other.id } : { request_id: id, other_id: other.id }} buying={buying} otherName={name} today={today} min={today} price={row.price} qtyKg={row.qty} date={row.from > today ? row.from : addDays(today, 1)} truck={buyerHasTruck(buyer) ? "buyer" : "farmer"} />
+      <DealForm mode="moi" ids={sp.tin ? { listing_id: id, other_id: other.id } : { request_id: id, other_id: other.id }} buying={buying} otherName={name} today={today} min={today} price={row.price} qtyKg={row.qty} date={row.from > today ? row.from : addDays(today, 1)} truck={row.truck ?? (buyerHasTruck(buyer) ? "buyer" : "farmer")} />
     </Frame>
   );
 }

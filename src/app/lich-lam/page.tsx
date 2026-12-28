@@ -6,6 +6,7 @@ import { AppNav } from "@/components/app-nav";
 import { DayNotes } from "@/components/day-notes";
 import { JOB_COLUMNS, JobCard, type Job } from "@/components/job-card";
 import { JobContact } from "@/components/job-contact";
+import { MyHauls } from "@/components/my-hauls";
 import { Loading } from "@/components/loading";
 import { formatDateFull, formatDateVN, nextStepFor, todayVN } from "@/lib/constants";
 import { formatDistance, rankByProximity } from "@/lib/geo";
@@ -69,6 +70,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<{ ngay?: strin
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-3xl font-extrabold text-brand">Lịch làm của tôi</h1>
+      <Suspense fallback={null}><MyHauls /></Suspense>
       <DayButtons days={days} active={day} />
 
       {todayList.length > 0 && (

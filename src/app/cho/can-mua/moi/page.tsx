@@ -4,6 +4,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
 import { Loading } from "@/components/loading";
+import { buyerHasTruck } from "@/lib/deal";
+import { isRetail } from "@/lib/retail";
 import { todayVN } from "@/lib/constants";
 import { findCrop } from "@/lib/crops";
 import { marketCropInfo } from "@/lib/market-crops";
@@ -34,6 +36,9 @@ async function NewRequestContent({ searchParams }: { searchParams: Promise<{ loa
         radius={profile.buy_radius_km ?? 30}
         defaultCrop={pre?.crop ?? (crops.length === 1 ? crops[0] : null)}
         defaultOther={pre?.other ?? null}
+        daily={isRetail(profile.buy_kind)}
+        truck={profile.buy_truck == null && !buyerHasTruck(profile) ? null : buyerHasTruck(profile) ? "buyer" : "farmer"}
+        receive={{ place: profile.receive_place ?? "", hours: profile.receive_hours ?? "" }}
       />
     </div>
   );

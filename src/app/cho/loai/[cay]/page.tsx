@@ -12,7 +12,7 @@ import { daysBetween, findCrop } from "@/lib/crops";
 import { formatDateVN, nextStepFor, todayVN } from "@/lib/constants";
 import { formatDistance } from "@/lib/geo";
 import { formatQty } from "@/lib/market";
-import { cropFilter, marketCropHref, marketCropInfo, marketKey, MARKET_KM, readKm, type Harvest } from "@/lib/market-crops";
+import { buyerKm, cropFilter, marketCropHref, marketCropInfo, marketKey, MARKET_KM, readKm, type Harvest } from "@/lib/market-crops";
 import { AREA_UNITS } from "@/lib/plots";
 import { cropFromParam, priceHref, trend, vnd, vnd100, type PriceDetail } from "@/lib/prices";
 import { formatRating } from "@/lib/specialties";
@@ -38,7 +38,8 @@ async function CropContent({ params, searchParams }: { params: Promise<{ cay: st
   const sp = await searchParams;
   const buyer = p.role === "buyer";
   const canSeeHarvest = buyer || !!p.is_admin;
-  const km = readKm(sp.km, buyer ? Math.min(50, Math.max(10, p.buy_radius_km ?? 30)) : 30);
+  const km = readKm(sp.km, buyer ? buyerKm(p.buy_radius_km) : 30);
+  const kms = [...new Set([...MARKET_KM, ...(buyer ? [buyerKm(p.buy_radius_km)] : [])])].sort((a, b) => a - b);
   const kmParam = km == null ? "moi-noi" : String(km);
   const f = cropFilter(key);
   const mine = (crop: string, label: string) => marketKey(crop, label) === key;
@@ -93,7 +94,7 @@ async function CropContent({ params, searchParams }: { params: Promise<{ cay: st
       </div>
 
       <nav className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" aria-label="Phạm vi">
-        {[...MARKET_KM, null].map((k) => (
+        {[...kms, null].map((k) => (
           <Link
             key={String(k)}
             href={marketCropHref(key, { km: k == null ? "moi-noi" : k, tab: tab === "ban" ? undefined : tab })}

@@ -9,6 +9,7 @@ import { ChevronRight } from "lucide-react";
 import { redirect } from "next/navigation";
 import { countUnread, getCurrentProfile } from "@/lib/supabase/server";
 import { buyerHasTruck } from "@/lib/deal";
+import { buyKind } from "@/lib/retail";
 import { ROLES } from "@/lib/constants";
 import { ProfileForm } from "./profile-form";
 import { FontSizePicker } from "@/components/font-size-picker";
@@ -42,9 +43,11 @@ async function ProfilePageContent() {
       ...has(working, { href: "/lich-lam", icon: "📅", label: "Lịch làm của tôi" }),
       ...has(farmer || buyer, { href: "/cho/cua-toi", icon: "🧺", label: buyer ? "Đơn mua của tôi" : "Đơn bán của tôi", sub: "Còn thiếu tiền, đang làm, đã đủ" }),
       ...has(hauler || !!profile.haul_on, { href: "/lich-cho", icon: "🚚", label: "Lịch chở của tôi" }),
+      ...has(buyer, { href: "/giao-hang", icon: "📦", label: "Hàng về", sub: "Ai đi lấy, hàng nào sắp tới" }),
       { href: "/cuoc-goi", icon: "📞", label: "Đã gọi, đã nhắn", sub: "Gọi ai, ai gọi mình" },
       ...has(!hauler && !dealer, { href: "/thu-chi", icon: "💰", label: "Sổ thu chi" }),
       ...has(hauler || !!profile.haul_on, { href: "/lich-cho/thu-chi", icon: "💰", label: "Thu chi chở hàng" }),
+      ...has(buyer, { href: "/ho-so/noi-nhan", icon: "🏪", label: "Nơi nhận hàng", sub: [buyKind(profile.buy_kind)?.label, profile.receive_place].filter(Boolean).join(", ") || "Chưa ghi" }),
       ...has(buyer, { href: "/ho-so/xe-thu-mua", icon: "🚚", label: "Xe tới lấy hàng", sub: buyerHasTruck(profile) ? "Có xe, tới ruộng lấy" : profile.buy_truck === false ? "Chưa có xe" : "Chưa ghi" }),
       ...has(hauler, { href: "/xe-cho/xe-cua-toi", icon: "🔧", label: "Xe của tôi", sub: "Loại xe, chở bao nhiêu, chạy bao xa" }),
     ],

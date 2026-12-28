@@ -14,6 +14,8 @@ export type DealPerson = {
   vehicles: string[];
   haul_on: boolean;
   buy_truck: boolean | null;
+  receive_place: string | null;
+  receive_hours: string | null;
 };
 
 export type DealPayment = {
@@ -67,6 +69,8 @@ export type Deal = {
   weighed_kg: number | null;
   deduct_kg: number | null;
   final_amount: number | null;
+  delivery_id: string | null;
+  picked_at: string | null;
   listing: Item;
   request: Item;
   buyer: DealPerson | null;
@@ -74,10 +78,10 @@ export type Deal = {
   payments: DealPayment[];
 };
 
-const PERSON = "id, full_name, phone, commune, rating_avg, rating_count, vehicles, haul_on, buy_truck";
+const PERSON = "id, full_name, phone, commune, rating_avg, rating_count, vehicles, haul_on, buy_truck, receive_place, receive_hours";
 export const PAYMENT_COLUMNS = "id, offer_id, amount, claimed_amount, method, deposit, paid_on, photos, by_id, confirmed_at, rejected_at, created_at";
 export const DEAL_COLUMNS = `id, listing_id, request_id, from_id, to_id, buyer_id, farmer_id, price_per_kg, quantity_kg, pickup_date, terms, status, created_at, updated_at,
- decided_at, done_at, via, confirm_by, truck, crop, crop_label, off_name, off_phone, track_pay, pay_due, weigh_mode, tare_per, weigh_state, weigh_confirm_by, weigh_note, weighed_kg, deduct_kg, final_amount,
+ decided_at, done_at, via, confirm_by, truck, crop, crop_label, off_name, off_phone, track_pay, pay_due, weigh_mode, tare_per, weigh_state, weigh_confirm_by, weigh_note, weighed_kg, deduct_kg, final_amount, delivery_id, picked_at,
  listing:produce_listings(crop, crop_label, variety), request:buy_requests(crop, crop_label, variety),
  buyer:profiles!produce_offers_buyer_id_fkey(${PERSON}), farmer:profiles!produce_offers_farmer_id_fkey(${PERSON}),
  payments:deal_payments(${PAYMENT_COLUMNS})`;

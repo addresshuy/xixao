@@ -134,7 +134,7 @@ export async function createListing(_prev: FormState, formData: FormData): Promi
 /** Thương lái đăng tin cần mua, có yêu cầu chất lượng và mua một lần hay lâu dài. */
 export async function createRequest(_prev: FormState, formData: FormData): Promise<FormState> {
   const { supabase, userId, profile } = await me();
-  if (profile?.role !== "buyer") return { error: "Chỉ thương lái / nhà thu mua mới đăng tin cần mua được." };
+  if (profile?.role !== "buyer") return { error: "Chỉ thương lái mới đăng tin cần mua được." };
   if (profile.is_banned) redirect("/bi-khoa");
 
   const crop = readCrop(formData);
@@ -153,6 +153,7 @@ export async function createRequest(_prev: FormState, formData: FormData): Promi
   if (need_to && need_to < need_from) return { error: "Ngày mua tới phải sau ngày bắt đầu." };
   const freq = String(formData.get("frequency") ?? "mot_lan");
   const frequency = FREQUENCIES.some((f) => f.value === freq) ? freq : "mot_lan";
+  const haul = String(formData.get("truck") ?? "");
   const radius = Number.parseInt(String(formData.get("radius_km") ?? "30"), 10);
   const radius_km = Number.isFinite(radius) ? Math.min(300, Math.max(1, radius)) : 30;
 
@@ -175,6 +176,9 @@ export async function createRequest(_prev: FormState, formData: FormData): Promi
       quality_note: text(formData.get("quality_note"), 500),
       note: text(formData.get("note"), 1000),
       radius_km,
+      truck: haul === "buyer" || haul === "farmer" ? haul : null,
+      receive_place: text(formData.get("receive_place"), 120),
+      receive_hours: text(formData.get("receive_hours"), 60),
       commune,
       district: profile.district,
       ...(readLatLng(formData) ?? { lat: profile.lat, lng: profile.lng }),

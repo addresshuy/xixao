@@ -26,6 +26,7 @@ export const QUALITY = [
   { value: "cach_ly", icon: "⏳", label: "Đã ngưng thuốc đủ ngày", cert: false },
   { value: "nhat_ky", icon: "📒", label: "Có ghi nhật ký phân thuốc", cert: false },
   { value: "loai_1", icon: "⭐", label: "Hàng loại 1 (đẹp, đều)", cert: false },
+  { value: "dong_goi", icon: "📦", label: "Đã lựa đều, đóng thùng, đóng bao", cert: false },
   { value: "say_kho", icon: "☀️", label: "Đã phơi / sấy khô", cert: false },
   { value: "vietgap", icon: "✅", label: "VietGAP", cert: true },
   { value: "globalgap", icon: "🌐", label: "GlobalGAP", cert: true },
@@ -59,6 +60,7 @@ export const PAY_TERMS = [
 
 export const FREQUENCIES = [
   { value: "mot_lan", label: "Mua 1 lần" },
+  { value: "hang_ngay", label: "Lấy mỗi ngày" },
   { value: "hang_tuan", label: "Lấy hàng tuần" },
   { value: "hang_thang", label: "Lấy hàng tháng" },
   { value: "ca_vu", label: "Bao tiêu cả vụ" },
@@ -171,6 +173,10 @@ export type BuyRequest = {
   quality_note: string | null;
   note: string | null;
   radius_km: number;
+  /** Ai lo xe: nơi mua tới lấy, hay chủ ruộng chở tới. Trống là hai bên tính sau. */
+  truck: "buyer" | "farmer" | null;
+  receive_place: string | null;
+  receive_hours: string | null;
   district: string | null;
   commune: string;
   lat: number | null;
@@ -180,7 +186,7 @@ export type BuyRequest = {
 };
 
 export const REQUEST_COLUMNS =
-  "id, buyer_id, crop, crop_label, variety, quantity_kg, price_min, price_max, need_from, need_to, frequency, quality_req, quality_note, note, radius_km, district, commune, lat, lng, status, created_at";
+  "id, buyer_id, crop, crop_label, variety, quantity_kg, price_min, price_max, need_from, need_to, frequency, quality_req, quality_note, note, radius_km, truck, receive_place, receive_hours, district, commune, lat, lng, status, created_at";
 
 export type Offer = {
   id: string;

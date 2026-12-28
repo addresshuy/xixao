@@ -7,6 +7,7 @@ import { buyerHasTruck } from "@/lib/deal";
 import { formatDistance, rankByProximity } from "@/lib/geo";
 import { formatLoad, haulVehicle } from "@/lib/haul";
 import { PAY_TERMS, VEHICLES, type Listing } from "@/lib/market";
+import { buyKind } from "@/lib/retail";
 import { formatRating } from "@/lib/specialties";
 
 type Buyer = {
@@ -28,8 +29,11 @@ type Buyer = {
   buy_truck: boolean | null;
   buy_truck_kg: number | null;
   haul_vehicle: string | null;
+  buy_kind: string | null;
+  receive_place: string | null;
+  receive_hours: string | null;
 };
-const COLS = "id, full_name, phone, commune, district, lat, lng, rating_avg, rating_count, expert, vehicles, pay_terms, buy_crops, buy_radius_km, haul_on, haul_vehicle, buy_truck, buy_truck_kg";
+const COLS = "id, full_name, phone, commune, district, lat, lng, rating_avg, rating_count, expert, vehicles, pay_terms, buy_crops, buy_radius_km, haul_on, haul_vehicle, buy_truck, buy_truck_kg, buy_kind, receive_place, receive_hours";
 
 function trucks(b: Buyer) {
   const v: string[] = b.vehicles.map((x) => VEHICLES.find((y) => y.value === x)).filter(Boolean).map((x) => x!.label);
@@ -99,6 +103,7 @@ export async function BuyersNear({ supabase, l, lot, tab, offered }: { supabase:
             <li key={b.id} className="card flex flex-col gap-2" data-testid="buyer-row">
               <div className="flex flex-wrap items-center gap-2">
                 <Link href={`/nguoi/${b.id}`} className="text-lg font-bold underline decoration-stone-300 underline-offset-4">{b.full_name}</Link>
+                {b.buy_kind && <span className="tag">{buyKind(b.buy_kind)?.label}</span>}
                 {b.expert && <ExpertBadge />}
                 {offered.has(b.id) && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900">Đã trả giá</span>}
               </div>
@@ -106,6 +111,7 @@ export async function BuyersNear({ supabase, l, lot, tab, offered }: { supabase:
               <p className="text-stone-700">
                 {[truck ? t : "Bạn lo xe chở tới", dist ? `cách ${dist}` : b.commune, formatRating(b.rating_avg, b.rating_count)].filter(Boolean).map((x, i) => (i ? `, ${x}` : x)).join("")}
               </p>
+              {!truck && b.receive_place && <p className="text-stone-700">Nhận hàng ở {[b.receive_place, b.receive_hours].filter(Boolean).join(", ")}</p>}
               {pay && <p className="text-stone-600">Trả tiền: {pay}</p>}
               <MarketContact toId={b.id} phone={b.phone} name={b.full_name} listing={l.id} lot={lot} buying={false} />
             </li>

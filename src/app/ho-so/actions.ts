@@ -29,7 +29,7 @@ export async function saveProfile(
 
   const { data: current } = await supabase
     .from("profiles")
-    .select("role, haul_vehicle, buy_truck")
+    .select("role, haul_vehicle, buy_truck, buy_kind")
     .eq("id", userId)
     .single();
   const role = current?.role as Role | null;
@@ -96,6 +96,7 @@ export async function saveProfile(
     redirect(shop ? "/cua-hang" : "/cua-hang/thong-tin");
   }
   if (role === "hauler") redirect(current?.haul_vehicle ? "/xe-cho" : "/xe-cho/xe-cua-toi");
+  if (role === "buyer" && !current?.buy_kind) redirect("/ho-so/noi-nhan");
   if (role === "buyer" && current?.buy_truck == null) redirect("/ho-so/xe-thu-mua");
   redirect(role === "buyer" ? "/cho" : "/trang-chu");
 }

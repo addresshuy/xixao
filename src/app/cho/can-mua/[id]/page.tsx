@@ -11,6 +11,7 @@ import { formatDateVN, todayVN } from "@/lib/constants";
 import { buyerHasTruck } from "@/lib/deal";
 import { formatDistance, rankByProximity } from "@/lib/geo";
 import { formatQty, missingQuality, OFFER_COLUMNS, PAY_TERMS, qualityLabel, REQUEST_COLUMNS, VEHICLES, type BuyRequest, type Offer } from "@/lib/market";
+import { buyKind } from "@/lib/retail";
 import { formatRating } from "@/lib/specialties";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { OfferForm } from "../../offer-form";
@@ -18,7 +19,7 @@ import { OfferRow, type OfferPerson } from "../../offer-row";
 import { StatusButton } from "../../status-button";
 
 const PERSON = "id, full_name, phone, rating_avg, rating_count";
-type Buyer = OfferPerson & { vehicles: string[]; pay_terms: string[]; license_no: string | null; commune: string | null; haul_on: boolean; buy_truck: boolean | null };
+type Buyer = OfferPerson & { vehicles: string[]; pay_terms: string[]; license_no: string | null; commune: string | null; haul_on: boolean; buy_truck: boolean | null; buy_kind: string | null; receive_place: string | null; receive_hours: string | null };
 type Row = BuyRequest & { buyer: Buyer | null };
 type OfferWithPeople = Offer & { buyer: OfferPerson | null; farmer: OfferPerson | null };
 
@@ -32,7 +33,7 @@ async function RequestDetail({ params, searchParams }: { params: Promise<{ id: s
 
   const { data } = await supabase
     .from("buy_requests")
-    .select(`${REQUEST_COLUMNS}, buyer:profiles!buy_requests_buyer_id_fkey(${PERSON}, vehicles, pay_terms, license_no, commune, haul_on, buy_truck)`)
+    .select(`${REQUEST_COLUMNS}, buyer:profiles!buy_requests_buyer_id_fkey(${PERSON}, vehicles, pay_terms, license_no, commune, haul_on, buy_truck, buy_kind, receive_place, receive_hours)`)
     .eq("id", id)
     .maybeSingle();
   const r = data as unknown as Row | null;
@@ -59,6 +60,8 @@ async function RequestDetail({ params, searchParams }: { params: Promise<{ id: s
   const myPending = offers.find((o) => o.from_id === userId && o.status === "pending");
   const waiting = offers.filter((o) => o.status === "pending").length;
   const b = r.buyer;
+  const place = r.receive_place ?? b?.receive_place;
+  const hours = r.receive_hours ?? b?.receive_hours;
 
   return (
     <div className="flex flex-col gap-5">
@@ -77,6 +80,8 @@ async function RequestDetail({ params, searchParams }: { params: Promise<{ id: s
       >
         <div className="flex w-full flex-col gap-2 text-stone-800">
           {r.need_to && <p><Ico e="⏰" /> Mua tới {formatDateVN(r.need_to)}</p>}
+          {place && <p><Ico e="🏠" /> Nhận hàng ở {place}</p>}
+          {hours && <p><Ico e="⏰" /> Giờ nhận: {hours}</p>}
           <p><Ico e="📍" /> Thu mua quanh {r.commune}, trong {r.radius_km} cây số</p>
           {r.note && <p className="rounded-2xl bg-stone-50 p-3 whitespace-pre-line">{r.note}</p>}
           {missing.length > 0 && (
@@ -98,7 +103,8 @@ async function RequestDetail({ params, searchParams }: { params: Promise<{ id: s
           <p>
             <b>{b.full_name}</b>{b.commune ? `, ${b.commune}` : ""}
           </p>
-          <p>{buyerHasTruck(b) ? "Có xe tới ruộng lấy" : "Chưa có xe, bạn chở tới"}</p>
+          {b.buy_kind && <p>{buyKind(b.buy_kind)?.label} (tự khai)</p>}
+          <p>{(r.truck ? r.truck === "buyer" : buyerHasTruck(b)) ? "Có xe tới ruộng lấy" : "Chưa có xe, bạn chở tới"}</p>
           {b.vehicles.length > 0 && <p>Xe: {b.vehicles.map((v) => VEHICLES.find((x) => x.value === v)?.label ?? v).join(", ")}</p>}
           {b.pay_terms.length > 0 && <p>Trả tiền: {b.pay_terms.map((v) => PAY_TERMS.find((x) => x.value === v)?.label ?? v).join(", ")}</p>}
           {b.license_no && <p>Giấy phép / MST: {b.license_no}</p>}

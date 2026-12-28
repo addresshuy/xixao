@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, CircleAlert, ClipboardList, Pencil, Scale, Truck, Wallet } from "lucide-react";
+import { ArrowLeft, Check, CircleAlert, ClipboardList, Pencil, Scale, Wallet } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -11,16 +11,18 @@ import { Loading } from "@/components/loading";
 import { ShareButton } from "@/components/share-button";
 import { TileSheet } from "@/components/tile-sheet";
 import { dayMonth, formatDateFull, todayVN } from "@/lib/constants";
-import { bagKg, buyerHasTruck, dealItem, dealKg, dealOther, dealOwed, dealPaid, dealTitle, dealTotal, kgExact, PAY_METHOD, receiptText, weighUnit, type DealPayment } from "@/lib/deal";
+import { bagKg, dealItem, dealKg, dealOther, dealOwed, dealPaid, dealTitle, dealTotal, kgExact, PAY_METHOD, receiptText, weighUnit, type DealPayment } from "@/lib/deal";
 import { loadDeal } from "@/lib/deal-load";
 import { kindsForItem } from "@/lib/ledger";
 import { lunarShort } from "@/lib/lunar";
 import { cropIcon, formatQty } from "@/lib/market";
 import { formatMoneyShort, formatVND } from "@/lib/money";
 import { getCurrentProfile } from "@/lib/supabase/server";
+import { loadDelivery } from "@/app/giao-hang/load";
 import { loadWeighs } from "@/lib/weigh-load";
 import { rateOffer } from "../../actions";
 import { CostForm, OtherAmount, WrongBag } from "./deal-client";
+import { WhoHauls } from "./who-hauls";
 import { DueForm } from "./due-form";
 import { ActButton, Row, Steps } from "./parts";
 
@@ -73,7 +75,7 @@ async function DealDetail({ params, searchParams }: { params: Promise<{ id: stri
   const today = todayVN();
   if (d.status === "pending") redirect(d.listing_id ? `/cho/${d.listing_id}` : `/cho/can-mua/${d.request_id}`);
 
-  const [weighs, calls, costs, rated, signed] = await Promise.all([
+  const [weighs, calls, costs, rated, signed, delivery] = await Promise.all([
     d.weigh_state ? loadWeighs(supabase, d.id) : Promise.resolve({ list: [], log: [] }),
     d.listing_id && o.id
       ? supabase.from("contacts").select("from_id, channel, created_at").eq("listing_id", d.listing_id).or(`and(from_id.eq.${userId},to_id.eq.${o.id}),and(from_id.eq.${o.id},to_id.eq.${userId})`).order("created_at").limit(1).then((r) => r.data ?? [])
@@ -86,6 +88,7 @@ async function DealDetail({ params, searchParams }: { params: Promise<{ id: stri
       const { data } = await supabase.storage.from("receipts").createSignedUrls(paths, 3600);
       return new Map((data ?? []).filter((x) => x.signedUrl && x.path).map((x) => [x.path!, x.signedUrl]));
     })(),
+    d.delivery_id ? loadDelivery(supabase, d.delivery_id) : Promise.resolve(null),
   ]);
   const urls = (p: DealPayment) => p.photos.map((x) => signed.get(x)).filter((x): x is string => !!x);
   const live = weighs.list.filter((w) => !w.removed);
@@ -240,12 +243,8 @@ async function DealDetail({ params, searchParams }: { params: Promise<{ id: stri
           {d.weigh_state === "cho" && !weighMe && <ActButton id={d.id} act="mo-can" cls="btn-soft"><Pencil aria-hidden className="h-6 w-6" /> Sửa lại bảng cân</ActButton>}
         </>
       )}
-      {!done && !off && d.farmer_id && (d.truck ?? (buyerHasTruck(d.buyer) ? "buyer" : "farmer")) === "buyer" && !o.buying && (
-        <p className="rounded-2xl bg-mint p-3 text-brand-dark" data-testid="no-truck-needed">{o.name} có xe tới ruộng lấy. Bạn khỏi tìm xe.</p>
-      )}
-      {!done && !off && !o.buying && (d.truck ?? (buyerHasTruck(d.buyer) ? "buyer" : "farmer")) === "farmer" && (
-        <Link href={`/xe-cho/dang${d.listing_id ? `?tin=${d.listing_id}` : ""}`} className="btn-soft" data-testid="find-truck"><Truck aria-hidden className="h-6 w-6" /> Bạn lo xe: tìm xe chở hàng</Link>
-      )}
+      {!done && !off && !askMe && <WhoHauls d={d} buying={o.buying} name={o.name} delivery={delivery} />}
+      {!off && !done && !askMe && delivery && !o.buying && <p className="-mb-2 font-semibold">Gọi {o.name}</p>}
       {!off && !askMe && o.phone && (o.id ? <ContactButtons toId={o.id} phone={o.phone} /> : <a href={`tel:${o.phone}`} className="btn-soft"><Ico e="📞" /> Gọi {o.name}</a>)}
       {!off && (done ? owed > 0 || !d.track_pay : !askMe) && (
         <Link href={`/cho/don/${d.id}/tra`} className={done && owed > 0 ? "btn-primary" : "btn-soft"} data-testid="pay-link"><Wallet aria-hidden className="h-6 w-6" /> {o.buying ? "Ghi tiền đã trả" : "Ghi đã nhận tiền"}</Link>

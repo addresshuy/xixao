@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppNav } from "@/components/app-nav";
 import { DayNotes } from "@/components/day-notes";
+import { MyHauls } from "@/components/my-hauls";
 import { Loading } from "@/components/loading";
 import { addDays, formatDateFull, formatDateVN, nextStepFor, todayVN } from "@/lib/constants";
 import { byTime, checkDay } from "@/lib/gio";
@@ -60,6 +61,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<{ ngay?: strin
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-3xl font-extrabold text-brand">Lịch chở của tôi</h1>
+      <Suspense fallback={null}><MyHauls /></Suspense>
       {ghi && <p className="rounded-2xl bg-mint p-4 font-semibold text-brand-dark" role="status">Đã ghi. App đã báo chủ hàng bấm xác nhận.</p>}
       {late.length > 0 && (
         <section className="flex flex-col gap-3" data-testid="late-trips">
