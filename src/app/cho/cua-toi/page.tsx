@@ -1,4 +1,4 @@
-import { ChevronRight, Plus, type LucideIcon, Phone, Wallet } from "lucide-react";
+import { ChevronRight, Plus, type LucideIcon, Phone, Truck, Wallet } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -8,6 +8,7 @@ import { Loading } from "@/components/loading";
 import { PendingCalls } from "@/components/pending-calls";
 import { todayVN } from "@/lib/constants";
 import { dealOther, dealOwed, dealTab, type Deal, type DealTab } from "@/lib/deal";
+import { needsDriver } from "@/lib/deliveries";
 import { loadDeals } from "@/lib/deal-load";
 import { LISTING_COLUMNS, REQUEST_COLUMNS, type BuyRequest, type Listing } from "@/lib/market";
 import { formatVND } from "@/lib/money";
@@ -59,9 +60,10 @@ async function MyDeals({ searchParams }: { searchParams: Promise<{ tab?: string 
   ];
   const empty: Record<DealTab, string> = {
     chua: buyer ? "Bạn không còn thiếu tiền ai." : "Không ai còn thiếu tiền bạn.",
-    dang: asks.length ? "Các đơn đang làm nằm ở phần trên." : buyer ? "Chưa có đơn nào đang mua. Vào chợ, bấm Gọi chủ ruộng, chốt giá xong thì ghi lại." : "Chưa có đơn nào đang bán. Đăng bán để thương lái gọi, chốt giá xong thì ghi lại.",
+    dang: asks.length ? "Các đơn đang làm nằm ở phần trên." : buyer ? "Chưa có đơn nào đang mua. Bà con chào hàng, bạn kiểm rồi chốt giá thì đơn nằm ở đây." : "Chưa có đơn nào đang bán. Đăng bán để chợ, bách hoá gọi, chốt giá xong thì ghi lại.",
     du: "Chưa có đơn nào trả đủ tiền.",
   };
+  const noDriver = buyer ? deals.filter((d) => d.buyer_id === userId && needsDriver(d)).length : 0;
   const now = by.dang.filter((d) => d.status === "accepted" && d.pickup_date <= today && !askIds.has(d.id));
 
   let mine: React.ReactNode;
@@ -81,10 +83,10 @@ async function MyDeals({ searchParams }: { searchParams: Promise<{ tab?: string 
     const rows = (data ?? []) as unknown as BuyRequest[];
     mine = (
       <section className="flex flex-col gap-3" data-testid="my-requests">
-        <h2 className="text-xl font-bold">Tin cần mua của tôi</h2>
-        {rows.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Bạn chưa đăng tin cần mua.</p>}
+        <h2 className="text-xl font-bold">Bảng giá tôi đang mua</h2>
+        {rows.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Bạn chưa ghi loại nào.</p>}
         {rows.map((r) => <RequestCard key={r.id} r={r} />)}
-        <Link href="/cho/can-mua/moi" className="btn-soft"><Plus aria-hidden className="h-6 w-6" /> Đăng tin cần mua</Link>
+        <Link href="/cho/can-mua/moi" className="btn-soft"><Plus aria-hidden className="h-6 w-6" /> Thêm loại cần mua</Link>
       </section>
     );
   }
@@ -92,6 +94,13 @@ async function MyDeals({ searchParams }: { searchParams: Promise<{ tab?: string 
   return (
     <div className="flex flex-col gap-4 pt-2">
       <h1 className="text-3xl font-extrabold text-brand">{buyer ? "Đơn mua của tôi" : "Đơn bán của tôi"}</h1>
+      {buyer && (
+        <Link href="/giao-hang" className={`flex min-h-16 items-center gap-3 rounded-2xl border px-4 py-3 ${noDriver ? "border-amber-300 bg-amber-50" : "border-stone-200 bg-white"}`} data-testid="incoming-link">
+          <Truck aria-hidden className="h-8 w-8 shrink-0 text-brand" />
+          <span className="min-w-0 flex-1"><b className="block text-lg leading-tight">Hàng về</b>{noDriver ? `${noDriver} đơn chưa có người đi lấy` : "Ai đi lấy, hàng nào sắp tới"}</span>
+          <ChevronRight aria-hidden className="h-6 w-6 shrink-0 text-stone-500" />
+        </Link>
+      )}
       <PendingCalls supabase={supabase} userId={userId} role={role} />
       {asks.length > 0 && (
         <section className="flex flex-col gap-3" data-testid="deal-asks">

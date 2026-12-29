@@ -1,4 +1,4 @@
-import { Check, CircleCheck, Pencil } from "lucide-react";
+import { Check, CircleCheck, MapPin, Pencil } from "lucide-react";
 import { Ico, Txt } from "@/components/ico";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -55,9 +55,11 @@ async function TripDetail({ params, searchParams }: { params: Promise<{ id: stri
   const { data: bidRows } = await supabase.from("haul_bids").select(BID_COLUMNS).eq("trip_id", id).order("created_at");
   const bids = (bidRows ?? []) as HaulBid[];
   const ids = [...new Set([t.owner_id, ...(t.driver_id ? [t.driver_id] : []), ...bids.map((b) => b.driver_id)])];
-  const [{ data: people }, { data: rated }] = await Promise.all([
+  const [{ data: people }, { data: rated }, { data: delivery }] = await Promise.all([
     supabase.from("profiles").select(HAULER_COLUMNS).in("id", ids),
     supabase.from("ratings").select("to_id, stars").eq("trip_id", id).eq("from_id", userId),
+    // Chỉ nơi mua và xe đã hẹn đọc được
+    mine || t.driver_id === userId ? supabase.from("deliveries").select("id").eq("trip_id", id).neq("state", "huy").maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const person = (u: string | null) => ((people ?? []) as Hauler[]).find((p) => p.id === u) ?? null;
   const owner = person(t.owner_id);
@@ -141,6 +143,7 @@ async function TripDetail({ params, searchParams }: { params: Promise<{ id: stri
         )}
         {!mine && owner && <p className="mt-1 text-stone-700">Chủ hàng: {owner.full_name} {formatRating(owner.rating_avg, owner.rating_count)}</p>}
       </div>
+      {delivery && <Link href={`/giao-hang/${delivery.id}`} className="btn-soft" data-testid="trip-stops"><MapPin aria-hidden className="h-6 w-6" /> Xem từng chỗ lấy hàng</Link>}
       {t.note && <p className="whitespace-pre-line text-lg">{t.note}</p>}
 
       {mine && t.status === "open" && (

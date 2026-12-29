@@ -14,6 +14,9 @@ export type TripPrefill = {
   listing: string | null;
   /** Đơn bán của đại lý cần giao. */
   sale: string | null;
+  /** Đơn mua cần đi lấy, gộp một chuyến; replace: chuyến cũ được thay. */
+  pickups: string[];
+  replace: string | null;
   price?: string;
   goods: string;
   quantity: string;
@@ -63,6 +66,9 @@ export function TripForm({ p, today }: { p: TripPrefill; today: string }) {
       <div hidden={!!rows} className="flex flex-col gap-5 [&[hidden]]:hidden">
       <input type="hidden" name="listing" value={p.listing ?? ""} />
       <input type="hidden" name="sale" value={p.sale ?? ""} />
+      <input type="hidden" name="giao" value={p.pickups.join(",")} />
+      <input type="hidden" name="thay" value={p.replace ?? ""} />
+      {p.pickups.length > 0 && <p className="rounded-2xl bg-amber-50 p-3 text-amber-950">Tin này người có xe nào cũng đọc được, nên chỉ ghi xã. Hẹn được xe rồi, người chở mới thấy tên, số của chủ ruộng.</p>}
       {p.sale && <p className="rounded-2xl bg-amber-50 p-3 text-amber-950">Người có xe nào cũng đọc được tin này, nên chỉ ghi ấp, xã. Tên và số của khách, bạn nói khi họ gọi.</p>}
       <label className="flex flex-col gap-1">
         <span className="label">Hàng gì</span>
@@ -78,7 +84,7 @@ export function TripForm({ p, today }: { p: TripPrefill; today: string }) {
       </label>
       <label className="flex flex-col gap-1">
         <span className="label"><Ico e="🏠" /> Giao tới đâu</span>
-        <input name="to_place" className="input" defaultValue={p.to} placeholder="VD: Vựa Năm Tèo, chợ xã" maxLength={120} required />
+        <input name="to_place" className="input" defaultValue={p.to} placeholder="VD: Bách hoá Cô Ba, chợ xã" maxLength={120} required />
       </label>
       <div>
         <label className="label" htmlFor="trip_date">Ngày chở</label>

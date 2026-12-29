@@ -43,7 +43,7 @@ export function OfferRow({
   title?: string | null;
 }) {
   const incoming = o.to_id === viewerId;
-  const otherName = other?.full_name ?? (o.buyer_id === viewerId ? "Chủ ruộng" : "Thương lái");
+  const otherName = other?.full_name ?? (o.buyer_id === viewerId ? "Chủ ruộng" : "Người mua");
   const total = o.price_per_kg * Number(o.quantity_kg);
 
   return (

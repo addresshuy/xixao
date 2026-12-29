@@ -1,10 +1,10 @@
 export type Role = "farmer" | "worker" | "service" | "buyer" | "hauler" | "dealer";
 
 export const ROLES: { value: Role; icon: string; title: string; desc: string }[] = [
-  { value: "farmer", icon: "🌾", title: "Chủ ruộng / chủ vườn", desc: "Tôi cần thuê người làm hoặc đội máy" },
-  { value: "worker", icon: "🧑‍🌾", title: "Người lao động", desc: "Tôi muốn tìm việc làm gần nhà" },
+  { value: "farmer", icon: "🌾", title: "Nông dân", desc: "Tôi có ruộng, có vườn: bán nông sản, thuê người làm" },
+  { value: "worker", icon: "🧑‍🌾", title: "Người làm thuê", desc: "Tôi tìm việc gần nhà, rảnh thì đi làm thêm, vần công" },
   { value: "service", icon: "🚜", title: "Đội dịch vụ", desc: "Tôi có máy gặt, drone, máy cày" },
-  { value: "buyer", icon: "🛻", title: "Thương lái / nhà thu mua", desc: "Tôi cần mua nông sản tận ruộng, tận vườn" },
+  { value: "buyer", icon: "🛻", title: "Chợ, bách hoá", desc: "Siêu thị, bách hoá, chợ đầu mối: mua thẳng của nông dân" },
   { value: "hauler", icon: "🚚", title: "Người có xe", desc: "Tôi chở hàng thuê: xe tải, ba gác, ghe" },
   { value: "dealer", icon: "🏪", title: "Đại lý vật tư", desc: "Tôi bán phân bón, thuốc, nông cụ, đồ bảo hộ" },
 ];
@@ -28,6 +28,9 @@ export const MACHINES = [
   { value: "may_say", icon: "🔥", label: "Máy sấy lúa" },
   { value: "xe_cho", icon: "🛻", label: "Xe chở nông sản" },
 ] as const;
+
+/** Ba vai trò lớn hiện trước; người có máy, có xe, đại lý nằm bên dưới. */
+export const MAIN_ROLES: Role[] = ["worker", "farmer", "buyer"];
 
 /** Chuẩn hoá SĐT Việt Nam về dạng E.164 (+84...). Trả về null nếu không hợp lệ. */
 export function normalizeVnPhone(input: string): string | null {

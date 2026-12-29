@@ -28,7 +28,7 @@ export function CropPicker({ defaultCrop, defaultOther, refs }: { defaultCrop: s
       )}
       {refs?.[crop] && (
         <p className="mt-2 rounded-xl bg-mint px-3 py-2 text-brand-dark" data-testid="price-ref">
-          <Ico e="💹" /> Giá thương lái mua quanh đây: <b>{refs[crop]}</b>{" "}
+          <Ico e="💹" /> Giá mua quanh đây: <b>{refs[crop]}</b>{" "}
           <a href={`/gia/${crop}`} className="underline">Xem bảng giá</a>
         </p>
       )}

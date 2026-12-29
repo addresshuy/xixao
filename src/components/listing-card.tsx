@@ -3,6 +3,8 @@ import { CropThumb } from "@/components/crop-thumb";
 import Link from "next/link";
 import { postedByLine } from "@/lib/help";
 import { formatDateVN } from "@/lib/constants";
+import { seedLine } from "@/lib/seed";
+import { buyKind, needQty } from "@/lib/retail";
 import {
   cropIcon,
   formatPricePerKg,
@@ -73,6 +75,7 @@ export function ListingCard({
         <span><Ico e="📅" /> Có hàng {formatDateVN(l.ready_from).toLowerCase()}</span>
         {distance && <span><Ico e="📍" /> {distance}</span>}
       </p>
+      {link && seedLine(l) && <p className="text-stone-800" data-testid="seed-line"><Ico e="🌱" /> {seedLine(l)}</p>}
       {l.quality.length > 0 && (
         <p className="flex flex-wrap gap-1.5">
           {l.quality.map((q) => (
@@ -102,6 +105,7 @@ export function RequestCard({
   r,
   distance,
   buyerName,
+  buyerKind,
   buyerRating,
   missing = [],
   children,
@@ -111,6 +115,7 @@ export function RequestCard({
   r: BuyRequest;
   distance?: string | null;
   buyerName?: string | null;
+  buyerKind?: string | null;
   buyerRating?: string | null;
   /** Yêu cầu chất lượng mà người xem chưa có (theo tin bán gần nhất của họ). */
   missing?: string[];
@@ -120,15 +125,16 @@ export function RequestCard({
   head?: React.ReactNode;
 }) {
   const title = `Cần mua ${r.crop_label}` + (r.variety ? `, ${r.variety}` : "");
-  const sub = head ? "" : [buyerName, buyerRating, r.commune].filter(Boolean).join(", ");
+  const sub = head ? "" : [buyerName, buyKind(buyerKind)?.label, buyerRating, r.commune && buyerName?.includes(r.commune) ? null : r.commune].filter(Boolean).join(", ");
   const body = (
     <>
       <Head icon="🛻" title={title} sub={sub} badge={r.status !== "open" ? REQUEST_STATUS_LABEL[r.status] : null} main={!link} />
-      <p className="text-3xl leading-tight font-extrabold text-brand-dark">{formatPriceRange(r.price_min, r.price_max)}</p>
+      <p className="text-3xl leading-tight font-extrabold text-brand-dark">{formatPriceRange(r.price_min, r.price_max).replace(" đến ", " tới ")}</p>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-stone-800">
-        <span><Ico e="⚖" /> {formatQty(r.quantity_kg)}</span>
+        <span><Ico e="⚖" /> {needQty(r)}</span>
         <span><Ico e="🔁" /> {frequencyLabel(r.frequency)}</span>
         <span><Ico e="📅" /> Từ {formatDateVN(r.need_from).toLowerCase()}</span>
+        {r.truck && <span><Ico e="🚚" /> {r.truck === "buyer" ? "Tới ruộng lấy" : "Chủ ruộng chở tới"}</span>}
         {distance && <span><Ico e="📍" /> {distance}</span>}
       </p>
       {r.quality_req.length > 0 && (

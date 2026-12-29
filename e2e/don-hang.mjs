@@ -49,7 +49,7 @@ const pt = await session("0900000002");
 const id = (phone) => sql(`select id from profiles where phone='${phone}'`);
 const F = id("84900000001"), T = id("84900000002"), X = id("84987654321");
 const ALL = `'${F}','${T}'`;
-const cols = "role, full_name, commune, district, lat, lng, vehicles, buy_crops, buy_radius_km, buy_truck, buy_truck_kg, haul_on";
+const cols = "role, full_name, commune, district, lat, lng, vehicles, buy_crops, buy_radius_km, buy_truck, buy_truck_kg, buy_kind, haul_on";
 const saved = sql(`select json_agg(row_to_json(p)) from (select id, ${cols} from profiles where id in (${ALL})) p`);
 const clean = () =>
   sql(`delete from produce_offers where buyer_id='${T}' and (farmer_id='${F}' or farmer_id is null);
@@ -59,16 +59,15 @@ const clean = () =>
        delete from notifications where user_id in (${ALL}) and kind in ('call','deal','ask_call','offer_new','offer_accepted','offer_done');`);
 clean();
 sql(`update profiles set role='farmer', full_name='Chú Bảy Lợi', commune='Phú Hòa', district='Thoại Sơn', lat=10.30, lng=105.30, haul_on=false where id='${F}';
-     update profiles set role='buyer', full_name='Vựa Ba Tâm', commune='Phú Hòa', district='Thoại Sơn', lat=10.32, lng=105.31, vehicles='{}', buy_crops='{lua}', buy_radius_km=30, buy_truck=null, buy_truck_kg=null, haul_on=false where id='${T}';`);
+     update profiles set role='buyer', full_name='Vựa Ba Tâm', commune='Phú Hòa', district='Thoại Sơn', lat=10.32, lng=105.31, vehicles='{}', buy_crops='{lua}', buy_radius_km=30, buy_truck=null, buy_truck_kg=null, buy_kind='thuong_lai', haul_on=false where id='${T}';`);
 const L = sql(`insert into produce_listings (owner_id, crop, crop_label, variety, quantity_kg, price_per_kg, ready_from, commune, district, lat, lng, note)
                values ('${F}', 'lua', 'Lúa', 'OM18', 2000, 8600, (now() at time zone 'Asia/Ho_Chi_Minh')::date, 'Phú Hòa', 'Thoại Sơn', 10.301, 105.301, 'Lúa khô, xe vô tới ruộng') returning id`);
 const offer = (c, w = `listing_id='${L}'`) => sql(`select ${c} from produce_offers where ${w}`);
 
 try {
   // 1. Thương lái khai có xe
-  await pt.goto(BASE + "/trang-chu");
+  await pt.goto(BASE + "/thu-mua");
   ok("Chưa khai xe thì hỏi", await seen(vis(pt, "[data-testid=ask-truck]")));
-  ok("Tin xóm: giá mua đứng trước hàng đang bán", await pt.evaluate(() => { const a = document.querySelector("[data-testid=buyer-prices]"), c = document.querySelector("[data-testid=buyer-goods]"); return !!a && !!c && !!(a.compareDocumentPosition(c) & 4); }));
   await shot(pt, "01-tin-xom-thuong-lai");
   await vis(pt, "[data-testid=ask-truck]").click();
   await pt.waitForURL(/xe-thu-mua/);
@@ -96,7 +95,7 @@ try {
   // 3. Ghi giá
   ok("Điền sẵn giá, số lượng", (await vis(pt, "input[name=price]").inputValue()) === "8,6" && (await vis(pt, "input[name=quantity]").inputValue()) === "2");
   await vis(pt, "input[name=price]").fill("8,5");
-  await btn(pt, /Tôi có xe/).click();
+  await btn(pt, /Tôi lo xe/).click();
   await btn(pt, "Có cọc").click();
   await vis(pt, "input[name=deposit]").fill("2");
   ok("Tính sẵn tiền", (await vis(pt, "[data-testid=deal-sum]").innerText()).includes("17 triệu"));
@@ -108,7 +107,7 @@ try {
   ok("Đơn lưu đúng", offer("price_per_kg||'|'||quantity_kg||'|'||truck||'|'||status") === "8500|2000.0|buyer|accepted", offer("price_per_kg||'|'||quantity_kg||'|'||truck||'|'||status"));
   ok("Chờ chủ ruộng xác nhận", offer("confirm_by") === F);
   await pt.goto(BASE + "/trang-chu");
-  await vis(pt, "[data-testid=buyer-goods]").waitFor();
+  await vis(pt, "[data-testid=to-stall]").waitFor();
   ok("Ghi rồi thì thôi hỏi", (await vis(pt, "[data-testid=pending-calls]").count()) === 0);
   await pf.goto(BASE + "/trang-chu");
   ok("Tin xóm chủ ruộng nhắc đơn chờ", await seen(vis(pf, "[data-testid=deal-todo]", { hasText: "đang chờ bạn xác nhận" })));

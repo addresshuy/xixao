@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, CircleAlert, ClipboardList, Pencil, Scale, Truck, Wallet } from "lucide-react";
+import { ArrowLeft, Check, CircleAlert, ClipboardList, Pencil, Scale, Wallet } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -11,16 +11,18 @@ import { Loading } from "@/components/loading";
 import { ShareButton } from "@/components/share-button";
 import { TileSheet } from "@/components/tile-sheet";
 import { dayMonth, formatDateFull, todayVN } from "@/lib/constants";
-import { bagKg, buyerHasTruck, dealItem, dealKg, dealOther, dealOwed, dealPaid, dealTitle, dealTotal, kgExact, PAY_METHOD, receiptText, weighUnit, type DealPayment } from "@/lib/deal";
+import { bagKg, dealItem, dealKg, dealOther, dealOwed, dealPaid, dealTitle, dealTotal, kgExact, PAY_METHOD, receiptText, weighUnit, type DealPayment } from "@/lib/deal";
 import { loadDeal } from "@/lib/deal-load";
 import { kindsForItem } from "@/lib/ledger";
 import { lunarShort } from "@/lib/lunar";
-import { cropIcon, formatQty } from "@/lib/market";
+import { cropIcon, formatQty, qualityLabel } from "@/lib/market";
 import { formatMoneyShort, formatVND } from "@/lib/money";
 import { getCurrentProfile } from "@/lib/supabase/server";
+import { loadDelivery } from "@/app/giao-hang/load";
 import { loadWeighs } from "@/lib/weigh-load";
-import { rateOffer } from "../../actions";
+import { RateForm, type MyRating } from "@/components/rate-form";
 import { CostForm, OtherAmount, WrongBag } from "./deal-client";
+import { WhoHauls } from "./who-hauls";
 import { DueForm } from "./due-form";
 import { ActButton, Row, Steps } from "./parts";
 
@@ -71,21 +73,22 @@ async function DealDetail({ params, searchParams }: { params: Promise<{ id: stri
   const title = dealTitle(d);
   const solo = !d.farmer_id;
   const today = todayVN();
-  if (d.status === "pending") redirect(d.listing_id ? `/cho/${d.listing_id}` : `/cho/can-mua/${d.request_id}`);
+  if (d.status === "pending") redirect(d.listing_id ? `/cho/${d.listing_id}` : `/cho/chao/${d.id}`);
 
-  const [weighs, calls, costs, rated, signed] = await Promise.all([
+  const [weighs, calls, costs, rated, signed, delivery] = await Promise.all([
     d.weigh_state ? loadWeighs(supabase, d.id) : Promise.resolve({ list: [], log: [] }),
     d.listing_id && o.id
       ? supabase.from("contacts").select("from_id, channel, created_at").eq("listing_id", d.listing_id).or(`and(from_id.eq.${userId},to_id.eq.${o.id}),and(from_id.eq.${o.id},to_id.eq.${userId})`).order("created_at").limit(1).then((r) => r.data ?? [])
       : Promise.resolve([]),
     o.buying ? supabase.from("money_entries").select("kind, amount, dir").eq("owner_id", userId).eq("ref", d.id).then((r) => (r.data ?? []) as { kind: string; amount: number; dir: string }[]) : Promise.resolve([]),
-    o.id ? supabase.from("ratings").select("stars").eq("offer_id", d.id).eq("from_id", userId).maybeSingle().then((r) => r.data?.stars as number | undefined) : Promise.resolve(undefined),
+    o.id ? supabase.from("ratings").select("stars, comment, tags").eq("offer_id", d.id).eq("from_id", userId).maybeSingle().then((r) => (r.data as MyRating | null) ?? null) : Promise.resolve(null),
     (async () => {
       const paths = d.payments.flatMap((p) => p.photos);
       if (!paths.length) return new Map<string, string>();
       const { data } = await supabase.storage.from("receipts").createSignedUrls(paths, 3600);
       return new Map((data ?? []).filter((x) => x.signedUrl && x.path).map((x) => [x.path!, x.signedUrl]));
     })(),
+    d.delivery_id ? loadDelivery(supabase, d.delivery_id) : Promise.resolve(null),
   ]);
   const urls = (p: DealPayment) => p.photos.map((x) => signed.get(x)).filter((x): x is string => !!x);
   const live = weighs.list.filter((w) => !w.removed);
@@ -105,6 +108,8 @@ async function DealDetail({ params, searchParams }: { params: Promise<{ id: stri
   const word = it.label.toLowerCase();
   const sum = (k: string) => costs.filter((c) => c.kind === k && c.dir === "chi").reduce((s, c) => s + Number(c.amount), 0);
   const askMe = d.confirm_by === userId && d.status === "accepted" && !d.weigh_state;
+  // Bên mua kiểm hàng rồi trả giá khác lúc chào: đây là lời trả giá, chưa phải chuyện đã chốt
+  const counter = askMe && d.check_state === "dat" && !o.buying;
   const weighMe = d.weigh_confirm_by === userId;
 
   const payStep = (p: DealPayment) => {
@@ -135,19 +140,22 @@ async function DealDetail({ params, searchParams }: { params: Promise<{ id: stri
       {askMe && (
         <section className="flex flex-col gap-2.5 rounded-3xl border border-amber-300 bg-amber-50 p-4" data-testid="confirm-deal">
           <div>
-            <p className="font-semibold text-stone-700">{o.name} ghi là đã chốt với bạn</p>
-            <h1 className="text-2xl leading-tight font-extrabold text-brand-dark">Đúng như đã nói không?</h1>
+            <p className="font-semibold text-stone-700">{counter ? `${o.name} coi hàng rồi, trả giá này` : `${o.name} ghi là đã chốt với bạn`}</p>
+            <h1 className="text-2xl leading-tight font-extrabold text-brand-dark">{counter ? "Bạn có bán không?" : "Đúng như đã nói không?"}</h1>
           </div>
           <Row k={title} v={formatQty(d.quantity_kg)} />
           <Row k="Giá một ký" v={formatVND(d.price_per_kg)} big tone="text-brand-dark" />
+          {counter && d.ask_price != null && <Row k="Lúc bạn chào" v={`${formatVND(d.ask_price)}, ${formatQty(d.ask_kg ?? d.quantity_kg)}`} />}
+          {counter && d.check_miss.length > 0 && <p>Chưa đạt: <b>{d.check_miss.map(qualityLabel).join(", ")}</b></p>}
+          {counter && d.check_note && <p>Bên mua ghi: {d.check_note}</p>}
           <Row k="Ngày tới cân" v={`${dayMonth(d.pickup_date)}, ${lunarShort(d.pickup_date)}`} />
           {d.truck && <Row k="Xe chở" v={d.truck === "buyer" ? (o.buying ? "Bạn có xe tới lấy" : `${o.name} có xe tới lấy`) : o.buying ? "Chủ ruộng chở tới" : "Bạn lo xe chở"} />}
           {deposit && <Row k="Đã đưa cọc" v={formatMoneyShort(Number(deposit.amount))} />}
           <Row k="Khoảng" v={formatMoneyShort(total)} big tone="text-brand-dark" />
-          <ActButton id={d.id} act="dung" cls="btn-primary"><Check aria-hidden className="h-6 w-6" /> Đúng rồi</ActButton>
-          <Link href={`/cho/chot?don=${d.id}`} className="btn-soft"><Pencil aria-hidden className="h-6 w-6" /> Chưa đúng, sửa lại</Link>
+          <ActButton id={d.id} act="dung" cls="btn-primary"><Check aria-hidden className="h-6 w-6" /> {counter ? "Đồng ý bán" : "Đúng rồi"}</ActButton>
+          <Link href={`/cho/chot?don=${d.id}`} className="btn-soft"><Pencil aria-hidden className="h-6 w-6" /> {counter ? "Đưa giá khác" : "Chưa đúng, sửa lại"}</Link>
           {o.id && <ContactButtons toId={o.id} phone={o.phone} again />}
-          <ActButton id={d.id} act="khong" cls="py-2 text-stone-700 underline">Không có chuyện này</ActButton>
+          <ActButton id={d.id} act="khong" cls="py-2 text-stone-700 underline">{counter ? "Không bán giá này" : "Không có chuyện này"}</ActButton>
         </section>
       )}
 
@@ -228,8 +236,16 @@ async function DealDetail({ params, searchParams }: { params: Promise<{ id: stri
         )}
         {d.terms && <p className="rounded-2xl bg-stone-50 p-3 whitespace-pre-line">{d.terms}</p>}
       </section>
+      {d.check_state === "dat" && !counter && (
+        <section className="card flex flex-col gap-1" data-testid="deal-check">
+          <h2 className="text-lg font-bold"><Ico e="✅" /> Đã kiểm hàng</h2>
+          <p>{d.check_miss.length ? `Chưa đạt: ${d.check_miss.map(qualityLabel).join(", ")}` : "Đạt các yêu cầu bên mua ghi."}</p>
+          {d.check_note && <p>Bên mua ghi: {d.check_note}</p>}
+          {d.ask_price != null && d.ask_price !== d.price_per_kg && <p className="text-stone-700">Lúc chào {formatVND(d.ask_price)}, chốt {formatVND(d.price_per_kg)} một ký.</p>}
+        </section>
+      )}
 
-      {d.confirm_by && !askMe && !off && <p className="rounded-2xl bg-amber-50 p-3 text-amber-950" data-testid="wait-other">Chờ {o.name} bấm “Đúng rồi”. Bạn vẫn cân được.</p>}
+      {d.confirm_by && !askMe && !off && <p className="rounded-2xl bg-amber-50 p-3 text-amber-950" data-testid="wait-other">Chờ {o.name} {d.check_state === "dat" && o.buying ? "đồng ý giá này." : "bấm “Đúng rồi”. Bạn vẫn cân được."}</p>}
       {d.weigh_state === "cho" && !weighMe && <p className="rounded-2xl bg-amber-50 p-3 text-amber-950">Đã gửi bảng cân {kgExact(kg)}. Chờ {o.name} xác nhận.</p>}
       {d.weigh_state === "xin_sua" && !weighMe && <p className="rounded-2xl bg-amber-50 p-3 text-amber-950">Đã xin sửa số cân. Chờ {o.name} đồng ý.</p>}
       {d.weigh_state === "dang" && d.weigh_note && <p className="flex gap-2 rounded-2xl bg-red-50 p-3 font-semibold text-red-800"><CircleAlert aria-hidden className="h-6 w-6 shrink-0" /> {d.weigh_note}</p>}
@@ -240,12 +256,8 @@ async function DealDetail({ params, searchParams }: { params: Promise<{ id: stri
           {d.weigh_state === "cho" && !weighMe && <ActButton id={d.id} act="mo-can" cls="btn-soft"><Pencil aria-hidden className="h-6 w-6" /> Sửa lại bảng cân</ActButton>}
         </>
       )}
-      {!done && !off && d.farmer_id && (d.truck ?? (buyerHasTruck(d.buyer) ? "buyer" : "farmer")) === "buyer" && !o.buying && (
-        <p className="rounded-2xl bg-mint p-3 text-brand-dark" data-testid="no-truck-needed">{o.name} có xe tới ruộng lấy. Bạn khỏi tìm xe.</p>
-      )}
-      {!done && !off && !o.buying && (d.truck ?? (buyerHasTruck(d.buyer) ? "buyer" : "farmer")) === "farmer" && (
-        <Link href={`/xe-cho/dang${d.listing_id ? `?tin=${d.listing_id}` : ""}`} className="btn-soft" data-testid="find-truck"><Truck aria-hidden className="h-6 w-6" /> Bạn lo xe: tìm xe chở hàng</Link>
-      )}
+      {!done && !off && !askMe && <WhoHauls d={d} buying={o.buying} name={o.name} delivery={delivery} />}
+      {!off && !done && !askMe && delivery && !o.buying && <p className="-mb-2 font-semibold">Gọi {o.name}</p>}
       {!off && !askMe && o.phone && (o.id ? <ContactButtons toId={o.id} phone={o.phone} /> : <a href={`tel:${o.phone}`} className="btn-soft"><Ico e="📞" /> Gọi {o.name}</a>)}
       {!off && (done ? owed > 0 || !d.track_pay : !askMe) && (
         <Link href={`/cho/don/${d.id}/tra`} className={done && owed > 0 ? "btn-primary" : "btn-soft"} data-testid="pay-link"><Wallet aria-hidden className="h-6 w-6" /> {o.buying ? "Ghi tiền đã trả" : "Ghi đã nhận tiền"}</Link>
@@ -295,18 +307,7 @@ async function DealDetail({ params, searchParams }: { params: Promise<{ id: stri
       )}
       {done && !o.buying && <p className="rounded-2xl bg-mint p-3 text-brand-dark">Đã ghi vào sổ thu chi của bạn: thu {formatVND(total)}. <Link href="/thu-chi" className="font-semibold underline">Xem sổ</Link></p>}
 
-      {done && o.id && (
-        <form action={rateOffer} className="flex flex-col gap-2 rounded-2xl bg-amber-50 p-3" data-testid="deal-rate">
-          <input type="hidden" name="offer_id" value={d.id} />
-          <input type="hidden" name="to_id" value={o.id} />
-          <p className="font-semibold">{rated ? `Bạn đã chấm ${o.name} ${rated} sao. Chấm lại:` : `Chấm sao ${o.name}:`}</p>
-          <div className="flex gap-1" role="group" aria-label="Số sao">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} name="stars" value={n} aria-label={`${n} sao`} className={`h-12 flex-1 rounded-xl text-2xl ${rated && n <= rated ? "bg-amber-300" : "bg-white"}`}><Ico e="⭐" /></button>
-            ))}
-          </div>
-        </form>
-      )}
+      {done && o.id && <RateForm key={rated?.stars ?? 0} offerId={d.id} toId={o.id} name={o.name} about={o.buying ? "ban" : "mua"} mine={rated} />}
 
       {!done && !off && !askMe && (
         <div className="flex flex-col gap-1 text-center">

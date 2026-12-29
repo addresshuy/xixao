@@ -103,7 +103,7 @@ await p.locator("#otp:visible").fill("123456");
 await p.getByRole("button", { name: "Xác nhận" }).click();
 await p.waitForURL(/chon-vai-tro/);
 ok("Lưu thời điểm đồng ý", sql("select terms_version is not null and terms_accepted_at is not null from profiles where phone='84900000001'") === "t");
-await p.getByText("Người lao động").click();
+await p.getByRole("button", { name: /^Người làm thuê/ }).click();
 await p.waitForURL("**/ho-so");
 await p.locator("#full_name:visible").fill("Người Thử Xoá");
 await p.locator("#commune:visible").fill("Tân Phú");

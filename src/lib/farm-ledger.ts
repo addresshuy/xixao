@@ -61,7 +61,7 @@ export async function loadFarmLedger(supabase: SupabaseClient, userId: string, m
       id: `s${s.id}`,
       crop: it ? marketKey(it.crop, it.crop_label) : GENERAL,
       dir: "thu",
-      label: `Bán ${s.weighed_kg != null ? kgExact(dealKg(s)) : formatQty(s.quantity_kg)} cho ${s.buyer?.full_name ?? "thương lái"}${owed ? `, còn thiếu ${formatMoneyShort(owed)}` : ""}`,
+      label: `Bán ${s.weighed_kg != null ? kgExact(dealKg(s)) : formatQty(s.quantity_kg)} cho ${s.buyer?.full_name ?? "người mua"}${owed ? `, còn thiếu ${formatMoneyShort(owed)}` : ""}`,
       amount: total,
       date: s.pickup_date,
     });

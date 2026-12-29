@@ -94,10 +94,10 @@ ok("Tab Cần mua có tin", await seen(F.getByText("Cần mua Xoài")));
 // Bật cho thương lái thấy ngày thu
 await F.goto(BASE + `/ruong-cua-toi/${PLOT}`);
 const share = F.locator("[data-testid=share-harvest]");
-ok("Thửa có nút cho thương lái thấy ngày thu", await seen(share.getByText("Cho thương lái thấy ngày thu?")));
+ok("Thửa có nút cho thương lái thấy ngày thu", await seen(share.getByText("Cho chợ, bách hoá thấy ngày thu?")));
 await share.screenshot({ path: SHOT + "83a-nut-sap-thu.png" });
-await share.getByRole("button", { name: "Bật cho thương lái xem" }).click();
-ok("Đã bật", await seen(share.getByText("Thương lái đang thấy ngày thu")));
+await share.getByRole("button", { name: "Bật cho chợ, bách hoá xem" }).click();
+ok("Đã bật", await seen(share.getByText("Chợ, bách hoá đang thấy ngày thu")));
 await share.screenshot({ path: SHOT + "83-nut-sap-thu.png" });
 ok("DB share_harvest", sql(`select share_harvest from plots where id='${PLOT}'`) === "t");
 ok("Người không phải thương lái không xem được vườn sắp thu", asUser(other, "select public.upcoming_harvests('xoai')").endsWith("[]"));

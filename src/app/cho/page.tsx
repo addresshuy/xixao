@@ -7,7 +7,7 @@ import { CropThumb } from "@/components/crop-thumb";
 import { Loading } from "@/components/loading";
 import { nextStepFor } from "@/lib/constants";
 import { norm } from "@/lib/pests";
-import { MARKET_KM, marketCropHref, marketCropInfo, marketKey, readKm } from "@/lib/market-crops";
+import { buyerKm, MARKET_KM, marketCropHref, marketCropInfo, marketKey, readKm } from "@/lib/market-crops";
 import { trend, vnd } from "@/lib/prices";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { MarketTop } from "./market-top";
@@ -40,7 +40,8 @@ async function MarketContent({ searchParams }: { searchParams: Promise<Search> }
   const p = profile!;
   const buyer = p.role === "buyer";
   const follows = new Set((p.buy_crops ?? []) as string[]);
-  const km = readKm(sp.km, buyer ? Math.min(50, Math.max(10, p.buy_radius_km ?? 30)) : 30);
+  const km = readKm(sp.km, buyer ? buyerKm(p.buy_radius_km) : 30);
+  const kms = [...new Set([...MARKET_KM, ...(buyer ? [buyerKm(p.buy_radius_km)] : [])])].sort((a, b) => a - b);
   const onlyFollowed = buyer && sp.theo === "1" && follows.size > 0;
   const q = (sp.q ?? "").trim().slice(0, 40);
 
@@ -109,7 +110,7 @@ async function MarketContent({ searchParams }: { searchParams: Promise<Search> }
             <span className="whitespace-nowrap"><Ico e="⭐" /> Hàng tôi theo dõi</span>
           </Link>
         )}
-        {[...MARKET_KM, null].map((k) => (
+        {[...kms, null].map((k) => (
           <Link key={String(k)} href={href({ km: kmParam(k) })} scroll={false} aria-current={km === k ? "true" : undefined} className={chip(km === k)}>
             <span className="whitespace-nowrap">{k == null ? <><Ico e="🗺" /> Mọi nơi</> : <><Ico e="📍" /> {k} cây số</>}</span>
           </Link>

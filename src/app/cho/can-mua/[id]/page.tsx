@@ -10,129 +10,104 @@ import { ReportButton } from "@/components/report-button";
 import { formatDateVN, todayVN } from "@/lib/constants";
 import { buyerHasTruck } from "@/lib/deal";
 import { formatDistance, rankByProximity } from "@/lib/geo";
-import { formatQty, missingQuality, OFFER_COLUMNS, PAY_TERMS, qualityLabel, REQUEST_COLUMNS, VEHICLES, type BuyRequest, type Offer } from "@/lib/market";
+import { formatQty, OFFER_COLUMNS, REQUEST_COLUMNS, type BuyRequest, type Offer } from "@/lib/market";
+import { marketKey } from "@/lib/market-crops";
+import { buyKind, placeName } from "@/lib/retail";
 import { formatRating } from "@/lib/specialties";
 import { getCurrentProfile } from "@/lib/supabase/server";
-import { OfferForm } from "../../offer-form";
-import { OfferRow, type OfferPerson } from "../../offer-row";
+import { priceAge } from "@/lib/supplies";
+import { OfferCard, type OfferSeller } from "../../chao/offer-card";
 import { StatusButton } from "../../status-button";
+import { SendOfferForm, type OfferPlot } from "./send-offer-form";
 
-const PERSON = "id, full_name, phone, rating_avg, rating_count";
-type Buyer = OfferPerson & { vehicles: string[]; pay_terms: string[]; license_no: string | null; commune: string | null; haul_on: boolean; buy_truck: boolean | null };
+type Buyer = { id: string; full_name: string | null; phone: string | null; district: string | null; rating_avg: number | null; rating_count: number | null; vehicles: string[]; haul_on: boolean; buy_truck: boolean | null; buy_kind: string | null; receive_place: string | null; receive_hours: string | null };
 type Row = BuyRequest & { buyer: Buyer | null };
-type OfferWithPeople = Offer & { buyer: OfferPerson | null; farmer: OfferPerson | null };
 
-/** Chi tiết tin cần mua: yêu cầu chất lượng, thương lái là ai; chủ ruộng báo có hàng; thương lái xem các đề nghị. */
-async function RequestDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ moi?: string }> }) {
+/** Một loại đang được mua: giá, cần bao nhiêu, yêu cầu gì; chủ ruộng chào hàng ngay ở đây, bên mua xem ai đã chào. */
+async function RequestDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ moi?: string; sua?: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { supabase, userId, profile } = await getCurrentProfile();
   if (!userId) redirect("/dang-nhap");
-  const { moi } = await searchParams;
-
-  const { data } = await supabase
-    .from("buy_requests")
-    .select(`${REQUEST_COLUMNS}, buyer:profiles!buy_requests_buyer_id_fkey(${PERSON}, vehicles, pay_terms, license_no, commune, haul_on, buy_truck)`)
-    .eq("id", id)
-    .maybeSingle();
+  const { moi, sua } = await searchParams;
+  const farmer = profile?.role === "farmer";
+  const [{ data }, { data: offerData }, { data: plotData }] = await Promise.all([
+    supabase.from("buy_requests").select(`${REQUEST_COLUMNS}, buyer:profiles!buy_requests_buyer_id_fkey(id, full_name, phone, district, rating_avg, rating_count, vehicles, haul_on, buy_truck, buy_kind, receive_place, receive_hours)`).eq("id", id).maybeSingle(),
+    supabase.from("produce_offers").select(`${OFFER_COLUMNS}, farmer:profiles!produce_offers_farmer_id_fkey(id, full_name, commune, rating_avg, rating_count, expert)`).eq("request_id", id).order("created_at", { ascending: false }),
+    farmer ? supabase.from("plots").select("id, name, crop, crop_name, harvest_date, expected_kg, seed_from, seed_times").eq("owner_id", userId).eq("status", "growing").order("harvest_date").limit(30) : Promise.resolve({ data: [] }),
+  ]);
   const r = data as unknown as Row | null;
   if (!r) notFound();
   const mine = r.buyer_id === userId;
-
-  const { data: offerData } = await supabase
-    .from("produce_offers")
-    .select(`${OFFER_COLUMNS}, buyer:profiles!produce_offers_buyer_id_fkey(${PERSON}), farmer:profiles!produce_offers_farmer_id_fkey(${PERSON})`)
-    .eq("request_id", r.id)
-    .order("created_at", { ascending: false });
-  const offers = (offerData ?? []) as unknown as OfferWithPeople[];
-
-  // Chủ ruộng: so yêu cầu chất lượng với tin bán gần nhất của mình
-  let missing: string[] = [];
-  if (!mine && profile?.role === "farmer" && r.quality_req.length) {
-    const { data: last } = await supabase.from("produce_listings").select("quality").eq("owner_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle();
-    if (last) missing = missingQuality(r.quality_req, last.quality as string[]);
-  }
+  const offers = (offerData ?? []) as unknown as (Offer & { farmer: OfferSeller | null })[];
+  const pending = offers.find((o) => o.from_id === userId && o.status === "pending");
+  if (pending && sua !== "1") redirect(`/cho/chao/${pending.id}`);
 
   const [ranked] = rankByProximity(profile!, [r]);
   const distance = mine || !ranked ? null : formatDistance(ranked.km, ranked.sameCommune);
   const today = todayVN();
-  const myPending = offers.find((o) => o.from_id === userId && o.status === "pending");
-  const waiting = offers.filter((o) => o.status === "pending").length;
   const b = r.buyer;
+  const name = b ? placeName(b) : "Người mua";
+  const place = r.receive_place ?? b?.receive_place;
+  const hours = r.receive_hours ?? b?.receive_hours;
+  const key = marketKey(r.crop, r.crop_label);
+  const plots = ((plotData ?? []) as (OfferPlot & { crop: string; crop_name: string | null })[]).filter((x) => marketKey(x.crop, x.crop_name) === key);
+  const live = offers.filter((o) => o.status === "pending");
+  const back = mine ? "/thu-mua" : b?.buy_kind ? `/cho/thu-mua/${r.buyer_id}` : "/cho/thu-mua";
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href={mine ? "/cho/cua-toi" : "/cho/can-mua"} className="back">
-        <Ico e="←" /> {mine ? "Đơn mua" : "Chợ"}
-      </Link>
-      {moi && mine && <p className="rounded-2xl bg-mint p-4 text-lg font-semibold text-brand-dark"><Ico e="✅" /> Đã đăng. Chủ ruộng đang trồng loại này gần bạn sẽ được báo.</p>}
+      <Link href={back} className="back"><Ico e="←" /> {mine ? "Quầy thu mua" : b?.buy_kind ? name : "Nơi thu mua"}</Link>
+      {moi && mine && <p className="rounded-2xl bg-mint p-4 text-lg font-semibold text-brand-dark"><Ico e="✅" /> Đã lên bảng giá. Chủ ruộng đang trồng loại này gần bạn sẽ được báo.</p>}
 
-      <RequestCard
-        r={r}
-        link={false}
-        distance={distance}
-        buyerName={mine ? null : b?.full_name}
-        buyerRating={mine ? null : formatRating(b?.rating_avg, b?.rating_count)}
-        missing={missing}
-      >
+      <RequestCard r={r} link={false} distance={distance} buyerName={mine ? null : name} buyerRating={mine ? null : formatRating(b?.rating_avg, b?.rating_count)}>
         <div className="flex w-full flex-col gap-2 text-stone-800">
+          <p className="text-stone-600">Giá {priceAge(r.price_at)}</p>
+          {b?.buy_kind && !mine && <p><Ico e={buyKind(b.buy_kind)!.icon} /> {buyKind(b.buy_kind)!.label} (tự khai)</p>}
           {r.need_to && <p><Ico e="⏰" /> Mua tới {formatDateVN(r.need_to)}</p>}
-          <p><Ico e="📍" /> Thu mua quanh {r.commune}, trong {r.radius_km} cây số</p>
+          {place && <p><Ico e="🏠" /> Nhận hàng ở {place}</p>}
+          {hours && <p><Ico e="⏰" /> Giờ nhận: {hours}</p>}
+          <p><Ico e="🚚" /> {(r.truck ? r.truck === "buyer" : buyerHasTruck(b)) ? "Có xe tới ruộng lấy" : "Chưa có xe, chủ ruộng chở tới"}</p>
           {r.note && <p className="rounded-2xl bg-stone-50 p-3 whitespace-pre-line">{r.note}</p>}
-          {missing.length > 0 && (
-            <p className="rounded-2xl bg-amber-50 p-3 text-amber-950">
-              <Ico e="⚠" /> Tin bán gần nhất của bạn chưa có: {missing.map(qualityLabel).join(", ")}. Bạn vẫn gửi được, nhưng nói rõ với thương lái nhé.
-            </p>
-          )}
         </div>
-        {!mine && b && r.status === "open" && (
-          <MarketContact toId={r.buyer_id} phone={b.phone} name={b.full_name} request={r.id} lot={`${[r.crop_label, r.variety].filter(Boolean).join(" ")}, ${formatQty(r.quantity_kg)}`} buying={false} />
-        )}
-        {mine && r.status === "open" && <StatusButton id={r.id} kind="request" to="closed" label="Đã đủ hàng" />}
-        {mine && (r.status === "closed" || r.status === "expired") && <StatusButton id={r.id} kind="request" to="open" label="Cần mua tiếp" />}
+        {mine && r.status !== "hidden" && <Link href={`/cho/can-mua/moi?sua=${r.id}`} className="btn-soft w-full">Sửa giá, số lượng, yêu cầu</Link>}
+        {mine && r.status === "open" && <StatusButton id={r.id} kind="request" to="closed" label="Đủ hàng, thôi mua" />}
+        {mine && (r.status === "closed" || r.status === "expired") && <StatusButton id={r.id} kind="request" to="open" label="Mua tiếp" />}
       </RequestCard>
-
-      {!mine && b && (
-        <section className="card flex flex-col gap-1 text-stone-800">
-          <h2 className="text-lg font-bold"><Ico e="🛻" /> Về người mua</h2>
-          <p>
-            <b>{b.full_name}</b>{b.commune ? `, ${b.commune}` : ""}
-          </p>
-          <p>{buyerHasTruck(b) ? "Có xe tới ruộng lấy" : "Chưa có xe, bạn chở tới"}</p>
-          {b.vehicles.length > 0 && <p>Xe: {b.vehicles.map((v) => VEHICLES.find((x) => x.value === v)?.label ?? v).join(", ")}</p>}
-          {b.pay_terms.length > 0 && <p>Trả tiền: {b.pay_terms.map((v) => PAY_TERMS.find((x) => x.value === v)?.label ?? v).join(", ")}</p>}
-          {b.license_no && <p>Giấy phép / MST: {b.license_no}</p>}
-        </section>
-      )}
 
       {mine ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-bold"><Ico e="🧺" /> Chủ ruộng báo có hàng {waiting > 0 && <span className="text-amber-700">({waiting} chờ bạn trả lời)</span>}</h2>
-          {offers.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Chưa có ai báo có hàng. Khi có, app báo bạn ngay.</p>}
-          {offers.map((o) => (
-            <OfferRow key={o.id} o={o} viewerId={userId} other={o.farmer} />
-          ))}
+          <h2 className="text-xl font-bold"><Ico e="🧺" /> Bà con chào hàng {live.length > 0 && <span className="text-amber-700">({live.length} chờ, tổng {formatQty(live.reduce((s, o) => s + Number(o.quantity_kg), 0))})</span>}</h2>
+          {offers.length === 0 && <p className="rounded-2xl bg-stone-50 p-4 text-stone-700">Chưa có ai chào hàng. Khi có, app báo bạn ngay.</p>}
+          {offers.map((o) => <OfferCard key={o.id} o={o} title={r.crop_label} seller={o.farmer} listed={r} />)}
         </section>
       ) : (
         <>
-          {offers.map((o) => (
-            <OfferRow key={o.id} o={o} viewerId={userId} other={o.buyer} />
-          ))}
-          {r.status === "open" && profile?.role === "farmer" && (
-            <details className="card" open={!!myPending} data-testid="offer-box">
-              <summary className="flex min-h-12 cursor-pointer items-center text-lg font-semibold text-brand">Không gọi được? Nhắn giá</summary>
-              <div className="pt-3">
-              <OfferForm
-              mode="sell"
-              targetId={r.id}
-              defaultPrice={myPending?.price_per_kg ?? r.price_max ?? r.price_min}
-              defaultQtyKg={Number(myPending?.quantity_kg ?? r.quantity_kg)}
-              defaultDate={myPending?.pickup_date ?? (r.need_from > today ? r.need_from : today)}
+          {r.status === "open" && farmer && (
+            <SendOfferForm
+              key={pending ? `${pending.id}-${pending.price_per_kg}-${pending.quantity_kg}` : "moi"}
+              requestId={r.id}
+              place={name}
+              crop={r.crop_label}
+              listed={{ min: r.price_min, max: r.price_max }}
+              plots={plots}
               today={today}
-              editing={!!myPending}
-              />
-              </div>
-            </details>
+              from={r.need_from > today ? r.need_from : today}
+              old={pending ? { price: pending.price_per_kg, kg: Number(pending.quantity_kg), date: pending.pickup_date, terms: pending.terms, plot: pending.plot_id, photos: pending.photos } : null}
+            />
+          )}
+          {r.status !== "open" && <p className="rounded-2xl bg-stone-50 p-4 text-lg">Nơi này đã đủ hàng loại này. <Link href={`/cho/thu-mua?loai=${encodeURIComponent(key)}`} className="font-semibold text-brand underline">Xem nơi khác đang mua</Link></p>}
+          {b && r.status === "open" && (
+            <section className="flex flex-col gap-2">
+              <h2 className="text-lg font-bold">Muốn hỏi trước thì gọi</h2>
+              <MarketContact toId={r.buyer_id} phone={b.phone} name={name} request={r.id} lot={`${[r.crop_label, r.variety].filter(Boolean).join(" ")}, ${formatQty(r.quantity_kg)}`} buying={false} />
+            </section>
+          )}
+          {offers.filter((o) => o.status !== "pending").length > 0 && (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-xl font-bold">Lần trước bạn chào</h2>
+              {offers.filter((o) => o.status !== "pending").slice(0, 5).map((o) => <OfferCard key={o.id} o={o} title={r.crop_label} seller={null} listed={r} />)}
+            </section>
           )}
           <ReportButton requestId={r.id} profileId={r.buyer_id} what="tin này" market />
         </>
@@ -145,7 +120,7 @@ export default function RequestPage({ params, searchParams }: PageProps<"/cho/ca
   return (
     <>
       <Suspense fallback={<Loading />}>
-        <RequestDetail params={params} searchParams={searchParams as Promise<{ moi?: string }>} />
+        <RequestDetail params={params} searchParams={searchParams as Promise<{ moi?: string; sua?: string }>} />
       </Suspense>
       <AppNav />
     </>

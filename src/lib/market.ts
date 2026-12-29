@@ -26,6 +26,7 @@ export const QUALITY = [
   { value: "cach_ly", icon: "⏳", label: "Đã ngưng thuốc đủ ngày", cert: false },
   { value: "nhat_ky", icon: "📒", label: "Có ghi nhật ký phân thuốc", cert: false },
   { value: "loai_1", icon: "⭐", label: "Hàng loại 1 (đẹp, đều)", cert: false },
+  { value: "dong_goi", icon: "📦", label: "Đã lựa đều, đóng thùng, đóng bao", cert: false },
   { value: "say_kho", icon: "☀️", label: "Đã phơi / sấy khô", cert: false },
   { value: "vietgap", icon: "✅", label: "VietGAP", cert: true },
   { value: "globalgap", icon: "🌐", label: "GlobalGAP", cert: true },
@@ -59,6 +60,7 @@ export const PAY_TERMS = [
 
 export const FREQUENCIES = [
   { value: "mot_lan", label: "Mua 1 lần" },
+  { value: "hang_ngay", label: "Lấy mỗi ngày" },
   { value: "hang_tuan", label: "Lấy hàng tuần" },
   { value: "hang_thang", label: "Lấy hàng tháng" },
   { value: "ca_vu", label: "Bao tiêu cả vụ" },
@@ -150,12 +152,18 @@ export type Listing = {
   created_at: string;
   for_name?: string | null;
   for_phone?: string | null;
+  /** Giống: lấy ở đâu, trồng lại vụ thứ mấy, bao nhiêu ký, hình (src/lib/seed.ts). */
+  seed_from: string | null;
+  seed_times: number | null;
+  seed_kg: number | null;
+  seed_photos: string[];
 };
 
 export const LISTING_COLUMNS =
-  "id, owner_id, plot_id, crop, crop_label, variety, quantity_kg, min_order_kg, price_per_kg, ready_from, ready_to, quality, note, photos, district, commune, lat, lng, status, created_at, for_name, for_phone";
+  "id, owner_id, plot_id, crop, crop_label, variety, quantity_kg, min_order_kg, price_per_kg, ready_from, ready_to, quality, note, photos, district, commune, lat, lng, status, created_at, for_name, for_phone, seed_from, seed_times, seed_kg, seed_photos";
 
 export type BuyRequest = {
+  price_at: string;
   id: string;
   buyer_id: string;
   crop: string;
@@ -171,6 +179,10 @@ export type BuyRequest = {
   quality_note: string | null;
   note: string | null;
   radius_km: number;
+  /** Ai lo xe: nơi mua tới lấy, hay chủ ruộng chở tới. Trống là hai bên tính sau. */
+  truck: "buyer" | "farmer" | null;
+  receive_place: string | null;
+  receive_hours: string | null;
   district: string | null;
   commune: string;
   lat: number | null;
@@ -180,9 +192,16 @@ export type BuyRequest = {
 };
 
 export const REQUEST_COLUMNS =
-  "id, buyer_id, crop, crop_label, variety, quantity_kg, price_min, price_max, need_from, need_to, frequency, quality_req, quality_note, note, radius_km, district, commune, lat, lng, status, created_at";
+  "id, buyer_id, crop, crop_label, variety, quantity_kg, price_min, price_max, need_from, need_to, frequency, quality_req, quality_note, note, radius_km, truck, receive_place, receive_hours, district, commune, lat, lng, status, created_at, price_at";
 
 export type Offer = {
+  plot_id: string | null;
+  photos: string[];
+  check_state: "hen" | "dat" | "khong" | null;
+  check_on: string | null;
+  check_at_farm: boolean | null;
+  check_miss: string[];
+  check_note: string | null;
   id: string;
   listing_id: string | null;
   request_id: string | null;
@@ -199,7 +218,7 @@ export type Offer = {
 };
 
 export const OFFER_COLUMNS =
-  "id, listing_id, request_id, from_id, to_id, buyer_id, farmer_id, price_per_kg, quantity_kg, pickup_date, terms, status, created_at";
+  "id, listing_id, request_id, from_id, to_id, buyer_id, farmer_id, price_per_kg, quantity_kg, pickup_date, terms, status, created_at, plot_id, photos, check_state, check_on, check_at_farm, check_miss, check_note";
 
 export type MarketPrice = {
   crop: string;
@@ -214,7 +233,7 @@ export type MarketPrice = {
 
 /** Lời nhắn khi hàm đề nghị trả về mã lỗi. */
 export const OFFER_ERRORS: Record<string, string> = {
-  not_buyer: "Chỉ tài khoản thương lái mới hỏi mua được. Đổi vai trò trong Hồ sơ nhé.",
+  not_buyer: "Chỉ tài khoản Chợ, bách hoá mới hỏi mua được. Đổi vai trò trong Hồ sơ nhé.",
   not_farmer: "Chỉ tài khoản chủ ruộng mới báo có hàng được.",
   not_open: "Tin này không còn mở nữa.",
   own: "Đây là tin của bạn.",
@@ -225,4 +244,5 @@ export const OFFER_ERRORS: Record<string, string> = {
   not_accepted: "Đề nghị chưa được chốt.",
   not_allowed: "Không làm được việc này.",
   banned: "Tài khoản đang bị khoá.",
+  no_reason: "Bạn ghi lý do giúp bà con biết đường sửa nhé.",
 };

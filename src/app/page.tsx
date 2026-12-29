@@ -27,7 +27,7 @@ async function HomeContent() {
           <li><Ico e="🌾" /> Chủ ruộng đăng việc trong 1 phút, nhắc lịch bón phân, thu hoạch</li>
           <li><Ico e="🧑‍🌾" /> Người lao động có việc đều quanh xã</li>
           <li><Ico e="🚜" /> Đội máy gặt, drone có thêm khách</li>
-          <li><Ico e="🧺" /> Bán nông sản thẳng cho thương lái, xem giá quanh đây</li>
+          <li><Ico e="🧺" /> Bán nông sản thẳng cho chợ, siêu thị, bách hoá, xem giá quanh đây</li>
         </ul>
       </div>
       <div className="flex flex-col gap-3">

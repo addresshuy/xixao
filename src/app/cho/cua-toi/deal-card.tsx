@@ -13,6 +13,7 @@ export function dealAsk(d: Deal, me: string): string | null {
   const o = dealOther(d, me);
   if (d.status === "pending") return d.to_id === me ? `${o.name} hỏi ${o.buying ? "bán" : "mua"} giá ${formatVND(d.price_per_kg)}` : null;
   if (d.weigh_confirm_by === me) return d.weigh_state === "xin_sua" ? `${o.name} xin sửa lại số cân` : `Cân được ${kgExact(dealKg(d))}, đúng không?`;
+  if (d.confirm_by === me && d.status === "accepted" && d.check_state === "dat" && !o.buying) return `${o.name} coi hàng rồi, trả ${formatVND(d.price_per_kg)} một ký`;
   if (d.confirm_by === me && d.status === "accepted") return `Chốt ${formatVND(d.price_per_kg)} một ký, đúng không?`;
   if (!o.buying) {
     const p = d.payments.find((x) => !x.confirmed_at && !x.rejected_at);
@@ -31,7 +32,7 @@ export function DealCard({ d, me, today }: { d: Deal; me: string; today: string 
   const ask = dealAsk(d, me);
   const owed = dealOwed(d);
   const paid = dealPaid(d);
-  const href = d.status === "pending" ? (d.listing_id ? `/cho/${d.listing_id}` : `/cho/can-mua/${d.request_id}`) : `/cho/don/${d.id}`;
+  const href = d.status === "pending" ? (d.listing_id ? `/cho/${d.listing_id}` : `/cho/chao/${d.id}`) : `/cho/don/${d.id}`;
   const due = d.pickup_date <= today;
   const lateBy = d.pay_due ? late(d.pay_due, today) : 0;
   const call = o.phone ? (

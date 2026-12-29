@@ -148,7 +148,7 @@ ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.loca
   await p.waitForURL(/\/dang$/);
   await p.locator("[data-testid=post-choices] a:visible").first().waitFor();
   const choices = await p.locator("[data-testid=post-choices] a:visible").allInnerTexts();
-  ok("Đăng (nông dân): 9 lựa chọn", choices.length === 9 && choices[0].includes("Tìm người làm") && choices[1].includes("Báo nhanh") && choices[2].includes("Bán nông sản"), choices.join(" | "));
+  ok("Đăng (nông dân): 10 lựa chọn", choices.length === 10 && choices[0].includes("Tìm người làm") && choices[1].includes("Báo nhanh") && choices[2].includes("Chào hàng cho nơi thu mua") && choices[3].includes("Bán nông sản"), choices.join(" | "));
   await p.locator("[data-testid=post-choices] a:visible", { hasText: "Tìm người làm" }).click();
   await p.waitForURL(/dang-viec/);
   ok("Nút Đăng sáng khi ở trang đăng việc", (await navF.locator("a[aria-current=page]").innerText()).includes("Đăng"));
@@ -160,14 +160,14 @@ ok("Của tôi (người làm): Việc của tôi + việc gần", (await p.loca
   ok("Thương lái vào trang chủ bảng tin (không còn bị đẩy sang chợ)", p.url().endsWith("/trang-chu"));
   ok("Thương lái thấy hàng đang bán", (await kinds(p)).some((x) => x.startsWith("ban")));
   const navB = p.locator("nav[aria-label='Menu chính']:visible");
-  ok("Menu thương lái: Tin xóm, Chợ, Đăng, Đơn mua, Tôi", (await navB.locator("a").allInnerTexts()).map((x) => x.trim().replace(/^\d+\+?\s*/, "")).join("|") === "Tin xóm|Chợ|Đăng|Đơn mua|Tôi");
+  ok("Menu Chợ, bách hoá: Tin xóm, Quầy, Đăng, Đơn mua, Tôi", (await navB.locator("a").allInnerTexts()).map((x) => x.trim().replace(/^\d+\+?\s*/, "")).join("|") === "Tin xóm|Quầy|Đăng|Đơn mua|Tôi");
   await p.goto(BASE + "/cua-toi");
   await p.waitForURL(/\/cho\/cua-toi/);
   ok("Đơn mua có lối vào Sổ thu chi", await p.locator("a[href='/thu-chi']:visible").first().waitFor().then(() => true, () => false));
   ok("Của tôi (thương lái) mở Đơn của tôi", true);
   await p.goto(BASE + "/dang");
   const bc = await p.locator("[data-testid=post-choices] a:visible").allInnerTexts();
-  ok("Đăng (thương lái): Đăng cần mua đầu tiên", bc[0]?.includes("Đăng cần mua") && bc.length === 8, bc.join(" | "));
+  ok("Đăng (thương lái): Thêm loại cần mua đầu tiên", bc[0]?.includes("Thêm loại cần mua") && bc.length === 8, bc.join(" | "));
   ok("Không lỗi trang", errs.length === 0, errs.join(" | "));
 } catch (e) {
   ok("Lỗi", false, e.message.split("\n")[0]);

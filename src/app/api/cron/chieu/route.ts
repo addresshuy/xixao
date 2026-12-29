@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { dayMonth, skillLabel, todayVN, weekdayVN } from "@/lib/constants";
 import { byTime, checkDay, formatTime, LEVEL_TITLE, NO_SLOT, shiftFromText, type Slot, type SlotItem, type SlotKind } from "@/lib/gio";
 import { jobTitle } from "@/lib/job-note";
+import { buyerHasTruck } from "@/lib/deal";
 import { lunarShort } from "@/lib/lunar";
 import { deliverPush } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -109,22 +110,49 @@ async function queueWeigh(admin: SupabaseClient) {
   const day = todayVN(1);
   const { data, error } = await admin
     .from("produce_offers")
-    .select("id, buyer_id, farmer_id, off_name, crop_label, price_per_kg, listing:produce_listings(crop_label), request:buy_requests(crop_label), buyer:profiles!produce_offers_buyer_id_fkey(full_name), farmer:profiles!produce_offers_farmer_id_fkey(full_name)")
+    .select("id, buyer_id, farmer_id, off_name, crop_label, price_per_kg, truck, delivery_id, listing:produce_listings(crop_label), request:buy_requests(crop_label), buyer:profiles!produce_offers_buyer_id_fkey(full_name, vehicles, haul_on, buy_truck), farmer:profiles!produce_offers_farmer_id_fkey(full_name)")
     .eq("status", "accepted")
     .eq("pickup_date", day)
     .is("weigh_state", null)
     .limit(5000);
   if (error) throw error;
-  type D = { id: string; buyer_id: string; farmer_id: string | null; off_name: string | null; crop_label: string | null; price_per_kg: number; listing: { crop_label: string } | null; request: { crop_label: string } | null; buyer: { full_name: string | null } | null; farmer: { full_name: string | null } | null };
+  type D = { id: string; buyer_id: string; farmer_id: string | null; off_name: string | null; crop_label: string | null; price_per_kg: number; listing: { crop_label: string } | null; request: { crop_label: string } | null; truck: "buyer" | "farmer" | null; delivery_id: string | null; buyer: { full_name: string | null; vehicles: string[]; haul_on: boolean; buy_truck: boolean | null } | null; farmer: { full_name: string | null } | null };
   const rows: Row[] = [];
   for (const d of (data ?? []) as unknown as D[]) {
     const crop = (d.listing ?? d.request)?.crop_label ?? d.crop_label ?? "hàng";
     const body = `${crop}, chốt ${d.price_per_kg.toLocaleString("vi-VN")}đ một ký. ${weekdayVN(day)} ${dayMonth(day)} (${lunarShort(day)}).`;
     const base = { kind: "deal", url: `/cho/don/${d.id}`, dedupe: `can:${d.id}:${day}`, body };
-    rows.push({ ...base, user_id: d.buyer_id, title: `⚖ Mai cân hàng của ${d.farmer?.full_name ?? d.off_name ?? "chủ ruộng"}` });
-    if (d.farmer_id) rows.push({ ...base, user_id: d.farmer_id, title: `⚖ Mai ${d.buyer?.full_name ?? "thương lái"} tới cân hàng` });
+    const seller = d.farmer?.full_name ?? d.off_name ?? "chủ ruộng";
+    const noDriver = !d.delivery_id && (d.truck ?? (buyerHasTruck(d.buyer) ? "buyer" : "farmer")) === "buyer";
+    rows.push({ ...base, user_id: d.buyer_id, title: noDriver ? `🚚 Mai lấy hàng của ${seller}, chưa có người đi lấy` : `⚖ Mai cân hàng của ${seller}` });
+    if (d.farmer_id) rows.push({ ...base, user_id: d.farmer_id, title: `⚖ Mai ${d.buyer?.full_name ?? "người mua"} tới cân hàng` });
   }
   return push(admin, rows);
+}
+
+/** Mai đi lấy hàng: nhắc người được nơi mua giao chở (tài xế, nhân viên). */
+async function queuePickups(admin: SupabaseClient) {
+  const day = todayVN(1);
+  const { data, error } = await admin
+    .from("deliveries")
+    .select("id, driver_id, ship_time, to_place, buyer:profiles!deliveries_buyer_id_fkey(full_name)")
+    .eq("state", "cho")
+    .eq("ship_date", day)
+    .not("driver_id", "is", null)
+    .limit(5000);
+  if (error) throw error;
+  type P = { id: string; driver_id: string; ship_time: string | null; to_place: string | null; buyer: { full_name: string | null } | null };
+  return push(
+    admin,
+    ((data ?? []) as unknown as P[]).map((d) => ({
+      user_id: d.driver_id,
+      kind: "giao",
+      title: `🚚 Mai bạn đi lấy hàng cho ${d.buyer?.full_name ?? "người mua"}`,
+      body: `${[d.ship_time, d.to_place ? `chở về ${d.to_place}` : null].filter(Boolean).join(", ")}. ${weekdayVN(day)} ${dayMonth(day)} (${lunarShort(day)}).`,
+      url: `/giao-hang/${d.id}`,
+      dedupe: `giao:${d.id}:${day}`,
+    })),
+  );
 }
 
 /** Mai có chuyến chở: nhắc người có xe. */
@@ -165,8 +193,8 @@ export async function GET(request: Request) {
   const admin = createAdminClient();
   if (!admin) return Response.json({ error: "SUPABASE_SECRET_KEY chưa cấu hình" }, { status: 500 });
   try {
-    const [tomorrow, calls, weigh, trips] = await Promise.all([queueTomorrow(admin), queueCalls(admin), queueWeigh(admin), queueTrips(admin)]);
-    return Response.json({ tomorrow, calls, weigh, trips, push: await deliverPush() });
+    const [tomorrow, calls, weigh, trips, pickups] = await Promise.all([queueTomorrow(admin), queueCalls(admin), queueWeigh(admin), queueTrips(admin), queuePickups(admin)]);
+    return Response.json({ tomorrow, calls, weigh, trips, pickups, push: await deliverPush() });
   } catch (e) {
     console.error("[cron] nhắc buổi chiều", e);
     return Response.json({ error: "Không nhắc được" }, { status: 500 });

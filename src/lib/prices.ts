@@ -148,7 +148,7 @@ export function sourceNote(r: Pick<BoardRow, "reporters" | "deals">) {
 }
 
 export const REPORT_ERRORS: Record<string, string> = {
-  not_allowed: "Chỉ nông dân và thương lái mới báo giá được.",
+  not_allowed: "Chỉ nông dân và chợ, bách hoá mới báo giá được.",
   bad_crop: "Chọn loại nông sản.",
   bad_price: "Giá chưa đúng. Gõ 7,2 là 7.200đ một ký.",
   too_many: "Hôm nay bạn đã báo nhiều loại rồi, mai báo tiếp nhé.",

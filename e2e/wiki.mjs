@@ -16,7 +16,7 @@ await p.locator("input[name=agree]:visible").check(); await p.getByRole("button"
 await p.locator("#otp:visible").fill("123456");
 await p.getByRole("button", { name: "Xác nhận" }).click();
 await p.waitForURL(/chon-vai-tro|ho-so|trang-chu/);
-if (p.url().includes("chon-vai-tro")) { await p.getByText("Chủ ruộng").first().click(); await p.waitForURL(/ho-so|trang-chu/); }
+if (p.url().includes("chon-vai-tro")) { await p.getByRole("button", { name: /^Nông dân/ }).click(); await p.waitForURL(/ho-so|trang-chu/); }
 
 // 1. Trang sổ tay
 await p.goto(BASE + "/so-tay");

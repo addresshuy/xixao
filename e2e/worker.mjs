@@ -23,7 +23,7 @@ process.on("uncaughtException", async (e) => { console.log(R.join("\n")); consol
 
 // 1. Người lao động tạo hồ sơ có kinh nghiệm, sở trường
 const W = await session("0987654321"); const w = W.p; cur = w;
-if (w.url().includes("chon-vai-tro")) { await w.getByText("Người lao động").click(); await w.waitForURL("**/ho-so"); }
+if (w.url().includes("chon-vai-tro")) { await w.getByRole("button", { name: /^Người làm thuê/ }).click(); await w.waitForURL("**/ho-so"); }
 else await w.goto(BASE + "/ho-so");
 await w.locator("#full_name:visible").fill("Anh Bảy");
 await w.locator("#commune:visible").fill("Tân Phú");

@@ -1,5 +1,6 @@
 /** Đơn mua bán sau khi chốt giá: cân hàng, trả tiền, hai bên cùng xác nhận (migration 0031). */
 import { formatVND } from "./money";
+import { placeName } from "./retail";
 
 export type WeighMode = "bao" | "nhieu" | "xe";
 export type WeighState = "dang" | "cho" | "xong" | "xin_sua" | null;
@@ -12,8 +13,10 @@ export type DealPerson = {
   rating_avg: number | null;
   rating_count: number | null;
   vehicles: string[];
-  haul_on: boolean;
+  buy_kind?: string | null; haul_on: boolean;
   buy_truck: boolean | null;
+  receive_place: string | null;
+  receive_hours: string | null;
 };
 
 export type DealPayment = {
@@ -67,6 +70,13 @@ export type Deal = {
   weighed_kg: number | null;
   deduct_kg: number | null;
   final_amount: number | null;
+  delivery_id: string | null;
+  picked_at: string | null;
+  check_state: "hen" | "dat" | "khong" | null;
+  check_miss: string[];
+  check_note: string | null;
+  ask_price: number | null;
+  ask_kg: number | null;
   listing: Item;
   request: Item;
   buyer: DealPerson | null;
@@ -74,10 +84,10 @@ export type Deal = {
   payments: DealPayment[];
 };
 
-const PERSON = "id, full_name, phone, commune, rating_avg, rating_count, vehicles, haul_on, buy_truck";
+const PERSON = "id, full_name, buy_kind, phone, commune, rating_avg, rating_count, vehicles, haul_on, buy_truck, receive_place, receive_hours";
 export const PAYMENT_COLUMNS = "id, offer_id, amount, claimed_amount, method, deposit, paid_on, photos, by_id, confirmed_at, rejected_at, created_at";
 export const DEAL_COLUMNS = `id, listing_id, request_id, from_id, to_id, buyer_id, farmer_id, price_per_kg, quantity_kg, pickup_date, terms, status, created_at, updated_at,
- decided_at, done_at, via, confirm_by, truck, crop, crop_label, off_name, off_phone, track_pay, pay_due, weigh_mode, tare_per, weigh_state, weigh_confirm_by, weigh_note, weighed_kg, deduct_kg, final_amount,
+ decided_at, done_at, via, confirm_by, truck, crop, crop_label, off_name, off_phone, track_pay, pay_due, weigh_mode, tare_per, weigh_state, weigh_confirm_by, weigh_note, weighed_kg, deduct_kg, final_amount, delivery_id, picked_at, check_state, check_miss, check_note, ask_price, ask_kg,
  listing:produce_listings(crop, crop_label, variety), request:buy_requests(crop, crop_label, variety),
  buyer:profiles!produce_offers_buyer_id_fkey(${PERSON}), farmer:profiles!produce_offers_farmer_id_fkey(${PERSON}),
  payments:deal_payments(${PAYMENT_COLUMNS})`;
@@ -123,7 +133,7 @@ export const dealTitle = (d: Pick<Deal, "listing" | "request" | "crop_label" | "
 export function dealOther(d: Deal, me: string) {
   const buying = d.buyer_id === me;
   const p = buying ? d.farmer : d.buyer;
-  return { id: p?.id ?? null, name: p?.full_name ?? d.off_name ?? (buying ? "Chủ ruộng" : "Thương lái"), phone: p?.phone ?? (buying ? d.off_phone : null), person: p, buying };
+  return { id: p?.id ?? null, name: (!buying && p?.buy_kind ? placeName({ buy_kind: p.buy_kind, full_name: p.full_name }) : p?.full_name) ?? d.off_name ?? (buying ? "Chủ ruộng" : "Người mua"), phone: p?.phone ?? (buying ? d.off_phone : null), person: p, buying };
 }
 
 /** "Bao" khi cân từng bao, "Lần" khi cân nhiều bao một lần, "Xe" khi cân cả xe. */
@@ -151,7 +161,7 @@ export const DEAL_ERRORS: Record<string, string> = {
   banned: "Tài khoản đang bị khoá.",
   bad: "Có số chưa đúng. Bạn xem lại giúp mình nhé.",
   not_open: "Tin này không còn nữa.",
-  not_buyer: "Một bên phải là thương lái mới ghi đơn được.",
+  not_buyer: "Một bên phải là Chợ, bách hoá mới ghi đơn được.",
   no_call: "Bạn bấm Gọi hoặc Zalo cho người này trước, rồi mới ghi giá.",
   limit: "Bạn ghi nhiều quá trong một ngày. Mai ghi tiếp nhé.",
   not_yours: "Đơn này không phải của bạn.",

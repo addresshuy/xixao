@@ -45,6 +45,9 @@ export function readKm(raw: string | undefined, fallback: number): number | null
   return (MARKET_KM as readonly number[]).includes(n) ? n : fallback;
 }
 
+/** Nơi mua ở thành phố lấy hàng xa: theo đúng số cây số họ ghi trong hồ sơ (10 tới 300). */
+export const buyerKm = (radius: number | null | undefined) => Math.min(300, Math.max(10, radius ?? 30));
+
 export type Harvest = {
   id: string;
   owner_id: string;
@@ -61,7 +64,7 @@ export type Harvest = {
 };
 
 export const HARVEST_ERRORS: Record<string, string> = {
-  not_buyer: "Chỉ tài khoản thương lái mới hỏi giữ hàng được.",
+  not_buyer: "Chỉ tài khoản Chợ, bách hoá mới hỏi giữ hàng được.",
   banned: "Tài khoản đang bị khoá.",
   not_open: "Vườn này không còn cho xem ngày thu nữa.",
   already: "Bạn đã hỏi vườn này rồi, chủ vườn sẽ gọi lại.",

@@ -17,7 +17,7 @@ const HINT: Record<string, string> = {
   sau: "VD: Rầy nâu lên dày ở ruộng lúa 45 ngày",
   thoi_tiet: "VD: Mưa đá ở ấp Tân Phú, gió tốc mái nhà",
   trom: "VD: Mất 2 con bò đêm qua gần cầu Ba Lăng",
-  gia: "VD: Thương lái trả dưa hấu thấp hơn tuần trước nhiều",
+  gia: "VD: Người mua trả dưa hấu thấp hơn tuần trước nhiều",
   vat_nuoi: "VD: Heo nhà ai cũng bỏ ăn, sốt cao",
 };
 
@@ -121,7 +121,7 @@ export function AlertForm({ preset, defaultCrop }: { preset: string | null; defa
                   <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
               </select>
-              <label className="font-bold" htmlFor="price">Thương lái trả bao nhiêu?</label>
+              <label className="font-bold" htmlFor="price">Người mua trả bao nhiêu?</label>
               <div className="flex items-center gap-2">
                 <input id="price" name="price" inputMode="decimal" className="input text-2xl font-bold" placeholder="4" />
                 <span className="shrink-0 text-lg font-semibold">ngàn một ký</span>

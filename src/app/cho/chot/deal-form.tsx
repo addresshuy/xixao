@@ -115,8 +115,8 @@ export function DealForm({ mode, ids, buying, otherName, today, min, price, qtyK
           onPick={setWho}
           options={
             buying
-              ? [{ v: "buyer", t: "Tôi có xe", s: "tới ruộng lấy" }, { v: "farmer", t: "Chủ ruộng", s: "chở tới vựa" }]
-              : [{ v: "buyer", t: "Thương lái", s: "tới ruộng lấy" }, { v: "farmer", t: "Tôi lo xe", s: "chở tới vựa" }]
+              ? [{ v: "buyer", t: "Tôi lo xe", s: "tới ruộng lấy" }, { v: "farmer", t: "Chủ ruộng", s: "chở tới cho tôi" }]
+              : [{ v: "buyer", t: "Bên mua", s: "tới ruộng lấy" }, { v: "farmer", t: "Tôi lo xe", s: "chở tới nơi mua" }]
           }
         />
       </div>
